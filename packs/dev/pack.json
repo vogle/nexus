@@ -1,0 +1,11 @@
+{
+  "id": "dev",
+  "domain": "engineering",
+  "version": "0.1.0",
+  "description": "Development workflow: setup, plan, spec, build, review and finish",
+  "min_nexus": "0.1.0",
+  "targets": ["claude-code", "codex"],
+  "skills": {
+    "flow": { "path": "skills/nexus", "name": "nexus" }
+  }
+}

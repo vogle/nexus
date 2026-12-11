@@ -1,0 +1,73 @@
+Third-party notices
+===================
+
+Nexus packs contain material adapted from the projects below. Each entry
+lists the source, its license, the files that use it, and what was changed.
+Full license texts are in the licenses/ folder.
+
+
+MoAI-ADK
+--------
+Source:   https://github.com/modu-ai/moai-adk (branch v4, commit f497bd1)
+License:  Apache License 2.0 (licenses/moai-adk-LICENSE)
+
+Used in packs/dev/skills/nexus:
+  - references/core-rules.md          from skills/moai/references/internal/core-rules.md
+  - references/test-design.md         from skills/moai/references/internal/test-design.md
+  - references/check-completeness.md  from skills/moai/references/internal/check-completeness.md
+  - references/self-check.md          from skills/moai/references/internal/self-check.md
+  - references/change-claims.md       from skills/moai/references/internal/change-claims.md
+  - references/spec-template.md       SPEC form from skills/moai/references/internal/sdd.md
+  - workflows/spec.md                 GEARS requirements, acceptance with verify:,
+                                      scope, NEEDS CLARIFICATION, approval
+  - workflows/build.md                sync step (Result per AC, drift classes)
+  - workflows/review.md               independent audit, finding verification
+  - workflows/setup.md                detect → confirm → ask → preview → apply flow
+                                      and the question bank, from
+                                      skills/moai/workflows/project.md and
+                                      skills/moai/references/internal/interview.md
+  - references/agent-contract.md      handoff block, RESULT line and parent checks from
+                                      skills/moai/workflows/run.md ("Base agents") and
+                                      skills/moai/references/chains/index.md; no card
+                                      ledger or worktrees, per-host models added
+  - references/agents/planner.md      from agents/plan.md (no card ledger; slices sized
+                                      for nexus-builder)
+  - references/agents/builder.md      from agents/impl.md (no card ledger or worktree;
+                                      project commands and method from the handoff)
+  - references/agents/reviewer.md     from agents/audit.md (nexus review dimensions and
+                                      ranks; no audit worktree or tiers)
+  - references/agents/claude/*.md,    generated from the files above by
+    references/agents/codex/*.toml    scripts/render-agents; they carry the same notices
+  - references/output-style.md        from skills/moai/references/home/output-style.md
+                                      (voice, rhythm, size, banner, progress board);
+                                      Nexus banner, stage labels and icons changed
+  - references/project-schema.json    setting set reduced from the v4 project
+  - references/project-template.yaml  profile and the v3 .moai/config/sections
+                                      (language, quality, git-strategy,
+                                      git-convention); safety defaults
+                                      (protected, review_blocks) from interview.md
+
+Changes: rewritten to be tool-neutral for Claude Code and Codex; removed the
+MoAI CLI commands (moai spec, moai card, review-check and others), cards,
+lanes, worktree leader rules, commit trailers, audit tiers and Rust/cargo
+specifics; renumbered and shortened the rules; merged with the ECC workflow
+below. Each adapted reference file carries a notice in its first line.
+
+
+Everything Claude Code (ECC)
+----------------------------
+Source:   https://github.com/affaan-m/ECC (v2.2.3, commit 4adeee6)
+License:  MIT License (licenses/ecc-LICENSE)
+
+Used in packs/dev/skills/nexus:
+  - SKILL.md                size tiers, security trigger and the two approval
+                            gates, from skills/orch-pipeline
+  - workflows/plan.md       research-and-reuse order and thin vertical slices,
+                            from skills/orch-pipeline
+  - workflows/build.md      five validation levels, from skills/prp-implement;
+                            red-green-refactor, from skills/tdd-workflow and
+                            skills/verification-loop
+  - workflows/finish.md     gated Conventional Commit, from skills/orch-pipeline
+
+Changes: merged into one entry skill with routes; removed agent and command
+names specific to ECC; adapted to the plan/spec/build/review/finish stages.

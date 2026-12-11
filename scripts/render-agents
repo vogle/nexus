@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Render Nexus agent sources into host agent files.
+
+Source:  packs/<pack>/skills/<skill>/references/agents/<role>.md
+Output:  .../references/agents/claude/nexus-<role>.md   (Claude Code subagent)
+         .../references/agents/codex/nexus-<role>.toml  (Codex custom agent)
+
+Usage:
+  scripts/render-agents           write the outputs and remove orphaned ones
+  scripts/render-agents --check   exit 1 when an output is missing, out of date or orphaned
+
+Exit codes: 0 ok, 1 out of date (--check only), 2 bad source or bad arguments.
+Both modes also warn, without failing, about Codex model names (gpt-*-<family>)
+that this machine's Codex does not list or that have a newer version.
+Standard library only, so it runs wherever python3 does.
+"""
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SOURCE_GLOB = "packs/*/skills/*/references/agents/*.md"
+REQUIRED_KEYS = ("name", "description", "readonly", "claude", "codex", "reads", "version")
+# Default model and effort per host. A project overrides them at spawn time
+# through agents.<role>.<host> in .nexus/project.yaml.
+CLAUDE_MODEL = re.compile(r"^(sonnet|opus|haiku|fable|inherit|claude-[a-z0-9.-]+)$")
+CODEX_MODEL = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+READONLY_TOOLS = "Write, Edit, NotebookEdit"
+SKILL_FOLDERS = "`.agents/skills/nexus/` or `.claude/skills/nexus/`"
+SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+INTEGER = re.compile(r"^[0-9]+$")
+# TOML literal strings and YAML both reject these; tab and newline are allowed.
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+USAGE = "usage: scripts/render-agents [--check]"
+# Codex model names named anywhere in the packs, checked against the local Codex
+# model list. Warnings only: the list is per machine, so it never fails a run.
+CODEX_SLUG = re.compile(r"\bgpt-\d+(?:\.\d+)*-[a-z]+\b")
+CODEX_SLUG_PARTS = re.compile(r"^gpt-(\d+(?:\.\d+)*)-([a-z]+)$")
+MENTION_SUFFIXES = {".md", ".yaml", ".json"}
+GENERATED_DIRS = {"claude", "codex"}
+
+
+class SourceError(Exception):
+    """A source file that cannot be rendered."""
+
+
+def parse_value(path, key, raw):
+    """Parse one frontmatter value: a JSON string or object, a [list], a bool, an int or plain text."""
+    text = raw.strip()
+    if text.startswith(('"', "{")):
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as error:
+            raise SourceError(f"{path}: {key}: not valid JSON ({error.msg})") from error
+    if text.startswith("[") and text.endswith("]"):
+        return [item.strip() for item in text[1:-1].split(",") if item.strip()]
+    if text in ("true", "false"):
+        return text == "true"
+    if INTEGER.match(text):
+        return int(text)
+    return text
+
+
+def split_source(path):
+    """Return (frontmatter dict, body text) of a source file."""
+    text = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    lines = text.split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        raise SourceError(f"{path}: no frontmatter between --- lines")
+    end = lines.index("---", 1)
+    meta = {}
+    for line in lines[1:end]:
+        key, sep, value = line.partition(":")
+        key = key.strip()
+        if not sep or not key:
+            raise SourceError(f"{path}: frontmatter line is not 'key: value': {line!r}")
+        if key in meta:
+            raise SourceError(f"{path}: duplicate frontmatter key {key!r}")
+        meta[key] = parse_value(path, key, value)
+    body = "\n".join(lines[end + 1:]).strip("\n") + "\n"
+    return meta, body
+
+
+def validate_keys(path, meta):
+    missing = [key for key in REQUIRED_KEYS if key not in meta]
+    unknown = sorted(set(meta) - set(REQUIRED_KEYS))
+    if missing or unknown:
+        raise SourceError(f"{path}: missing keys {missing}, unknown keys {unknown}")
+
+
+def validate_types(path, meta):
+    role = path.stem
+    if not SLUG.match(role):
+        raise SourceError(f"{path}: file name must be a lowercase slug (a-z, 0-9, -)")
+    if meta["name"] != f"nexus-{role}":
+        raise SourceError(f"{path}: name must be nexus-{role}")
+    if not isinstance(meta["description"], str) or not meta["description"].strip():
+        raise SourceError(f"{path}: description must be a non-empty string")
+    if not isinstance(meta["readonly"], bool):
+        raise SourceError(f"{path}: readonly must be true or false")
+    if isinstance(meta["version"], bool) or not isinstance(meta["version"], int):
+        raise SourceError(f"{path}: version must be an integer")
+
+
+def validate_host(path, meta, host, model_pattern):
+    """A host default: {"model": <name>, "effort": <level>}, both required."""
+    value = meta[host]
+    if not isinstance(value, dict) or set(value) != {"model", "effort"}:
+        raise SourceError(f'{path}: {host} must be {{"model": ..., "effort": ...}}')
+    if not isinstance(value["model"], str) or not model_pattern.match(value["model"]):
+        raise SourceError(f"{path}: {host}.model {value['model']!r} is not a model name")
+    if value["effort"] not in EFFORTS:
+        raise SourceError(f"{path}: {host}.effort must be one of {list(EFFORTS)}")
+
+
+def validate_reads(path, meta):
+    reads = meta["reads"]
+    if not isinstance(reads, list) or not reads:
+        raise SourceError(f"{path}: reads must be a non-empty [list]")
+    references = path.parent.parent
+    for name in reads:
+        if not SLUG.match(name):
+            raise SourceError(f"{path}: reads item {name!r} must be a slug")
+        if not (references / f"{name}.md").is_file():
+            raise SourceError(f"{path}: reads item {name!r}: references/{name}.md does not exist")
+
+
+def validate_text(path, label, text):
+    found = CONTROL.search(text)
+    if found:
+        raise SourceError(f"{path}: {label} contains control character {found.group()!r}")
+    if "'''" in text:
+        raise SourceError(f"{path}: {label} must not contain ''' (Codex literal string)")
+
+
+def validate(path, meta, body):
+    """Raise SourceError when the source breaks a rule the renderers rely on."""
+    validate_keys(path, meta)
+    validate_types(path, meta)
+    validate_host(path, meta, "claude", CLAUDE_MODEL)
+    validate_host(path, meta, "codex", CODEX_MODEL)
+    validate_reads(path, meta)
+    validate_text(path, "description", meta["description"])
+    validate_text(path, "body", body)
+
+
+def preamble(meta):
+    """Lines every rendered agent starts its instructions with."""
+    refs = ", ".join(f"`references/{name}.md`" for name in meta["reads"])
+    return f"Read these files first, from the nexus skill folder ({SKILL_FOLDERS}): {refs}.\n"
+
+
+def marker(role, version, source_rel):
+    return f"nexus-agent {role} v{version} · generated from {source_rel} by scripts/render-agents; do not edit"
+
+
+def quoted(text):
+    """A double-quoted string valid in both YAML and TOML."""
+    return json.dumps(text, ensure_ascii=True)
+
+
+def render_claude(role, meta, body, source_rel):
+    front = [
+        "---",
+        f"name: {meta['name']}",
+        f"description: {quoted(meta['description'])}",
+    ]
+    if meta["readonly"]:
+        front.append(f"disallowedTools: {READONLY_TOOLS}")
+    front.append(f"model: {meta['claude']['model']}")
+    front.append(f"effort: {meta['claude']['effort']}")
+    front.append("---")
+    head = "\n".join(front)
+    return f"{head}\n<!-- {marker(role, meta['version'], source_rel)} -->\n\n{preamble(meta)}\n{body}"
+
+
+def render_codex(role, meta, body, source_rel):
+    lines = [
+        f"# {marker(role, meta['version'], source_rel)}",
+        f"name = {quoted(meta['name'])}",
+        f"description = {quoted(meta['description'])}",
+    ]
+    lines.append(f"model = {quoted(meta['codex']['model'])}")
+    lines.append(f"model_reasoning_effort = {quoted(meta['codex']['effort'])}")
+    instructions = f"{preamble(meta)}\n{body}"
+    lines.append(f"developer_instructions = '''\n{instructions}'''")
+    return "\n".join(lines) + "\n"
+
+
+def outputs_for(path):
+    """Map each output path to its expected text for one source file."""
+    meta, body = split_source(path)
+    validate(path, meta, body)
+    role = path.stem
+    source_rel = path.relative_to(path.parents[2]).as_posix()
+    return {
+        path.parent / "claude" / f"nexus-{role}.md": render_claude(role, meta, body, source_rel),
+        path.parent / "codex" / f"nexus-{role}.toml": render_codex(role, meta, body, source_rel),
+    }
+
+
+def orphans(agent_dirs, expected):
+    """Generated files in the agents folders that no source produces any more."""
+    found = []
+    for folder in sorted(agent_dirs):
+        for pattern in ("claude/nexus-*.md", "codex/nexus-*.toml"):
+            found.extend(out for out in sorted(folder.glob(pattern)) if out not in expected)
+    return found
+
+
+def plan(sources):
+    """Render every source first, so a bad source writes nothing."""
+    expected = {}
+    for source in sources:
+        expected.update(outputs_for(source))
+    stale = [
+        out for out, text in expected.items()
+        if not out.exists() or out.read_text(encoding="utf-8") != text
+    ]
+    return expected, stale, orphans({source.parent for source in sources}, expected)
+
+
+def codex_model_list():
+    """Model slugs this machine's Codex lists, or None when the list cannot be read.
+
+    Codex takes only full model names (gpt-6.2-sol, never sol), so pinned names
+    go stale when a model is retired or a newer one in the family ships.
+    """
+    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    path = home / "models_cache.json"
+    try:
+        models = json.loads(path.read_text(encoding="utf-8"))["models"]
+        return path, {model["slug"] for model in models if isinstance(model.get("slug"), str)}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return path, None
+
+
+def codex_model_mentions():
+    """Every Codex model name the packs name, with where: {slug: ["file:line", ...]}."""
+    mentions = {}
+    for path in sorted(REPO.glob("packs/**/*")):
+        if path.suffix not in MENTION_SUFFIXES or path.parent.name in GENERATED_DIRS:
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for slug in CODEX_SLUG.findall(line):
+                mentions.setdefault(slug, []).append(f"{path.relative_to(REPO).as_posix()}:{number}")
+    return mentions
+
+
+def version_key(text):
+    """'6.10' -> (6, 10), so versions compare as numbers."""
+    return tuple(int(part) for part in text.split("."))
+
+
+def newer_in_family(slug, listed):
+    """The newest listed model of the same family when it is newer than slug, else None."""
+    version, family = CODEX_SLUG_PARTS.match(slug).groups()
+    newer = [
+        (version_key(match.group(1)), other) for other in listed
+        if (match := CODEX_SLUG_PARTS.match(other)) and match.group(2) == family
+        and version_key(match.group(1)) > version_key(version)
+    ]
+    return max(newer)[1] if newer else None
+
+
+def codex_model_warnings():
+    """Warning lines for Codex model names that are unlisted or have a newer version."""
+    path, listed = codex_model_list()
+    if listed is None:
+        return [f"note: no Codex model list at {path}; Codex model names not checked"]
+    lines = []
+    for slug, where in sorted(codex_model_mentions().items()):
+        places = ", ".join(where[:3]) + (f" (+{len(where) - 3} more)" if len(where) > 3 else "")
+        if slug not in listed:
+            lines.append(f"warning: {slug} is not in the Codex model list ({path}); used at {places}")
+        elif newer := newer_in_family(slug, listed):
+            lines.append(f"warning: {slug} has a newer version, {newer}; used at {places}")
+    return lines
+
+
+def relative(path):
+    return path.relative_to(REPO).as_posix()
+
+
+def main(argv):
+    args = argv[1:]
+    if args not in ([], ["--check"]):
+        print(USAGE, file=sys.stderr)
+        return 2
+    check_only = args == ["--check"]
+    sources = sorted(REPO.glob(SOURCE_GLOB))
+    if not sources:
+        print(f"no sources match {SOURCE_GLOB}", file=sys.stderr)
+        return 2
+    expected, stale, dead = plan(sources)
+    if not check_only:
+        for out in stale:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(expected[out], encoding="utf-8")
+        for out in dead:
+            out.unlink()
+    for out in stale:
+        print(f"{'out of date' if check_only else 'written'}: {relative(out)}")
+    for out in dead:
+        print(f"{'orphaned' if check_only else 'removed'}: {relative(out)}")
+    print(f"{len(sources)} sources, {len(stale)} stale, {len(dead)} orphaned")
+    for line in codex_model_warnings():
+        print(line, file=sys.stderr)
+    return 1 if check_only and (stale or dead) else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv))
+    except SourceError as error:
+        print(f"error: {error}", file=sys.stderr)
+        sys.exit(2)

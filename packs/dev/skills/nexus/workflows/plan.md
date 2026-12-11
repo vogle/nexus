@@ -1,0 +1,29 @@
+# plan
+
+Size the change, find what already exists, and get the plan approved before any code is written.
+
+## Input
+
+The task as the user wrote it, the repository, and `.nexus/project.yaml` (`purpose`, `language.docs`, `plans_dir`, `protected`).
+
+## Steps
+
+1. **Restate.** Write the task back in one or two sentences, with the done-condition as a testable sentence ("done when X gives Y"). List your assumptions. If the request is unclear or two requirements conflict, ask instead of picking a reading.
+2. **Read the code.** Find the files, callers and tests the change touches. Trace the existing path before proposing a new one.
+3. **Size.** Apply the tier table in `SKILL.md`. State the tier and the signal that set it in one line, for example `tier: standard — touches 3 files and the session cookie (security)`.
+4. **Research and reuse** (standard and large). Look for the cheapest source first: not needed at all, existing code, the standard library, a platform feature, an installed dependency, a proven library, then new code. For an unfamiliar feature, compare at least two public implementations and note why you chose one.
+5. **Plan.** Write an ordered task list of thin vertical slices. Each task names the files it changes and the check that proves it (a test name or a command).
+   - small: three to five lines are enough.
+   - standard: add the one design choice, the options considered, and the reason for the pick.
+   - large: stop here and go to `spec` instead of writing a full plan; the SPEC is the plan.
+6. **Approval ①** (standard). Show the tier, the plan and the open questions. Do not write implementation code until the user approves. For small, show the plan and continue unless the user objects.
+
+## Output
+
+- The tier and the next stage: `build` (trivial, small, standard) or `spec` (large). For standard and large, build starts by handing the approved plan or SPEC to the planner agent, which splits it into slices; keep the plan at the level of tasks and decisions.
+- The approved task list. Keep it in the conversation; write it to `<plans_dir>/<yyyymmdd>-<slug>.md` (default `docs/plans`), in `language.docs`, only when the user asks or the work will span sessions.
+
+## Stop when
+
+- A question only the user can answer is open.
+- The change turns out to be large: say so and move to `spec`.

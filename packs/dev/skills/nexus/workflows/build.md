@@ -1,0 +1,73 @@
+# build
+
+Make the change test-first, prove it with commands, then bring the docs and the SPEC in line with what was built. Planning the slices and writing them go to agents; checking their work stays here.
+
+## Input
+
+The approved plan (standard), the approved SPEC (large), or the task itself (trivial, small).
+
+## Before you start
+
+- Read `references/agent-contract.md`, `references/test-design.md` and `references/self-check.md`.
+- Take the commands from `.nexus/project.yaml` `commands`. A level whose command is `null` or missing is `not_run (no command)`, unless the user names one; never invent a command the project does not have.
+- Do not change a `protected` path without asking first.
+- Large: read the SPEC. If any `[NEEDS CLARIFICATION]` is left or `status` is not `approved`, stop and go back to `spec`.
+- Stay inside the plan's files or the SPEC's `write` scope. A needed change outside it is a stop: report it, do not make it.
+- Work in the checkout this session runs in. Never create a git worktree; if the session already runs in one, stay in it.
+
+## Steps
+
+0. **Slices.**
+   - trivial: no slices and no agents; do steps 1–3 yourself.
+   - small: write the slices yourself from the short plan: each with its test, the files it writes, its check, and `hard` by the `hard` reasons in `references/agents/planner.md`.
+   - standard and large: hand the approved plan or SPEC to `planner` (agent contract: who does the step, model, handoff block). Give `scope.read` the planned files and `commands`. Show its `Slices` as a progress board with a `hard` column (the reason, or empty); the user may add or remove a mark. Ask the user its `Open questions`; when an answer changes the approved plan or SPEC, get approval ① again before going on.
+1. **Write each slice**, one at a time, in order. Hand the slice to `builder` with `slice`, `scope` (`write` = the slice's files, `read`, `forbidden` = `protected` paths not allowed in this session), `base` = `git rev-parse HEAD`, `commands` and `method`. Start each slice on its rung of the builder ladder (agent contract → Builder ladder): `hard` slices on `hard`, the rest on `base`; say which slices start where. In trivial changes do the slice yourself the same way: the test first by `method`, then the smallest change, then refactor while green.
+   - `tdd` (default): write the test, run it (`commands.test_one`, else `commands.test`), and confirm it fails for the expected reason.
+   - `preserve-then-change`: pin what the existing code does now with a passing test, then write the test for the new behavior and see it fail.
+2. **Check each slice yourself** before the next one, as the agent contract's parent checks say:
+   - `Files written` matches `git status --short`, and every path is inside the slice's `write`;
+   - run the slice's check again and record its exit code;
+   - `blocked`: read `Blocked by` and the reason.
+     - `check` below the top rung: hand the slice once more on the next rung up, with the earlier attempts' commands and reasons in `task`. Their edits stay in the working tree for the next attempt.
+     - `check` on the top rung, `decision`: ask the user, with the `Questions` and what was tried.
+     - `scope`: a stop; report the path. `base`: someone moved HEAD; report it and ask before going on.
+3. **Collect** each slice's claims and `Doc mismatches` for steps 5 and 6.
+4. **Validate** the whole change. Run every level the project has, in this order, and stop at the first failure to fix it (a fix is a new slice for `builder`):
+
+   | Level | What | Setting |
+   | --- | --- | --- |
+   | 1 static | type check, lint, format check | `commands.typecheck`, `commands.lint`, `commands.format` |
+   | 2 unit | the tests for the changed code, then the whole suite | `commands.test_one`, `commands.test` |
+   | 3 build | the project builds | `commands.build` |
+   | 4 integration | tests across modules, API or database | `commands.integration` |
+   | 5 edge | the limits: N passes, N+1 fails, empty input | tests from `references/test-design.md` |
+
+   When the change is visible in the running app and `commands.run_check` is set, do that check last and record what you saw.
+
+   Large: also run each AC's `verify:` command.
+
+   Record every check as `<command> → passed | failed | not_run (<reason>) | blocked`. A run that selected zero tests is `not_run`.
+5. **Sync.** Make the written record match the code:
+   - **SPEC** (large): add `## Result` with one line per AC: `- AC-<n>: met — <command> exit 0` or `- AC-<n>: not met — <what is missing>`. Set `status: implemented`.
+   - **Drift**: compare the change with the SPEC or plan and classify each difference:
+     - *omission*: something planned was not built → build it or report it;
+     - *amendment*: the code had to differ from the SPEC → stop, go back to `spec`, and get approval ① again;
+     - *doc mismatch*: README, docs, comments or examples no longer match (the builders' `Doc mismatches` included) → fix them now.
+   - Update comments, docs and examples the change made wrong. Leave unrelated text alone. Write new comments in `language.comments` and docs in `language.docs`.
+6. **Self-check.** Walk `references/self-check.md` and `references/change-claims.md` (implementer part). Merge the slices' claims into one claims list.
+
+## Output
+
+- The change, uncommitted.
+- The check log from steps 2 and 4.
+- For a SPEC: `## Result` and `status: implemented`.
+- A claims list: one row per claim with the `file:line` or the command and exit code that shows it.
+- Which steps ran as agents and which in this session, and which rung each slice finished on and why (`hard: <reason>`, or `climbed after a check block`).
+
+Next stage: `review` (trivial goes straight to `finish`).
+
+## Stop when
+
+- A check still fails after three fix attempts: report what was tried and the options.
+- The change needs a path outside its scope, or the SPEC needs an amendment.
+- A slice is still `blocked` on the top rung of the builder ladder: report every attempt and ask how to go on.
