@@ -1,0 +1,68 @@
+packs/dev/skills/nexus/SKILL.md
+  s_7923cb0566baaf::t_74712dc16b11f5 88,91
+scripts/render-agents
+  s_7923cb0566baaf::t_cc012a9f62a81e 32-41,105,120-127,130-131,133-135,137-143,146-153,180-182,185,234-235,238-242,260-288,295-296,315-333,337,339,346-348,352,354-358
+  s_7923cb0566baaf::t_efdda6443e1e94 7-8
+  s_7923cb0566baaf::t_ba6bba01838fb0 308
+  s_7923cb0566baaf::t_a38db3b8db0e6e 9-12,144-145,186-187,289-294,297-307,309-314,334-336,338,340-345,387,389-394
+packs/dev/skills/nexus/references/agents/codex/nexus-docs.toml
+  s_7923cb0566baaf::t_74712dc16b11f5 1-62
+packs/dev/skills/nexus/workflows/plan.md
+  s_7923cb0566baaf::t_74712dc16b11f5 15-16,31
+packs/dev/skills/nexus/references/project-schema.json
+  s_7923cb0566baaf::t_efdda6443e1e94 168,172
+docs/pack-plan.md
+  s_7923cb0566baaf::t_5c55281b37d234 53
+packs/dev/skills/nexus/references/agents/docs.md
+  s_7923cb0566baaf::t_74712dc16b11f5 65
+  s_7923cb0566baaf::t_970feca0432c9f 1-6,9-64
+  s_7923cb0566baaf::t_6f1f1fce3ad68b 7-8
+packs/dev/skills/nexus/references/agents/finisher.md
+  s_7923cb0566baaf::t_6f1f1fce3ad68b 7-8
+THIRD_PARTY_NOTICES
+  s_7923cb0566baaf::t_da816076c561f9 39-42
+packs/dev/skills/nexus/references/agents/reviewer.md
+  s_7923cb0566baaf::t_6f1f1fce3ad68b 7-8
+packs/dev/skills/nexus/references/agents/builder.md
+  s_7923cb0566baaf::t_6f1f1fce3ad68b 7-9
+packs/dev/skills/nexus/references/project-template.yaml
+  s_7923cb0566baaf::t_efdda6443e1e94 51,54,56
+packs/dev/skills/nexus/references/agent-contract.md
+  s_7923cb0566baaf::t_74712dc16b11f5 11,14,106
+  s_7923cb0566baaf::t_6f1f1fce3ad68b 33,35,38,41,44,58,64
+packs/dev/skills/nexus/references/agents/claude/nexus-docs.md
+  s_7923cb0566baaf::t_74712dc16b11f5 1-63
+packs/dev/skills/nexus/references/agents/researcher.md
+  s_7923cb0566baaf::t_6f1f1fce3ad68b 7-8
+  s_7923cb0566baaf::t_55f53d4b8e5b78 1-6,9-64
+Nexus_Design.md
+  s_7923cb0566baaf::t_ba6bba01838fb0 300
+  s_7923cb0566baaf::t_a66524df40da63 272
+  s_7923cb0566baaf::t_da816076c561f9 209,212,342
+packs/dev/skills/nexus/workflows/build.md
+  s_7923cb0566baaf::t_74712dc16b11f5 57-58
+packs/dev/skills/nexus/references/agents/codex/nexus-researcher.toml
+  s_7923cb0566baaf::t_74712dc16b11f5 1-61
+packs/dev/skills/nexus/references/agents/claude/nexus-researcher.md
+  s_7923cb0566baaf::t_74712dc16b11f5 1-63
+packs/dev/skills/nexus/references/agents/planner.md
+  s_7923cb0566baaf::t_6f1f1fce3ad68b 7-8
+.gitignore
+  s_7923cb0566baaf::t_8f0ad553cd3aaa 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "20ad6338fb120a33f1e0f2150eff8c771c9e3dc1",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
