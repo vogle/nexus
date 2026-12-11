@@ -36,6 +36,10 @@ Used in packs/dev/skills/nexus:
                                       project commands and method from the handoff)
   - references/agents/reviewer.md     from agents/audit.md (nexus review dimensions and
                                       ranks; no audit worktree or tiers)
+  - references/agents/researcher.md   from agents/research.md (no code atlas; version
+                                      check against the project's dependencies)
+  - references/agents/docs.md         from agents/docs.md (uncommitted change against
+                                      HEAD; comment-only files; AC results from the parent)
   - references/agents/claude/*.md,    generated from the files above by
     references/agents/codex/*.toml    scripts/render-agents; they carry the same notices
   - references/output-style.md        from skills/moai/references/home/output-style.md

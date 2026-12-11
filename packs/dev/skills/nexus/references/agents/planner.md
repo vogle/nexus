@@ -4,6 +4,8 @@ description: "Nexus planning agent. Reads an approved plan or SPEC and the code 
 readonly: true
 claude: {"model": "opus", "effort": "high"}
 codex: {"model": "gpt-6.2-sol", "effort": "high"}
+why: "slicing decides the whole build; sol's larger context fits reading many files"
+order: 2
 reads: [core-rules, test-design]
 version: 4
 ---

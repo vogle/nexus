@@ -4,6 +4,8 @@ description: "Nexus finish agent. Drafts the commit message and, when asked, the
 readonly: true
 claude: {"model": "haiku", "effort": "low"}
 codex: {"model": "gpt-6-luna", "effort": "low"}
+why: "fills templates from facts it is given"
+order: 6
 reads: [change-claims]
 version: 2
 ---

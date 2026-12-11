@@ -48,12 +48,12 @@ versioning:
 # agents:                        # Set by setup step 10. model / effort override the role's default
 #                                # (see references/agent-contract.md -> Model); omit them to keep it.
 #   builder:
-#     claude: { install: installed, hard: { effort: max } }   # base sonnet/high, hard opus/max, escalate fable/high
+#     claude: { install: installed, hard: { effort: max } }   # hard rung: its default model, effort max
 #     codex:  { install: declined }
 #   reviewer:
-#     claude: { install: installed, effort: max }     # opus by default; effort raised
+#     claude: { install: installed, effort: max }     # default model, effort raised
 #   finisher:
-#     claude: { install: installed, model: sonnet }   # haiku by default; effort stays low
+#     claude: { install: installed, model: sonnet }   # model changed, default effort
 
 # templates:                     # Your own commit / PR templates for finish.
 #   commit: .nexus/templates/commit.md

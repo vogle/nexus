@@ -54,6 +54,8 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
      - *amendment*: the code had to differ from the SPEC → stop, go back to `spec`, and get approval ① again;
      - *doc mismatch*: README, docs, comments or examples no longer match (the builders' `Doc mismatches` included) → fix them now.
    - Update comments, docs and examples the change made wrong. Leave unrelated text alone. Write new comments in `language.comments` and docs in `language.docs`.
+   - Classify the drift yourself; omissions and amendments stay with you and the user. Hand the writing (doc mismatches, the SPEC `## Result` and `status`, a CHANGELOG entry when the project keeps one) to `docs` for standard and large changes, with `task` = the claims list, the builders' `Doc mismatches` and each AC's command and exit code; `scope.write` = the SPEC file and the documents to change; `comments` = code files whose comments are wrong; `language`. Do it yourself for small changes.
+   - Check its work as for a builder: `Files written` against `git status --short`, every path inside its scope, and read every changed sentence against the diff. A `Questions` entry goes to the user before review.
 6. **Self-check.** Walk `references/self-check.md` and `references/change-claims.md` (implementer part). Merge the slices' claims into one claims list.
 
 ## Output

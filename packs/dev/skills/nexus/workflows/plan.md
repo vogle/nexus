@@ -12,6 +12,8 @@ The task as the user wrote it, the repository, and `.nexus/project.yaml` (`purpo
 2. **Read the code.** Find the files, callers and tests the change touches. Trace the existing path before proposing a new one.
 3. **Size.** Apply the tier table in `SKILL.md`. State the tier and the signal that set it in one line, for example `tier: standard — touches 3 files and the session cookie (security)`.
 4. **Research and reuse** (standard and large). Look for the cheapest source first: not needed at all, existing code, the standard library, a platform feature, an installed dependency, a proven library, then new code. For an unfamiliar feature, compare at least two public implementations and note why you chose one.
+   - Write each fact the plan depends on and you have not confirmed as a question with an id (`Q1: does <library> <version> support X?`). Hand each to `researcher`, one question per agent, several at once (agent contract: who does the step, model, handoff block), with `web: allowed` unless the user said otherwise. Ask yourself in this session when there is only one short question.
+   - Use only answers that carry sources. Show what stayed `Unconfirmed` or in `Conflicts` as an assumption or an open question; never as a fact.
 5. **Plan.** Write an ordered task list of thin vertical slices. Each task names the files it changes and the check that proves it (a test name or a command).
    - small: three to five lines are enough.
    - standard: add the one design choice, the options considered, and the reason for the pick.
@@ -26,4 +28,5 @@ The task as the user wrote it, the repository, and `.nexus/project.yaml` (`purpo
 ## Stop when
 
 - A question only the user can answer is open.
+- A fact the plan depends on stays unconfirmed after research: show it as an open question.
 - The change turns out to be large: say so and move to `spec`.

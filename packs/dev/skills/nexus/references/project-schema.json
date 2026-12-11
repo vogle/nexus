@@ -165,11 +165,11 @@
         "model": { "$ref": "#/$defs/agent_host/properties/model" },
         "effort": { "$ref": "#/$defs/agent_host/properties/effort" },
         "hard": {
-          "description": "Overrides the hard rung (Claude Code opus/high, Codex gpt-6.2-sol/high). See references/agent-contract.md -> Builder ladder.",
+          "description": "Overrides the hard rung. Defaults: the builder source's ladder line, listed in references/agent-contract.md -> Builder ladder.",
           "$ref": "#/$defs/rung"
         },
         "escalate": {
-          "description": "Overrides the top rung (Claude Code fable/high, Codex gpt-6.2-astra/high). See references/agent-contract.md -> Builder ladder.",
+          "description": "Overrides the top rung. Defaults: the builder source's ladder line, listed in references/agent-contract.md -> Builder ladder.",
           "$ref": "#/$defs/rung"
         }
       }

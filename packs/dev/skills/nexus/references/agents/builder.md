@@ -4,6 +4,9 @@ description: "Nexus implementation agent. Makes one planned slice of a code chan
 readonly: false
 claude: {"model": "sonnet", "effort": "high"}
 codex: {"model": "gpt-6.2-sol", "effort": "medium"}
+why: "many small slices; the parent rechecks each, and harder slices climb the ladder below"
+order: 3
+ladder: {"hard": {"claude": {"model": "opus", "effort": "high"}, "codex": {"model": "gpt-6.2-sol", "effort": "high"}}, "escalate": {"claude": {"model": "fable", "effort": "high"}, "codex": {"model": "gpt-6.2-astra", "effort": "high"}}}
 reads: [core-rules, test-design, self-check, change-claims]
 version: 4
 ---

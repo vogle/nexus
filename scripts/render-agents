@@ -4,6 +4,12 @@
 Source:  packs/<pack>/skills/<skill>/references/agents/<role>.md
 Output:  .../references/agents/claude/nexus-<role>.md   (Claude Code subagent)
          .../references/agents/codex/nexus-<role>.toml  (Codex custom agent)
+         .../references/agent-contract.md               (the model and ladder tables
+                                                         between render-agents markers)
+
+A skill with agent sources must ship references/agent-contract.md with a
+render-agents:models marker pair, and a render-agents:ladder pair exactly when
+builder.md has a ladder line.
 
 Usage:
   scripts/render-agents           write the outputs and remove orphaned ones
@@ -23,7 +29,16 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE_GLOB = "packs/*/skills/*/references/agents/*.md"
-REQUIRED_KEYS = ("name", "description", "readonly", "claude", "codex", "reads", "version")
+REQUIRED_KEYS = ("name", "description", "readonly", "claude", "codex", "why", "order", "reads", "version")
+# ladder: the builder's hard and escalate rungs, {"hard": {"claude": .., "codex": ..}, "escalate": {..}}.
+OPTIONAL_KEYS = ("ladder",)
+HOSTS = ("claude", "codex")
+RUNGS = ("hard", "escalate")
+LADDER_ROLE = "builder"
+REGIONS = ("models", "ladder")
+# why becomes one Markdown table cell between HTML-comment markers.
+TABLE_CELL_BAD = re.compile(r"[|\n\t]|<!--|-->")
+REGION_MARKER = re.compile(r"<!-- render-agents:[a-z]+ (begin|end) -->")
 # Default model and effort per host. A project overrides them at spawn time
 # through agents.<role>.<host> in .nexus/project.yaml.
 CLAUDE_MODEL = re.compile(r"^(sonnet|opus|haiku|fable|inherit|claude-[a-z0-9.-]+)$")
@@ -87,7 +102,7 @@ def split_source(path):
 
 def validate_keys(path, meta):
     missing = [key for key in REQUIRED_KEYS if key not in meta]
-    unknown = sorted(set(meta) - set(REQUIRED_KEYS))
+    unknown = sorted(set(meta) - set(REQUIRED_KEYS) - set(OPTIONAL_KEYS))
     if missing or unknown:
         raise SourceError(f"{path}: missing keys {missing}, unknown keys {unknown}")
 
@@ -102,19 +117,40 @@ def validate_types(path, meta):
         raise SourceError(f"{path}: description must be a non-empty string")
     if not isinstance(meta["readonly"], bool):
         raise SourceError(f"{path}: readonly must be true or false")
-    if isinstance(meta["version"], bool) or not isinstance(meta["version"], int):
-        raise SourceError(f"{path}: version must be an integer")
+    for key in ("version", "order"):
+        if isinstance(meta[key], bool) or not isinstance(meta[key], int):
+            raise SourceError(f"{path}: {key} must be an integer")
+    if not isinstance(meta["why"], str) or not meta["why"].strip():
+        raise SourceError(f"{path}: why must be a non-empty string")
 
 
-def validate_host(path, meta, host, model_pattern):
-    """A host default: {"model": <name>, "effort": <level>}, both required."""
-    value = meta[host]
+MODEL_PATTERNS = {"claude": CLAUDE_MODEL, "codex": CODEX_MODEL}
+
+
+def validate_host(path, label, value, host):
+    """A host setting: {"model": <name>, "effort": <level>}, both required."""
     if not isinstance(value, dict) or set(value) != {"model", "effort"}:
-        raise SourceError(f'{path}: {host} must be {{"model": ..., "effort": ...}}')
-    if not isinstance(value["model"], str) or not model_pattern.match(value["model"]):
-        raise SourceError(f"{path}: {host}.model {value['model']!r} is not a model name")
+        raise SourceError(f'{path}: {label} must be {{"model": ..., "effort": ...}}')
+    if not isinstance(value["model"], str) or not MODEL_PATTERNS[host].match(value["model"]):
+        raise SourceError(f"{path}: {label}.model {value['model']!r} is not a {host} model name")
     if value["effort"] not in EFFORTS:
-        raise SourceError(f"{path}: {host}.effort must be one of {list(EFFORTS)}")
+        raise SourceError(f"{path}: {label}.effort must be one of {list(EFFORTS)}")
+
+
+def validate_ladder(path, meta):
+    """The builder ladder: every rung names a model and effort for every host."""
+    if "ladder" not in meta:
+        return
+    if path.stem != LADDER_ROLE:
+        raise SourceError(f"{path}: only {LADDER_ROLE}.md may have a ladder")
+    ladder = meta["ladder"]
+    if not isinstance(ladder, dict) or set(ladder) != set(RUNGS):
+        raise SourceError(f"{path}: ladder must have exactly the rungs {list(RUNGS)}")
+    for rung in RUNGS:
+        if not isinstance(ladder[rung], dict) or set(ladder[rung]) != set(HOSTS):
+            raise SourceError(f"{path}: ladder.{rung} must have exactly the hosts {list(HOSTS)}")
+        for host in HOSTS:
+            validate_host(path, f"ladder.{rung}.{host}", ladder[rung][host], host)
 
 
 def validate_reads(path, meta):
@@ -141,10 +177,14 @@ def validate(path, meta, body):
     """Raise SourceError when the source breaks a rule the renderers rely on."""
     validate_keys(path, meta)
     validate_types(path, meta)
-    validate_host(path, meta, "claude", CLAUDE_MODEL)
-    validate_host(path, meta, "codex", CODEX_MODEL)
+    for host in HOSTS:
+        validate_host(path, host, meta[host], host)
+    validate_ladder(path, meta)
     validate_reads(path, meta)
     validate_text(path, "description", meta["description"])
+    validate_text(path, "why", meta["why"])
+    if TABLE_CELL_BAD.search(meta["why"]):
+        raise SourceError(f"{path}: why must be one line without |, <!-- or -->")
     validate_text(path, "body", body)
 
 
@@ -191,10 +231,15 @@ def render_codex(role, meta, body, source_rel):
     return "\n".join(lines) + "\n"
 
 
-def outputs_for(path):
-    """Map each output path to its expected text for one source file."""
+def load(path):
+    """A validated source: (meta, body)."""
     meta, body = split_source(path)
     validate(path, meta, body)
+    return meta, body
+
+
+def outputs_for(path, meta, body):
+    """Map each output path to its expected text for one source file."""
     role = path.stem
     source_rel = path.relative_to(path.parents[2]).as_posix()
     return {
@@ -212,11 +257,105 @@ def orphans(agent_dirs, expected):
     return found
 
 
+def cell(value):
+    return f"{value['model']} · {value['effort']}"
+
+
+def models_table(loaded):
+    """The contract's default model table, in the sources' order."""
+    rows = ["| Role | Claude Code | Codex | Why |", "| --- | --- | --- | --- |"]
+    for path, meta in sorted(loaded, key=lambda item: item[1]["order"]):
+        rows.append(f"| {path.stem} | {cell(meta['claude'])} | {cell(meta['codex'])} | {meta['why']} |")
+    return "\n".join(rows)
+
+
+def ladder_table(path, meta):
+    """The contract's builder ladder table: the base rung is the role's own default."""
+    role = path.stem
+    rows = [
+        "| Rung | Claude Code | Codex | Override |",
+        "| --- | --- | --- | --- |",
+        f"| base | {cell(meta['claude'])} | {cell(meta['codex'])} | `agents.{role}.<host>.model` / `.effort` |",
+    ]
+    for rung in RUNGS:
+        claude, codex = (meta["ladder"][rung][host] for host in HOSTS)
+        rows.append(f"| {rung} | {cell(claude)} | {cell(codex)} | `agents.{role}.<host>.{rung}` (`model`, `effort`) |")
+    return "\n".join(rows)
+
+
+def markers(name):
+    return f"<!-- render-agents:{name} begin -->", f"<!-- render-agents:{name} end -->"
+
+
+def region_span(path, text, name):
+    """(start, stop) of a marker pair, or None when neither marker is present."""
+    begin, end = markers(name)
+    if begin not in text and end not in text:
+        return None
+    if text.count(begin) != 1 or text.count(end) != 1 or text.index(begin) > text.index(end):
+        raise SourceError(f"{path}: needs one {begin} ... {end} pair")
+    return text.index(begin), text.index(end) + len(end)
+
+
+def check_regions(path, text, wanted):
+    """Every wanted region present, no unwanted one, and no two overlapping."""
+    spans = {name: region_span(path, text, name) for name in REGIONS}
+    for name in REGIONS:
+        if (spans[name] is None) == (name in wanted):
+            state = "missing" if name in wanted else "present, but no source has a ladder"
+            raise SourceError(f"{path}: render-agents:{name} region {state}")
+    ordered = sorted(span for span in spans.values() if span)
+    if any(left[1] > right[0] for left, right in zip(ordered, ordered[1:], strict=False)):
+        raise SourceError(f"{path}: render-agents regions overlap")
+
+
+def replace_region(text, name, content):
+    """Swap the text between a marker pair; check_regions has vetted the pairs."""
+    begin, end = markers(name)
+    head, rest = text.split(begin)
+    tail = rest.split(end)[1]
+    return f"{head}{begin}\n{content}\n{end}{tail}"
+
+
+def duplicate_orders(loaded):
+    seen = {}
+    for source, meta in loaded:
+        if meta["order"] in seen:
+            return f"{seen[meta['order']].name} and {source.name} both have order {meta['order']}"
+        seen[meta["order"]] = source
+    return None
+
+
+def contract_output(references, loaded):
+    """The skill's agent-contract.md with its generated tables brought up to date."""
+    path = references / "agent-contract.md"
+    if not path.is_file():
+        raise SourceError(f"{path}: missing; it holds the generated model tables")
+    clash = duplicate_orders(loaded)
+    if clash:
+        raise SourceError(f"{references / 'agents'}: {clash}")
+    laddered = [(source, meta) for source, meta in loaded if "ladder" in meta]
+    tables = {"models": models_table(loaded)}
+    if laddered:
+        tables["ladder"] = ladder_table(*laddered[0])
+    text = path.read_text(encoding="utf-8")
+    check_regions(path, text, tables)
+    for name, content in tables.items():
+        text = replace_region(text, name, content)
+    check_regions(path, text, tables)
+    return {path: text}
+
+
 def plan(sources):
     """Render every source first, so a bad source writes nothing."""
     expected = {}
+    by_skill = {}
     for source in sources:
-        expected.update(outputs_for(source))
+        meta, body = load(source)
+        expected.update(outputs_for(source, meta, body))
+        by_skill.setdefault(source.parent.parent, []).append((source, meta))
+    for references, loaded in by_skill.items():
+        expected.update(contract_output(references, loaded))
     stale = [
         out for out, text in expected.items()
         if not out.exists() or out.read_text(encoding="utf-8") != text
@@ -245,7 +384,14 @@ def codex_model_mentions():
     for path in sorted(REPO.glob("packs/**/*")):
         if path.suffix not in MENTION_SUFFIXES or path.parent.name in GENERATED_DIRS:
             continue
+        generated = False
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            marker_found = REGION_MARKER.search(line)
+            if marker_found:
+                generated = marker_found.group(1) == "begin"
+                continue
+            if generated:
+                continue
             for slug in CODEX_SLUG.findall(line):
                 mentions.setdefault(slug, []).append(f"{path.relative_to(REPO).as_posix()}:{number}")
     return mentions

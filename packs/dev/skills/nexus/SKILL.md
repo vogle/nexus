@@ -85,8 +85,10 @@ Some steps go to an agent; the stage keeps the order, the approvals and the verd
 
 | Role | Used in | Writes |
 | --- | --- | --- |
+| `researcher` | plan step 4, one question each (standard, large) | nothing |
 | `planner` | build step 0 (standard, large) | nothing |
 | `builder` | build, one slice at a time (not trivial) | the slice's files |
+| `docs` | build step 5, before review (standard, large) | the named documents, the SPEC Result, comment lines |
 | `reviewer` | review | nothing |
 | `finisher` | finish (commit and PR drafts) | nothing |
 

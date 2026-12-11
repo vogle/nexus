@@ -206,10 +206,10 @@ nexus tool <name>                  # Helper commands that skills call
 
 | 에이전트 | 단계 | 하는 일 | 쓰기 | 차수 |
 | --- | --- | --- | --- | --- |
-| `nexus-researcher` | plan | 질문 하나를 조사한다. 질문마다 하나씩 병렬로 띄운다 | 읽기 전용 | 2차 |
+| `nexus-researcher` | plan 4단계 | 질문 하나를 코드나 공식 문서로 조사해 인용·출처·읽은 시각·버전과 함께 돌려준다. 질문마다 하나씩 병렬로 띄운다 | 읽기 전용 | 2차 |
 | `nexus-planner` | 승인 ① 뒤, build 전 | 승인된 계획·SPEC과 코드를 읽고 조각, 조각별 쓰기 범위, AC별 확인 명령, 영향받는 테스트, 열린 질문을 돌려준다 | 읽기 전용 | 1차 |
 | `nexus-builder` | build | 작업 조각 하나를 테스트 먼저 구현한다. 한 번에 하나만 띄운다 | `scope` 안 | 1차 |
-| `nexus-docs` | build 끝, review 전 | SPEC `## Result`, 문서, CHANGELOG를 맞춘다 | 문서 경로만 | 2차 |
+| `nexus-docs` | build 5단계, review 전 | SPEC `## Result`, 문서, CHANGELOG, 주석 줄을 이미 한 변경에 맞춘다. 어긋남 분류(누락·수정 필요)는 메인이 한다 | 문서 경로와 지정한 파일의 주석 줄만 | 2차 |
 | `nexus-reviewer` | review | 독립 리뷰. 발견 사항만 돌려주고 판정은 부모가 기록한다 | 읽기 전용 | 1차 |
 | `nexus-finisher` | finish | 커밋 메시지와 PR 본문 초안을 템플릿대로 쓴다 | 읽기 전용 | 1차 |
 
@@ -269,7 +269,7 @@ scripts/render-agents      ← 원본 → 생성물 (Python 표준 라이브러�
 
 ### 모델 지정
 
-역할마다 도구별 **기본 모델과 effort**를 정해 둔다. 기본값은 원본 frontmatter의 `claude`·`codex` 줄에 있고, `render-agents`가 생성 파일(Claude Code `model`·`effort`, Codex `model`·`model_reasoning_effort`)에 그대로 넣는다. 그래서 설치만 하면 아무것도 넘기지 않아도 기본값으로 돈다.
+역할마다 도구별 **기본 모델과 effort**를 정해 둔다. 기본값은 모두 원본 frontmatter 한 곳에 있다: `claude`·`codex` 줄(역할 기본값), `why`(이유), `order`(표 순서), builder의 `ladder` 줄(hard·escalate 단). `render-agents`가 이 값을 검사해 생성 파일(Claude Code `model`·`effort`, Codex `model`·`model_reasoning_effort`)에 넣고, 계약 문서의 모델 표와 사다리 표도 표시(`<!-- render-agents:models begin -->` …) 사이에 다시 쓴다. 표를 손으로 고치면 `--check`가 실패한다. 아래 표는 설계 당시 값이고, 기준은 원본 frontmatter다. 그래서 설치만 하면 아무것도 넘기지 않아도 기본값으로 돈다.
 
 | 역할 | Claude Code | Codex | 이유 |
 | --- | --- | --- | --- |
@@ -297,7 +297,7 @@ agents:
 
 - Claude Code는 호출 때 별칭(`sonnet`·`opus`·`haiku`·`fable`)만 받는다. 전체 모델 ID는 에이전트 파일에서만 된다. 같은 계열 별칭은 부모와 같은 버전을 쓴다(부모가 Opus 5.5면 `opus`도 5.5).
 - effort는 두 도구가 공통으로 받는 `low`~`max`만 쓴다. Codex `ultra`는 스스로 작업을 나눠 맡겨서 "에이전트는 에이전트를 띄우지 않는다" 규칙과 맞지 않아 뺐다.
-- Codex는 `sol` 같은 계열 별칭을 받지 않고 `gpt-6.2-sol`처럼 버전까지 붙은 이름만 받는다(`codex exec -m sol`은 "not supported"로 거부됨). 그래서 이름이 낡을 수 있다. `render-agents`는 팩 안의 Codex 모델 이름을 이 컴퓨터의 Codex 모델 목록(`$CODEX_HOME/models_cache.json`)과 비교해, 목록에 없거나 같은 계열에 더 새 버전이 있으면 경고만 한다(실패로 치지 않는다. 목록은 컴퓨터마다 다르기 때문). 경고가 나오면 원본의 `codex` 줄과 계약 문서 표를 고치고 `render-agents`를 돌린 뒤 setup으로 다시 설치한다(버전이 올라가 `older version`으로 잡힌다).
+- Codex는 `sol` 같은 계열 별칭을 받지 않고 `gpt-6.2-sol`처럼 버전까지 붙은 이름만 받는다(`codex exec -m sol`은 "not supported"로 거부됨). 그래서 이름이 낡을 수 있다. `render-agents`는 팩 안의 Codex 모델 이름을 이 컴퓨터의 Codex 모델 목록(`$CODEX_HOME/models_cache.json`)과 비교해, 목록에 없거나 같은 계열에 더 새 버전이 있으면 경고만 한다(실패로 치지 않는다. 목록은 컴퓨터마다 다르기 때문). 경고가 나오면 원본의 `codex` 줄(builder는 `ladder` 줄도)을 고치고 `render-agents`를 돌린 뒤(계약 문서 표는 자동으로 바뀐다) setup으로 다시 설치한다(버전이 올라가 `older version`으로 잡힌다).
 - 설치 여부(`install`)는 도구별로 기록한다. setup 10번은 기본값 표를 보여 주고 "그대로(권장) / 일부 변경"만 묻고, 바꾼 값만 기록한다.
 
 ### builder 사다리 (`hard` 단위와 막힘)
@@ -339,7 +339,7 @@ builder 단위는 세 단 중 하나에서 돈다.
 | 차수 | 내용 |
 | --- | --- |
 | 1차 | 계약, planner·builder·reviewer·finisher, 모델 지정, 커밋·PR 템플릿, setup 10번 단계, 스키마(`agents`, `templates`), `render-agents` |
-| 2차 | researcher, docs |
+| 2차 | researcher, docs (완료: 원본·생성 파일, plan 4단계·build 5단계 연결) |
 | 3차 | saju에서 써 본 뒤 조각 크기, 모델 기본값, Codex `.toml` 설치 기본값 조정 |
 
 ## 업데이트·제거·로컬 편집 정책

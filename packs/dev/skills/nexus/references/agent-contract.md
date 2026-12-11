@@ -8,8 +8,10 @@ Read this before a stage hands work to an agent. The workflow stays in the stage
 
 | Role | Stage | Does | Writes | Source |
 | --- | --- | --- | --- | --- |
+| `researcher` | plan, step 4 | Answers one factual question from the code or official docs, with quotes and sources | nothing | `references/agents/researcher.md` |
 | `planner` | build, step 0 (after approval ①) | Splits the approved plan or SPEC into slices, each with its write set and check | nothing | `references/agents/planner.md` |
 | `builder` | build | Makes one slice test-first and runs its checks | only `scope.write` | `references/agents/builder.md` |
+| `docs` | build, step 5 (before review) | Brings the named documents, the SPEC Result and comment lines in line with the change | only `scope.write`, and comment lines in `comments` | `references/agents/docs.md` |
 | `reviewer` | review | Reviews the change it did not write and returns findings | nothing | `references/agents/reviewer.md` |
 | `finisher` | finish | Drafts the commit message and PR text from the templates | nothing | `references/agents/finisher.md` |
 
@@ -28,16 +30,18 @@ When the installed file's marker line (`<!-- nexus-agent <role> v<n> · ... -->`
 
 ## Model
 
-Every role has a default model and effort per host, in the `claude` and `codex` lines of its source frontmatter (`references/agents/<role>.md`). The installed agent files carry the same values, so an installed agent runs on them with nothing passed.
+Every role has a default model and effort per host, in the `claude` and `codex` lines of its source frontmatter (`references/agents/<role>.md`); the builder's ladder rungs are in its `ladder` line. The tables below are generated from those lines by `scripts/render-agents`; change the frontmatter, not the tables. The installed agent files carry the same values, so an installed agent runs on them with nothing passed.
 
+<!-- render-agents:models begin -->
 | Role | Claude Code | Codex | Why |
 | --- | --- | --- | --- |
+| researcher | sonnet · medium | gpt-6.2-sol · medium | reads widely and must report sources accurately |
 | planner | opus · high | gpt-6.2-sol · high | slicing decides the whole build; sol's larger context fits reading many files |
 | builder | sonnet · high | gpt-6.2-sol · medium | many small slices; the parent rechecks each, and harder slices climb the ladder below |
+| docs | sonnet · low | gpt-6.2-sol · low | edits text the change already settled |
 | reviewer | opus · high | gpt-6.2-astra · high | a strong reader on another model than the builder's |
 | finisher | haiku · low | gpt-6-luna · low | fills templates from facts it is given |
-| researcher (planned) | sonnet · medium | gpt-6.2-sol · medium | reads widely and must report sources accurately |
-| docs (planned) | sonnet · low | gpt-6.2-sol · low | edits text the change already settled |
+<!-- render-agents:models end -->
 
 Codex has two coding tiers (sol for everyday work, astra the most capable) where Claude has four, so sol at high effort takes opus's place and astra is kept for review and the top of the builder ladder.
 
@@ -51,11 +55,13 @@ Which values to use, first match wins:
 
 A builder slice runs on one of three rungs:
 
+<!-- render-agents:ladder begin -->
 | Rung | Claude Code | Codex | Override |
 | --- | --- | --- | --- |
 | base | sonnet · high | gpt-6.2-sol · medium | `agents.builder.<host>.model` / `.effort` |
 | hard | opus · high | gpt-6.2-sol · high | `agents.builder.<host>.hard` (`model`, `effort`) |
 | escalate | fable · high | gpt-6.2-astra · high | `agents.builder.<host>.escalate` (`model`, `effort`) |
+<!-- render-agents:ladder end -->
 
 - A slice marked `hard` (by `planner`, or by the parent for a small change) starts on `hard`; every other slice starts on `base`.
 - When an attempt returns `blocked` with `Blocked by: check`, hand the slice once more on the next rung up. Each rung is tried once per slice. Scope, base and decision blocks never climb: they need the user, not a stronger model.
@@ -97,7 +103,7 @@ Then the sections its source file names. `blocked` comes with the reason and, wh
 - **Read-only is checked, not trusted.** Read-only roles keep the shell to run checks, so in Claude Code they could still write through it, and in Codex nothing in the agent file stops a write. Take the change fingerprint (below) before and after a read-only agent; when it moved, discard the agent's result and tell the user which files changed.
 - **Questions go to the user from the parent.** Agents never ask the user. When an answer changes the approved plan or SPEC, get approval ① again.
 - **One level.** Agents never start other agents. Start them only from the parent.
-- **One writer at a time.** Never run two builders at once.
+- **One writer at a time.** Never run two writing agents (builder, docs) at once. Read-only agents may run side by side; `researcher` is meant to, one question each. Take the change fingerprint before and after the whole batch.
 - **No worktrees.** Agents work in the folder the parent works in and never create or enter a git worktree. If the session already runs inside a worktree, everything stays inside it.
 - **No commits.** Agents never commit, push, or open a pull request. The parent commits in `finish` after approval ②.
 

@@ -50,7 +50,7 @@ plan ──▶ spec ──▶ build ──▶ review ──▶ finish
 - `references/`에 둘 MoAI 품질 규칙: core-rules, test-design, check-completeness, self-check, change-claims.
 - MoAI CLI는 가져오지 않는다. SPEC 형식 검사는 점검 목록으로 대신하고, 필요해지면 `nexus tool spec check`를 추가한다(설계 문서 로드맵 11).
 - 외부 도구: `gh`(PR 모드, 선택).
-- 에이전트(설계 v0.7): planner(build 시작, 조각 나누기), builder(조각마다 구현), reviewer(review), finisher(finish의 커밋·PR 초안, 사용자 템플릿 적용). 원본은 `references/agents/`, 도구별 파일은 `scripts/render-agents`가 만들고 setup이 승인 후 설치한다. researcher·docs는 2차다.
+- 에이전트(설계 v0.7): researcher(plan, 질문 하나씩 조사), planner(build 시작, 조각 나누기), builder(조각마다 구현), docs(build 끝, 문서·SPEC Result 맞추기), reviewer(review), finisher(finish의 커밋·PR 초안, 사용자 템플릿 적용). 원본은 `references/agents/`, 도구별 파일은 `scripts/render-agents`가 만들고 setup이 승인 후 설치한다.
 
 ### `web` — 웹·API 설계와 보안 (domain: engineering)
 
