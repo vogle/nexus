@@ -1,0 +1,23 @@
+packs/core/skills/nexus/workflows/setup.md
+  s_7923cb0566baaf::t_13704c827e3af0 25
+packs/dev/skills/dev/workflows/setup.md
+  s_7923cb0566baaf::t_13704c827e3af0 41
+packs/core/skills/nexus/references/output-style.md
+  s_7923cb0566baaf::t_13704c827e3af0 88-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0904728ab992f0e58dbc5a529ddb01bd02e1b9b8",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
