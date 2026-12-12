@@ -1,0 +1,21 @@
+Nexus_Design.md
+  s_7923cb0566baaf::t_7699c8d871590e 374
+docs/plans/20261212-plugin-structure.md
+  s_7923cb0566baaf::t_7699c8d871590e 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "25bee8518fd9735cfeb9386706e88138cfd896ab",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
