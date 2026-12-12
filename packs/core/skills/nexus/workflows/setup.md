@@ -35,11 +35,11 @@ Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. De
 
 7. **Write** `.nexus/project.yaml` after approval, read it back, and report what the read shows.
 
-8. **Output style (Claude Code only, optional).** Skip this step in Codex, and when `output_style` is `declined`. Otherwise compare `references/output-style.md` with `.claude/output-styles/Nexus.md`:
-   - missing: offer to install it. Explain in one line that it applies the Nexus banner, progress board and voice to every reply in Claude Code, not only inside a Nexus skill.
+8. **Output style (Claude Code only, optional).** Skip this step in Codex, and when `output_style` is `declined`. Nexus does not need it: every Nexus pack skill already follows `references/output-style.md` while it runs, in both hosts. Installed and selected, it applies the same banner, board and voice to every reply in the project, outside Nexus skills too, in place of the output style selected now. Compare `references/output-style.md` with `.claude/output-styles/Nexus.md`:
+   - missing: say the above in two lines, name the output style selected now (`outputStyle` in `.claude/settings.local.json`, `.claude/settings.json` or `~/.claude/settings.json`, the first one found), and ask: no (recommended), or install it.
    - present and identical: say it is up to date and ask nothing.
    - present and different: show the diff and ask: update it (recommended when the user has not edited it), keep theirs, or stop.
-   On yes, copy the file byte for byte to `.claude/output-styles/Nexus.md` and read it back. Never edit any `settings*.json`: tell the user to run `/output-style Nexus` (it saves the choice to `.claude/settings.local.json`) and to restart Claude Code if the style does not appear. If another output style is selected now (`outputStyle` in `.claude/settings.json`, `.claude/settings.local.json` or `~/.claude/settings.json`), name it so the user can decide. Record the answer as `output_style: installed` or `declined` (show it as a one-line diff before writing).
+   On install, copy the file byte for byte to `.claude/output-styles/Nexus.md` and read it back. Never edit any `settings*.json`. Claude Code lists style files only when a session starts, so tell the user to restart it (`claude --continue` resumes this conversation) and then run `/output-style Nexus`, which saves the choice to `.claude/settings.local.json`. Record the answer as `output_style: installed` or `declined` (show it as a one-line diff before writing).
 
 9. **Report.** One table of the saved values, then:
    - the file is meant to be committed;

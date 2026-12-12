@@ -67,6 +67,7 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
    - the file is meant to be committed (finish can include it in the next commit);
    - if `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there, and never edit them yourself;
    - commands that were not found are `null`; build will report those levels as `not_run`;
+   - when Codex agents are installed: Codex reads `.codex/agents/` only in a trusted project, so in an untrusted one no `dev-*` agent appears and the stages use their fallback; tell the user to trust the project when Codex asks (`codex exec` takes `--trust`);
    - in Claude Code a personal skill named `dev` (`~/.claude/skills/dev/`) runs instead of this one: name it when it exists and its `SKILL.md` differs from this skill's (the same file there is a global install of this skill, not a clash).
 
 ## Never
