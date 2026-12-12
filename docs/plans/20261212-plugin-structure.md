@@ -19,7 +19,7 @@
 | 2 | **플러그인 파일**: `.claude-plugin/plugin.json`, `marketplace.json`, `render-agents`가 Claude 에이전트를 루트 `agents/`에도 쓰기, 상태 스크립트 경로를 `${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs`로(없으면 기록을 건너뛰는 예외는 유지), 에이전트 고르는 순서에 `nexus:dev-<역할>` 추가 | `claude plugin validate`, `claude --plugin-dir`로 `/nexus:dev`·`/dev`·`/nexus`와 에이전트 실행, `allowed-tools` 규칙이 권한 질문 없이 맞는지(열린 질문 7) | 완료 (SPEC-20261212-plugin-files) |
 | 3 | **setup**: 플러그인 설치면 상태줄 스크립트를 `${CLAUDE_PLUGIN_DATA}`에 복사해 그 경로를 쓰고, `state.mjs set`이 복사본을 자기 판으로 맞추기(`--data`), 플러그인 설치면 `/dev setup`이 Claude 에이전트 복사를 건너뛰기, `/nexus status`가 설치 방법(플러그인 / `npx skills` / 링크)과 이중 설치를 표시 | 상태 테스트, 임시 프로젝트에서 두 설치 방법 각각 시험 | 완료 (SPEC-20261212-plugin-setup) |
 | 4 | **Codex**: `codex plugin add`로 설치한 스킬의 호출 이름(`$nexus:dev`인지, 열린 질문 6), `.codex/config.toml` 프로젝트별 켜기, Codex 설치 방법 결정 | 임시 `CODEX_HOME`과 실제 인증으로 `codex exec` 시험 | 완료: Codex 플러그인을 기본으로 결정. 신뢰한 프로젝트의 `.codex/config.toml`로 끄기는 시험함, 프로젝트에서만 켜기는 미확인 |
-| 5 | **옮기기**: vogle-nexus는 1단계에서 바꾼 링크를 그대로 쓰거나 `--plugin-dir`로 바꿈. saju는 `npx skills`로 설치한 `nexus`·`dev`와 `.claude/agents/dev-*`를 정리하고 플러그인(`--scope project`)을 설치, Codex 에이전트는 유지. `.nexus/` 설정은 그대로 | 두 저장소에서 `/nexus status`, `/dev plan` 한 번 | 대기 |
+| 5 | **옮기기**: vogle-nexus는 1단계에서 바꾼 링크를 그대로 쓰거나 `--plugin-dir`로 바꿈. saju는 `npx skills`로 설치한 `nexus`·`dev`와 `.claude/agents/dev-*`를 정리하고 플러그인(`--scope project`)을 설치, Codex 에이전트는 유지. `.nexus/` 설정은 그대로 | 두 저장소에서 `/nexus status`, `/dev plan` 한 번 | 완료: saju는 Claude Code 플러그인(프로젝트 범위)과 Codex 플러그인(사용자 범위)으로 옮김(saju 1356314). vogle-nexus는 원본 링크 유지 |
 | 6 | **나중**: hook(보호 경로 강제, 단계 시작 자동 기록), mod 띠, 공개 전 플러그인 폴더 분리(열린 질문 5) | — | 보류 |
 
 ## 위험과 대응
