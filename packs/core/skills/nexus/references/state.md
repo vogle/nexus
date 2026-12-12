@@ -4,7 +4,7 @@ What a pack is doing in one Claude Code session, kept so the Nexus status line a
 
 ## Files
 
-Under the project (the folder Claude Code was started in), in `.nexus/.local/state/`. `.nexus/.local/` ignores itself through its own `.gitignore`, so nothing in it is committed. One pair per session: two terminals never see each other's work.
+Under the project (the folder Claude Code was started in), in `.nexus/.local/state/`. `.nexus/.local/` ignores itself through its own `.gitignore`, so nothing in it is committed. The script refuses to write or delete there when `.nexus`, `.nexus/.local` or `.nexus/.local/state` is a symlink or a file, so a cloned repository cannot point it at a folder outside the project; it never follows a symlink at a state file or `.gitignore`, and it removes only old files with state file names. One pair per session: two terminals never see each other's work.
 
 - `<session id>.json`, the state:
 

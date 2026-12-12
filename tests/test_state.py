@@ -145,6 +145,47 @@ class SetTest(StateTestCase):
         names = sorted(p.name for p in self.state_file().parent.iterdir())
         self.assertEqual(names, [f"{SESSION}.json", f"{SESSION}.line"])
 
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_symlinked_state_folders_are_refused(self) -> None:
+        outside = Path(self.temp.name) / "outside"
+        outside.mkdir()
+        victim = outside / "old.json"
+        victim.write_text("{}", encoding="utf-8")
+        old = time.time() - 30 * 24 * 3600
+        os.utime(victim, (old, old))
+        for link in (self.root / ".nexus", self.root / ".nexus" / ".local" / "state"):
+            with self.subTest(link=link):
+                nexus = self.root / ".nexus"
+                if nexus.is_symlink():
+                    nexus.unlink()
+                shutil.rmtree(nexus, ignore_errors=True)
+                link.parent.mkdir(parents=True, exist_ok=True)
+                link.symlink_to(outside, target_is_directory=True)
+                result = self.set_state("--pack", "dev", "--stage", "plan")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("not a real folder", result.stderr)
+                self.assertEqual(sorted(p.name for p in outside.iterdir()), ["old.json"])
+
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_gitignore_symlink_is_not_followed(self) -> None:
+        target = Path(self.temp.name) / "planted"
+        local = self.root / ".nexus" / ".local"
+        local.mkdir(parents=True)
+        (local / ".gitignore").symlink_to(target)
+        self.assertEqual(self.set_state("--pack", "dev", "--stage", "plan").returncode, 0)
+        self.assertFalse(target.exists())
+
+    def test_prune_removes_only_old_state_files(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "plan")
+        folder = self.state_file().parent
+        old = time.time() - 30 * 24 * 3600
+        for name in ("aaa.json", "aaa.line", "keep.txt"):
+            (folder / name).write_text("x", encoding="utf-8")
+            os.utime(folder / name, (old, old))
+        self.set_state("--pack", "dev", "--stage", "plan")
+        self.assertEqual(sorted(p.name for p in folder.iterdir()),
+                         sorted(["keep.txt", f"{SESSION}.json", f"{SESSION}.line"]))
+
     def test_list_shows_sessions_newest_first(self) -> None:
         self.run_state("set", "--session", "older", "--pack", "dev", "--stage", "plan")
         time.sleep(1.1)
@@ -242,6 +283,8 @@ class InstallTest(StateTestCase):
         self.write(real, {"theme": "dark"})
         self.settings("x").parent.mkdir(parents=True)
         self.settings("settings.local.json").symlink_to(real)
+        dry = json.loads(self.run_state("install-statusline", "--dry-run").stdout)
+        self.assertEqual(dry["settings_target"], str(real.resolve()))
         self.run_state("install-statusline")
         self.assertTrue(self.settings("settings.local.json").is_symlink())
         self.assertIn("statusLine", json.loads(real.read_text()))

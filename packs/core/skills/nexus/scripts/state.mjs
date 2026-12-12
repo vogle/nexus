@@ -104,11 +104,14 @@ function readJson(file) {
   return data;
 }
 
-// Replace the file a path points to (through a symlink), keeping its mode.
-function writeText(file, text) {
+// Write a file through a temporary file and a rename, keeping its mode. With
+// follow, a symlink at `file` is kept and the file it points to is replaced
+// (a settings file managed as a dotfile); without it, a symlink is replaced
+// by a regular file and never followed.
+function writeText(file, text, { follow = false } = {}) {
   let target = file;
   try {
-    if (fs.lstatSync(file).isSymbolicLink()) target = fs.realpathSync(file);
+    if (follow && fs.lstatSync(file).isSymbolicLink()) target = fs.realpathSync(file);
   } catch {
     // missing: written as a new file
   }
@@ -130,15 +133,44 @@ function writeText(file, text) {
   }
 }
 
-function writeJson(file, data, indent = 2) {
-  writeText(file, JSON.stringify(data, null, indent) + "\n");
+function writeJson(file, data, indent = 2, options = {}) {
+  writeText(file, JSON.stringify(data, null, indent) + "\n", options);
+}
+
+// The state folder, made safe to write and delete in: .nexus, .nexus/.local and
+// .nexus/.local/state must be real folders, never symlinks, so a cloned
+// repository cannot point them at a folder outside the project. Missing ones are
+// created when `create` is set; otherwise null means there is no state folder.
+function stateDir(root, { create = false } = {}) {
+  let folder = root;
+  for (const part of [".nexus", ".local", "state"]) {
+    folder = path.join(folder, part);
+    let stat = null;
+    try {
+      stat = fs.lstatSync(folder);
+    } catch {
+      if (!create) return null;
+      fs.mkdirSync(folder);
+      continue;
+    }
+    if (stat.isSymbolicLink() || !stat.isDirectory()) {
+      throw new FileError(`${folder}: not a real folder (a symlink or a file); refusing to use it`);
+    }
+  }
+  return folder;
 }
 
 function ensureLocal(root) {
-  fs.mkdirSync(path.join(localDir(root), "state"), { recursive: true });
+  stateDir(root, { create: true });
   const ignore = path.join(localDir(root), ".gitignore");
-  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "# Nexus local state; never committed.\n*\n");
+  try {
+    fs.writeFileSync(ignore, "# Nexus local state; never committed.\n*\n", { flag: "wx" });
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  }
 }
+
+const STATE_FILE_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.(json|line)$/;
 
 function checkSession(session) {
   if (!session || session.includes("$") || session.includes("{")) return null;
@@ -230,13 +262,15 @@ function lineFile(state) {
 }
 
 function prune(root) {
-  const folder = path.join(localDir(root), "state");
+  const folder = stateDir(root);
+  if (!folder) return;
   const cutoff = Date.now() - PRUNE_AFTER_MS;
   for (const name of fs.readdirSync(folder)) {
-    if (!/\.(json|line)$/.test(name)) continue;
+    if (!STATE_FILE_RE.test(name)) continue;
     try {
       const file = path.join(folder, name);
-      if (fs.statSync(file).mtimeMs < cutoff) fs.rmSync(file, { force: true });
+      const stat = fs.lstatSync(file);
+      if (stat.isFile() && stat.mtimeMs < cutoff) fs.rmSync(file, { force: true });
     } catch {
       // another session removed it
     }
@@ -250,9 +284,9 @@ function cmdSet(options) {
     return 0;
   }
   const root = projectDir(options);
+  ensureLocal(root);
   const files = statePaths(root, session);
   const state = buildState(loadState(files.json), options, gitBranch(root));
-  ensureLocal(root);
   writeJson(files.json, state);
   writeText(files.line, lineFile(state));
   prune(root);
@@ -262,7 +296,9 @@ function cmdSet(options) {
 function cmdClear(options) {
   const session = checkSession(options.session);
   if (session === null) return 0;
-  const files = statePaths(projectDir(options), session);
+  const root = projectDir(options);
+  if (!stateDir(root)) return 0;
+  const files = statePaths(root, session);
   const state = loadState(files.json);
   if (options.pack === undefined || (state && state.pack === options.pack)) {
     fs.rmSync(files.json, { force: true });
@@ -274,19 +310,17 @@ function cmdClear(options) {
 function cmdShow(options) {
   const session = checkSession(options.session);
   if (session === null) return 0;
-  const state = loadState(statePaths(projectDir(options), session).json);
+  const root = projectDir(options);
+  if (!stateDir(root)) return 0;
+  const state = loadState(statePaths(root, session).json);
   if (state) console.log(JSON.stringify(state));
   return 0;
 }
 
 function cmdList(options) {
-  const folder = path.join(localDir(projectDir(options)), "state");
-  let names = [];
-  try {
-    names = fs.readdirSync(folder).filter((name) => name.endsWith(".json"));
-  } catch {
-    return 0;
-  }
+  const folder = stateDir(projectDir(options));
+  if (!folder) return 0;
+  const names = fs.readdirSync(folder).filter((name) => STATE_FILE_RE.test(name) && name.endsWith(".json"));
   const rows = [];
   for (const name of names) {
     const state = loadState(path.join(folder, name));
@@ -401,8 +435,19 @@ function isOurs(status) {
   return Boolean(status && typeof status.command === "string" && WRAP_RE.test(status.command));
 }
 
+// A settings file that is a symlink is written where it points; say where.
+function settingsTarget(file) {
+  try {
+    return fs.lstatSync(file).isSymbolicLink() ? fs.realpathSync(file) : null;
+  } catch {
+    return null;
+  }
+}
+
 function report(action, change, dryRun) {
-  console.log(JSON.stringify({ action, dry_run: dryRun, ...change }, null, 2));
+  const target = change.settings ? settingsTarget(change.settings) : null;
+  const extra = target ? { settings_target: target } : {};
+  console.log(JSON.stringify({ action, dry_run: dryRun, ...change, ...extra }, null, 2));
 }
 
 function checkIcons(value) {
@@ -426,7 +471,7 @@ function cmdInstall(options) {
       ? current.command.replace(/^nexus_icons='(emoji|nerd)'$/m, `nexus_icons='${asked}'`)
       : current.command.replace(/^(nexus_project=.*)$/m, `$1\nnexus_icons='${asked}'`);
     const status = { ...local.statusLine, command };
-    if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile));
+    if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile), { follow: true });
     report("icons-changed", { settings: localFile, icons: asked, was: icons }, options.dryRun);
     return 0;
   }
@@ -434,7 +479,7 @@ function cmdInstall(options) {
   const icons = asked || suggested;
   const status = { type: "command", command: installCommand(root, current, source, icons) };
   for (const key of STATUS_KEYS) if (current && key in current) status[key] = current[key];
-  if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile));
+  if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile), { follow: true });
   report("install", {
     settings: localFile, icons, suggested_icons: suggested, statusLine: status, wraps: current, wraps_from: source,
   }, options.dryRun);
@@ -453,7 +498,7 @@ function cmdUninstall(options) {
   const next = { ...local };
   if (saved.source === "local" && saved.wrap && typeof saved.wrap === "object") next.statusLine = saved.wrap;
   else delete next.statusLine;
-  if (!options.dryRun) writeJson(localFile, next, indentOf(localFile));
+  if (!options.dryRun) writeJson(localFile, next, indentOf(localFile), { follow: true });
   report("uninstall", { settings: localFile, statusLine: next.statusLine ?? null }, options.dryRun);
   return 0;
 }
