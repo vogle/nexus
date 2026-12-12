@@ -1,0 +1,27 @@
+packs/core/skills/nexus/scripts/state.mjs
+  s_7923cb0566baaf::t_750f560af69298 10-11,444-445,447,449,451-465,467-468,471-481,483,501,508,510,517,521,530,537-541,553-554,568-569
+  s_7923cb0566baaf::t_57b36a24c9faa4 153-160
+packs/core/skills/nexus/references/state.md
+  s_7923cb0566baaf::t_e1ae0ce1eac684 69
+tests/test_state.py
+  s_7923cb0566baaf::t_e1ae0ce1eac684 287,292-318
+  s_7923cb0566baaf::t_9e85bf6bcfee91 319
+packs/core/skills/nexus/workflows/setup.md
+  s_7923cb0566baaf::t_afd090390bf269 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8c93c234bcd23f9bcaa263a3b954e44d808addd5",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
