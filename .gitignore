@@ -1,4 +1,58 @@
+# Nexus pack repository: files that must never be committed.
+# Tracked on purpose: packs/ (including generated agent files), scripts/,
+# tests/, docs/, skills.sh.json, AGENTS.md, CLAUDE.md, THIRD_PARTY_NOTICES, licenses/.
+
+# ---------------------------------------------------------------- OS and editors
 .DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# ---------------------------------------------------------------- secrets
+# Keep secrets out of the repository; packs must never ship them.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+!**/*secret*.md
+
+# ---------------------------------------------------------------- Python (repository scripts and tests)
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+
+# ---------------------------------------------------------------- Node (pack scripts such as state.mjs)
+node_modules/
+npm-debug.log*
+.npm/
+
+# ---------------------------------------------------------------- agent tools on this checkout
+# Personal Claude Code settings and Nexus session state when Nexus runs here.
+.claude/settings.local.json
+.nexus/.local/
+# Skills installed into this checkout for trying them out (the sources are in packs/).
+/.agents/skills/
+/.claude/skills/
+/skills-lock.json
+
+# ---------------------------------------------------------------- scratch
+*.log
+tmp/
+.tmp/
