@@ -1,0 +1,14 @@
+# Nexus packs
+
+The packs `/nexus` knows about. A pack is installed when its entry skill folder exists in the project (`.agents/skills/`, `.claude/skills/`) or globally (`~/.agents/skills/`, `~/.claude/skills/`). Each pack keeps its settings in its own file under `.nexus/`; only `/nexus setup` writes `.nexus/project.yaml` (and `/dev setup` once, to move dev keys out of an older layout). The core skill is the `nexus` folder that has `workflows/status.md`.
+
+| Pack | Entry skill | Settings | What it does |
+| --- | --- | --- | --- |
+| `core` | `nexus` | `.nexus/project.yaml` | Shared settings, installed packs, what to run next |
+| `dev` | `dev` | `.nexus/dev.yaml` | Code changes: setup, plan, spec, build, review, finish |
+
+Install a pack (both hosts):
+
+```
+npx skills add vogle/nexus --skill <entry skill> -a claude-code -a codex
+```

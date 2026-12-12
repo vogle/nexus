@@ -5,12 +5,12 @@
 ## 나눈 기준
 
 1. **팩은 설치 단위다.** 프로젝트가 쓰는 기술 스택별로 팩을 나눈다. 같은 팩 안에서는 `--only`로 필요한 스킬만 고른다.
-2. **한 가지 일은 스킬 하나로 합친다.** ECC에서 같은 일을 하는 스킬(S)·에이전트(A)·명령(C)은 하나의 스킬로 합친다. 예: `code-review` 명령 + `code-reviewer` 에이전트 → `nexus`의 `review` 단계.
+2. **한 가지 일은 스킬 하나로 합친다.** ECC에서 같은 일을 하는 스킬(S)·에이전트(A)·명령(C)은 하나의 스킬로 합친다. 예: `code-review` 명령 + `code-reviewer` 에이전트 → `dev`의 `review` 단계.
 3. **규칙 폴더는 해당 언어의 `standards` 스킬에 넣는다.** MVP는 공유 파일(`CLAUDE.md`, `AGENTS.md`)에 쓰지 않고 스킬만 설치하기 때문이다(설계 문서 원칙 5).
 4. **DB는 팩 하나로 묶는다.** DB마다 스킬이 한두 개뿐이라 `database` 팩 하나에 두고 `--only`로 고른다.
 5. **외부 도구 의존은 스킬 단위로 선언한다.** 같은 팩이라도 스킬마다 필요한 도구가 다르다. 예: `web-qa/browser-qa`는 agent-browser만, `web-qa/perf`는 Chrome DevTools MCP도 필요하다.
 6. **스킬 하나는 200줄 안쪽으로 줄인다.** 영어로 쓰고, frontmatter는 `name`과 `description`만 남기며(인자를 받는 스킬은 `argument-hint` 허용), Claude Code 전용 표현은 뺀다.
-7. **설치 이름은 `nexus-<팩>-<스킬>`이다.** 예: `react` 팩의 `review` → `nexus-react-review`. 길면 매니페스트의 `name`으로 줄인다(예: `nexus-ts-standards`). 워크플로 진입 스킬만 `nexus`다.
+7. **설치 이름은 `<팩>-<스킬>`이다(v0.8).** 예: `react` 팩의 `review` → `react-review`. 길면 매니페스트의 `name`으로 줄인다(예: `ts-standards`, 이때도 팩 이름으로 시작한다). 팩 진입 스킬은 팩 이름 그대로(`dev`), 공통 팩 `core`의 스킬만 `nexus`다. `scripts/check-names`가 검사한다(설계 문서 「이름 규칙」).
 
 ## 팩 목록
 
@@ -18,7 +18,7 @@
 
 ### `dev` — 개발 워크플로 (domain: engineering)
 
-진입 스킬 `nexus` 하나로 설치한다. `/nexus <단계> <요청>`(Codex는 `$nexus <단계> <요청>`)으로 부르고, 스킬은 해당 단계 문서만 읽는다.
+진입 스킬 `dev` 하나로 설치한다(공통 팩 `nexus`와 함께). `/dev <단계> <요청>`(Codex는 `$dev <단계> <요청>`)으로 부르고, 스킬은 해당 단계 문서만 읽는다.
 
 ```
 setup (처음 한 번, 설정이 바뀔 때)
@@ -29,7 +29,7 @@ plan ──▶ spec ──▶ build ──▶ review ──▶ finish
 
 | 단계 | 하는 일 | 원본 | 승인 |
 | --- | --- | --- | --- |
-| `setup` | 프로젝트 감지 → 확인·질문 → 승인 후 `.nexus/project.yaml` 작성. 다른 단계가 언어, 검증 명령, 개발 방식, git·커밋 규칙, SPEC 폴더, 리뷰 차단 기준, 보호 경로를 이 파일에서 읽음 | MoAI v4 project·interview, MoAI v3 init 설정(`docs/moai-setup-analysis.md`) | 파일 쓰기 전 미리보기 승인 |
+| `setup` | 프로젝트 감지 → 확인·질문 → 승인 후 `.nexus/dev.yaml` 작성. 다른 단계가 검증 명령, 개발 방식, git·커밋 규칙, SPEC 폴더, 리뷰 차단 기준을 이 파일에서, 언어와 보호 경로를 `.nexus/project.yaml`(`/nexus setup`)에서 읽음 | MoAI v4 project·interview, MoAI v3 init 설정(`docs/moai-setup-analysis.md`) | 파일 쓰기 전 미리보기 승인 |
 | `plan` | 작업 크기 분류(trivial / small / standard / large), 사실·가정 조사, 계획 | ECC orch-pipeline(크기 분류), planner(A)🌐, plan(C)🌐, change-impact(S), MoAI read·plan | standard는 여기서 승인 ① |
 | `spec` | GEARS 요구사항, AC마다 검증 명령, 범위(write / read-only / forbidden), 결정 표 | MoAI plan·sdd, SPEC 템플릿 | large는 여기서 승인 ① |
 | `build` | 테스트 먼저 → 구현 → 5단계 검증 → AC 검증 명령 실행 → SPEC 결과·문서 정리 | MoAI run·sync, ECC tdd-workflow, PRP prp-implement(검증 단계) | — |
@@ -50,7 +50,7 @@ plan ──▶ spec ──▶ build ──▶ review ──▶ finish
 - `references/`에 둘 MoAI 품질 규칙: core-rules, test-design, check-completeness, self-check, change-claims.
 - MoAI CLI는 가져오지 않는다. SPEC 형식 검사는 점검 목록으로 대신하고, 필요해지면 `nexus tool spec check`를 추가한다(설계 문서 로드맵 11).
 - 외부 도구: `gh`(PR 모드, 선택).
-- 에이전트(설계 v0.7): researcher(plan, 질문 하나씩 조사), planner(build 시작, 조각 나누기), builder(조각마다 구현), docs(build 끝, 문서·SPEC Result 맞추기), reviewer(review), finisher(finish의 커밋·PR 초안, 사용자 템플릿 적용). 원본은 `references/agents/`, 도구별 파일은 `scripts/render-agents`가 만들고 setup이 승인 후 설치한다.
+- 에이전트(설계 v0.7, 이름은 v0.8): `dev-researcher`(plan, 질문 하나씩 조사), `dev-slicer`(build 시작, 조각 나누기), `dev-builder`(조각마다 구현), `dev-documenter`(build 끝, 문서·SPEC Result 맞추기), `dev-reviewer`(review), `dev-finisher`(finish의 커밋·PR 초안, 사용자 템플릿 적용). 원본은 `references/agents/`, 도구별 파일은 `scripts/render-agents`가 만들고 setup이 승인 후 설치한다.
 
 ### `web` — 웹·API 설계와 보안 (domain: engineering)
 
@@ -66,6 +66,8 @@ plan ──▶ spec ──▶ build ──▶ review ──▶ finish
 | `frontend` | rules/web (7개 파일) | — |
 
 ### `web-qa` — 브라우저 테스트 (domain: engineering)
+
+> v0.8: 이 팩은 만들어진 결과물을 테스트하는 `qa` 팩에 합친다(설계 문서 「팩 구성」). 아래 스킬은 `qa-browser`, `qa-e2e`처럼 `qa-` 이름으로 옮긴다.
 
 | 스킬 | ECC 원본 | 외부 도구 |
 | --- | --- | --- |
@@ -211,7 +213,7 @@ ECC에는 Swift 언어 전반을 다루는 패턴 스킬이 없다. `standards`�
 
 | 순서 | 팩 | 이유 |
 | --- | --- | --- |
-| 1 | `dev` (진입 스킬 `nexus`) | 1단계 수동 검증 대상(설계 문서). 모든 프로젝트에서 쓰는 워크플로 |
+| 1 | `dev` (진입 스킬 `dev`, 공통 팩 `core`와 함께) | 1단계 수동 검증 대상(설계 문서). 모든 프로젝트에서 쓰는 워크플로 |
 | 2 | `rust` | Nexus CLI를 Rust로 구현하기 전에 필요 |
 | 3 | `typescript`, `react`, `web`, `web-qa` | SajuCards 실사용 |
 | 4 | `java`, `spring`, `database` | 엔터프라이즈 프로젝트 실사용 |

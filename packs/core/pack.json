@@ -1,0 +1,10 @@
+{
+  "id": "core",
+  "domain": "core",
+  "version": "0.1.0",
+  "description": "Nexus hub: shared project settings, installed packs and what to run next",
+  "targets": ["claude-code", "codex"],
+  "skills": {
+    "hub": { "path": "skills/nexus", "name": "nexus" }
+  }
+}

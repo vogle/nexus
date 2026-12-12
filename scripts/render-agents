@@ -2,14 +2,17 @@
 """Render Nexus agent sources into host agent files.
 
 Source:  packs/<pack>/skills/<skill>/references/agents/<role>.md
-Output:  .../references/agents/claude/nexus-<role>.md   (Claude Code subagent)
-         .../references/agents/codex/nexus-<role>.toml  (Codex custom agent)
+Output:  .../references/agents/claude/<pack>-<role>.md   (Claude Code subagent)
+         .../references/agents/codex/<pack>-<role>.toml  (Codex custom agent)
          .../references/agent-contract.md               (the model and ladder tables
                                                          between render-agents markers)
 
-A skill with agent sources must ship references/agent-contract.md with a
-render-agents:models marker pair, and a render-agents:ladder pair exactly when
-builder.md has a ladder line.
+Each agent is named <pack>-<role>: the pack folder's name, then the source
+file's name. A skill with agent sources must ship references/agent-contract.md
+with a render-agents:models marker pair, and a render-agents:ladder pair
+exactly when builder.md has a ladder line. Agent names must be unique across
+the repository. The .md files in claude/ and the .toml files in codex/ of every
+agents folder are generated; one that no source produces is an orphan.
 
 Usage:
   scripts/render-agents           write the outputs and remove orphaned ones
@@ -29,6 +32,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE_GLOB = "packs/*/skills/*/references/agents/*.md"
+AGENT_DIRS_GLOB = "packs/*/skills/*/references/agents"
 REQUIRED_KEYS = ("name", "description", "readonly", "claude", "codex", "why", "order", "reads", "version")
 # ladder: the builder's hard and escalate rungs, {"hard": {"claude": .., "codex": ..}, "escalate": {..}}.
 OPTIONAL_KEYS = ("ladder",)
@@ -40,12 +44,11 @@ REGIONS = ("models", "ladder")
 TABLE_CELL_BAD = re.compile(r"[|\n\t]|<!--|-->")
 REGION_MARKER = re.compile(r"<!-- render-agents:[a-z]+ (begin|end) -->")
 # Default model and effort per host. A project overrides them at spawn time
-# through agents.<role>.<host> in .nexus/project.yaml.
+# through agents.<role>.<host> in the pack's settings file, .nexus/<pack>.yaml.
 CLAUDE_MODEL = re.compile(r"^(sonnet|opus|haiku|fable|inherit|claude-[a-z0-9.-]+)$")
 CODEX_MODEL = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 READONLY_TOOLS = "Write, Edit, NotebookEdit"
-SKILL_FOLDERS = "`.agents/skills/nexus/` or `.claude/skills/nexus/`"
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 INTEGER = re.compile(r"^[0-9]+$")
 # TOML literal strings and YAML both reject these; tab and newline are allowed.
@@ -111,8 +114,8 @@ def validate_types(path, meta):
     role = path.stem
     if not SLUG.match(role):
         raise SourceError(f"{path}: file name must be a lowercase slug (a-z, 0-9, -)")
-    if meta["name"] != f"nexus-{role}":
-        raise SourceError(f"{path}: name must be nexus-{role}")
+    if meta["name"] != agent_name(path):
+        raise SourceError(f"{path}: name must be {agent_name(path)}")
     if not isinstance(meta["description"], str) or not meta["description"].strip():
         raise SourceError(f"{path}: description must be a non-empty string")
     if not isinstance(meta["readonly"], bool):
@@ -188,10 +191,25 @@ def validate(path, meta, body):
     validate_text(path, "body", body)
 
 
-def preamble(meta):
+def pack_of(path):
+    """The pack folder of a source: packs/<pack>/skills/<skill>/references/agents/<role>.md."""
+    return path.parents[4].name
+
+
+def skill_of(path):
+    return path.parents[2].name
+
+
+def agent_name(path):
+    return f"{pack_of(path)}-{path.stem}"
+
+
+def preamble(path, meta):
     """Lines every rendered agent starts its instructions with."""
     refs = ", ".join(f"`references/{name}.md`" for name in meta["reads"])
-    return f"Read these files first, from the nexus skill folder ({SKILL_FOLDERS}): {refs}.\n"
+    skill = skill_of(path)
+    folders = f"`.agents/skills/{skill}/` or `.claude/skills/{skill}/`"
+    return f"Read these files first, from the {skill} skill folder ({folders}): {refs}.\n"
 
 
 def marker(role, version, source_rel):
@@ -203,7 +221,8 @@ def quoted(text):
     return json.dumps(text, ensure_ascii=True)
 
 
-def render_claude(role, meta, body, source_rel):
+def render_claude(path, meta, body, source_rel):
+    role = path.stem
     front = [
         "---",
         f"name: {meta['name']}",
@@ -215,10 +234,11 @@ def render_claude(role, meta, body, source_rel):
     front.append(f"effort: {meta['claude']['effort']}")
     front.append("---")
     head = "\n".join(front)
-    return f"{head}\n<!-- {marker(role, meta['version'], source_rel)} -->\n\n{preamble(meta)}\n{body}"
+    return f"{head}\n<!-- {marker(role, meta['version'], source_rel)} -->\n\n{preamble(path, meta)}\n{body}"
 
 
-def render_codex(role, meta, body, source_rel):
+def render_codex(path, meta, body, source_rel):
+    role = path.stem
     lines = [
         f"# {marker(role, meta['version'], source_rel)}",
         f"name = {quoted(meta['name'])}",
@@ -226,7 +246,7 @@ def render_codex(role, meta, body, source_rel):
     ]
     lines.append(f"model = {quoted(meta['codex']['model'])}")
     lines.append(f"model_reasoning_effort = {quoted(meta['codex']['effort'])}")
-    instructions = f"{preamble(meta)}\n{body}"
+    instructions = f"{preamble(path, meta)}\n{body}"
     lines.append(f"developer_instructions = '''\n{instructions}'''")
     return "\n".join(lines) + "\n"
 
@@ -240,11 +260,11 @@ def load(path):
 
 def outputs_for(path, meta, body):
     """Map each output path to its expected text for one source file."""
-    role = path.stem
+    name = agent_name(path)
     source_rel = path.relative_to(path.parents[2]).as_posix()
     return {
-        path.parent / "claude" / f"nexus-{role}.md": render_claude(role, meta, body, source_rel),
-        path.parent / "codex" / f"nexus-{role}.toml": render_codex(role, meta, body, source_rel),
+        path.parent / "claude" / f"{name}.md": render_claude(path, meta, body, source_rel),
+        path.parent / "codex" / f"{name}.toml": render_codex(path, meta, body, source_rel),
     }
 
 
@@ -252,8 +272,11 @@ def orphans(agent_dirs, expected):
     """Generated files in the agents folders that no source produces any more."""
     found = []
     for folder in sorted(agent_dirs):
-        for pattern in ("claude/nexus-*.md", "codex/nexus-*.toml"):
-            found.extend(out for out in sorted(folder.glob(pattern)) if out not in expected)
+        for pattern in ("claude/*.md", "codex/*.toml"):
+            found.extend(
+                out for out in sorted(folder.glob(pattern))
+                if out.is_file() and not out.name.startswith(".") and out not in expected
+            )
     return found
 
 
@@ -270,12 +293,12 @@ def models_table(loaded):
 
 
 def ladder_table(path, meta):
-    """The contract's builder ladder table: the base rung is the role's own default."""
+    """The contract's builder ladder table: the default rung is the role's own model and effort."""
     role = path.stem
     rows = [
         "| Rung | Claude Code | Codex | Override |",
         "| --- | --- | --- | --- |",
-        f"| base | {cell(meta['claude'])} | {cell(meta['codex'])} | `agents.{role}.<host>.model` / `.effort` |",
+        f"| default | {cell(meta['claude'])} | {cell(meta['codex'])} | `agents.{role}.<host>.model` / `.effort` |",
     ]
     for rung in RUNGS:
         claude, codex = (meta["ladder"][rung][host] for host in HOSTS)
@@ -350,8 +373,13 @@ def plan(sources):
     """Render every source first, so a bad source writes nothing."""
     expected = {}
     by_skill = {}
+    names = {}
     for source in sources:
         meta, body = load(source)
+        name = agent_name(source)
+        if name in names:
+            raise SourceError(f"{source}: agent name {name} is also produced by {names[name]}")
+        names[name] = source
         expected.update(outputs_for(source, meta, body))
         by_skill.setdefault(source.parent.parent, []).append((source, meta))
     for references, loaded in by_skill.items():
@@ -360,7 +388,7 @@ def plan(sources):
         out for out, text in expected.items()
         if not out.exists() or out.read_text(encoding="utf-8") != text
     ]
-    return expected, stale, orphans({source.parent for source in sources}, expected)
+    return expected, stale, orphans(REPO.glob(AGENT_DIRS_GLOB), expected)
 
 
 def codex_model_list():

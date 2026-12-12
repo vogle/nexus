@@ -44,7 +44,7 @@ ECC에서 Nexus로 옮길 엔지니어링 항목을 고르기 위한 목록이�
 
 - **선택 기준**: ⭐ 추천 항목 전체와 추가 요청 항목(Postgres, Oracle, Redis, MySQL, Python, Go, Vue, Kotlin, Swift, 웹·API 설계, i18n-sync, browser-qa, benchmark, vite-patterns, nextjs-turbopack)
 - **Oracle**: ECC에 해당 항목이 없어 직접 작성한다.
-- **워크플로 추가 선택**: `orch-pipeline`, `orch-change-feature`, `orch-fix-defect`, `prp-implement`, `tdd-workflow`, `verification-loop`를 추가로 골랐다. 별도 스킬로 옮기지 않고 MoAI 워크플로와 합쳐 `dev` 팩의 진입 스킬 `nexus`(plan · spec · build · review · finish)에 넣는다. 구성은 `docs/pack-plan.md`의 `dev` 절에 있다.
+- **워크플로 추가 선택**: `orch-pipeline`, `orch-change-feature`, `orch-fix-defect`, `prp-implement`, `tdd-workflow`, `verification-loop`를 추가로 골랐다. 별도 스킬로 옮기지 않고 MoAI 워크플로와 합쳐 `dev` 팩의 진입 스킬(v0.8부터 `dev`)(plan · spec · build · review · finish)에 넣는다. 구성은 `docs/pack-plan.md`의 `dev` 절에 있다.
 - **Vue·Nuxt, Kotlin·Android, Swift·iOS**: 묶음 단위로 선택했다. 옮길 때 실제로 쓰는 항목만 남긴다(예: Android를 하지 않으면 `android-clean-architecture`, `compose-multiplatform-patterns` 제외).
 
 ---
@@ -107,7 +107,7 @@ ECC에서 Nexus로 옮길 엔지니어링 항목을 고르기 위한 목록이�
 
 | 선택 | 이름 | 종류 | 줄 | 설명 | 비고 |
 | --- | --- | --- | --- | --- | --- |
-| [x] | orch-pipeline | S | 121 | 아래 orch-* 스킬이 공유하는 단계별 파이프라인 | ⭐ → `nexus` 뼈대(크기 분류, 승인 두 곳) |
+| [x] | orch-pipeline | S | 121 | 아래 orch-* 스킬이 공유하는 단계별 파이프라인 | ⭐ → `dev` 뼈대(크기 분류, 승인 두 곳) |
 | [ ] | orch-add-feature | S·C | 45 | 새 기능을 처음부터 끝까지 | |
 | [x] | orch-change-feature | S·C | 43 | 기존 기능의 동작 변경 | → `nexus build` (테스트를 새 동작에 먼저 맞춤) |
 | [x] | orch-fix-defect | S·C | 43 | 버그를 실패하는 테스트로 재현한 뒤 수정 | → `nexus build` (버그 재현 테스트 먼저) |

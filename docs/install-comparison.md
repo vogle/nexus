@@ -19,7 +19,7 @@ Nexus 팩을 프로젝트에 설치하는 방법으로 무엇을 쓸지 정하�
 | **설치하는 내용** | ECC 스킬만 | MoAI 스킬만 | 어떤 저장소의 스킬이든 | 우리 팩만 |
 | **설치 범위** | 주로 전역. npm 설치기에 프로젝트 대상(`claude-project`)도 있다 | 전역(`~/.claude/skills/moai`, `~/.agents/skills/moai`, 에이전트) + 프로젝트 번들 팩(`.claude/skills/moai-*`) | 프로젝트가 기본이고, `-g`로 전역 | 프로젝트 |
 | **Claude Code + Codex** | 지원. 도구마다 플러그인을 따로 설치한다 | 지원. RC 단계이고 실제 테스트는 아직 하지 않았다(`not_run`) | 지원(`-a claude-code -a codex`) | 지원 예정(직접 만들어야 한다) |
-| **골라 설치** | 프로필 7개, 모듈 49개 | 번들 팩 단위 | 스킬 단위, 이름 패턴(`--skill 'nexus-react-*'`) | 팩 단위, `--only` |
+| **골라 설치** | 프로필 7개, 모듈 49개 | 번들 팩 단위 | 스킬 단위, 이름 패턴(`--skill 'react-*'`) | 팩 단위, `--only` |
 | **재현 (잠금 파일)** | 설치 상태 기록 | 자체 기록(영수증) | `skills-lock.json`에 출처, 커밋, 내용 해시 기록. `npx skills install`로 복원 | `nexus.lock`에 버전, 커밋, 파일별 체크섬 기록 |
 | **수정 감지·안전한 업데이트** | `doctor`, `repair` | 영수증 기반 복구 | `skills check`가 로컬 수정을 보고하고 종료 코드 1을 낸다. `update --prune`은 고친 스킬을 지우지 않는다 | 충돌이 있으면 업데이트 전체 중단, `eject` |
 | **전역·공유 파일 수정** | 훅, 규칙, 설정을 수정한다 | `CLAUDE.md`, `settings.json`, 훅, `~/.codex/config.toml`을 수정한다 | 수정하지 않는다 | 수정하지 않는다 |
@@ -39,7 +39,7 @@ Nexus 팩을 프로젝트에 설치하는 방법으로 무엇을 쓸지 정하�
 
 | 빠진 기능 | 대신하는 방법 |
 | --- | --- |
-| 팩 묶음 | 설치 이름 규칙(`nexus-<팩>-<스킬>`)과 `--skill 'nexus-react-*'` 같은 패턴 |
+| 팩 묶음 | 설치 이름 규칙(`<팩>-<스킬>`, v0.8)과 `--skill 'react-*'` 같은 패턴, 또는 팩 폴더 경로(`vogle/nexus/packs/dev --skill '*'`) |
 | 업데이트 전 수정 확인 | `npx skills check`를 먼저 실행한다. 고친 스킬이 있으면 종료 코드 1이라 CI에서도 막을 수 있다 |
 | `eject` | `npx skills remove`로 관리에서 빼고, 이름을 바꾼 프로젝트 전용 스킬로 복사한다 |
 | 외부 도구 확인 | 각 `SKILL.md` 앞부분에 필요한 도구와, 없을 때 설치 방법을 적는다 |
@@ -51,12 +51,12 @@ Nexus 팩을 프로젝트에 설치하는 방법으로 무엇을 쓸지 정하�
 ## 참고: `npx skills` 설치 결과
 
 ```bash
-npx skills add vogle/nexus --skill nexus -a claude-code -a codex
+npx skills add vogle/nexus --skill nexus dev -a claude-code -a codex
 ```
 
 ```
 프로젝트/
-  .agents/skills/nexus/      실제 파일 (Codex가 읽는다)
+  .agents/skills/nexus/      실제 파일 (Codex가 읽는다); dev도 같다
   .claude/skills/nexus  →    위 폴더로 가는 심볼릭 링크 (Claude Code가 읽는다)
   skills-lock.json           출처, 커밋, 내용 해시
 ```

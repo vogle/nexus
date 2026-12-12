@@ -1,0 +1,54 @@
+<!-- Interview and plan-then-apply flow adapted from MoAI-ADK v4 (skills/moai/workflows/project.md, references/internal/interview.md; Apache-2.0). See THIRD_PARTY_NOTICES. -->
+
+# setup
+
+Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. Detect what the project already shows, confirm it with the user, ask only what cannot be read, and write nothing before the user approves the preview. Each pack's own settings are set by that pack's setup (`/dev setup` for `.nexus/dev.yaml`).
+
+## When
+
+- `/nexus setup` (Claude Code) or `$nexus setup` (Codex).
+- A pack skill found no `.nexus/project.yaml` and the user chose to set it up.
+- Run it again whenever a language or the protected paths change.
+
+## Steps
+
+1. **Read the current file.** If `.nexus/project.yaml` exists, load it. Its values are the starting point and are shown as `saved`, never asked again unless the user marks them wrong. If it also holds keys of a pack's file (an older Nexus wrote everything to one file; the keys are listed in `workflows/status.md` step 2):
+   - the `dev` skill is installed: stop and tell the user to run `/dev setup` first, which moves them to `.nexus/dev.yaml`;
+   - it is not: offer to install it (show the line from `references/packs.md`) and stop, or to drop those keys from `.nexus/project.yaml` because no installed pack reads them (show the removal as a diff; drop them only after approval), or to stop.
+
+2. **Detect.** Read, do not run anything that changes the tree:
+   - the language the user writes in this conversation;
+   - instruction files: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` (they may name languages and paths that must not be touched);
+   - settings left by another agent kit: when the project has a folder listed in `references/imports.md`, read that file and take the values it maps.
+   Record for each value where it came from (`from: AGENTS.md`).
+
+3. **Confirm in one table.** Show every setting with its value and source (`saved`, `detected`, `default`). Ask one question: all correct (recommended), or change some. Ask follow-ups only for the rows the user names.
+
+4. **Ask what cannot be read.** One round of at most two questions, through the host's question tool when it has one, otherwise as numbered choices:
+   - `purpose`, when not saved: the user types it in their own words. Offer "Type it myself" and "Decide later"; never draft it from the README.
+   - `language`, when not saved: conversation, docs, commits, comments. Suggest the detected or conversation language first.
+   Leave `protected` as in the template unless the user asks to change it.
+
+5. **Build and check the file.** Start from `references/project-template.yaml`, fill the confirmed values, and fill `decisions` with `source` (`detected`, `user`, `default`), `from` for detected values, and `at` (today, from `date +%F`). Keep the template's comments. Check it against `references/project-schema.json`: required keys present, enum values allowed, no unknown keys. If a validator is available (`npx --yes ajv-cli validate`, `uvx check-jsonschema`), run it; otherwise check by reading and say so.
+
+6. **Preview and approve.** New file: show it in full. Existing file: show only the changed lines as a diff. A value the user edited by hand is never replaced silently: show the conflict and ask which to keep. Ask: write it (recommended), change an answer, or stop.
+
+7. **Write** `.nexus/project.yaml` after approval, read it back, and report what the read shows.
+
+8. **Output style (Claude Code only, optional).** Skip this step in Codex, and when `output_style` is `declined`. Otherwise compare `references/output-style.md` with `.claude/output-styles/Nexus.md`:
+   - missing: offer to install it. Explain in one line that it applies the Nexus banner, progress board and voice to every reply in Claude Code, not only inside a Nexus skill.
+   - present and identical: say it is up to date and ask nothing.
+   - present and different: show the diff and ask: update it (recommended when the user has not edited it), keep theirs, or stop.
+   On yes, copy the file byte for byte to `.claude/output-styles/Nexus.md` and read it back. Never edit any `settings*.json`: tell the user to run `/output-style Nexus` (it saves the choice to `.claude/settings.local.json`) and to restart Claude Code if the style does not appear. If another output style is selected now (`outputStyle` in `.claude/settings.json`, `.claude/settings.local.json` or `~/.claude/settings.json`), name it so the user can decide. Record the answer as `output_style: installed` or `declined` (show it as a one-line diff before writing).
+
+9. **Report.** One table of the saved values, then:
+   - the file is meant to be committed;
+   - if `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there, and never edit them yourself;
+   - the next step from `workflows/status.md` step 5 (usually the setup of each installed pack, such as `/dev setup`).
+
+## Never
+
+- Write any file other than `.nexus/project.yaml` and, after its own approval, `.claude/output-styles/Nexus.md` (step 8).
+- Write a pack's settings file (`.nexus/<pack>.yaml`); that pack's setup owns it.
+- Edit `.codex/config.toml`, any `settings*.json`, `CLAUDE.md` or `AGENTS.md`.
+- Put secrets, tokens or absolute home paths into the file.

@@ -11,7 +11,7 @@ MoAI-ADK
 Source:   https://github.com/modu-ai/moai-adk (branch v4, commit f497bd1)
 License:  Apache License 2.0 (licenses/moai-adk-LICENSE)
 
-Used in packs/dev/skills/nexus:
+Used in packs/dev/skills/dev:
   - references/core-rules.md          from skills/moai/references/internal/core-rules.md
   - references/test-design.md         from skills/moai/references/internal/test-design.md
   - references/check-completeness.md  from skills/moai/references/internal/check-completeness.md
@@ -30,26 +30,35 @@ Used in packs/dev/skills/nexus:
                                       skills/moai/workflows/run.md ("Base agents") and
                                       skills/moai/references/chains/index.md; no card
                                       ledger or worktrees, per-host models added
-  - references/agents/planner.md      from agents/plan.md (no card ledger; slices sized
-                                      for nexus-builder)
+  - references/agents/slicer.md       from agents/plan.md (no card ledger; slices sized
+                                      for dev-builder)
   - references/agents/builder.md      from agents/impl.md (no card ledger or worktree;
                                       project commands and method from the handoff)
   - references/agents/reviewer.md     from agents/audit.md (nexus review dimensions and
                                       ranks; no audit worktree or tiers)
   - references/agents/researcher.md   from agents/research.md (no code atlas; version
                                       check against the project's dependencies)
-  - references/agents/docs.md         from agents/docs.md (uncommitted change against
+  - references/agents/documenter.md   from agents/docs.md (uncommitted change against
                                       HEAD; comment-only files; AC results from the parent)
   - references/agents/claude/*.md,    generated from the files above by
     references/agents/codex/*.toml    scripts/render-agents; they carry the same notices
+  - references/dev-schema.json        setting set reduced from the v4 project
+  - references/dev-template.yaml      profile and the v3 .moai/config/sections
+                                      (quality, git-strategy, git-convention);
+                                      safety default review_blocks from interview.md
+
+Used in packs/core/skills/nexus:
+  - workflows/setup.md                detect → confirm → ask → preview → apply flow
+                                      and the question bank, from
+                                      skills/moai/workflows/project.md and
+                                      skills/moai/references/internal/interview.md
   - references/output-style.md        from skills/moai/references/home/output-style.md
                                       (voice, rhythm, size, banner, progress board);
                                       Nexus banner, stage labels and icons changed
   - references/project-schema.json    setting set reduced from the v4 project
   - references/project-template.yaml  profile and the v3 .moai/config/sections
-                                      (language, quality, git-strategy,
-                                      git-convention); safety defaults
-                                      (protected, review_blocks) from interview.md
+                                      (language); safety default protected from
+                                      interview.md
 
 Changes: rewritten to be tool-neutral for Claude Code and Codex; removed the
 MoAI CLI commands (moai spec, moai card, review-check and others), cards,
@@ -63,7 +72,7 @@ Everything Claude Code (ECC)
 Source:   https://github.com/affaan-m/ECC (v2.2.3, commit 4adeee6)
 License:  MIT License (licenses/ecc-LICENSE)
 
-Used in packs/dev/skills/nexus:
+Used in packs/dev/skills/dev:
   - SKILL.md                size tiers, security trigger and the two approval
                             gates, from skills/orch-pipeline
   - workflows/plan.md       research-and-reuse order and thin vertical slices,

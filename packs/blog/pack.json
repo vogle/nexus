@@ -2,11 +2,10 @@
   "id": "blog",
   "domain": "content",
   "version": "0.1.0",
-  "description": "Blog content briefs, drafting and pre-publish review",
-  "min_nexus": "0.1.0",
+  "description": "Blog content: brief, draft and pre-publish review",
   "targets": ["claude-code", "codex"],
+  "requires": ["core"],
   "skills": {
-    "brief": { "path": "skills/brief" },
-    "draft": { "path": "skills/draft", "requires": ["brief"] }
+    "flow": { "path": "skills/blog", "name": "blog" }
   }
 }

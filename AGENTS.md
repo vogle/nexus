@@ -9,7 +9,17 @@ This repository may become public. Text that ships or that others read must not 
 - **Instead of a name**, describe the project by what it is: "a web app project", "a content project", "the first pilot project", "a test project".
 - **The list of names** is kept out of the repository, in `.git/info/private-names` (one name per line, `#` for comments). Never copy the list into a tracked file.
 - **Checks**:
-  - The `pre-commit` hook runs `scripts/check-private-names --staged` on added lines under `packs/` and `scripts/`.
+  - The `pre-commit` hook runs `scripts/check-private-names --staged` on added lines under `packs/`, `scripts/` and `tests/`.
   - The `commit-msg` hook runs `scripts/check-private-names --message`.
   - Before opening a pull request, run `scripts/check-private-names --text <body file>` on its title and body.
   - When a check fails, reword the text. Do not bypass the hook.
+
+## Checks before a commit
+
+```bash
+scripts/render-agents --check          # generated agent files and contract tables are current
+scripts/check-names                    # skill and pack naming rule, pack.json, core catalog
+python3 -m unittest discover -s tests  # tests for the scripts
+```
+
+After changing an agent source (`packs/*/skills/*/references/agents/*.md`), run `scripts/render-agents` to regenerate its outputs.
