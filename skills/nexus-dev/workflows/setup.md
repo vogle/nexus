@@ -12,7 +12,7 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
 
 ## Steps
 
-0. **Shared settings.** If `.nexus/project.yaml` is missing, say so. The `nexus` skill is installed when `.agents/skills/nexus/workflows/status.md` or `.claude/skills/nexus/workflows/status.md` exists; a `nexus` folder without that file is the dev workflow of an older Nexus, so treat `nexus` as not installed. When it is installed, offer: run `/nexus setup` first (recommended), or go on with the defaults. When it is not, show `npx skills add vogle/nexus --skill nexus -a claude-code -a codex` and go on with the defaults (`SKILL.md` → Project settings).
+0. **Shared settings.** If `.nexus/project.yaml` is missing, say so. The `nexus` skill is installed when `workflows/status.md` exists in the `nexus` skill folder (`SKILL.md` → The core skill); a `nexus` folder without that file is the dev workflow of an older Nexus, so treat `nexus` as not installed. When it is installed, offer: run `/nexus setup` first (recommended), or go on with the defaults. When it is not, show `npx skills add vogle/nexus --skill nexus -a claude-code -a codex` and go on with the defaults (`SKILL.md` → Project settings).
 
 1. **Read the current file.** If `.nexus/dev.yaml` exists, load it. Its values are the starting point and are shown as `saved`, never asked again unless the user marks them wrong.
    **Older layout.** If `.nexus/project.yaml` holds dev keys (`commands`, `method`, `git`, `commits`, `specs_dir`, `plans_dir`, `versioning`, `agents`, `templates`, `review_blocks`; an older Nexus wrote everything to one file), move them out before anything else:

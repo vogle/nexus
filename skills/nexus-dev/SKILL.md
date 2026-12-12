@@ -2,7 +2,7 @@
 name: nexus:dev
 description: "Nexus development workflow for code changes: setup, plan, spec, build, review and finish. Sizes the change first and runs only the stages it needs, with two user approvals (the plan, then the commit). Use when the user types /nexus:dev or $nexus:dev (in Claude Code /dev also works), or asks to set up, plan, specify, implement, review or wrap up a code change with this workflow."
 argument-hint: "[setup|plan|spec|build|review|finish] <task>"
-allowed-tools: Bash(node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *)
 ---
 
 # dev
@@ -100,12 +100,12 @@ Some steps go to an agent; the stage keeps the order, the approvals and the verd
 | `reviewer` | review | nothing |
 | `finisher` | finish (commit and PR drafts) | nothing |
 
-An agent that is not installed is replaced by a general subagent given its source file, or by this session; the result says which ran. Agent files from an older Nexus (`nexus-<role>`) are never used: recommend `setup`, which replaces them. `setup` installs the agent files after approval. Trivial changes use no agent.
+A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` installs them as `dev-<role>`. An agent that is not installed is replaced by a general subagent given its source file, or by this session; the result says which ran. Agent files from an older Nexus (`nexus-<role>`) are never used: recommend `setup`, which replaces them. `setup` installs the agent files after approval. Trivial changes use no agent.
 
 ## Rules for every stage
 
 - Read `references/core-rules.md` once per session before the first stage.
-- Present the work as the Nexus output style says: `references/output-style.md` in the `nexus` skill folder (`.agents/skills/nexus/` or `.claude/skills/nexus/`): banner on each stage change, progress board for three or more steps, checks with their results. When the `nexus` skill is not installed, show the checks with their results and track multi-step work as a plain numbered list. Inside a stage these rules apply even when another output style is active; outside the workflow, the active output style decides.
+- Present the work as the Nexus output style says: `references/output-style.md` in the `nexus` skill folder (see the core skill, below): banner on each stage change, progress board for three or more steps, checks with their results. When the `nexus` skill is not installed, show the checks with their results and track multi-step work as a plain numbered list. Inside a stage these rules apply even when another output style is active; outside the workflow, the active output style decides.
 - Two approvals only: ① the plan (or SPEC) before any code is written, ② the commit. Everything between them runs without stopping, unless a blocker or an open question appears.
 - Never push, open a pull request, merge, or deploy without a separate explicit confirmation.
 - Never report a check as passed unless its command ran in this session and its exit code was seen. Record each check as `passed`, `failed`, `not_run` (with the reason) or `blocked`.
@@ -113,12 +113,16 @@ An agent that is not installed is replaced by a general subagent given its sourc
 - Never edit `CLAUDE.md`, `AGENTS.md`, tool settings or MCP config as a side effect of a stage.
 - Work in the checkout the session was started in. Never create a git worktree; when the session already runs in one, stay inside it.
 
+## The core skill
+
+The `nexus` skill (the core pack) sits next to this one: its folder is `${CLAUDE_SKILL_DIR}/../nexus/`, both for a Claude Code plugin install and for `npx skills`. In Codex, which fills in nothing, it is the `nexus` folder next to this skill's folder. The workflows say "the `nexus` skill folder" for this path. It counts as installed when `workflows/status.md` exists there; a `nexus` folder without that file is the dev workflow of an older Nexus.
+
 ## Session state
 
 Record what this session is doing, so the Nexus status line and `/nexus status` can show it (`references/state.md` in the `nexus` skill folder). Every command starts with this prefix, written as shown:
 
 ```
-node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}"
+node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}"
 ```
 
 | When | `<command>` and options after the prefix | Send it with |
@@ -131,7 +135,7 @@ node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" <command> --
 
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
 - Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep secrets out of it; it shows on the screen.
-- These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing or installed only globally), or when `node` is missing; do not mention a failure unless the user asks.
+- These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing, or installed in another place than this skill, such as globally while this skill is in the project), or when `node` is missing; do not mention a failure unless the user asks.
 
 ## Handoff between stages
 

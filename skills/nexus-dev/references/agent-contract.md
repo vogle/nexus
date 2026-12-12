@@ -21,12 +21,13 @@ Trivial changes use no agent: the handoff costs more than the work.
 
 Use the first that works, and say in one line which one ran:
 
-1. **The installed agent** `dev-<role>` (Claude Code: `.claude/agents/dev-<role>.md`; Codex: `.codex/agents/dev-<role>.toml`).
-2. **A general subagent** the host offers, given the body of `references/agents/<role>.md` (everything after its frontmatter) followed by the handoff block.
-3. **Review only:** a new session the user starts. In Codex, `codex exec -s read-only` with the same prompt keeps it read-only.
-4. **This session**, following the same source file, and the result says `ran in: this session`. For review, the verdict then says `independence: same session`.
+1. **The plugin agent** `nexus:dev-<role>` (Claude Code, when Nexus is installed as the plugin `nexus`; the plugin ships it from its `agents/` folder).
+2. **The project agent** `dev-<role>` (Claude Code: `.claude/agents/dev-<role>.md`; Codex: `.codex/agents/dev-<role>.toml`, installed by `/nexus:dev setup`).
+3. **A general subagent** the host offers, given the body of `references/agents/<role>.md` (everything after its frontmatter) followed by the handoff block.
+4. **Review only:** a new session the user starts. In Codex, `codex exec -s read-only` with the same prompt keeps it read-only.
+5. **This session**, following the same source file, and the result says `ran in: this session`. For review, the verdict then says `independence: same session`.
 
-When the installed file's marker line (`<!-- nexus-agent <role> v<n> · ... -->` after the frontmatter in Claude Code, `# nexus-agent <role> v<n> · ...` on the first line in Codex) names an older version than the `version` in the source's frontmatter, say once that `/nexus:dev setup` can update it, and continue.
+Plugin agents always match the plugin's version. When a project agent file's marker line (`<!-- nexus-agent <role> v<n> · ... -->` after the frontmatter in Claude Code, `# nexus-agent <role> v<n> · ...` on the first line in Codex) names an older version than the `version` in the source's frontmatter, say once that `/nexus:dev setup` can update it, and continue.
 
 ## Model
 

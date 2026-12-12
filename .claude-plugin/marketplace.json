@@ -1,0 +1,14 @@
+{
+  "name": "nexus",
+  "owner": {
+    "name": "vogle"
+  },
+  "description": "Nexus agent kit by vogle: one plugin with the /nexus hub and its workflow packs.",
+  "plugins": [
+    {
+      "name": "nexus",
+      "source": "./",
+      "description": "Nexus agent kit: the /nexus hub and workflow packs such as /nexus:dev, with their agents."
+    }
+  ]
+}

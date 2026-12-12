@@ -1,6 +1,6 @@
 """Tests for scripts/render-agents, scripts/check-names and scripts/check-private-names.
 
-Each test copies skills/, packs.json and scripts/ into a temporary folder, changes the copy,
+Each test copies skills/, packs.json, scripts/ and agents/ (when present) into a temporary folder, changes the copy,
 and runs the script there, so the real tree is never touched.
 Run: python3 -m unittest discover -s tests
 """
@@ -24,6 +24,8 @@ class Sandbox(unittest.TestCase):
         shutil.copytree(REPO / "skills", self.tmp / "skills")
         shutil.copy(REPO / "packs.json", self.tmp / "packs.json")
         shutil.copytree(REPO / "scripts", self.tmp / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        if (REPO / "agents").is_dir():
+            shutil.copytree(REPO / "agents", self.tmp / "agents")
         self.env = {**os.environ, "CODEX_HOME": str(self.tmp / "no-codex")}
 
     def tearDown(self):
@@ -59,17 +61,49 @@ class RenderAgentsTest(Sandbox):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_dotfiles_and_folders_in_generated_dirs_are_not_orphans(self):
-        self.write(AGENTS / "claude/.DS_Store", "x")
-        (self.tmp / AGENTS / "codex/sub").mkdir()
+        self.write(AGENTS / "claude/.hidden.md", "x")
+        (self.tmp / AGENTS / "codex/sub.toml").mkdir()
         self.assertEqual(self.run_script("render-agents", "--check").returncode, 0)
         self.assertEqual(self.run_script("render-agents").returncode, 0)
-        self.assertTrue((self.tmp / AGENTS / "claude/.DS_Store").exists())
+        self.assertTrue((self.tmp / AGENTS / "claude/.hidden.md").exists())
+        self.assertTrue((self.tmp / AGENTS / "codex/sub.toml").is_dir())
 
     def test_removed_source_leaves_an_orphan(self):
         (self.tmp / AGENTS / "finisher.md").unlink()
         result = self.run_script("render-agents", "--check")
         self.assertEqual(result.returncode, 1)
         self.assertIn("orphaned: skills/nexus-dev/references/agents/claude/dev-finisher.md", result.stdout)
+
+    def test_missing_root_agent_is_out_of_date(self):
+        (self.tmp / "agents/dev-builder.md").unlink(missing_ok=True)
+        result = self.run_script("render-agents", "--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("out of date: agents/dev-builder.md", result.stdout)
+
+    def test_extra_root_agent_is_an_orphan(self):
+        self.write("agents/dev-ghost.md", "x")
+        result = self.run_script("render-agents", "--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("orphaned: agents/dev-ghost.md", result.stdout)
+
+    def test_dotfiles_and_folders_in_root_agents_are_not_orphans(self):
+        self.assertEqual(self.run_script("render-agents").returncode, 0)
+        self.write("agents/.hidden.md", "x")
+        (self.tmp / "agents/sub.md").mkdir()
+        self.assertEqual(self.run_script("render-agents", "--check").returncode, 0)
+        self.assertEqual(self.run_script("render-agents").returncode, 0)
+        self.assertTrue((self.tmp / "agents/.hidden.md").exists())
+
+    def test_root_agent_names_the_plugin_skill_folder(self):
+        self.assertEqual(self.run_script("render-agents").returncode, 0)
+        plugin_path = "`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`"
+        root = (self.tmp / "agents/dev-builder.md").read_text(encoding="utf-8")
+        local = (self.tmp / AGENTS / "claude/dev-builder.md").read_text(encoding="utf-8")
+        self.assertIn(f"from the nexus-dev skill folder ({plugin_path}): ", root)
+        self.assertNotIn("${CLAUDE_PLUGIN_ROOT}", local)
+        root_rest = [line for line in root.splitlines() if not line.startswith("Read these files first")]
+        local_rest = [line for line in local.splitlines() if not line.startswith("Read these files first")]
+        self.assertEqual(root_rest, local_rest)
 
     def copy_dev_skill(self, folder):
         """A copy of the dev skill, agent sources included, at skills/<folder>."""

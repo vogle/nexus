@@ -24,17 +24,17 @@ Pack and stage names, and the progress unit, are lowercase words (`[a-z][a-z0-9-
 
 ## Commands
 
-A pack skill writes these in its `SKILL.md`, where Claude Code fills in `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` (it does not fill them in other files the skill reads). Codex fills in neither: skip the commands there. `node` is always there for a pack installed with `npx skills`.
+A pack skill writes these in its `SKILL.md`, where Claude Code fills in `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` (it does not fill them in other files the skill reads). The core skill is reached as `${CLAUDE_SKILL_DIR}/../nexus/`, because a pack's entry skill and `nexus` are sibling folders in a plugin install and in an `npx skills` install alike. Codex fills in none of them: skip the commands there. `node` is always there for a pack installed with `npx skills`.
 
 ```
-node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" set --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}" --pack <pack> --stage <stage> [--title '<text>'] [--done N --total M --unit <word>] [--checks pass|fail|running|none] [--note '<text>']
+node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" set --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}" --pack <pack> --stage <stage> [--title '<text>'] [--done N --total M --unit <word>] [--checks pass|fail|running|none] [--note '<text>']
 node ".../state.mjs" clear --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}" --pack <pack>
 node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
 ```
 
 - Always pass `--project`: without it the script uses the current folder, and it never reads the `CLAUDE_PROJECT_DIR` environment variable, which a shell can inherit from elsewhere.
 - Quote text in single quotes (`'it'\''s'` for a `'`), so the shell does not expand `$` or backticks in it.
-- Allow the exact prefix in the skill's `allowed-tools` (`Bash(node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" *)`), so Claude Code does not ask each time.
+- Allow the exact prefix in the skill's `allowed-tools` (`Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *)`); a rule with `..` matches as written, so Claude Code does not ask each time.
 - Send each command as a parallel tool call next to a call the stage makes anyway, so recording costs no extra model round trip.
 - `set` with the same pack and stage keeps the fields it is not given; a new stage keeps only `title`; another pack starts fresh. `--title ''` or `--note ''` removes the field, `--checks none` removes the result.
 - `clear` with `--pack` removes the files only when that pack wrote them.

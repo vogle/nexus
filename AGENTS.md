@@ -20,6 +20,7 @@ This repository may become public. Text that ships or that others read must not 
 scripts/render-agents --check          # generated agent files and contract tables are current
 scripts/check-names                    # skill naming rule (nexus, nexus:<pack>), packs.json, core catalog
 python3 -m unittest discover -s tests  # tests for the scripts
+claude plugin validate .               # the plugin and marketplace manifests (.claude-plugin/)
 ```
 
-After changing an agent source (`skills/*/references/agents/*.md`), run `scripts/render-agents` to regenerate its outputs.
+After changing an agent source (`skills/*/references/agents/*.md`), run `scripts/render-agents` to regenerate its outputs (the skill's `claude/` and `codex/` files and the plugin's root `agents/`).

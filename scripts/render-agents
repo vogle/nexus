@@ -4,6 +4,10 @@
 Source:  skills/<skill>/references/agents/<role>.md
 Output:  .../references/agents/claude/<pack>-<role>.md   (Claude Code subagent)
          .../references/agents/codex/<pack>-<role>.toml  (Codex custom agent)
+         agents/<pack>-<role>.md                         (Claude Code plugin agent, at the
+                                                         repository root; the claude/ text with
+                                                         the skill folder named as
+                                                         ${CLAUDE_PLUGIN_ROOT}/skills/<skill folder>/)
          .../references/agent-contract.md               (the model and ladder tables
                                                          between render-agents markers)
 
@@ -15,13 +19,15 @@ errors (exit 2). A skill with agent sources must ship references/agent-contract.
 with a render-agents:models marker pair, and a render-agents:ladder pair
 exactly when builder.md has a ladder line. Agent names must be unique across
 the repository. The .md files in claude/ and the .toml files in codex/ of every
-agents folder are generated; one that no source produces is an orphan.
+agents folder, and the .md files in the root agents/, are generated; one that no
+source produces is an orphan. Dotfiles and folders there are left alone.
 
 Usage:
   scripts/render-agents           write the outputs and remove orphaned ones
   scripts/render-agents --check   exit 1 when an output is missing, out of date or orphaned
 
-Exit codes: 0 ok, 1 out of date (--check only), 2 bad source, bad packs.json or bad arguments.
+Exit codes: 0 ok, 1 an output (root agents/ included) missing, out of date or orphaned
+(--check only), 2 bad source, bad packs.json or bad arguments.
 Both modes also warn, without failing, about Codex model names (gpt-*-<family>)
 that this machine's Codex does not list or that have a newer version.
 Standard library only, so it runs wherever python3 does.
@@ -37,6 +43,10 @@ REPO = Path(__file__).resolve().parent.parent
 PACKS_FILE = REPO / "packs.json"
 SOURCE_GLOB = "skills/*/references/agents/*.md"
 AGENT_DIRS_GLOB = "skills/*/references/agents"
+# The folder a Claude Code plugin loads agents from; Claude Code substitutes
+# ${CLAUDE_PLUGIN_ROOT} in plugin agent files, so it is written literally.
+PLUGIN_AGENTS = REPO / "agents"
+PLUGIN_ROOT = "${CLAUDE_PLUGIN_ROOT}"
 REQUIRED_KEYS = ("name", "description", "readonly", "claude", "codex", "why", "order", "reads", "version")
 # ladder: the builder's hard and escalate rungs, {"hard": {"claude": .., "codex": ..}, "escalate": {..}}.
 OPTIONAL_KEYS = ("ladder",)
@@ -246,11 +256,18 @@ def agent_name(path, packs):
     return f"{pack_of(path, packs)}-{path.stem}"
 
 
-def preamble(path, meta):
-    """Lines every rendered agent starts its instructions with."""
+def preamble(path, meta, plugin=False):
+    """Lines every rendered agent starts its instructions with.
+
+    A plugin agent finds the skill under the plugin root; a project agent under
+    the folders a skill installer uses.
+    """
     refs = ", ".join(f"`references/{name}.md`" for name in meta["reads"])
     skill = skill_of(path)
-    folders = f"`.agents/skills/{skill}/` or `.claude/skills/{skill}/`"
+    if plugin:
+        folders = f"`{PLUGIN_ROOT}/{skill_folder(path).relative_to(REPO).as_posix()}/`"
+    else:
+        folders = f"`.agents/skills/{skill}/` or `.claude/skills/{skill}/`"
     return f"Read these files first, from the {skill} skill folder ({folders}): {refs}.\n"
 
 
@@ -263,7 +280,7 @@ def quoted(text):
     return json.dumps(text, ensure_ascii=True)
 
 
-def render_claude(path, meta, body, source_rel):
+def render_claude(path, meta, body, source_rel, plugin=False):
     role = path.stem
     front = [
         "---",
@@ -276,7 +293,7 @@ def render_claude(path, meta, body, source_rel):
     front.append(f"effort: {meta['claude']['effort']}")
     front.append("---")
     head = "\n".join(front)
-    return f"{head}\n<!-- {marker(role, meta['version'], source_rel)} -->\n\n{preamble(path, meta)}\n{body}"
+    return f"{head}\n<!-- {marker(role, meta['version'], source_rel)} -->\n\n{preamble(path, meta, plugin)}\n{body}"
 
 
 def render_codex(path, meta, body, source_rel):
@@ -306,18 +323,19 @@ def outputs_for(path, meta, body, name):
     return {
         path.parent / "claude" / f"{name}.md": render_claude(path, meta, body, source_rel),
         path.parent / "codex" / f"{name}.toml": render_codex(path, meta, body, source_rel),
+        PLUGIN_AGENTS / f"{name}.md": render_claude(path, meta, body, source_rel, plugin=True),
     }
 
 
 def orphans(agent_dirs, expected):
-    """Generated files in the agents folders that no source produces any more."""
+    """Generated files in the agents folders and the root agents/ that no source produces any more."""
+    globs = [(folder, pattern) for folder in sorted(agent_dirs) for pattern in ("claude/*.md", "codex/*.toml")]
     found = []
-    for folder in sorted(agent_dirs):
-        for pattern in ("claude/*.md", "codex/*.toml"):
-            found.extend(
-                out for out in sorted(folder.glob(pattern))
-                if out.is_file() and not out.name.startswith(".") and out not in expected
-            )
+    for folder, pattern in [*globs, (PLUGIN_AGENTS, "*.md")]:
+        found.extend(
+            out for out in sorted(folder.glob(pattern))
+            if out.is_file() and not out.name.startswith(".") and out not in expected
+        )
     return found
 
 
