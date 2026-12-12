@@ -22,7 +22,7 @@ Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. De
    - settings left by another agent kit: when the project has a folder listed in `references/imports.md`, read that file and take the values it maps.
    Record for each value where it came from (`from: AGENTS.md`).
 
-3. **Confirm in one table.** Show every setting with its value and source (`saved`, `detected`, `default`). Ask one question: all correct (recommended), or change some. Ask follow-ups only for the rows the user names.
+3. **Confirm in one table.** Show every setting with its value and source (`saved`, `detected`, `default`). Ask one question: all correct (recommended), or change some. In the question, list the settings one per line as `references/output-style.md` → Questions shows, not in one sentence. Ask follow-ups only for the rows the user names.
 
 4. **Ask what cannot be read.** One round of at most two questions, through the host's question tool when it has one, otherwise as numbered choices:
    - `purpose`, when not saved: the user types it in their own words. Offer "Type it myself" and "Decide later"; never draft it from the README.

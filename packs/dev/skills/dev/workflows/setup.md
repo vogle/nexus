@@ -38,7 +38,7 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
    | test | `pnpm test` | detected: package.json |
    | ... | | |
 
-   Ask one question: all correct (recommended), or change some. Ask follow-ups only for the rows the user names. Do not ask about rows that are only defaults unless the user names them.
+   Ask one question: all correct (recommended), or change some. In the question, list the settings one per line as the output style's Questions section shows (`references/output-style.md` in the `nexus` skill folder), not in one sentence. Ask follow-ups only for the rows the user names. Do not ask about rows that are only defaults unless the user names them.
 
 4. **Ask what cannot be read.** At most two rounds of three questions or fewer, through the host's question tool when it has one, otherwise as numbered choices in the conversation. Leave the safety default `review_blocks` as in the template unless the user asks to change it.
 

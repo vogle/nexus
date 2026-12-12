@@ -85,6 +85,27 @@ Use it when three or more steps are tracked (the plan's task list, the build lev
 
 Show checks as a short table or list, one line each: `<command> → passed | failed | not_run (<reason>) | blocked`. Never round `not_run` up to passed.
 
+## Questions
+
+When a question goes through the host's question tool, the dialog may be all the user sees while it is open. Make it easy to scan:
+
+- Start with one short question sentence, then list what the question is about, one item per line (`· label: value`), never as one run-on sentence. Up to about eight lines; group the rest (`· protected paths: the 5 defaults`).
+- Shorten long values: a count or the first items instead of every path, `·` lists instead of commas.
+- Option labels are a few words; each description is one line saying what happens when it is picked.
+- Put the same items in the message before the question too, as a table, for users whose dialog hides earlier text.
+
+Example (a settings check):
+
+```
+Are these shared settings right?
+· Conversation: ko
+· Documents: ko
+· Commits: en
+· Comments: en
+· Protected paths: the 5 defaults (.env, .env.*, secrets, *.pem, *.key)
+· Output style: not used
+```
+
 ## Format
 
 Markdown. Cite files as `path:line`. Name the sources when the web was used.
