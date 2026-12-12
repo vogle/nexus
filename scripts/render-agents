@@ -262,16 +262,23 @@ def agent_name(path, packs):
     return f"{pack_of(path, packs)}-{path.stem}"
 
 
-def preamble(path, meta, plugin=False):
+def preamble(path, meta, plugin=False, codex=False):
     """Lines every rendered agent starts its instructions with.
 
     A plugin agent finds the skill under the plugin root; a project agent under
-    the folders a skill installer uses.
+    the folders a skill installer uses. A Codex agent may also run next to the
+    Codex plugin, which keeps the skill in its plugin cache and fills in no
+    variables, so its preamble names that cache too.
     """
     refs = ", ".join(f"`references/{name}.md`" for name in meta["reads"])
     skill = skill_of(path)
+    rel = skill_folder(path).relative_to(REPO).as_posix()
     if plugin:
-        folders = f"`{PLUGIN_ROOT}/{skill_folder(path).relative_to(REPO).as_posix()}/`"
+        folders = f"`{PLUGIN_ROOT}/{rel}/`"
+    elif codex:
+        folders = (f"`.agents/skills/{skill}/`, `.claude/skills/{skill}/`, or for the Codex plugin "
+                   f"`{rel}/` in the newest version folder under `$CODEX_HOME/plugins/cache/nexus/nexus/` "
+                   f"(by default `~/.codex/plugins/cache/nexus/nexus/`)")
     else:
         folders = f"`.agents/skills/{skill}/` or `.claude/skills/{skill}/`"
     return f"Read these files first, from the {skill} skill folder ({folders}): {refs}.\n"
@@ -311,7 +318,7 @@ def render_codex(path, meta, body, source_rel):
     ]
     lines.append(f"model = {quoted(meta['codex']['model'])}")
     lines.append(f"model_reasoning_effort = {quoted(meta['codex']['effort'])}")
-    instructions = f"{preamble(path, meta)}\n{body}"
+    instructions = f"{preamble(path, meta, codex=True)}\n{body}"
     lines.append(f"developer_instructions = '''\n{instructions}'''")
     return "\n".join(lines) + "\n"
 

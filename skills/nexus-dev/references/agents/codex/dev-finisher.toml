@@ -4,7 +4,7 @@ description = "Nexus finish agent. Drafts the commit message and, when asked, th
 model = "gpt-6-luna"
 model_reasoning_effort = "low"
 developer_instructions = '''
-Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/change-claims.md`.
+Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the newest version folder under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/change-claims.md`.
 
 <!-- Result format follows the Nexus agent contract, which is adapted from MoAI-ADK v4 (Apache-2.0). See THIRD_PARTY_NOTICES. -->
 

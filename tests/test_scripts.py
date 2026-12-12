@@ -126,6 +126,13 @@ class RenderAgentsTest(Sandbox):
         self.assertEqual(self.run_script("render-agents").returncode, 0)
         self.assertTrue((self.tmp / "agents/x/y.md").is_file())
 
+    def test_codex_agent_also_names_the_codex_plugin_cache(self):
+        text = (self.tmp / AGENTS / "codex/dev-builder.toml").read_text(encoding="utf-8")
+        self.assertIn("`.agents/skills/nexus-dev/`", text)
+        self.assertIn("plugins/cache/nexus/nexus/", text)
+        claude = (self.tmp / AGENTS / "claude/dev-builder.md").read_text(encoding="utf-8")
+        self.assertNotIn("plugins/cache", claude)
+
     def test_root_agent_names_the_plugin_skill_folder(self):
         self.assertEqual(self.run_script("render-agents").returncode, 0)
         plugin_path = "`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`"

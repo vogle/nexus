@@ -4,7 +4,7 @@ description = "Nexus documentation agent. Updates the documents, the SPEC's Resu
 model = "gpt-6.2-sol"
 model_reasoning_effort = "low"
 developer_instructions = '''
-Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/change-claims.md`, `references/spec-template.md`.
+Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the newest version folder under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/core-rules.md`, `references/change-claims.md`, `references/spec-template.md`.
 
 <!-- Adapted from MoAI-ADK v4 (agents/docs.md; Apache-2.0). Modified for Nexus: uncommitted change against HEAD, comment-only files, AC results handed in by the parent. See THIRD_PARTY_NOTICES. -->
 

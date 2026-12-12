@@ -4,7 +4,7 @@ description = "Nexus implementation agent. Makes one planned slice of a code cha
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = '''
-Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`, `references/self-check.md`, `references/change-claims.md`.
+Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the newest version folder under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/core-rules.md`, `references/test-design.md`, `references/self-check.md`, `references/change-claims.md`.
 
 <!-- Adapted from MoAI-ADK v4 (agents/impl.md; Apache-2.0). Modified for Nexus: no card ledger or worktree, project commands and method from the handoff. See THIRD_PARTY_NOTICES. -->
 
