@@ -1,9 +1,10 @@
 # Nexus 에이전트 킷 설계 초안
 
-2026년 12월 11일 · v0.9
+2026년 12월 11일 · v0.10
 
 ## 변경 이력
 
+- **v0.10** — 팩 공통의 세션 상태 파일과 Nexus 상태줄을 추가했다. 각 팩은 지금 하는 일(팩, 단계, 작업 이름, 진행, 검사 결과)을 core의 `scripts/state.mjs`(Node)로 `.nexus/.local/state/<세션 ID>.json`에 쓰고, core가 그것을 상태줄과 `/nexus status`에 보여 준다. 상태줄은 지금 쓰는 상태줄(MoAI 등)을 감싸서 그 아래에 한 줄만 붙인다. MoAI 상태줄의 "데이터가 없으면 칸을 숨긴다", "세션별 기록" 원칙을 참고했다(코드는 가져오지 않음). 「세션 상태와 상태줄」 절.
 - **v0.9** — Codex 지원 범위를 정했다. 설계는 Claude Code 기준으로 하고, Codex는 같은 원본에서 자동으로 나오는 만큼(스킬, `render-agents`가 만드는 에이전트 파일)만 지원한다. Codex 0.175에서 스킬 인식과 `dev-researcher` 에이전트 실행을 확인했고, 프로젝트를 신뢰해야 `.codex/agents/`를 읽는다는 것을 알게 되어 `/dev setup` 보고에 안내를 넣었다. 「Codex 지원 범위」 절. 출력 스타일은 Nexus에 필요 없으므로 `/nexus setup`이 "안 함"을 추천하게 바꿨다.
 - **v0.8** — 팩이 늘어날 것에 맞춰 이름과 구조를 정리했다. 이름에서 브랜드 접두어 `nexus-`를 빼고 팩 이름을 네임스페이스로 쓴다: 팩 진입 스킬은 `<팩>`(`/dev`), 그 밖의 스킬은 `<팩>-<스킬>`, 에이전트는 `<팩>-<역할>`(`dev-builder`). 공통 팩 `core`를 만들고 그 스킬 `nexus`가 공통 설정(`.nexus/project.yaml`), 출력 스타일, 설치된 팩 안내를 맡는다. 개발 설정은 `.nexus/dev.yaml`로 나눴다. 에이전트 이름을 하는 일에 맞춰 planner → slicer, docs → documenter로 바꾸고, builder 사다리 첫 단 이름을 `base` → `default`로 바꿨다(작업 시작 커밋 `base`와 겹쳐서). CLI 관련 설계는 「보류: Nexus CLI」 절로 모았다. 이름 검사 `scripts/check-names`와 공개용 글에서 내부 프로젝트 이름을 막는 규칙(`AGENTS.md`, `scripts/check-private-names`)을 추가했다. BMAD v7의 모듈 구조를 참고했다.
 - **v0.7** — dev 팩에 에이전트 6개를 도입했다(researcher, planner, builder, docs, reviewer, finisher). 워크플로는 `nexus` 스킬에 그대로 두고, 에이전트는 단계 안의 일 하나를 맡는다. SPEC은 대화의 결정과 승인을 담으므로 메인 세션이 쓰고, planner는 승인된 계획·SPEC을 builder에 넘길 조각과 쓰기 범위로 나눈다. 문서 작업은 리뷰를 거치도록 review 앞에 둔다. finish의 커밋·PR 초안은 finisher가 사용자가 만든 템플릿대로 쓰고, 승인과 커밋은 메인 세션이 한다. 역할마다 도구별 기본 모델·effort를 에이전트 파일에 넣어 두고(Claude는 planner·reviewer opus/high, builder sonnet/high, finisher haiku/low, Codex는 sol 중심에 reviewer만 astra, builder는 `hard` 단위와 막힘에 따라 base → hard → escalate(fable/astra) 사다리로 올림), `.nexus/project.yaml`의 `agents`로 값 하나씩 덮어쓸 수 있다. 에이전트 파일은 `npx skills`가 설치하지 않으므로 setup이 승인 후 복사한다. MoAI v4의 기본 에이전트 구조와 출력 스타일을 고쳐 썼다.
@@ -119,6 +120,37 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
   ```
 
   팩 폴더 경로 설치는 로컬 경로로 확인했다. GitHub 경로 형식은 BMAD 문서와 같으며, 저장소를 만든 뒤 확인한다.
+
+## 세션 상태와 상태줄 (v0.10)
+
+팩이 늘어나도 "이 세션이 지금 무엇을 하고 있나"를 한곳에서 보여 주려고, 상태를 저장하는 위치와 형식은 core가 정하고 각 팩은 쓰기만 한다. 상태줄과 `/nexus status`는 어느 팩이 썼는지 몰라도 같은 칸으로 보여 주므로, 새 팩을 추가해도 core를 고치지 않는다.
+
+```
+.nexus/.local/state/<session_id>.json   ← 모든 팩이 같은 형식으로 쓴다 (git 무시)
+        ↑ 쓰기 (state.mjs set/clear)         ↓ 읽기
+  dev · blog · video ...                core: 상태줄(statusline.sh, .line 파일), /nexus status(state.mjs list)
+```
+
+- **형식**: `pack`, `stage`, `title`, `progress`(`done`/`total`/`unit`), `checks`(`pass`·`fail`·`running`), `note`, 그리고 스크립트가 넣는 `branch`, `updated_at`. 팩만의 정보는 `note` 한 줄로만 보여 준다. 기준 문서는 `packs/core/skills/nexus/references/state.md`.
+- **세션 맞추기**: 스킬 `SKILL.md`의 `${CLAUDE_SESSION_ID}`는 Claude Code가 지금 세션 ID로 바꿔 준다(2026-12-11 `claude -p`로 확인. 참조 파일 `workflows/*.md`에는 바뀌지 않으므로 ID와 명령은 `SKILL.md`에 둔다). 상태줄 명령도 입력으로 `session_id`를 받으므로 같은 세션이 쓴 파일만 보여 준다. 다른 터미널의 작업이 섞이지 않는다. `/clear`하면 세션 ID가 바뀌어 Nexus 줄이 사라진다.
+- **오래된 정보는 숨긴다**: 12시간이 지났거나 기록한 브랜치가 지금 브랜치와 다르면 보여 주지 않는다. 데이터가 없거나 깨졌으면 Nexus 줄을 생략한다(MoAI 상태줄이 상관없는 SPEC을 보여 준 문제를 피하려는 것).
+- **쓰는 때 (dev)**: 단계 시작(setup 제외), build의 슬라이스 통과와 검사 결과, review 판정, finish 커밋 뒤 지움. 상태는 표시용이고 어떤 단계도 이것을 읽어 판단하지 않는다(「단계 사이 인계」의 "숨은 상태 없음" 원칙 유지).
+- **권한과 경로**: 매번 권한을 묻지 않도록 스킬 frontmatter `allowed-tools`에 그 스크립트 명령만 허용한다(dev는 `node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs"`, nexus는 `${CLAUDE_SKILL_DIR}`). 명령에는 항상 `--project "${CLAUDE_PROJECT_DIR}"`를 넘긴다. 스킬 글의 `${CLAUDE_PROJECT_DIR}`는 Claude Code가 세션의 프로젝트 폴더로 바꾸지만, 셸의 같은 이름 환경 변수는 다른 곳에서 물려받은 값일 수 있어서(이 저장소 세션에서 `/Users/allan`으로 확인) 스크립트는 환경 변수를 읽지 않는다. 제목은 작은따옴표로 감싼다(`$`, 백틱 확장 방지). `nexus`를 전역에만 설치했으면 dev는 기록을 건너뛴다. `claude --continue`로 이어 가도 세션 ID는 그대로다(확인).
+- **느려지지 않게**: 측정(2026-12-11, 이 Mac)으로 정했다.
+  - 상태줄은 갱신할 때마다 돈다. 그래서 Python·Node 없이 `sh`만 쓰고, 새 프로세스도 거의 띄우지 않는다. 기록할 때 출력할 한 줄을 `.line` 파일로 미리 만들어 두고, 상태줄은 그 파일을 읽어 만료 시각과 브랜치만 확인한다. 세션 ID는 `sed` 대신 셸 문자열 처리로 꺼내고, 브랜치는 `git`을 실행하지 않고 `.git/HEAD`를 직접 읽으며, `statusline.sh`는 새 셸로 띄우지 않고 같은 셸에서 읽어 실행한다(`.`). 남는 프로세스는 `date` 하나다. 측정: Nexus 부분 약 6 ms(셸 시작과 입력 읽기 11 ms 제외). 원래 상태줄(약 200 ms) 대비 전체 증가분은 대략 10 ms 안팎이다. 프로세스를 띄우는 첫 `sh` 판은 약 34 ms, 첫 Python 판은 약 20 ms였다. 원래 상태줄은 Nexus를 거치지 않고 그대로 실행된다.
+  - 기록은 변경 하나에 몇 번뿐이라 Node(시작 35 ms)로 쓴다. `npx skills`로 설치하므로 Node는 반드시 있다. Python은 보장되지 않고, Windows에서는 `python3`이 스토어 바로가기일 수 있다.
+  - 진짜 비용은 기록 명령 하나하나가 모델 왕복을 늘리는 것이다. 그래서 dev 스킬은 기록 명령을 그 단계가 어차피 하는 다른 도구 호출과 같은 메시지에 병렬로 보내게 한다. 단계 시작을 hook(`UserPromptSubmit`)으로 모델 없이 기록하는 방법은 써 본 뒤 검토한다.
+- **상태줄 (Claude Code)**: 상태줄은 하나만 적용되므로(개인 `.claude/settings.local.json` > 프로젝트 > 사용자), `install-statusline`이 개인 설정의 `statusLine`을 짧은 `sh` 명령으로 바꾼다. 이 명령은 원래 상태줄 명령을 같은 입력으로 그대로 실행하고, 이어서 `statusline.sh`를 실행한다. saju처럼 MoAI 3줄이 있으면 4번째 줄로 붙는다. 원래 설정은 같은 명령 안의 `# nexus-wrap:` 주석에 base64로 넣어 둔다. 원래 설정을 git 무시 파일에 따로 두지 않는 이유는 `git clean`으로 지워지면 되돌릴 수 없고, 작업 트리의 파일이 실행할 명령을 정하게 되기 때문이다(리뷰 지적). `statusline.sh`가 없으면 원래 상태줄만 나온다. `/nexus setup` 9단계가 `--dry-run`으로 보여 주고 승인 후 개인 설정의 `statusLine` 키 하나만 바꾼다. `uninstall-statusline`은 원래 설정으로 되돌린다. 깨진 JSON이면 아무것도 쓰지 않고, 심볼릭 링크인 설정 파일은 링크를 유지한 채 대상 파일을 고친다.
+- **Codex**: 세션 ID가 채워지지 않아 기록하지 않는다. 상태줄도 Claude Code 전용이다(「Codex 지원 범위」 규칙 1).
+- **모양과 아이콘**: 팩과 단계는 대문자로, 작업 이름은 쓴 그대로 보여 준다. 아이콘은 두 세트 중 설치할 때 고른다(`install-statusline --icons emoji|nerd`, 명령 안의 `nexus_icons`).
+
+  | 세트 | 모양 | 장점 | 단점 |
+  | --- | --- | --- | --- |
+  | `emoji` (기본) | `🧭 DEV · BUILD · Add payment retries · 2/5 slices · ✅` | 어느 터미널에서나 보이고, 복사해도 뜻이 통한다 | 두 칸 폭이라 터미널에 따라 줄 폭 계산이 어긋날 수 있다. 색을 바꿀 수 없고 글자보다 튄다 |
+  | `nerd` | `󰆌 DEV · BUILD · Add payment retries · 2/5 slices · 󰄬` | 한 칸 폭이고 터미널 색을 따른다(결과는 초록·빨강·노랑). Nerd Font 상태줄과 모양이 맞는다 | Nerd Font가 없으면 네모로 보인다 |
+
+  Nerd Font 아이콘은 md-compass_outline(U+F018C), md-check(U+F012C), md-close(U+F0156), md-timer_sand(U+F051F)다. 사용자 상태줄이 쓰는 Material Design 세트(md-robot 󰚩, md-memory 󰍛)에 맞췄다. 감쌀 상태줄의 명령이나 그 명령이 가리키는 스크립트에 Nerd Font 글자(사설 영역 문자)가 있으면 `nerd`를 추천하고, 없으면 `emoji`를 추천한다. 아이콘은 `.line` 파일에 넣지 않고 `statusline.sh`가 붙이므로, 세트를 바꿔도 상태를 다시 기록할 필요가 없다.
+- **구현**: `packs/core/skills/nexus/scripts/state.mjs`(Node 표준 모듈만), `statusline.sh`(POSIX sh), 테스트 `tests/test_state.py`(Python unittest가 두 스크립트를 실행해 확인).
 
 ## 저장소를 나누는 기준 (v0.8)
 
@@ -334,13 +366,14 @@ nexus/                   (github.com/vogle/nexus; local folder: vogle-nexus)
 ├── packs/
 │   ├── core/
 │   │   ├── pack.json
-│   │   └── skills/nexus/       # Hub: setup, status, shared schema, output style, pack list
+│   │   └── skills/nexus/       # Hub: setup, status, shared schema, output style, pack list,
+│   │                           #      scripts/state.mjs, statusline.sh (session state, status line)
 │   ├── dev/
 │   │   ├── pack.json
 │   │   └── skills/dev/         # Entry skill: SKILL.md, workflows/, references/ (agents)
 │   └── blog/                   # pack.json only (planned)
 ├── scripts/            # render-agents, check-names, check-private-names
-├── tests/              # unittest for the scripts
+├── tests/              # unittest for the scripts (repository scripts and the core state scripts)
 ├── THIRD_PARTY_NOTICES # Sources, licenses and changes of adapted material
 ├── licenses/           # Full license texts (MoAI-ADK Apache-2.0, ECC MIT)
 └── docs/

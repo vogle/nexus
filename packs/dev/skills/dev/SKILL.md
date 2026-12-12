@@ -2,6 +2,7 @@
 name: dev
 description: "Nexus development workflow for code changes: setup, plan, spec, build, review and finish. Sizes the change first and runs only the stages it needs, with two user approvals (the plan, then the commit). Use when the user types /dev or $dev, or asks to set up, plan, specify, implement, review or wrap up a code change with this workflow."
 argument-hint: "[setup|plan|spec|build|review|finish] <task>"
+allowed-tools: Bash(node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" *)
 ---
 
 # dev
@@ -110,9 +111,29 @@ An agent that is not installed is replaced by a general subagent given its sourc
 - Never edit `CLAUDE.md`, `AGENTS.md`, tool settings or MCP config as a side effect of a stage.
 - Work in the checkout the session was started in. Never create a git worktree; when the session already runs in one, stay inside it.
 
+## Session state
+
+Record what this session is doing, so the Nexus status line and `/nexus status` can show it (`references/state.md` in the `nexus` skill folder). Every command starts with this prefix, written as shown:
+
+```
+node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}"
+```
+
+| When | `<command>` and options after the prefix | Send it with |
+| --- | --- | --- |
+| a stage other than `setup` starts | `set --pack dev --stage <stage> --title '<task in a few words>'` | the stage's first other tool call |
+| build: a slice passed its checks | `set --pack dev --stage build --done <slices done> --total <slices> --unit slices --checks pass` | the next slice's handoff, or the step 4 validation |
+| build: a check failed | `set --pack dev --stage build --checks fail` | the fix's first tool call |
+| review: the verdict is in | `set --pack dev --stage review --checks pass` for `pass`, `--checks fail` otherwise | the next tool call, or alone when the stage has none left |
+| finish committed, or the user dropped the change | `clear --pack dev` | the call after `git commit` (such as `git log -1`), or alone |
+
+- **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
+- Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep secrets out of it; it shows on the screen.
+- These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing or installed only globally), or when `node` is missing; do not mention a failure unless the user asks.
+
 ## Handoff between stages
 
-No hidden state: each stage leaves its output in the conversation or in a file the next stage reads.
+No hidden state: each stage leaves its output in the conversation or in a file the next stage reads. The session state above is only for display; no stage reads it to decide anything.
 
 | Stage | Leaves |
 | --- | --- |

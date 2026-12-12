@@ -1,0 +1,69 @@
+# Session state
+
+What a pack is doing in one Claude Code session, kept so the Nexus status line and `/nexus status` can show it. Every pack records it the same way with `scripts/state.mjs` in this skill's folder; the status line shows whatever pack wrote last, so a new pack needs no change here.
+
+## Files
+
+Under the project (the folder Claude Code was started in), in `.nexus/.local/state/`. `.nexus/.local/` ignores itself through its own `.gitignore`, so nothing in it is committed. One pair per session: two terminals never see each other's work.
+
+- `<session id>.json`, the state:
+
+  | Key | Value |
+  | --- | --- |
+  | `pack` | the pack id (`dev`, `blog`) |
+  | `stage` | the stage running now (`plan`, `build`, `draft`) |
+  | `title` | the task in a few words, optional |
+  | `progress` | `{done, total, unit}`, such as 2 of 5 `slices`, optional |
+  | `checks` | `pass`, `fail` or `running`, optional |
+  | `note` | one short phrase, optional; the status line shows it as written |
+  | `branch`, `updated_at` | set by the script |
+
+- `<session id>.line`, written with it for the status line, one value per line: the expiry (epoch seconds, 12 hours after the update), the branch, the check result, the text before it (pack and stage in capitals), and the note. The icons are added by `statusline.sh`, so the icon set changes without new state.
+
+Pack and stage names, and the progress unit, are lowercase words (`[a-z][a-z0-9-]*`). Text is cut to one line, without control characters.
+
+## Commands
+
+A pack skill writes these in its `SKILL.md`, where Claude Code fills in `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` (it does not fill them in other files the skill reads). Codex fills in neither: skip the commands there. `node` is always there for a pack installed with `npx skills`.
+
+```
+node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" set --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}" --pack <pack> --stage <stage> [--title '<text>'] [--done N --total M --unit <word>] [--checks pass|fail|running|none] [--note '<text>']
+node ".../state.mjs" clear --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}" --pack <pack>
+node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
+```
+
+- Always pass `--project`: without it the script uses the current folder, and it never reads the `CLAUDE_PROJECT_DIR` environment variable, which a shell can inherit from elsewhere.
+- Quote text in single quotes (`'it'\''s'` for a `'`), so the shell does not expand `$` or backticks in it.
+- Allow the exact prefix in the skill's `allowed-tools` (`Bash(node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" *)`), so Claude Code does not ask each time.
+- Send each command as a parallel tool call next to a call the stage makes anyway, so recording costs no extra model round trip.
+- `set` with the same pack and stage keeps the fields it is not given; a new stage keeps only `title`; another pack starts fresh. `--title ''` or `--note ''` removes the field, `--checks none` removes the result.
+- `clear` with `--pack` removes the files only when that pack wrote them.
+- `list` prints one JSON line per session, newest first, with `age_minutes`.
+- Files older than seven days are removed on the next `set`.
+
+## Rules for a pack
+
+1. `set` at the start of each stage, except `setup`, with the stage and the task as `title`.
+2. `set` again when countable work moves (`--done`), and when checks finish (`--checks`).
+3. `clear` when the work ends: after the last stage, or when the user drops it.
+4. Never block or delay a stage for state: when the script or `node` is missing, or a command fails, go on and do not mention it unless the user asks.
+5. Put nothing secret in `title` or `note`; they show on the screen.
+
+## Status line (Claude Code)
+
+`install-statusline` replaces `statusLine` in `.claude/settings.local.json` with a short `sh` command that:
+
+1. runs the status line in effect before (local, project or user settings), unchanged, with the same input;
+2. runs `scripts/statusline.sh`, which prints this session's `.line` text when it has not expired and the branch matches, and nothing otherwise:
+
+```
+🧭 DEV · BUILD · Add payment retries · 2/5 slices · ✅        icons: emoji (default)
+󰆌 DEV · BUILD · Add payment retries · 2/5 slices · 󰄬        icons: nerd
+```
+
+- Two icon sets, chosen with `install-statusline --icons emoji|nerd` and kept as `nexus_icons` in the command. `emoji` works in any terminal. `nerd` uses Nerd Font glyphs (md-compass_outline U+F018C; md-check U+F012C, md-close U+F0156 and md-timer_sand U+F051F in green, red and yellow); without a Nerd Font they show as boxes. `install-statusline` suggests `nerd` when the status line it wraps already draws Nerd Font glyphs (in its command or in the script file it names), and `emoji` otherwise. Run it again with the other `--icons` to switch.
+
+- The added part is sourced into the same shell and starts no process but `date` (the branch comes from `.git/HEAD`): about 6 ms. Node runs only when a pack records state.
+- The replaced setting is kept in the same command, in a `# nexus-wrap:` comment, so nothing else stores it. `uninstall-statusline` puts it back when it came from the same file, and otherwise removes the key so the project or user status line applies again.
+- When `statusline.sh` is gone, the command runs the wrapped status line alone.
+- `/nexus setup` step 9 installs and removes it.

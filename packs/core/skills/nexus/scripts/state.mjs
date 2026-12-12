@@ -1,0 +1,514 @@
+#!/usr/bin/env node
+// Nexus session state: what a pack is doing in one Claude Code session.
+//
+//   state.mjs set --session ID --pack dev --stage build [--title TEXT]
+//                 [--done N --total M --unit WORD] [--checks pass|fail|running|none]
+//                 [--note TEXT] [--project DIR]
+//   state.mjs clear --session ID [--pack dev] [--project DIR]
+//   state.mjs show --session ID [--project DIR]
+//   state.mjs list [--project DIR]
+//   state.mjs install-statusline [--icons emoji|nerd] [--dry-run] [--project DIR]
+//   state.mjs uninstall-statusline [--dry-run] [--project DIR]
+//
+// The project is --project, else the current folder. Skills pass the folder Claude
+// Code fills in for ${CLAUDE_PROJECT_DIR}; the environment variable of that name is
+// not read, because a shell can inherit a stale one.
+//
+// `set` writes <project>/.nexus/.local/state/<session>.json and, next to it,
+// <session>.line: the status line text, ready to print, so statusline.sh (run on
+// every refresh) needs neither Node nor JSON parsing. The folder ignores itself
+// through its own .gitignore.
+//
+// install-statusline replaces `statusLine` in .claude/settings.local.json with a
+// shell command that runs the status line in effect now, unchanged, then
+// statusline.sh. The replaced setting is kept in the same command, in a comment,
+// so uninstall-statusline restores it and nothing else stores it.
+//
+// Exit codes: 0 done or nothing to do, 1 a file could not be read or written,
+// 2 usage error.
+
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SCHEMA_VERSION = 1;
+const STALE_AFTER_S = 12 * 60 * 60;
+const PRUNE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+const TEXT_MAX = 200;
+const SHOW_TITLE = 40;
+const SHOW_NOTE = 40;
+const SESSION_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+const WORD_RE = /^[a-z][a-z0-9-]{0,31}$/;
+const CHECKS = { pass: true, fail: true, running: true };
+const ICON_SETS = ["emoji", "nerd"];
+// Nerd Font glyphs live in the Private Use Areas.
+const PUA_RE = /[\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/u;
+const STATUS_KEYS = ["padding", "refreshInterval", "hideVimModeIndicator"];
+const WRAP_TAG = "# nexus-wrap:";
+const WRAP_RE = /# nexus-wrap:([A-Za-z0-9_-]+)/;
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+class UsageError extends Error {}
+class FileError extends Error {}
+
+// ------------------------------------------------------------------ helpers
+
+function clean(text, limit = TEXT_MAX) {
+  const printable = Array.from(String(text), (ch) => (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(ch) ? " " : ch));
+  return printable.join("").split(/\s+/).filter(Boolean).join(" ").slice(0, limit);
+}
+
+function short(text, limit) {
+  const chars = Array.from(text);
+  return chars.length <= limit ? text : chars.slice(0, limit - 1).join("") + "…";
+}
+
+function gitBranch(folder) {
+  try {
+    const out = execFileSync("git", ["-C", folder, "symbolic-ref", "--short", "-q", "HEAD"], {
+      encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 2000,
+    }).trim();
+    return out || null;
+  } catch {
+    return null;
+  }
+}
+
+function localDir(root) {
+  return path.join(root, ".nexus", ".local");
+}
+
+function statePaths(root, session) {
+  const base = path.join(localDir(root), "state", session);
+  return { json: `${base}.json`, line: `${base}.line` };
+}
+
+function readJson(file) {
+  let text;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw new FileError(`${file}: ${error.message}`);
+  }
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    throw new FileError(`${file}: not valid JSON (${error.message})`);
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new FileError(`${file}: not a JSON object`);
+  return data;
+}
+
+// Replace the file a path points to (through a symlink), keeping its mode.
+function writeText(file, text) {
+  let target = file;
+  try {
+    if (fs.lstatSync(file).isSymbolicLink()) target = fs.realpathSync(file);
+  } catch {
+    // missing: written as a new file
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  let mode = null;
+  try {
+    mode = fs.statSync(target).mode & 0o777;
+  } catch {
+    // new file
+  }
+  const temp = path.join(path.dirname(target), `.${path.basename(target)}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`);
+  try {
+    fs.writeFileSync(temp, text, { encoding: "utf8", mode: mode ?? 0o644 });
+    if (mode !== null) fs.chmodSync(temp, mode);
+    fs.renameSync(temp, target);
+  } catch (error) {
+    fs.rmSync(temp, { force: true });
+    throw error;
+  }
+}
+
+function writeJson(file, data, indent = 2) {
+  writeText(file, JSON.stringify(data, null, indent) + "\n");
+}
+
+function ensureLocal(root) {
+  fs.mkdirSync(path.join(localDir(root), "state"), { recursive: true });
+  const ignore = path.join(localDir(root), ".gitignore");
+  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "# Nexus local state; never committed.\n*\n");
+}
+
+function checkSession(session) {
+  if (!session || session.includes("$") || session.includes("{")) return null;
+  if (!SESSION_RE.test(session)) throw new UsageError(`invalid session id: ${JSON.stringify(session)}`);
+  return session;
+}
+
+function checkWord(name, value) {
+  if (typeof value !== "string" || !WORD_RE.test(value)) {
+    throw new UsageError(`invalid ${name}: ${JSON.stringify(value)} (lowercase letters, digits and '-')`);
+  }
+  return value;
+}
+
+function projectDir(options) {
+  return path.resolve(options.project || process.cwd());
+}
+
+// ------------------------------------------------------------------ state
+
+function loadState(file) {
+  try {
+    const data = readJson(file);
+    return data && typeof data.pack === "string" && typeof data.stage === "string" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+function integer(name, value) {
+  if (value === undefined) return undefined;
+  if (!/^\d+$/.test(value)) throw new UsageError(`${name} must be a whole number`);
+  return Number(value);
+}
+
+function progressOf(options) {
+  const done = integer("--done", options.done);
+  const total = integer("--total", options.total);
+  const given = [done, total, options.unit].filter((value) => value !== undefined).length;
+  if (given === 0) return null;
+  if (given !== 3) throw new UsageError("--done, --total and --unit go together");
+  if (total < 1 || done > total) throw new UsageError("--done must be between 0 and --total, and --total at least 1");
+  return { done, total, unit: checkWord("unit", options.unit) };
+}
+
+function buildState(old, options, branch) {
+  const state = { schema_version: SCHEMA_VERSION, pack: checkWord("pack", options.pack), stage: checkWord("stage", options.stage) };
+  if (old && old.pack === state.pack) {
+    const keep = old.stage === state.stage ? ["title", "progress", "checks", "note"] : ["title"];
+    for (const key of keep) if (key in old) state[key] = old[key];
+  }
+  for (const key of ["title", "note"]) {
+    if (options[key] === undefined) continue;
+    const text = clean(options[key]);
+    if (text) state[key] = text;
+    else delete state[key];
+  }
+  const progress = progressOf(options);
+  if (progress) state.progress = progress;
+  if (options.checks !== undefined) {
+    if (options.checks === "none") delete state.checks;
+    else if (options.checks in CHECKS) state.checks = options.checks;
+    else throw new UsageError("--checks is pass, fail, running or none");
+  }
+  if (branch) state.branch = branch;
+  state.updated_at = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  return state;
+}
+
+// The text before the check result: pack and stage in capitals, title, progress.
+function lineHead(state) {
+  const parts = [`${state.pack.toUpperCase()} · ${state.stage.toUpperCase()}`];
+  if (state.title) parts.push(short(clean(state.title), SHOW_TITLE));
+  const progress = state.progress;
+  if (progress && Number.isInteger(progress.done) && Number.isInteger(progress.total) && WORD_RE.test(progress.unit || "")) {
+    parts.push(`${progress.done}/${progress.total} ${progress.unit}`);
+  }
+  return parts.join(" · ");
+}
+
+// Five lines for statusline.sh: expiry (epoch seconds), branch, check result
+// (pass, fail, running or empty), the text before it, the note after it. The
+// icons are statusline.sh's, so the icon set can change without new state.
+function lineFile(state) {
+  const expires = Math.floor(Date.parse(state.updated_at) / 1000) + STALE_AFTER_S;
+  const checks = state.checks in CHECKS ? state.checks : "";
+  const note = state.note ? short(clean(state.note), SHOW_NOTE) : "";
+  return [expires, state.branch || "", checks, lineHead(state), note].join("\n") + "\n";
+}
+
+function prune(root) {
+  const folder = path.join(localDir(root), "state");
+  const cutoff = Date.now() - PRUNE_AFTER_MS;
+  for (const name of fs.readdirSync(folder)) {
+    if (!/\.(json|line)$/.test(name)) continue;
+    try {
+      const file = path.join(folder, name);
+      if (fs.statSync(file).mtimeMs < cutoff) fs.rmSync(file, { force: true });
+    } catch {
+      // another session removed it
+    }
+  }
+}
+
+function cmdSet(options) {
+  const session = checkSession(options.session);
+  if (session === null) {
+    console.log("nexus state: no session id (not Claude Code); nothing recorded");
+    return 0;
+  }
+  const root = projectDir(options);
+  const files = statePaths(root, session);
+  const state = buildState(loadState(files.json), options, gitBranch(root));
+  ensureLocal(root);
+  writeJson(files.json, state);
+  writeText(files.line, lineFile(state));
+  prune(root);
+  return 0;
+}
+
+function cmdClear(options) {
+  const session = checkSession(options.session);
+  if (session === null) return 0;
+  const files = statePaths(projectDir(options), session);
+  const state = loadState(files.json);
+  if (options.pack === undefined || (state && state.pack === options.pack)) {
+    fs.rmSync(files.json, { force: true });
+    fs.rmSync(files.line, { force: true });
+  }
+  return 0;
+}
+
+function cmdShow(options) {
+  const session = checkSession(options.session);
+  if (session === null) return 0;
+  const state = loadState(statePaths(projectDir(options), session).json);
+  if (state) console.log(JSON.stringify(state));
+  return 0;
+}
+
+function cmdList(options) {
+  const folder = path.join(localDir(projectDir(options)), "state");
+  let names = [];
+  try {
+    names = fs.readdirSync(folder).filter((name) => name.endsWith(".json"));
+  } catch {
+    return 0;
+  }
+  const rows = [];
+  for (const name of names) {
+    const state = loadState(path.join(folder, name));
+    const updated = state ? Date.parse(state.updated_at) : NaN;
+    if (!Number.isNaN(updated)) {
+      rows.push({ ...state, session: name.slice(0, -5), age_minutes: Math.floor((Date.now() - updated) / 60000) });
+    }
+  }
+  rows.sort((a, b) => a.age_minutes - b.age_minutes);
+  for (const row of rows) console.log(JSON.stringify(row));
+  return 0;
+}
+
+// ------------------------------------------------------------------ status line
+
+function userSettings() {
+  const base = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
+  return path.join(base, "settings.json");
+}
+
+function settingsFiles(root) {
+  return [
+    ["local", path.join(root, ".claude", "settings.local.json")],
+    ["project", path.join(root, ".claude", "settings.json")],
+    ["user", userSettings()],
+  ];
+}
+
+function effectiveStatus(root) {
+  for (const [source, file] of settingsFiles(root)) {
+    const data = readJson(file);
+    if (data && data.statusLine && typeof data.statusLine === "object") return [source, data.statusLine];
+  }
+  return [null, null];
+}
+
+function shQuote(text) {
+  return `'${String(text).replace(/'/g, "'\\''")}'`;
+}
+
+function encodeWrap(wrap, source) {
+  return Buffer.from(JSON.stringify({ wrap, source }), "utf8").toString("base64url");
+}
+
+function decodeWrap(command) {
+  const match = typeof command === "string" ? WRAP_RE.exec(command) : null;
+  if (!match) return null;
+  try {
+    const data = JSON.parse(Buffer.from(match[1], "base64url").toString("utf8"));
+    return data && typeof data === "object" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+// Whether the status line being wrapped already draws Nerd Font glyphs: in its
+// command, or in a script file the command names.
+function usesNerdFont(wrap, root) {
+  const command = wrap && typeof wrap.command === "string" ? wrap.command : "";
+  if (PUA_RE.test(command)) return true;
+  for (const raw of command.split(/\s+/)) {
+    const token = raw.replace(/^["']|["';]$/g, "")
+      .replace(/^~(?=\/)/, os.homedir())
+      .replace(/\$\{?HOME\}?/g, os.homedir())
+      .replace(/\$\{?CLAUDE_PROJECT_DIR\}?/g, root);
+    if (!token.includes("/")) continue;
+    try {
+      const stat = fs.statSync(token);
+      if (stat.isFile() && stat.size < 1024 * 1024 && PUA_RE.test(fs.readFileSync(token, "utf8"))) return true;
+    } catch {
+      // not a readable file
+    }
+  }
+  return false;
+}
+
+function iconsOf(command) {
+  const match = /^nexus_icons='(emoji|nerd)'$/m.exec(command || "");
+  return match ? match[1] : "emoji";
+}
+
+function installCommand(root, wrap, source, icons) {
+  const script = path.join(HERE, "statusline.sh");
+  const wrapped = wrap && typeof wrap.command === "string" && wrap.command.trim() ? wrap.command : null;
+  const lines = ["input=$(cat)"];
+  if (wrapped) lines.push(`printf '%s' "$input" | {`, wrapped, "}");
+  // statusline.sh is sourced, not run: one shell process less on every refresh.
+  lines.push(
+    `nexus_project=${shQuote(root)}`,
+    `nexus_icons='${icons}'`,
+    `S=${shQuote(script)}`,
+    `[ -f "$S" ] && . "$S" 2>/dev/null`,
+    "true",
+    `${WRAP_TAG}${encodeWrap(wrap, source)}`,
+  );
+  return lines.join("\n");
+}
+
+function indentOf(file) {
+  try {
+    for (const line of fs.readFileSync(file, "utf8").split("\n").slice(1)) {
+      const width = line.length - line.trimStart().length;
+      if (line.trim() && width) return line.startsWith("\t") ? "\t" : width;
+    }
+  } catch {
+    // missing file
+  }
+  return 2;
+}
+
+function isOurs(status) {
+  return Boolean(status && typeof status.command === "string" && WRAP_RE.test(status.command));
+}
+
+function report(action, change, dryRun) {
+  console.log(JSON.stringify({ action, dry_run: dryRun, ...change }, null, 2));
+}
+
+function checkIcons(value) {
+  if (value !== undefined && !ICON_SETS.includes(value)) throw new UsageError("--icons is emoji or nerd");
+  return value;
+}
+
+function cmdInstall(options) {
+  const root = projectDir(options);
+  const asked = checkIcons(options.icons);
+  const localFile = settingsFiles(root)[0][1];
+  const local = readJson(localFile) || {};
+  const [source, current] = effectiveStatus(root);
+  if (isOurs(current)) {
+    const icons = iconsOf(current.command);
+    if (!asked || asked === icons || !isOurs(local.statusLine)) {
+      report("already-installed", { settings: localFile, icons }, options.dryRun);
+      return 0;
+    }
+    const command = /^nexus_icons=/m.test(current.command)
+      ? current.command.replace(/^nexus_icons='(emoji|nerd)'$/m, `nexus_icons='${asked}'`)
+      : current.command.replace(/^(nexus_project=.*)$/m, `$1\nnexus_icons='${asked}'`);
+    const status = { ...local.statusLine, command };
+    if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile));
+    report("icons-changed", { settings: localFile, icons: asked, was: icons }, options.dryRun);
+    return 0;
+  }
+  const suggested = usesNerdFont(current, root) ? "nerd" : "emoji";
+  const icons = asked || suggested;
+  const status = { type: "command", command: installCommand(root, current, source, icons) };
+  for (const key of STATUS_KEYS) if (current && key in current) status[key] = current[key];
+  if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile));
+  report("install", {
+    settings: localFile, icons, suggested_icons: suggested, statusLine: status, wraps: current, wraps_from: source,
+  }, options.dryRun);
+  return 0;
+}
+
+function cmdUninstall(options) {
+  const root = projectDir(options);
+  const localFile = settingsFiles(root)[0][1];
+  const local = readJson(localFile) || {};
+  if (!isOurs(local.statusLine)) {
+    report("not-installed", { settings: localFile }, options.dryRun);
+    return 0;
+  }
+  const saved = decodeWrap(local.statusLine.command) || {};
+  const next = { ...local };
+  if (saved.source === "local" && saved.wrap && typeof saved.wrap === "object") next.statusLine = saved.wrap;
+  else delete next.statusLine;
+  if (!options.dryRun) writeJson(localFile, next, indentOf(localFile));
+  report("uninstall", { settings: localFile, statusLine: next.statusLine ?? null }, options.dryRun);
+  return 0;
+}
+
+// ------------------------------------------------------------------ main
+
+const VALUE_FLAGS = new Set(["session", "pack", "stage", "title", "done", "total", "unit", "checks", "note", "project", "icons"]);
+const ALLOWED = {
+  set: ["session", "pack", "stage", "title", "done", "total", "unit", "checks", "note", "project"],
+  clear: ["session", "pack", "project"],
+  show: ["session", "project"],
+  list: ["project"],
+  "install-statusline": ["project", "dryRun", "icons"],
+  "uninstall-statusline": ["project", "dryRun"],
+};
+const REQUIRED = { set: ["session", "pack", "stage"], clear: ["session"], show: ["session"] };
+const COMMANDS = {
+  set: cmdSet, clear: cmdClear, show: cmdShow, list: cmdList,
+  "install-statusline": cmdInstall, "uninstall-statusline": cmdUninstall,
+};
+
+export function parseArgs(argv) {
+  const [command, ...rest] = argv;
+  if (!(command in COMMANDS)) throw new UsageError(`unknown command: ${command ?? "(none)"}; use ${Object.keys(COMMANDS).join(", ")}`);
+  const options = {};
+  for (let i = 0; i < rest.length; i += 1) {
+    const flag = rest[i];
+    if (flag === "--dry-run") {
+      options.dryRun = true;
+      continue;
+    }
+    const name = flag.startsWith("--") ? flag.slice(2) : "";
+    if (!VALUE_FLAGS.has(name) || i + 1 >= rest.length) throw new UsageError(`unexpected argument: ${flag}`);
+    options[name] = rest[(i += 1)];
+  }
+  for (const name of Object.keys(options)) {
+    if (!ALLOWED[command].includes(name)) throw new UsageError(`${command} does not take --${name}`);
+  }
+  for (const name of REQUIRED[command] || []) {
+    if (options[name] === undefined) throw new UsageError(`${command} needs --${name}`);
+  }
+  options.dryRun = Boolean(options.dryRun);
+  return [command, options];
+}
+
+function main(argv) {
+  try {
+    const [command, options] = parseArgs(argv);
+    return COMMANDS[command](options);
+  } catch (error) {
+    console.error(`nexus state: ${error.message}`);
+    return error instanceof UsageError ? 2 : 1;
+  }
+}
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = main(process.argv.slice(2));
+}

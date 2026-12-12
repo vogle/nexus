@@ -41,14 +41,26 @@ Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. De
    - present and different: show the diff and ask: update it (recommended when the user has not edited it), keep theirs, or stop.
    On install, copy the file byte for byte to `.claude/output-styles/Nexus.md` and read it back. Never edit any `settings*.json`. Claude Code lists style files only when a session starts, so tell the user to restart it (`claude --continue` resumes this conversation) and then run `/output-style Nexus`, which saves the choice to `.claude/settings.local.json`. Record the answer as `output_style: installed` or `declined` (show it as a one-line diff before writing).
 
-9. **Report.** One table of the saved values, then:
+9. **Status line (Claude Code only, optional).** Skip this step in Codex, and when `node` is not found (`command -v node`; say why). The Nexus status line keeps the status line in use now and adds one line under it, only while a Nexus pack is working in this session (`references/state.md`):
+
+   | Icons | Looks like | Needs |
+   | --- | --- | --- |
+   | `emoji` | `🧭 DEV · BUILD · Add payment retries · 2/5 slices · ✅` | nothing; works in any terminal |
+   | `nerd` | `󰆌 DEV · BUILD · Add payment retries · 2/5 slices · 󰄬` (check in green, 󰅖 red, 󰔟 yellow) | a Nerd Font in the terminal; matches a status line that already uses one |
+
+   Run `<state> install-statusline --dry-run` (`<state>` as `SKILL.md` defines it) and read its `action`:
+   - `already-installed`: say so and which `icons` it uses, and ask nothing. When the user asks to remove it, run `<state> uninstall-statusline --dry-run`, show the result, and on yes run it without `--dry-run`. When the user asks for the other icons, run `<state> install-statusline --icons <set>` (`icons-changed`).
+   - `install`: show the status line it would wrap (`wraps`, set in `wraps_from`, or none), not the whole new command. Say that the setting is personal (`.claude/settings.local.json`, not committed); that it wins over the project and user status lines but runs their command unchanged first; that the added line costs a few milliseconds per refresh and needs only `sh` (no Node, no Python); that it keeps the wrapped setting inside itself, so removing it restores the original; and that if the `nexus` skill disappears the wrapped status line shows alone. Then ask one question with three choices, the `suggested_icons` set first and marked recommended (it is `nerd` when the wrapped status line already draws Nerd Font glyphs): add it with `nerd` icons, add it with `emoji` icons, or no. Show both lines of the table above so the user sees the difference.
+   On yes, run `<state> install-statusline --icons <set>` and read `.claude/settings.local.json` back. If `git check-ignore -q .claude/settings.local.json` fails, say the file is not ignored by git and offer the `.gitignore` line; do not edit `.gitignore`. Tell the user the Nexus line appears once a pack stage runs (`/dev plan …`). When the script exits 1 (a settings file is not valid JSON), it wrote nothing: show its message.
+
+10. **Report.** One table of the saved values, then:
    - the file is meant to be committed;
    - if `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there, and never edit them yourself;
    - the next step from `workflows/status.md` step 5 (usually the setup of each installed pack, such as `/dev setup`).
 
 ## Never
 
-- Write any file other than `.nexus/project.yaml` and, after its own approval, `.claude/output-styles/Nexus.md` (step 8).
+- Write any file other than `.nexus/project.yaml` and, each after its own approval, `.claude/output-styles/Nexus.md` (step 8) and what `state.mjs install-statusline` or `uninstall-statusline` writes (step 9: only the `statusLine` key of `.claude/settings.local.json`).
 - Write a pack's settings file (`.nexus/<pack>.yaml`); that pack's setup owns it.
-- Edit `.codex/config.toml`, any `settings*.json`, `CLAUDE.md` or `AGENTS.md`.
+- Edit `.codex/config.toml`, `CLAUDE.md`, `AGENTS.md`, or any `settings*.json` other than through `state.mjs` in step 9.
 - Put secrets, tokens or absolute home paths into the file.

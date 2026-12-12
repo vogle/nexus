@@ -1,0 +1,283 @@
+"""Tests for the core skill's session state: scripts/state.mjs (Node) and scripts/statusline.sh (sh)."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+SCRIPTS = REPO / "packs" / "core" / "skills" / "nexus" / "scripts"
+STATE = SCRIPTS / "state.mjs"
+STATUSLINE = SCRIPTS / "statusline.sh"
+SESSION = "11111111-2222-3333-4444-555555555555"
+NODE = shutil.which("node")
+NERD_LEAD, NERD_PASS = "\U000F018C", "\U000F012C"  # Nerd Font md-compass_outline, md-check
+
+
+@unittest.skipIf(NODE is None, "node is not installed")
+class StateTestCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        base = Path(self.temp.name)
+        self.home = base / "home"
+        self.home.mkdir()
+        self.root = base / "project"
+        self.root.mkdir()
+        self.env = {**os.environ, "HOME": str(self.home), "CLAUDE_PROJECT_DIR": "/somewhere/else"}
+        self.env.pop("CLAUDE_CONFIG_DIR", None)
+        self.git("init", "-q", "-b", "main")
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def git(self, *args: str) -> None:
+        subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True)
+
+    def run_state(self, *args: str, project: Path | None = None) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [NODE, str(STATE), *args, "--project", str(project or self.root)],
+            capture_output=True, text=True, cwd=self.root, env=self.env, check=False,
+        )
+
+    def set_state(self, *args: str) -> subprocess.CompletedProcess:
+        return self.run_state("set", "--session", SESSION, *args)
+
+    def state_file(self, suffix: str = "json", session: str = SESSION) -> Path:
+        return self.root / ".nexus" / ".local" / "state" / f"{session}.{suffix}"
+
+    def read_state(self) -> dict:
+        return json.loads(self.state_file().read_text(encoding="utf-8"))
+
+    def statusline(self, session: str = SESSION, icons: str | None = None) -> str:
+        payload = json.dumps({"session_id": session, "model": {"display_name": "Opus"}}, indent=2)
+        env = {**self.env, "nexus_icons": icons} if icons else self.env
+        result = subprocess.run(["sh", str(STATUSLINE), str(self.root)], input=payload,
+                                capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+
+class SetTest(StateTestCase):
+    def test_set_writes_state_line_and_ignores_folder(self) -> None:
+        result = self.set_state("--pack", "dev", "--stage", "build", "--title", "Add retries",
+                                "--done", "1", "--total", "3", "--unit", "slices")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        state = self.read_state()
+        self.assertEqual((state["pack"], state["stage"], state["title"]), ("dev", "build", "Add retries"))
+        self.assertEqual(state["progress"], {"done": 1, "total": 3, "unit": "slices"})
+        self.assertEqual(state["branch"], "main")
+        expires, branch, checks, text, note = self.state_file("line").read_text(encoding="utf-8").split("\n")[:5]
+        self.assertGreater(int(expires), time.time() + 11 * 3600)
+        self.assertEqual((branch, checks, text, note), ("main", "", "DEV · BUILD · Add retries · 1/3 slices", ""))
+        self.assertIn("*", (self.root / ".nexus" / ".local" / ".gitignore").read_text(encoding="utf-8"))
+
+    def test_uses_project_option_not_environment(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "plan")
+        self.assertTrue(self.state_file().exists())
+        self.assertFalse(Path("/somewhere/else").exists())
+
+    def test_same_stage_keeps_progress_new_stage_drops_it(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build", "--title", "T", "--done", "1", "--total", "3",
+                       "--unit", "slices", "--checks", "pass")
+        self.set_state("--pack", "dev", "--stage", "build", "--note", "slow test")
+        state = self.read_state()
+        self.assertEqual((state["progress"]["done"], state["checks"], state["note"]), (1, "pass", "slow test"))
+        self.set_state("--pack", "dev", "--stage", "review")
+        state = self.read_state()
+        self.assertEqual(state["title"], "T")
+        self.assertNotIn("progress", state)
+        self.assertNotIn("checks", state)
+
+    def test_other_pack_starts_fresh(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build", "--title", "Code")
+        self.set_state("--pack", "blog", "--stage", "draft")
+        self.assertNotIn("title", self.read_state())
+
+    def test_unfilled_session_records_nothing(self) -> None:
+        for session in ("${CLAUDE_SESSION_ID}", ""):
+            with self.subTest(session=session):
+                result = self.run_state("set", "--session", session, "--pack", "dev", "--stage", "plan")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("nothing recorded", result.stdout)
+        self.assertFalse((self.root / ".nexus").exists())
+
+    def test_bad_input_is_a_usage_error(self) -> None:
+        cases = [
+            ("--session", "../escape", "--pack", "dev", "--stage", "plan"),
+            ("--session", SESSION, "--pack", "Dev", "--stage", "plan"),
+            ("--session", SESSION, "--pack", "dev", "--stage", "build", "--done", "1"),
+            ("--session", SESSION, "--pack", "dev", "--stage", "build", "--done", "4", "--total", "3",
+             "--unit", "slices"),
+            ("--session", SESSION, "--pack", "dev", "--stage", "build", "--checks", "maybe"),
+            ("--session", SESSION, "--pack", "dev", "--stage", "build", "--colour", "red"),
+        ]
+        for case in cases:
+            with self.subTest(case=case):
+                self.assertEqual(self.run_state("set", *case).returncode, 2)
+        self.assertFalse(self.state_file().exists())
+
+    def test_control_and_format_characters_are_removed(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "plan", "--title", "bad\x1b[31m\ntitle‮")
+        self.assertEqual(self.read_state()["title"], "bad [31m title")
+
+    def test_clear_only_matching_pack(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "plan")
+        self.run_state("clear", "--session", SESSION, "--pack", "blog")
+        self.assertTrue(self.state_file().exists())
+        self.run_state("clear", "--session", SESSION, "--pack", "dev")
+        self.assertFalse(self.state_file().exists())
+        self.assertFalse(self.state_file("line").exists())
+
+    def test_parallel_sets_in_one_session_all_succeed(self) -> None:
+        processes = [
+            subprocess.Popen([NODE, str(STATE), "set", "--session", SESSION, "--pack", "dev", "--stage", "build",
+                              "--note", str(n), "--project", str(self.root)],
+                             env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            for n in range(12)
+        ]
+        self.assertEqual([process.wait() for process in processes], [0] * 12)
+        names = sorted(p.name for p in self.state_file().parent.iterdir())
+        self.assertEqual(names, [f"{SESSION}.json", f"{SESSION}.line"])
+
+    def test_list_shows_sessions_newest_first(self) -> None:
+        self.run_state("set", "--session", "older", "--pack", "dev", "--stage", "plan")
+        time.sleep(1.1)
+        self.set_state("--pack", "blog", "--stage", "draft")
+        rows = [json.loads(line) for line in self.run_state("list").stdout.splitlines()]
+        self.assertEqual([row["session"] for row in rows], [SESSION, "older"])
+
+
+class StatuslineTest(StateTestCase):
+    def test_line_for_this_session(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build", "--title", "Add retries", "--done", "2", "--total", "5",
+                       "--unit", "slices", "--checks", "pass")
+        self.assertEqual(self.statusline(), "🧭 DEV · BUILD · Add retries · 2/5 slices · ✅\n")
+        self.assertEqual(self.statusline(icons="nerd"),
+                         f"{NERD_LEAD} DEV · BUILD · Add retries · 2/5 slices · \x1b[32m{NERD_PASS}\x1b[0m\n")
+
+    def test_note_comes_after_the_check_result(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build", "--checks", "fail", "--note", "flaky test")
+        self.assertEqual(self.statusline(), "🧭 DEV · BUILD · ❌ · flaky test\n")
+
+    def test_nothing_for_other_session_stale_or_other_branch(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build")
+        self.assertEqual(self.statusline("another-session"), "")
+        line = self.state_file("line")
+        rest = line.read_text(encoding="utf-8").split("\n", 2)[2]
+        line.write_text(f"{int(time.time()) - 1}\nmain\n{rest}", encoding="utf-8")
+        self.assertEqual(self.statusline(), "")
+        line.write_text(f"{int(time.time()) + 600}\nfeature/other\n{rest}", encoding="utf-8")
+        self.assertEqual(self.statusline(), "")
+
+    def test_bad_input_prints_nothing(self) -> None:
+        for stdin in ("not json", "", json.dumps({"session_id": "../x"}), json.dumps({"session_id": ".hidden"})):
+            with self.subTest(stdin=stdin):
+                result = subprocess.run(["sh", str(STATUSLINE), str(self.root)], input=stdin,
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual((result.returncode, result.stdout), (0, ""))
+
+
+class InstallTest(StateTestCase):
+    def settings(self, name: str) -> Path:
+        return self.root / ".claude" / name
+
+    def write(self, path: Path, data: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=4) + "\n", encoding="utf-8")
+
+    def render(self, command: str) -> str:
+        payload = json.dumps({"session_id": SESSION})
+        result = subprocess.run(["sh", "-c", command], input=payload, capture_output=True, text=True,
+                                cwd=self.root, env=self.env, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def installed_command(self) -> str:
+        return json.loads(self.settings("settings.local.json").read_text())["statusLine"]["command"]
+
+    def test_installed_command_runs_wrapped_line_then_nexus_line(self) -> None:
+        wrapped = "read -r json; case $json in *session_id*) echo first;; esac\necho second; exit 0"
+        self.write(self.settings("settings.json"), {"statusLine": {"type": "command", "command": wrapped}})
+        self.assertEqual(self.run_state("install-statusline").returncode, 0)
+        self.set_state("--pack", "dev", "--stage", "plan")
+        self.assertEqual(self.render(self.installed_command()), "first\nsecond\n🧭 DEV · PLAN\n")
+
+    def test_icons_follow_a_wrapped_status_line_that_uses_nerd_font(self) -> None:
+        script = self.home / "line.sh"
+        script.write_text(f"echo '{NERD_LEAD} mine'\n", encoding="utf-8")
+        self.write(self.settings("settings.json"), {"statusLine": {"type": "command", "command": f"sh {script}"}})
+        dry = json.loads(self.run_state("install-statusline", "--dry-run").stdout)
+        self.assertEqual((dry["icons"], dry["suggested_icons"]), ("nerd", "nerd"))
+        self.run_state("install-statusline", "--icons", "emoji")
+        self.assertIn("nexus_icons='emoji'", self.installed_command())
+        changed = json.loads(self.run_state("install-statusline", "--icons", "nerd").stdout)
+        self.assertEqual((changed["action"], changed["was"]), ("icons-changed", "emoji"))
+        self.set_state("--pack", "dev", "--stage", "plan")
+        self.assertEqual(self.render(self.installed_command()), f"{NERD_LEAD} mine\n{NERD_LEAD} DEV · PLAN\n")
+        self.assertEqual(self.run_state("install-statusline", "--icons", "fancy").returncode, 2)
+
+    def test_wrapped_line_still_shows_without_the_script(self) -> None:
+        self.write(self.settings("settings.json"), {"statusLine": {"type": "command", "command": "echo mine"}})
+        self.run_state("install-statusline")
+        broken = self.installed_command().replace("statusline.sh", "missing.sh")
+        self.assertEqual(self.render(broken), "mine\n")
+
+    def test_install_uses_the_project_option(self) -> None:
+        sub = self.root / "sub"
+        sub.mkdir()
+        result = self.run_state("install-statusline", project=sub)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((sub / ".claude" / "settings.local.json").exists())
+        self.assertFalse(self.settings("settings.local.json").exists())
+
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_symlinked_settings_file_stays_a_symlink(self) -> None:
+        real = self.root / "dot" / "real.json"
+        self.write(real, {"theme": "dark"})
+        self.settings("x").parent.mkdir(parents=True)
+        self.settings("settings.local.json").symlink_to(real)
+        self.run_state("install-statusline")
+        self.assertTrue(self.settings("settings.local.json").is_symlink())
+        self.assertIn("statusLine", json.loads(real.read_text()))
+
+    def test_install_wraps_project_status_line_and_uninstall_restores(self) -> None:
+        moai = {"type": "command", "command": "moai statusline", "refreshInterval": 10}
+        self.write(self.settings("settings.json"), {"statusLine": moai})
+        self.write(self.settings("settings.local.json"), {"permissions": {"allow": []}})
+        dry = self.run_state("install-statusline", "--dry-run")
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertNotIn("statusLine", json.loads(self.settings("settings.local.json").read_text()))
+        self.assertEqual(self.run_state("install-statusline").returncode, 0)
+        local = json.loads(self.settings("settings.local.json").read_text())
+        self.assertEqual(list(local), ["permissions", "statusLine"])
+        self.assertIn("moai statusline", local["statusLine"]["command"])
+        self.assertEqual(local["statusLine"]["refreshInterval"], 10)
+        self.assertIn('    "permissions"', self.settings("settings.local.json").read_text())
+        self.assertFalse((self.root / ".nexus").exists())
+        self.assertEqual(json.loads(self.run_state("install-statusline").stdout)["action"], "already-installed")
+        self.assertEqual(self.run_state("uninstall-statusline").returncode, 0)
+        self.assertNotIn("statusLine", json.loads(self.settings("settings.local.json").read_text()))
+
+    def test_uninstall_puts_back_a_local_status_line(self) -> None:
+        mine = {"type": "command", "command": "my-line", "padding": 1}
+        self.write(self.settings("settings.local.json"), {"statusLine": mine})
+        self.run_state("install-statusline")
+        self.run_state("uninstall-statusline")
+        self.assertEqual(json.loads(self.settings("settings.local.json").read_text())["statusLine"], mine)
+
+    def test_broken_settings_file_is_not_written(self) -> None:
+        self.settings("settings.local.json").parent.mkdir(parents=True)
+        self.settings("settings.local.json").write_text("{ broken", encoding="utf-8")
+        result = self.run_state("install-statusline")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(self.settings("settings.local.json").read_text(), "{ broken")
+
+
+if __name__ == "__main__":
+    unittest.main()

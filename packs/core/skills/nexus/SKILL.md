@@ -2,6 +2,7 @@
 name: nexus
 description: "Nexus hub: the settings every Nexus pack shares (purpose, languages, protected paths, the Nexus output style), which Nexus packs are installed, and what to run next. Use when the user types /nexus or $nexus, asks which Nexus packs or workflows the project has, or wants to set the project's purpose, languages or protected paths."
 argument-hint: "[setup|status]"
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" *)
 ---
 
 # nexus
@@ -17,8 +18,8 @@ $nexus setup        (Codex)
 
 | First word | Does | Read |
 | --- | --- | --- |
-| `setup` | Detect and confirm the shared settings, write `.nexus/project.yaml` after approval, offer the Nexus output style | `workflows/setup.md` |
-| `status` or nothing | Show the installed packs, their settings files, name clashes, and what to run next | `workflows/status.md` |
+| `setup` | Detect and confirm the shared settings, write `.nexus/project.yaml` after approval, offer the Nexus output style and status line | `workflows/setup.md` |
+| `status` or nothing | Show the installed packs, their settings files, name clashes, work in progress, and what to run next | `workflows/status.md` |
 | (anything else) | Run `status`, then name the pack skill that fits the request | `workflows/status.md` |
 
 Read only the workflow file of the chosen route, plus the references it names.
@@ -37,6 +38,10 @@ Read only the workflow file of the chosen route, plus the references it names.
 Only `/nexus setup` writes this file, with one exception: `/dev setup` moves dev keys out of it once when it finds the layout of an older Nexus. Each pack keeps its own settings in `.nexus/<pack>.yaml` and writes only that file. The packs and their files are listed in `references/packs.md`.
 
 Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md` > the `.nexus` files > the defaults in the skills.
+
+## Session state
+
+Packs record what they are doing in this session with `scripts/state.mjs` (`references/state.md`); the Nexus status line and `status` read it. In this skill's workflows, `<state> <command>` means `node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}"`, and this session's id is `${CLAUDE_SESSION_ID}`. Codex leaves these unfilled: skip the state parts there.
 
 ## Presentation
 

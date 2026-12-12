@@ -7,6 +7,8 @@ The packs `/nexus` knows about. A pack is installed when its entry skill folder 
 | `core` | `nexus` | `.nexus/project.yaml` | Shared settings, installed packs, what to run next |
 | `dev` | `dev` | `.nexus/dev.yaml` | Code changes: setup, plan, spec, build, review, finish |
 
+Every pack records what it is doing in the session with this skill's `scripts/state.mjs` (`references/state.md`), so the status line and `/nexus status` show it without changes here.
+
 Install a pack (both hosts):
 
 ```

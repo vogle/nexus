@@ -12,6 +12,8 @@ Show what Nexus has in this project and what to run next. Reads only; writes not
 
 4. **Show one table**: pack, installed (`project`, `global` or `no`), settings (`saved` / `missing`), and a note (older Nexus, older layout, name clash).
 
+   **Work in progress** (Claude Code): run `<state> list` (`<state>` as `SKILL.md` defines it). For each line under 12 hours old (`age_minutes` below 720), show pack, stage, title, progress, checks and age, and mark the one whose `session` is this session's id (`SKILL.md` → Session state) as `this session`. Skip this part in Codex, or when the script or `node` is missing.
+
 5. **Next step**, the first that applies, marked recommended:
    - older layout: `/dev setup` (it moves the keys, then `/nexus setup` confirms the shared ones);
    - no `.nexus/project.yaml`: `/nexus setup`;
