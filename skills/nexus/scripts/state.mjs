@@ -3,11 +3,12 @@
 //
 //   state.mjs set --session ID --pack dev --stage build [--title TEXT]
 //                 [--done N --total M --unit WORD] [--checks pass|fail|running|none]
-//                 [--note TEXT] [--project DIR]
-//   state.mjs clear --session ID [--pack dev] [--project DIR]
+//                 [--note TEXT] [--data DIR] [--project DIR]
+//   state.mjs clear --session ID [--pack dev] [--data DIR] [--project DIR]
 //   state.mjs show --session ID [--project DIR]
 //   state.mjs list [--project DIR]
-//   state.mjs install-statusline [--icons emoji|nerd] [--dry-run] [--allow-outside] [--project DIR]
+//   state.mjs install-statusline [--icons emoji|nerd] [--data DIR] [--dry-run] [--allow-outside]
+//                 [--project DIR]
 //   state.mjs uninstall-statusline [--dry-run] [--allow-outside] [--project DIR]
 //
 // The project is --project, else the current folder. Skills pass the folder Claude
@@ -23,6 +24,14 @@
 // shell command that runs the status line in effect now, unchanged, then
 // statusline.sh. The replaced setting is kept in the same command, in a comment,
 // so uninstall-statusline restores it and nothing else stores it.
+//
+// --data is a folder that outlives the skill folder (a plugin's data folder,
+// whose path stays the same across plugin updates). install-statusline copies
+// statusline.sh there and points the command at the copy; `set` replaces the copy
+// when it differs from this script's statusline.sh, and ignores any error doing
+// so; `clear` accepts --data and ignores it. A missing or empty --data (an
+// `npx skills` install, where the shell fills in an empty value) points the
+// command at the statusline.sh next to this script, and `set` copies nothing.
 //
 // Exit codes: 0 done or nothing to do, 1 a file could not be read or written,
 // 2 usage error.
@@ -285,6 +294,25 @@ function prune(root) {
   }
 }
 
+// The status line copy in the --data folder, or null when --data is missing or empty.
+function statuslineCopy(options) {
+  return options.data ? path.join(path.resolve(options.data), "statusline.sh") : null;
+}
+
+// Bring an existing copy in line with this script's statusline.sh. Only a regular
+// file is replaced, never followed or created; a failure leaves the old copy.
+function refreshCopy(options) {
+  const copy = statuslineCopy(options);
+  if (!copy) return;
+  try {
+    if (!fs.lstatSync(copy).isFile()) return;
+    const source = fs.readFileSync(path.join(HERE, "statusline.sh"));
+    if (!source.equals(fs.readFileSync(copy))) writeText(copy, source);
+  } catch {
+    // missing or unwritable: the status line keeps the old copy
+  }
+}
+
 function cmdSet(options) {
   const session = checkSession(options.session);
   if (session === null) {
@@ -295,6 +323,7 @@ function cmdSet(options) {
   ensureLocal(root);
   const files = statePaths(root, session);
   const state = buildState(loadState(files.json), options, gitBranch(root));
+  refreshCopy(options);
   writeJson(files.json, state);
   writeText(files.line, lineFile(state));
   prune(root);
@@ -410,8 +439,7 @@ function iconsOf(command) {
   return match ? match[1] : "emoji";
 }
 
-function installCommand(root, wrap, source, icons) {
-  const script = path.join(HERE, "statusline.sh");
+function installCommand(root, wrap, source, icons, script) {
   const wrapped = wrap && typeof wrap.command === "string" && wrap.command.trim() ? wrap.command : null;
   const lines = ["input=$(cat)"];
   if (wrapped) lines.push(`printf '%s' "$input" | {`, wrapped, "}");
@@ -514,12 +542,19 @@ function cmdInstall(options) {
   }
   const suggested = usesNerdFont(current, root) ? "nerd" : "emoji";
   const icons = asked || suggested;
-  const status = { type: "command", command: installCommand(root, current, source, icons) };
+  const copy = statuslineCopy(options);
+  const script = copy || path.join(HERE, "statusline.sh");
+  const status = { type: "command", command: installCommand(root, current, source, icons, script) };
   for (const key of STATUS_KEYS) if (current && key in current) status[key] = current[key];
-  if (!options.dryRun) checkSettingsWrite(localFile, root, options);
-  if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile), { follow: true });
+  if (!options.dryRun) {
+    checkSettingsWrite(localFile, root, options);
+    // writeText replaces a symlink at the copy with a regular file; it never follows it.
+    if (copy) writeText(copy, fs.readFileSync(path.join(HERE, "statusline.sh")));
+    writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile), { follow: true });
+  }
   report("install", {
     settings: localFile, icons, suggested_icons: suggested, statusLine: status, wraps: current, wraps_from: source,
+    ...(copy ? { statusline_copy: copy } : {}),
   }, options.dryRun, root);
   return 0;
 }
@@ -546,13 +581,15 @@ function cmdUninstall(options) {
 
 // ------------------------------------------------------------------ main
 
-const VALUE_FLAGS = new Set(["session", "pack", "stage", "title", "done", "total", "unit", "checks", "note", "project", "icons"]);
+const VALUE_FLAGS = new Set([
+  "session", "pack", "stage", "title", "done", "total", "unit", "checks", "note", "project", "icons", "data",
+]);
 const ALLOWED = {
-  set: ["session", "pack", "stage", "title", "done", "total", "unit", "checks", "note", "project"],
-  clear: ["session", "pack", "project"],
+  set: ["session", "pack", "stage", "title", "done", "total", "unit", "checks", "note", "project", "data"],
+  clear: ["session", "pack", "project", "data"],
   show: ["session", "project"],
   list: ["project"],
-  "install-statusline": ["project", "dryRun", "icons", "allowOutside"],
+  "install-statusline": ["project", "dryRun", "icons", "allowOutside", "data"],
   "uninstall-statusline": ["project", "dryRun", "allowOutside"],
 };
 const REQUIRED = { set: ["session", "pack", "stage"], clear: ["session"], show: ["session"] };

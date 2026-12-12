@@ -41,7 +41,11 @@ Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CO
 
 ## Session state
 
-Packs record what they are doing in this session with `scripts/state.mjs` (`references/state.md`); the Nexus status line and `status` read it. In this skill's workflows, `<state> <command>` means `node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}"`, and this session's id is `${CLAUDE_SESSION_ID}`. Codex leaves these unfilled: skip the state parts there.
+Packs record what they are doing in this session with `scripts/state.mjs` (`references/state.md`); the Nexus status line and `status` read it. In this skill's workflows, `<state> <command>` means `node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}"`, followed by `--data "${CLAUDE_PLUGIN_DATA}"` for `install-statusline`, and this session's id is `${CLAUDE_SESSION_ID}`. Codex leaves these unfilled: skip the state parts there.
+
+## How Nexus is installed
+
+This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path, and from skill folders (`npx skills`, or links) when it is left as written. Under the plugin, every pack in `references/packs.md` whose entry skill has a folder in the plugin's `skills/` is installed, and the plugin's data folder is `${CLAUDE_PLUGIN_DATA}`.
 
 ## Presentation
 

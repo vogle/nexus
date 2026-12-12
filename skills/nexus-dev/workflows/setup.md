@@ -50,7 +50,8 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
 
 8. **Write** `.nexus/dev.yaml` after approval, read it back, and report what the read shows.
 
-9. **Agents (optional).** The roles are in `references/agent-contract.md`. For the host you run in, skip every role whose `agents.<role>.<host>.install` is `declined`. Compare each generated file with the installed one:
+9. **Agents (optional).** The roles are in `references/agent-contract.md`. For the host you run in, skip every role whose `agents.<role>.<host>.install` is `declined`.
+    **Plugin install** (`SKILL.md` → The core skill: this skill runs from the plugin): the plugin already ships the Claude Code agents as `nexus:dev-<role>`, so skip the Claude Code row below and leave `agents.<role>.claude.install` unset (the plugin's agents need no record); when `.nexus/dev.yaml` already says `installed` for a role, show removing that value as a diff with the rest of step 9. If project copies of the six agents exist (`.claude/agents/dev-<role>.md` for the roles in `references/agent-contract.md`, each with the `nexus-agent` marker line; leave any other `dev-*.md` alone), list them and offer to delete them (the plugin agents are used first; the copies only confuse), deleting only after the user's yes. The Codex row still applies. Compare each generated file with the installed one:
 
     | Host | Generated file in the skill | Installed file |
     | --- | --- | --- |
@@ -72,7 +73,7 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
 
 ## Never
 
-- Write any file other than `.nexus/dev.yaml` and, each after its own approval: `.nexus/project.yaml` (only the older-layout move in step 1), `.claude/agents/dev-*.md` or `.codex/agents/dev-*.toml` and the removal of the older `nexus-*` agent files (step 9), and `.nexus/templates/*.md` when they do not exist yet (step 10).
+- Write any file other than `.nexus/dev.yaml` and, each after its own approval: `.nexus/project.yaml` (only the older-layout move in step 1), `.claude/agents/dev-*.md` or `.codex/agents/dev-*.toml`, the removal of the older `nexus-*` agent files, and under a plugin install the removal of the project copies `.claude/agents/dev-<role>.md` (step 9), and `.nexus/templates/*.md` when they do not exist yet (step 10).
 - Edit `.codex/config.toml`, any `settings*.json`, `CLAUDE.md` or `AGENTS.md`.
 - Run install, build or test commands during setup; detection only reads.
 - Put secrets, tokens or absolute home paths into the file.

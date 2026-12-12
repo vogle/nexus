@@ -19,15 +19,19 @@ errors (exit 2). A skill with agent sources must ship references/agent-contract.
 with a render-agents:models marker pair, and a render-agents:ladder pair
 exactly when builder.md has a ladder line. Agent names must be unique across
 the repository. The .md files in claude/ and the .toml files in codex/ of every
-agents folder, and the .md files in the root agents/, are generated; one that no
-source produces is an orphan. Dotfiles and folders there are left alone.
+agents folder, and the .md files in the root agents/ (those in its subfolders too,
+which Claude Code would load as agents), are generated; one that no source produces
+is an orphan. Dotfiles and dot folders there are left alone. A plain run removes an
+orphan in the root agents/ only when it carries the nexus-agent marker comment that
+generated files have; any other file there is reported as left in place.
 
 Usage:
   scripts/render-agents           write the outputs and remove orphaned ones
   scripts/render-agents --check   exit 1 when an output is missing, out of date or orphaned
 
 Exit codes: 0 ok, 1 an output (root agents/ included) missing, out of date or orphaned
-(--check only), 2 bad source, bad packs.json or bad arguments.
+(--check only), 2 bad source, bad packs.json or bad arguments. A plain run that leaves
+an unmarked file in the root agents/ in place still exits 0.
 Both modes also warn, without failing, about Codex model names (gpt-*-<family>)
 that this machine's Codex does not list or that have a newer version.
 Standard library only, so it runs wherever python3 does.
@@ -74,6 +78,8 @@ CODEX_SLUG = re.compile(r"\bgpt-\d+(?:\.\d+)*-[a-z]+\b")
 CODEX_SLUG_PARTS = re.compile(r"^gpt-(\d+(?:\.\d+)*)-([a-z]+)$")
 MENTION_SUFFIXES = {".md", ".yaml", ".json"}
 GENERATED_DIRS = {"claude", "codex"}
+# The comment every generated agent file carries, as marker() writes it into a Claude file.
+GENERATED_MARKER = re.compile(r"^<!-- nexus-agent [a-z0-9-]+ v\d+ ", re.MULTILINE)
 
 
 class SourceError(Exception):
@@ -327,16 +333,36 @@ def outputs_for(path, meta, body, name):
     }
 
 
+def visible(folder, out):
+    """True when no part of out below folder is a dotfile or dot folder."""
+    return not any(part.startswith(".") for part in out.relative_to(folder).parts)
+
+
 def orphans(agent_dirs, expected):
-    """Generated files in the agents folders and the root agents/ that no source produces any more."""
+    """Generated files in the agents folders and the root agents/ that no source produces any more.
+
+    The root agents/ is searched through its subfolders too: Claude Code loads a .md file there as an agent.
+    """
     globs = [(folder, pattern) for folder in sorted(agent_dirs) for pattern in ("claude/*.md", "codex/*.toml")]
     found = []
-    for folder, pattern in [*globs, (PLUGIN_AGENTS, "*.md")]:
+    for folder, pattern in [*globs, (PLUGIN_AGENTS, "**/*.md")]:
         found.extend(
             out for out in sorted(folder.glob(pattern))
-            if out.is_file() and not out.name.startswith(".") and out not in expected
+            if out.is_file() and visible(folder, out) and out not in expected
         )
     return found
+
+
+def in_plugin_agents(path):
+    return PLUGIN_AGENTS in path.parents
+
+
+def is_generated(path):
+    """True when the file carries the marker comment of a generated Claude agent file."""
+    try:
+        return bool(GENERATED_MARKER.search(path.read_text(encoding="utf-8")))
+    except (OSError, UnicodeDecodeError):
+        return False
 
 
 def cell(value):
@@ -530,16 +556,22 @@ def main(argv):
         print(f"no sources match {SOURCE_GLOB}", file=sys.stderr)
         return 2
     expected, stale, dead = plan(sources, load_packs())
+    # A plain run never deletes a root agents/ file that lacks the generated-file marker.
+    kept = [] if check_only else [out for out in dead if in_plugin_agents(out) and not is_generated(out)]
     if not check_only:
         for out in stale:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(expected[out], encoding="utf-8")
         for out in dead:
-            out.unlink()
+            if out not in kept:
+                out.unlink()
     for out in stale:
         print(f"{'out of date' if check_only else 'written'}: {relative(out)}")
     for out in dead:
-        print(f"{'orphaned' if check_only else 'removed'}: {relative(out)}")
+        if out in kept:
+            print(f"left in place (no nexus-agent marker): {relative(out)}")
+        else:
+            print(f"{'orphaned' if check_only else 'removed'}: {relative(out)}")
     print(f"{len(sources)} sources, {len(stale)} stale, {len(dead)} orphaned")
     for line in codex_model_warnings():
         print(line, file=sys.stderr)

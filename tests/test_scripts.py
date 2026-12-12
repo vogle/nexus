@@ -94,6 +94,38 @@ class RenderAgentsTest(Sandbox):
         self.assertEqual(self.run_script("render-agents").returncode, 0)
         self.assertTrue((self.tmp / "agents/.hidden.md").exists())
 
+    def test_root_file_without_the_marker_survives_a_plain_run(self):
+        self.write("agents/README.md", "# Notes written by hand\n")
+        check = self.run_script("render-agents", "--check")
+        self.assertEqual(check.returncode, 1)
+        self.assertIn("orphaned: agents/README.md", check.stdout)
+        result = self.run_script("render-agents")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.tmp / "agents/README.md").is_file())
+        self.assertIn("left in place", result.stdout)
+        self.assertIn("agents/README.md", result.stdout)
+        self.assertNotIn("removed: agents/README.md", result.stdout)
+
+    def test_generated_looking_root_orphan_is_removed_by_a_plain_run(self):
+        copy = (self.tmp / "agents/dev-builder.md").read_text(encoding="utf-8")
+        self.assertIn("<!-- nexus-agent builder v", copy)
+        self.write("agents/dev-ghost.md", copy)
+        result = self.run_script("render-agents")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("removed: agents/dev-ghost.md", result.stdout)
+        self.assertFalse((self.tmp / "agents/dev-ghost.md").exists())
+        self.assertTrue((self.tmp / "agents/dev-builder.md").is_file())
+
+    def test_md_file_in_a_root_agents_subfolder_is_an_orphan(self):
+        self.write("agents/x/y.md", "x")
+        self.write("agents/.hidden/z.md", "x")
+        result = self.run_script("render-agents", "--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("orphaned: agents/x/y.md", result.stdout)
+        self.assertNotIn("z.md", result.stdout)
+        self.assertEqual(self.run_script("render-agents").returncode, 0)
+        self.assertTrue((self.tmp / "agents/x/y.md").is_file())
+
     def test_root_agent_names_the_plugin_skill_folder(self):
         self.assertEqual(self.run_script("render-agents").returncode, 0)
         plugin_path = "`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`"
@@ -304,6 +336,18 @@ class CheckPrivateNamesTest(Sandbox):
         result = self.run_script("check-private-names", "--staged")
         self.assertEqual(result.returncode, 1)
         self.assertIn("packs.json:2: Acme Pilot", result.stderr)
+
+    def test_staged_lines_under_root_agents_are_checked(self):
+        self.stage("agents/dev-note.md", "Used by Acme Pilot.\n")
+        result = self.run_script("check-private-names", "--staged")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("agents/dev-note.md:1: Acme Pilot", result.stderr)
+
+    def test_staged_lines_under_claude_plugin_are_checked(self):
+        self.stage(".claude-plugin/plugin.json", '{\n  "description": "for Acme Pilot"\n}\n')
+        result = self.run_script("check-private-names", "--staged")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(".claude-plugin/plugin.json:2: Acme Pilot", result.stderr)
 
     def test_staged_lines_under_docs_are_not_checked(self):
         self.stage("docs/note.md", "Used by Acme Pilot.\n")

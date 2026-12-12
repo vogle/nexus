@@ -117,12 +117,14 @@ A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` insta
 
 The `nexus` skill (the core pack) sits next to this one: its folder is `${CLAUDE_SKILL_DIR}/../nexus/`, both for a Claude Code plugin install and for `npx skills`. In Codex, which fills in nothing, it is the `nexus` folder next to this skill's folder. The workflows say "the `nexus` skill folder" for this path. It counts as installed when `workflows/status.md` exists there; a `nexus` folder without that file is the dev workflow of an older Nexus.
 
+This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path; the plugin then ships the Claude Code agents itself (`nexus:dev-<role>`), and `setup` installs only the Codex agent files. Left as written, this skill was installed from skill folders (`npx skills`, or links).
+
 ## Session state
 
 Record what this session is doing, so the Nexus status line and `/nexus status` can show it (`references/state.md` in the `nexus` skill folder). Every command starts with this prefix, written as shown:
 
 ```
-node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}"
+node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}" --data "${CLAUDE_PLUGIN_DATA}"
 ```
 
 | When | `<command>` and options after the prefix | Send it with |

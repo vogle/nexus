@@ -32,6 +32,7 @@ node ".../state.mjs" clear --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE
 node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
 ```
 
+- A plugin install also passes `--data "${CLAUDE_PLUGIN_DATA}"` to `set`, `clear` and `install-statusline`; outside a plugin the shell turns it into an empty value, which means none.
 - Always pass `--project`: without it the script uses the current folder, and it never reads the `CLAUDE_PROJECT_DIR` environment variable, which a shell can inherit from elsewhere.
 - Quote text in single quotes (`'it'\''s'` for a `'`), so the shell does not expand `$` or backticks in it.
 - Allow the exact prefix in the skill's `allowed-tools` (`Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *)`); a rule with `..` matches as written, so Claude Code does not ask each time.
@@ -65,6 +66,7 @@ node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
 
 - The added part is sourced into the same shell and starts no process but `date` (the branch comes from `.git/HEAD`): about 6 ms. Node runs only when a pack records state.
 - The replaced setting is kept in the same command, in a `# nexus-wrap:` comment, so nothing else stores it. `uninstall-statusline` puts it back when it came from the same file, and otherwise removes the key so the project or user status line applies again.
-- When `statusline.sh` is gone, the command runs the wrapped status line alone.
+- Under a plugin install, `install-statusline --data <plugin data folder>` copies `statusline.sh` there and the command points at the copy, because the plugin's own folder changes with every update. `set --data` replaces the copy whenever it differs from the script's own `statusline.sh`. The data folder is one per plugin, shared by every project: two projects on different plugin versions can replace each other's copy, and a line written in another format then shows nothing until the next `set` — never a wrong line. Without `--data` the command points at the skill's script.
+- When the script (or its copy) is gone, the command runs the wrapped status line alone.
 - When `.claude/settings.local.json` or the `.claude` folder is a symlink, the script writes the file it leads to and reports it as `settings_target`. If that file is outside the project, it refuses unless given `--allow-outside`, so a cloned repository cannot make it write to another settings file.
 - `/nexus setup` step 9 installs and removes it.

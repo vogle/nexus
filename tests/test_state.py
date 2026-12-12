@@ -147,6 +147,71 @@ class SetTest(StateTestCase):
         self.assertFalse(self.state_file().exists())
         self.assertFalse(self.state_file("line").exists())
 
+    def test_set_with_data_replaces_a_different_copy(self) -> None:
+        data = Path(self.temp.name) / "data"
+        data.mkdir()
+        copy = data / "statusline.sh"
+        copy.write_text("# an older statusline.sh\n", encoding="utf-8")
+        result = self.set_state("--pack", "dev", "--stage", "plan", "--data", str(data))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(copy.read_bytes(), STATUSLINE.read_bytes())
+
+    def test_set_with_data_leaves_an_identical_copy_alone(self) -> None:
+        data = Path(self.temp.name) / "data"
+        data.mkdir()
+        copy = data / "statusline.sh"
+        copy.write_bytes(STATUSLINE.read_bytes())
+        old = time.time() - 3600
+        os.utime(copy, (old, old))
+        self.assertEqual(self.set_state("--pack", "dev", "--stage", "plan", "--data", str(data)).returncode, 0)
+        self.assertEqual(copy.stat().st_mtime, old)
+
+    def test_set_with_data_never_creates_a_copy_or_fails_on_one(self) -> None:
+        data = Path(self.temp.name) / "data"
+        cases = {"missing folder": None, "empty folder": data, "data is a file": Path(self.temp.name) / "file"}
+        (Path(self.temp.name) / "file").write_text("x", encoding="utf-8")
+        for name, folder in cases.items():
+            with self.subTest(name):
+                if folder == data:
+                    data.mkdir()
+                target = folder or data
+                result = self.set_state("--pack", "dev", "--stage", "plan", "--data", str(target))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue(self.state_file().exists())
+        self.assertFalse((data / "statusline.sh").exists())
+        self.assertEqual((Path(self.temp.name) / "file").read_text(encoding="utf-8"), "x")
+
+    @unittest.skipIf(os.name == "nt" or os.geteuid() == 0, "needs POSIX permissions and a non-root user")
+    def test_set_with_data_keeps_an_old_copy_it_cannot_replace(self) -> None:
+        data = self.root / "data"
+        data.mkdir()
+        (data / "statusline.sh").write_text("old\n", encoding="utf-8")
+        data.chmod(0o555)
+        try:
+            result = self.set_state("--pack", "dev", "--stage", "plan", "--data", str(data))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((data / "statusline.sh").read_text(encoding="utf-8"), "old\n")
+        finally:
+            data.chmod(0o755)
+
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_set_with_data_does_not_follow_a_symlinked_copy(self) -> None:
+        data = Path(self.temp.name) / "data"
+        data.mkdir()
+        outside = Path(self.temp.name) / "outside.sh"
+        outside.write_text("# not ours\n", encoding="utf-8")
+        (data / "statusline.sh").symlink_to(outside)
+        self.assertEqual(self.set_state("--pack", "dev", "--stage", "plan", "--data", str(data)).returncode, 0)
+        self.assertEqual(outside.read_text(encoding="utf-8"), "# not ours\n")
+        self.assertTrue((data / "statusline.sh").is_symlink())
+
+    def test_clear_accepts_and_ignores_data(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "plan")
+        result = self.run_state("clear", "--session", SESSION, "--pack", "dev", "--data", "x")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.state_file().exists())
+        self.assertFalse((self.root / "x").exists())
+
     def test_parallel_sets_in_one_session_all_succeed(self) -> None:
         processes = [
             subprocess.Popen([NODE, str(STATE), "set", "--session", SESSION, "--pack", "dev", "--stage", "build",
@@ -404,6 +469,48 @@ class InstallTest(StateTestCase):
         self.run_state("install-statusline")
         self.run_state("uninstall-statusline")
         self.assertEqual(json.loads(self.settings("settings.local.json").read_text())["statusLine"], mine)
+
+    def test_data_folder_gets_a_copy_the_command_points_at(self) -> None:
+        data = Path(self.temp.name) / "plugin-data" / "nexus"
+        result = self.run_state("install-statusline", "--data", str(data))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        copy = data / "statusline.sh"
+        self.assertEqual(copy.read_bytes(), STATUSLINE.read_bytes())
+        self.assertEqual(json.loads(result.stdout)["statusline_copy"], str(copy))
+        command = self.installed_command()
+        self.assertIn(f"S='{copy}'", command)
+        self.assertNotIn(str(STATUSLINE), command)
+        self.set_state("--pack", "dev", "--stage", "plan")
+        self.assertEqual(self.render(command), "🧭 DEV · PLAN\n")
+
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_install_replaces_a_symlinked_copy_without_following_it(self) -> None:
+        data = Path(self.temp.name) / "data"
+        data.mkdir()
+        outside = Path(self.temp.name) / "outside.sh"
+        outside.write_text("# not ours\n", encoding="utf-8")
+        copy = data / "statusline.sh"
+        copy.symlink_to(outside)
+        self.assertEqual(self.run_state("install-statusline", "--data", str(data)).returncode, 0)
+        self.assertEqual(outside.read_text(encoding="utf-8"), "# not ours\n")
+        self.assertFalse(copy.is_symlink())
+        self.assertEqual(copy.read_bytes(), STATUSLINE.read_bytes())
+
+    def test_empty_data_points_at_the_skill_script(self) -> None:
+        result = self.run_state("install-statusline", "--data", "")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"S='{STATUSLINE}'", self.installed_command())
+        self.assertNotIn("statusline_copy", json.loads(result.stdout))
+        self.assertFalse((self.root / "statusline.sh").exists())
+
+    def test_dry_run_with_data_copies_nothing(self) -> None:
+        data = Path(self.temp.name) / "plugin-data"
+        result = self.run_state("install-statusline", "--data", str(data), "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIn(f"S='{data / 'statusline.sh'}'", report["statusLine"]["command"])
+        self.assertFalse(data.exists())
+        self.assertFalse(self.settings("settings.local.json").exists())
 
     def test_broken_settings_file_is_not_written(self) -> None:
         self.settings("settings.local.json").parent.mkdir(parents=True)
