@@ -1,9 +1,10 @@
 # Nexus 에이전트 킷 설계 초안
 
-2026년 12월 11일 · v0.10
+2026년 12월 12일 · v0.11
 
 ## 변경 이력
 
+- **v0.11 (안)** — Claude Code 플러그인 구조안을 정했다. 플러그인 하나 `nexus`에 모든 팩을 담아 명령을 `/nexus:dev`(짧게 `/dev`)로 하고, 저장소를 플러그인 표준 구조(루트 `skills/`, `agents/`)로 편다. `npx skills` 설치는 그대로 지원한다. 구현은 `docs/plans/20261212-plugin-structure.md`의 단계대로 하고, 이 판에서는 설계만 바꿨다. 「Claude Code 플러그인 구조 (v0.11 안)」 절.
 - **v0.10** — 팩 공통의 세션 상태 파일과 Nexus 상태줄을 추가했다. 각 팩은 지금 하는 일(팩, 단계, 작업 이름, 진행, 검사 결과)을 core의 `scripts/state.mjs`(Node)로 `.nexus/.local/state/<세션 ID>.json`에 쓰고, core가 그것을 상태줄과 `/nexus status`에 보여 준다. 상태줄은 지금 쓰는 상태줄(MoAI 등)을 감싸서 그 아래에 한 줄만 붙인다. MoAI 상태줄의 "데이터가 없으면 칸을 숨긴다", "세션별 기록" 원칙을 참고했다(코드는 가져오지 않음). 「세션 상태와 상태줄」 절.
 - **v0.9** — Codex 지원 범위를 정했다. 설계는 Claude Code 기준으로 하고, Codex는 같은 원본에서 자동으로 나오는 만큼(스킬, `render-agents`가 만드는 에이전트 파일)만 지원한다. Codex 0.175에서 스킬 인식과 `dev-researcher` 에이전트 실행을 확인했고, 프로젝트를 신뢰해야 `.codex/agents/`를 읽는다는 것을 알게 되어 `/dev setup` 보고에 안내를 넣었다. 「Codex 지원 범위」 절. 출력 스타일은 Nexus에 필요 없으므로 `/nexus setup`이 "안 함"을 추천하게 바꿨다.
 - **v0.8** — 팩이 늘어날 것에 맞춰 이름과 구조를 정리했다. 이름에서 브랜드 접두어 `nexus-`를 빼고 팩 이름을 네임스페이스로 쓴다: 팩 진입 스킬은 `<팩>`(`/dev`), 그 밖의 스킬은 `<팩>-<스킬>`, 에이전트는 `<팩>-<역할>`(`dev-builder`). 공통 팩 `core`를 만들고 그 스킬 `nexus`가 공통 설정(`.nexus/project.yaml`), 출력 스타일, 설치된 팩 안내를 맡는다. 개발 설정은 `.nexus/dev.yaml`로 나눴다. 에이전트 이름을 하는 일에 맞춰 planner → slicer, docs → documenter로 바꾸고, builder 사다리 첫 단 이름을 `base` → `default`로 바꿨다(작업 시작 커밋 `base`와 겹쳐서). CLI 관련 설계는 「보류: Nexus CLI」 절로 모았다. 이름 검사 `scripts/check-names`와 공개용 글에서 내부 프로젝트 이름을 막는 규칙(`AGENTS.md`, `scripts/check-private-names`)을 추가했다. BMAD v7의 모듈 구조를 참고했다.
@@ -28,7 +29,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 | 도구 | 하는 일 | Nexus와의 관계 |
 | --- | --- | --- |
 | [`npx skills`](https://github.com/vercel-labs/skills) (Vercel Labs) | Git 저장소의 스킬을 골라 Claude Code·Codex 등 여러 에이전트에 프로젝트 단위로 설치 | **설치 도구로 쓴다.** 잠금 파일(`skills-lock.json`: 커밋, 내용 해시), `install` 복원, `check` 수정 감지, `update`·`remove`, `--rename`, 비공개 저장소를 지원한다. 비교는 `docs/install-comparison.md`. |
-| Claude Code 플러그인 마켓플레이스 | Claude Code 전용 플러그인 설치와 업데이트 | Claude Code 한 곳만 쓴다면 대안이 된다. |
+| Claude Code 플러그인 마켓플레이스 | 플러그인(스킬, 에이전트, hook, 출력 스타일 묶음) 설치와 업데이트 | **Claude Code의 주 설치 방법으로 옮긴다(v0.11 안).** Codex CLI도 같은 마켓플레이스로 플러그인을 설치한다. 「Claude Code 플러그인 구조」 절. |
 | [MoAI-ADK](https://github.com/modu-ai/moai-adk) | 단일 바이너리로 프로젝트에 에이전트 구성을 설치하고, plan → spec → run → sync → audit 워크플로를 제공 | 배포 방식을 참고하고, 워크플로 스킬을 고쳐 써서 가져온다(`docs/moai-catalog.md`). |
 
 처음에 Nexus CLI를 직접 만들려던 이유는 다음 세 가지였다. 1·2번은 `npx skills`가 이미 지원하고, 3번은 팩 저장소의 태그와 설치 이름 규칙으로 대신한다. 그래서 CLI는 만들지 않고 팩 저장소로 운영한다(v0.5). 대체 방법이 불편해지면 `npx skills`를 감싸는 얇은 래퍼부터 검토한다.
@@ -137,17 +138,17 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 - **쓰는 때 (dev)**: 단계 시작(setup 제외), build의 슬라이스 통과와 검사 결과, review 판정, finish 커밋 뒤 지움. 상태는 표시용이고 어떤 단계도 이것을 읽어 판단하지 않는다(「단계 사이 인계」의 "숨은 상태 없음" 원칙 유지).
 - **권한과 경로**: 매번 권한을 묻지 않도록 스킬 frontmatter `allowed-tools`에 그 스크립트 명령만 허용한다(dev는 `node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs"`, nexus는 `${CLAUDE_SKILL_DIR}`). 명령에는 항상 `--project "${CLAUDE_PROJECT_DIR}"`를 넘긴다. 스킬 글의 `${CLAUDE_PROJECT_DIR}`는 Claude Code가 세션의 프로젝트 폴더로 바꾸지만, 셸의 같은 이름 환경 변수는 다른 곳에서 물려받은 값일 수 있어서(이 저장소 세션에서 `/Users/allan`으로 확인) 스크립트는 환경 변수를 읽지 않는다. 제목은 작은따옴표로 감싼다(`$`, 백틱 확장 방지). `nexus`를 전역에만 설치했으면 dev는 기록을 건너뛴다. `claude --continue`로 이어 가도 세션 ID는 그대로다(확인).
 - **느려지지 않게**: 측정(2026-12-11, 이 Mac)으로 정했다.
-  - 상태줄은 갱신할 때마다 돈다. 그래서 Python·Node 없이 `sh`만 쓰고, 새 프로세스도 거의 띄우지 않는다. 기록할 때 출력할 한 줄을 `.line` 파일로 미리 만들어 두고, 상태줄은 그 파일을 읽어 만료 시각과 브랜치만 확인한다. 세션 ID는 `sed` 대신 셸 문자열 처리로 꺼내고, 브랜치는 `git`을 실행하지 않고 `.git/HEAD`를 직접 읽으며, `statusline.sh`는 새 셸로 띄우지 않고 같은 셸에서 읽어 실행한다(`.`). 남는 프로세스는 `date` 하나다. 측정: Nexus 부분 약 6 ms(셸 시작과 입력 읽기 11 ms 제외). 원래 상태줄(약 200 ms) 대비 전체 증가분은 대략 10 ms 안팎이다. 프로세스를 띄우는 첫 `sh` 판은 약 34 ms, 첫 Python 판은 약 20 ms였다. 원래 상태줄은 Nexus를 거치지 않고 그대로 실행된다.
+  - 상태줄은 갱신할 때마다 돈다. 그래서 Python·Node 없이 `sh`만 쓰고, 새 프로세스도 거의 띄우지 않는다. 기록할 때 상태줄에 쓸 값(만료 시각, 브랜치, 검사 결과, 팩, 단계, 작업 이름, 진행, 메모)을 `.line` 파일에 한 줄씩 미리 만들어 두고, 상태줄은 그 파일을 읽어 만료 시각과 브랜치를 확인한 뒤 색을 입혀 한 줄로 이어 붙인다. 세션 ID는 `sed` 대신 셸 문자열 처리로 꺼내고, 브랜치는 `git`을 실행하지 않고 `.git/HEAD`를 직접 읽으며, `statusline.sh`는 새 셸로 띄우지 않고 같은 셸에서 읽어 실행한다(`.`). 남는 프로세스는 `date` 하나다. 측정: Nexus 부분 약 6 ms(셸 시작과 입력 읽기 11 ms 제외). 원래 상태줄(약 200 ms) 대비 전체 증가분은 대략 10 ms 안팎이다. 프로세스를 띄우는 첫 `sh` 판은 약 34 ms, 첫 Python 판은 약 20 ms였다. 원래 상태줄은 Nexus를 거치지 않고 그대로 실행된다.
   - 기록은 변경 하나에 몇 번뿐이라 Node(시작 35 ms)로 쓴다. `npx skills`로 설치하므로 Node는 반드시 있다. Python은 보장되지 않고, Windows에서는 `python3`이 스토어 바로가기일 수 있다.
   - 진짜 비용은 기록 명령 하나하나가 모델 왕복을 늘리는 것이다. 그래서 dev 스킬은 기록 명령을 그 단계가 어차피 하는 다른 도구 호출과 같은 메시지에 병렬로 보내게 한다. 단계 시작을 hook(`UserPromptSubmit`)으로 모델 없이 기록하는 방법은 써 본 뒤 검토한다.
 - **상태줄 (Claude Code)**: 상태줄은 하나만 적용되므로(개인 `.claude/settings.local.json` > 프로젝트 > 사용자), `install-statusline`이 개인 설정의 `statusLine`을 짧은 `sh` 명령으로 바꾼다. 이 명령은 원래 상태줄 명령을 같은 입력으로 그대로 실행하고, 이어서 `statusline.sh`를 실행한다. saju처럼 MoAI 3줄이 있으면 4번째 줄로 붙는다. 원래 설정은 같은 명령 안의 `# nexus-wrap:` 주석에 base64로 넣어 둔다. 원래 설정을 git 무시 파일에 따로 두지 않는 이유는 `git clean`으로 지워지면 되돌릴 수 없고, 작업 트리의 파일이 실행할 명령을 정하게 되기 때문이다(리뷰 지적). `statusline.sh`가 없으면 원래 상태줄만 나온다. `/nexus setup` 9단계가 `--dry-run`으로 보여 주고 승인 후 개인 설정의 `statusLine` 키 하나만 바꾼다. `uninstall-statusline`은 원래 설정으로 되돌린다. 깨진 JSON이면 아무것도 쓰지 않고, 심볼릭 링크인 설정 파일은 링크를 유지한 채 대상 파일을 고친다.
 - **Codex**: 세션 ID가 채워지지 않아 기록하지 않는다. 상태줄도 Claude Code 전용이다(「Codex 지원 범위」 규칙 1).
-- **모양과 아이콘**: 팩과 단계는 대문자로, 작업 이름은 쓴 그대로 보여 준다. 아이콘은 두 세트 중 설치할 때 고른다(`install-statusline --icons emoji|nerd`, 명령 안의 `nexus_icons`).
+- **모양과 아이콘**: 팩과 단계는 대문자로, 작업 이름은 쓴 그대로 보여 준다. (v0.11) 부분마다 256색을 입힌다: 아이콘과 팩은 굵은 보라, 단계는 굵은 하늘색, 작업 이름은 밝은 회색, 진행은 호박색, 검사 결과는 초록·빨강·노랑, 메모는 흐린 회색, 구분점은 회색. `NO_COLOR`가 있으면 색을 끈다. 그래서 `.line` 파일은 팩, 단계, 작업 이름, 진행, 메모를 따로 담은 여덟 줄이다. 아이콘은 두 세트 중 설치할 때 고른다(`install-statusline --icons emoji|nerd`, 명령 안의 `nexus_icons`).
 
   | 세트 | 모양 | 장점 | 단점 |
   | --- | --- | --- | --- |
   | `emoji` (기본) | `🧭 DEV · BUILD · Add payment retries · 2/5 slices · ✅` | 어느 터미널에서나 보이고, 복사해도 뜻이 통한다 | 두 칸 폭이라 터미널에 따라 줄 폭 계산이 어긋날 수 있다. 색을 바꿀 수 없고 글자보다 튄다 |
-  | `nerd` | `󰆌 DEV · BUILD · Add payment retries · 2/5 slices · 󰄬` | 한 칸 폭이고 터미널 색을 따른다(결과는 초록·빨강·노랑). Nerd Font 상태줄과 모양이 맞는다 | Nerd Font가 없으면 네모로 보인다 |
+  | `nerd` | `󰆌 DEV · BUILD · Add payment retries · 2/5 slices · 󰄬` | 한 칸 폭이라 줄 폭 계산이 맞는다. 다른 부분과 같은 256색을 입힌다(결과는 초록·빨강·노랑). Nerd Font 상태줄과 모양이 맞는다 | Nerd Font가 없으면 네모로 보인다 |
 
   Nerd Font 아이콘은 md-compass_outline(U+F018C), md-check(U+F012C), md-close(U+F0156), md-timer_sand(U+F051F)다. 사용자 상태줄이 쓰는 Material Design 세트(md-robot 󰚩, md-memory 󰍛)에 맞췄다. 감쌀 상태줄의 명령이나 그 명령이 가리키는 스크립트에 Nerd Font 글자(사설 영역 문자)가 있으면 `nerd`를 추천하고, 없으면 `emoji`를 추천한다. 아이콘은 `.line` 파일에 넣지 않고 `statusline.sh`가 붙이므로, 세트를 바꿔도 상태를 다시 기록할 필요가 없다.
 - **구현**: `packs/core/skills/nexus/scripts/state.mjs`(Node 표준 모듈만), `statusline.sh`(POSIX sh), 테스트 `tests/test_state.py`(Python unittest가 두 스크립트를 실행해 확인).
@@ -334,7 +335,7 @@ builder 단위는 세 단 중 하나에서 돈다.
 - 에이전트, 훅, 규칙, 권한 설정은 도구마다 기능과 형식이 다르다. 단순 복사로 모두 지원된다고 가정하지 않는다. MVP는 스킬만 설치하고, 다른 항목을 추가할 때는 도구별 호환성 표를 먼저 만든다. v0.7에서 dev 팩 에이전트를 추가했다(「에이전트」 절의 변환 표). 에이전트 파일은 `npx skills`가 아니라 setup이 승인 후 복사한다.
 - **미지원 항목 정책**: 매니페스트의 `targets`에 없는 도구에는 그 팩을 설치하지 않고 경고를 출력한다.
 - **같은 내용을 두 곳에 설치한다**: 두 도구는 자기 경로만 읽는다(Claude Code 문서의 스킬 위치에 `.agents/skills`는 없다). 한 도구만 쓰는 프로젝트는 설치할 때 `-a`로 그 도구만 고른다.
-- **Claude Code 플러그인 방식은 쓰지 않는다**: 프로젝트의 `.claude/skills/<폴더>/`에 `.claude-plugin/plugin.json`을 두면 `/nexus:plan` 같은 네임스페이스를 쓸 수 있다. 하지만 저장소 플러그인은 폴더 신뢰 확인을 거쳐야 로드되고, 하위 폴더에서 시작한 세션은 찾지 못한다. Codex 플러그인은 프로젝트 범위 없이 `~/.codex`에 전역으로 켜진다. 두 도구의 동작을 같게 유지하고 프로젝트별 잠금 파일을 지키기 위해 일반 스킬 폴더로 설치한다. 필요해지면 Claude Code 어댑터의 선택 옵션으로 검토한다. (v0.9) 플러그인은 에이전트·출력 스타일·hook을 함께 배포할 수 있어 Claude Code 전용의 추가 설치 경로로 다시 검토한다. Codex 플러그인은 서브에이전트를 담지 못하므로 Codex는 `npx skills`와 setup 복사를 그대로 쓴다(「Codex 지원 범위」 규칙 1).
+- **(v0.11에서 바뀜) Claude Code 플러그인 방식은 쓰지 않는다**: 아래는 v0.8의 판단이다. v0.11 안은 플러그인을 Claude Code의 주 설치 방법으로 쓴다(「Claude Code 플러그인 구조 (v0.11 안)」). 프로젝트의 `.claude/skills/<폴더>/`에 `.claude-plugin/plugin.json`을 두면 `/nexus:plan` 같은 네임스페이스를 쓸 수 있다. 하지만 저장소 플러그인은 폴더 신뢰 확인을 거쳐야 로드되고, 하위 폴더에서 시작한 세션은 찾지 못한다. Codex 플러그인은 프로젝트 범위 없이 `~/.codex`에 전역으로 켜진다. 두 도구의 동작을 같게 유지하고 프로젝트별 잠금 파일을 지키기 위해 일반 스킬 폴더로 설치한다. 필요해지면 Claude Code 어댑터의 선택 옵션으로 검토한다. (v0.9) 플러그인은 에이전트·출력 스타일·hook을 함께 배포할 수 있어 Claude Code 전용의 추가 설치 경로로 다시 검토한다. Codex 플러그인은 서브에이전트를 담지 못하므로 Codex는 `npx skills`와 setup 복사를 그대로 쓴다(「Codex 지원 범위」 규칙 1).
 - **설치 방식 (v0.8에서 확인)**: `npx skills`는 원본을 `.agents/skills/<이름>/`에 한 벌 두고, Claude Code 경로(`.claude/skills/<이름>`)는 그 폴더를 가리키는 심볼릭 링크로 만든다. 처음 설계(도구별 복사)와 다르다. 링크가 문제를 일으키는 환경(Windows 등)을 만나면 그때 복사 방식을 검토한다. 에이전트 파일은 setup이 바이트 그대로 복사한다.
 
 ### Codex 지원 범위 (v0.9)
@@ -355,7 +356,70 @@ Claude Code가 주 도구, Codex는 두 번째 도구다. Codex를 계속 지원
 
 아직 확인하지 않은 것: `$dev plan`부터 `finish`까지 전체 흐름, `.toml`의 모델·effort가 실제로 적용되는지(열린 질문 3).
 
+## Claude Code 플러그인 구조 (v0.11 안)
+
+명령을 한눈에 Nexus 것으로 보이게 하고(`/nexus:dev`), 에이전트 설치·업데이트 관리를 없애려고 플러그인 구조로 옮긴다. 다른 도구들의 이름 규칙 조사(BMAD `bmad-`, Spec Kit `/speckit.plan`·`speckit-plan`, superpowers·vercel 같은 플러그인의 `소속:이름`, ECC의 접두어 없는 `/plan`)에서 Claude Code 사용자에게 `소속:이름`이 가장 익숙하고, 플러그인 이름이 그 소속이 된다는 것을 확인했다. 아래는 설계이며, 구현은 `docs/plans/20261212-plugin-structure.md`의 단계를 따른다.
+
+### 확인한 사실 (2026-12-12)
+
+| # | 사실 | 근거 |
+| --- | --- | --- |
+| 1 | 플러그인 `nexus`의 스킬 `dev`는 `/nexus:dev`로, 다른 명령과 겹치지 않으면 `/dev`로도 실행된다. 허브 스킬 `nexus`는 `/nexus:nexus`와 `/nexus` 둘 다 된다 | `claude -p --plugin-dir`로 시험 |
+| 2 | 일반 스킬도 `name: nexus:dev`로 쓰면 Claude Code는 `/nexus:dev`와 `/dev`, Codex는 `$nexus:dev`로 실행한다. `npx skills`는 폴더를 `nexus-dev`로 바꿔 설치한다 | 임시 프로젝트에서 시험 |
+| 3 | 플러그인 스킬의 글과 `allowed-tools` Bash 규칙에서 `${CLAUDE_PLUGIN_ROOT}`가 치환된다. 이 경로는 플러그인을 업데이트하면 바뀐다. `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PROJECT_DIR}`, `${CLAUDE_SESSION_ID}`도 플러그인 스킬에서 치환된다 | 공식 문서(skills, plugins-reference) |
+| 4 | 플러그인 에이전트 이름은 `<플러그인>:<에이전트>`(`nexus:dev-builder`)이고, 그 이름으로 띄울 수 있으며 model·effort도 넘길 수 있다. frontmatter `name`에는 `:`를 쓸 수 없다. `hooks`·`mcpServers`·`permissionMode`는 플러그인 에이전트에서 무시된다 | 공식 문서(sub-agents) + `nexus:dev-probe` 실행 시험 |
+| 5 | 플러그인은 `statusLine`이나 다른 설정 키를 넣을 수 없다. mod(hooks 모듈)로 프롬프트 위 띠(`AbovePrompt`)를 그릴 수는 있지만 다른 UI다 | 공식 문서(manifest-reference, mods) |
+| 6 | `npx skills`는 플러그인 구조에서도 `skills/` 아래 스킬을 찾는다 | `npx skills add --list` 시험 |
+| 8 | 플러그인 `nexus`에서 폴더 `skills/nexus-dev`, 이름 `nexus:dev`인 스킬은 `/nexus:dev`와 `/dev`로 실행되고, 접두어가 `nexus:nexus:dev`처럼 겹쳐 붙지 않는다(폴더 이름 `/nexus:nexus-dev`로도 실행된다) | `claude -p --plugin-dir`로 시험 |
+| 7 | Codex CLI는 Claude 형식 `.claude-plugin/marketplace.json`을 `codex plugin marketplace add`로 받고 `codex plugin add nexus@<마켓>`으로 설치한다. Codex 플러그인은 서브에이전트를 담지 못한다 | 임시 `CODEX_HOME`에서 시험(설치까지) + 공식 문서 |
+
+### 구조
+
+- **플러그인 하나 `nexus`에 모든 팩을 담는다.** 팩마다 플러그인을 만들면 명령이 `/nexus-dev:…`처럼 되어 원하는 이름이 나오지 않는다. 팩마다 입구 스킬이 하나라서, 쓰지 않는 팩의 설명이 늘 컨텍스트에 올라가는 부담은 작다. 팩을 골라 설치하고 싶으면 `npx skills --skill`을 쓴다.
+- **이름**: 허브 스킬은 `nexus`(`/nexus`), 팩 입구 스킬은 `nexus:<팩>`(`/nexus:dev`, 짧게 `/dev`). 팩의 다른 스킬은 `nexus:<팩>-<스킬>`. 에이전트 frontmatter 이름은 지금처럼 `dev-<역할>`이고, 플러그인으로 설치되면 `nexus:dev-<역할>`이 된다. 콜론은 Agent Skills 표준의 이름 규칙(소문자·숫자·하이픈)에서 벗어나지만, 지금 쓰는 세 도구(Claude Code, Codex, `npx skills`)는 받아 준다. 콜론을 못 받는 곳에서는 하이픈으로 바꾼다(`npx skills`의 설치 폴더 `nexus-dev`, Spec Kit의 `speckit-plan`과 같은 방식).
+- **저장소를 플러그인 표준 구조로 편다.**
+
+  ```
+  nexus/
+  ├── .claude-plugin/
+  │   ├── plugin.json         # name: nexus
+  │   └── marketplace.json    # one plugin, source "./"
+  ├── skills/
+  │   ├── nexus/              # hub (core pack)
+  │   └── nexus-dev/          # dev pack entry, name: nexus:dev
+  ├── agents/                 # Claude Code agents, generated by render-agents
+  ├── packs.json              # pack catalog: pack -> skills, settings file, requires
+  ├── skills.sh.json          # npx skills discovery: ["./skills"]
+  └── scripts/, tests/, docs/ ...
+  ```
+
+  `packs/<팩>/skills/` 대신 루트 `skills/`에 모으는 이유: dev 스킬이 상태 스크립트를 `${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs` 하나로 찾을 수 있다. 플러그인 캐시(`<root>/skills/…`), `npx skills` 설치(`.claude/skills/…`, `.agents/skills/…`), 전역 설치 모두 두 스킬이 형제 폴더이기 때문이다. Codex의 이식형 플러그인도 루트 `skills/`를 기본으로 찾는다. 팩 정보(어떤 스킬, 설정 파일, `requires`)는 `pack.json` 대신 `packs.json` 하나에 둔다.
+- **에이전트**: Claude Code용 생성 파일을 루트 `agents/`에도 쓴다(`render-agents`). 원본과 Codex 생성 파일은 지금처럼 스킬의 `references/agents/`에 둔다. 단계가 에이전트를 고르는 순서는 플러그인 에이전트 `nexus:dev-<역할>` → 프로젝트 에이전트 `dev-<역할>` → 일반 서브에이전트 → 이 세션이다. `/dev setup`은 플러그인으로 설치된 Claude Code에서는 에이전트 복사를 건너뛰고, Codex용 `.codex/agents/` 복사만 한다.
+- **스크립트 경로**: 스킬 글과 `allowed-tools` 모두 `${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs`를 쓴다. 지금의 `${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/…` 고정 경로가 없어지고, 플러그인 설치와 두 스킬을 같은 곳에 둔 `npx skills` 설치에서는 늘 찾을 수 있다. `npx skills`로 `nexus`는 전역, `nexus:dev`는 프로젝트에 설치하면 두 스킬이 형제 폴더가 아니므로, "그 경로에 스크립트가 없으면 기록을 건너뛴다"는 예외는 남긴다.
+- **상태줄**: 플러그인은 `statusLine`을 넣을 수 없으므로 지금처럼 `install-statusline`이 개인 설정에 넣는다. 플러그인 경로(`${CLAUDE_PLUGIN_ROOT}`)는 업데이트할 때마다 바뀌므로, 플러그인으로 설치했을 때는 `statusline.sh`를 플러그인 데이터 폴더(`${CLAUDE_PLUGIN_DATA}`, 업데이트해도 남고 작업 트리 밖에 있다)에 복사하고 상태줄 명령은 그 경로를 가리킨다. 스킬이 `state.mjs set`에 그 폴더를 넘기고, `set`은 복사본이 자기 판과 다르면 바로 다시 복사한다. 그래서 기록하는 쪽(`state.mjs`)과 읽는 쪽(`statusline.sh`)의 판이 어긋나는 시간이 없다. `.line` 형식이 바뀌면 줄 수가 달라져 옛 판은 아무것도 출력하지 않는다(어긋나도 틀린 줄을 보여 주지 않는다). 복사본이 지워지면 상태줄 명령은 감싼 상태줄만 실행하고, 다음 `set`이 다시 만든다. 복사본을 작업 트리(`.nexus/.local/`)에 두지 않는 이유는 「세션 상태와 상태줄」의 판단과 같다: 저장소가 심어 둔 파일이 매번 실행되면 안 된다. `npx skills` 설치는 설치 경로가 바뀌지 않으므로 지금처럼 스킬 안의 스크립트를 가리킨다. mod 띠는 나중에 따로 검토한다.
+- **설정 파일**: `.nexus/project.yaml`, `.nexus/dev.yaml`, 세션 상태는 바뀌지 않는다.
+
+### 설치
+
+| 방법 | 명령 | 쓰는 경우 |
+| --- | --- | --- |
+| Claude Code 플러그인 | `/plugin marketplace add vogle/nexus`, `/plugin install nexus@nexus` (셸: `claude plugin install nexus@nexus --scope project`) | Claude Code의 기본. 에이전트가 함께 오고 `/plugin update` 한 번으로 업데이트된다. `--scope project`는 `.claude/settings.json`에 한 줄만 남긴다 |
+| Codex 플러그인 | `codex plugin marketplace add vogle/nexus`, `codex plugin add nexus@nexus` | Codex. 에이전트는 `/dev setup`이 `.codex/agents/`에 복사한다. 프로젝트별 켜기는 신뢰한 프로젝트의 `.codex/config.toml`에서 한다 |
+| `npx skills` | `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex` | 팩을 골라 설치하거나, 프로젝트에 스킬 파일을 커밋해 두고 싶을 때 |
+
+- 한 프로젝트에서는 한 방법만 쓴다. 같은 스킬이 두 번 뜨기 때문이다. `/nexus status`가 설치 방법을 보여 주고, 두 방법이 겹치면 경고한다.
+- 비공개 저장소면 각 컴퓨터에 GitHub 인증이 필요하다.
+- 이 저장소에서 직접 써 볼 때는 지금처럼 원본 링크를 쓰거나 `claude --plugin-dir .`로 띄운다. 로컬 마켓플레이스 설치는 캐시에 복사본을 두므로 고친 내용이 바로 반영되지 않는다.
+
+### 바뀌지 않는 것과 남는 일
+
+- `npx skills` 설치와 Codex 지원은 계속된다(「Codex 지원 범위」 규칙 1: 같은 원본에서 나오는 만큼).
+- 플러그인 루트를 저장소 루트로 두면 `docs/`와 이 설계 문서도 설치본에 들어간다. 내부 프로젝트 이름이 들어 있으므로, 공개하기 전에는 플러그인으로 내보낼 폴더를 따로 나눈다(열린 질문 5).
+- hook(보호 경로 강제, 단계 시작 자동 기록)과 mod 띠는 플러그인으로 옮긴 뒤 검토한다.
+
 ## 저장소 구조
+
+> v0.11 안: 플러그인 표준 구조(루트 `skills/`, `agents/`, `.claude-plugin/`)로 바뀐다. 「Claude Code 플러그인 구조 (v0.11 안)」 참고. 아래는 지금(v0.10) 구조다.
 
 v0.5부터는 팩 저장소만 운영한다. 설치는 `npx skills`가 하고, 이 도구는 `skills.sh.json`의 `paths`(`./packs`)에서 `packs/<팩>/skills/<스킬>/SKILL.md`를 찾는다. Rust CLI를 만들게 되면 `Cargo.toml`과 `src/`를 이 저장소에 추가한다.
 
@@ -382,7 +446,8 @@ nexus/                   (github.com/vogle/nexus; local folder: vogle-nexus)
 ## 배포
 
 - **저장소 공개 범위**: CLI와 팩 저장소는 비공개로 운영한다. 스킬에 SajuCards·Vogle의 내부 규칙이 들어갈 수 있고, 이름과 라이선스 결정을 공개 시점까지 미룰 수 있기 때문이다. 나중에 공개할 때는 다듬어진 범용 팩만 공개 저장소로 분리한다.
-- **팩 설치**: 공통 팩과 쓸 팩을 함께 설치한다: `npx skills add vogle/nexus --skill nexus dev -a claude-code -a codex`. 팩 폴더째 설치하려면 `npx skills add vogle/nexus/packs/<팩> --skill '*' …`. `.agents/skills/`, `.claude/skills/`, `skills-lock.json`을 커밋한다. CLI 배포는 「보류: Nexus CLI」 절에 있다.
+- **팩 설치 (v0.11 안)**: Claude Code는 플러그인(`/plugin install nexus@nexus`), Codex는 Codex 플러그인 또는 `npx skills`, 팩을 골라 설치할 때는 `npx skills`를 쓴다. 「Claude Code 플러그인 구조」 절의 설치 표.
+- **팩 설치 (v0.10)**: 공통 팩과 쓸 팩을 함께 설치한다: `npx skills add vogle/nexus --skill nexus dev -a claude-code -a codex`. 팩 폴더째 설치하려면 `npx skills add vogle/nexus/packs/<팩> --skill '*' …`. `.agents/skills/`, `.claude/skills/`, `skills-lock.json`을 커밋한다. CLI 배포는 「보류: Nexus CLI」 절에 있다.
 
 ## MVP 개발 순서와 완료 기준
 
@@ -613,3 +678,7 @@ nexus init --preset solo-founder
 2. **builder 조각 크기**: 계획의 작업 하나를 builder 한 번으로 볼지, 더 잘게 나눌지는 saju에서 써 보고 정한다.
 3. **Codex 에이전트 모델 지정**: `.toml`의 기본 모델·effort가 실제로 적용되는지, 띄울 때 넘긴 값이 그것을 덮어쓰는지 Codex 0.175에서 확인해야 한다.
 4. **Codex `.toml` 설치 기본값**: 읽기 전용이 강제되지 않으므로 Codex에서는 에이전트 파일 없이 대체 경로만 쓸지 정한다. (v0.9) 에이전트가 실제로 실행되는 것을 확인해 설치를 기본으로 유지한다. 읽기 전용 역할은 지시로만 막는다는 점을 setup이 묻기 전에 알린다.
+5. **플러그인으로 내보낼 범위 (v0.11)**: 플러그인 루트를 저장소 루트로 두면 `docs/`, 설계 문서, 테스트까지 설치본에 들어간다. 비공개로 쓰는 동안은 그대로 두고, 공개 전에 플러그인 폴더를 나눌지(또는 생성 단계를 둘지) 정한다.
+6. **Codex에서 플러그인 스킬을 부르는 이름 (v0.11)**: Claude Code에서는 플러그인 `nexus` 안의 `name: nexus:dev`가 `/nexus:dev`가 되고 접두어가 겹치지 않는 것을 확인했다(사실 8). Codex 플러그인에서 `$nexus:dev`가 되는지 `$nexus:nexus:dev`가 되는지는 확인되지 않았다. 계획 4단계에서 시험한다.
+7. **`allowed-tools`의 `..` 경로 (v0.11)**: `Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *)` 규칙이 권한 확인에서 그대로 맞는지 계획 2단계에서 시험한다.
+8. **Claude Code가 `.agents/skills/`를 읽는지 (v0.11)**: `npx skills`가 `.agents/skills/`에만 설치하고 `.claude/skills/`가 비어 있던 시험에서도 Claude Code 2.1.341이 그 스킬을 실행했다. 「도구 어댑터」의 "Claude Code는 `.agents/skills`를 읽지 않는다"는 판단을 다시 확인한다.
