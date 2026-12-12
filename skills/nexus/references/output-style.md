@@ -59,7 +59,7 @@ The first emoji and the label say where the work is. Write the label in the user
 
 ## Progress board
 
-Use it when three or more steps are tracked (the plan's task list, the build levels, the review findings). Rules of 46 `─` above and below:
+Use it when three or more steps are tracked (the plan's slices, the build levels, the review findings). Rules of 46 `─` above and below:
 
 ```
 ──────────────────────────────────────────────

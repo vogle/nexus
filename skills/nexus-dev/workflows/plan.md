@@ -14,7 +14,7 @@ The task as the user wrote it, the repository, `.nexus/project.yaml` (`purpose`,
 4. **Research and reuse** (standard and large). Look for the cheapest source first: not needed at all, existing code, the standard library, a platform feature, an installed dependency, a proven library, then new code. For an unfamiliar feature, compare at least two public implementations and note why you chose one.
    - Write each fact the plan depends on and you have not confirmed as a question with an id (`Q1: does <library> <version> support X?`). Hand each to `researcher`, one question per agent, several at once (agent contract: who does the step, model, handoff block), with `web: allowed` unless the user said otherwise. Ask yourself in this session when there is only one short question.
    - Use only answers that carry sources. Show what stayed `Unconfirmed` or in `Conflicts` as an assumption or an open question; never as a fact.
-5. **Plan.** Write an ordered task list of thin vertical slices. Each task names the files it changes and the check that proves it (a test name or a command).
+5. **Plan.** Write an ordered list of thin vertical slices. Each slice names the files it changes and the check that proves it (a test name or a command).
    - small: three to five lines are enough.
    - standard: add the one design choice, the options considered, and the reason for the pick.
    - large: stop here and go to `spec` instead of writing a full plan; the SPEC is the plan.
@@ -22,8 +22,8 @@ The task as the user wrote it, the repository, `.nexus/project.yaml` (`purpose`,
 
 ## Output
 
-- The tier and the next stage: `build` (trivial, small, standard) or `spec` (large). For standard and large, build starts by handing the approved plan or SPEC to the slicer agent, which splits it into slices; keep the plan at the level of tasks and decisions.
-- The approved task list. Keep it in the conversation; write it to `<plans_dir>/<yyyymmdd>-<slug>.md` (default `docs/plans`), in `language.docs`, only when the user asks or the work will span sessions.
+- The tier and the next stage: `build` (trivial, small, standard) or `spec` (large). For standard and large, build starts by handing the approved plan or SPEC to the slicer agent, which splits the slices to builder size and gives each its test, write and read sets, check and `hard` mark; keep the plan at the level of slices and decisions.
+- The approved slice list. Keep it in the conversation; write it to `<plans_dir>/<yyyymmdd>-<slug>.md` (default `docs/plans`), in `language.docs`, only when the user asks or the work will span sessions.
 
 ## Stop when
 

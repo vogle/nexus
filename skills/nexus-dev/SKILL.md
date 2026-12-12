@@ -146,7 +146,7 @@ No hidden state: each stage leaves its output in the conversation or in a file t
 | Stage | Leaves |
 | --- | --- |
 | setup | `.nexus/dev.yaml` |
-| plan | The tier, and the plan as an ordered task list (in the conversation; in `plans_dir` when the user wants it kept) |
+| plan | The tier, and the plan as an ordered slice list (in the conversation; in `plans_dir` when the user wants it kept) |
 | spec | `<specs_dir>/SPEC-YYYYMMDD-<slug>.md` with `status: approved` |
 | build | The change, the check log, and for a SPEC its `## Result` |
 | review | Findings ranked `blocking` / `non-blocking` / `pre-existing`, and a verdict |
