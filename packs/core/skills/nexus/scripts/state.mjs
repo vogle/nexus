@@ -15,9 +15,9 @@
 // not read, because a shell can inherit a stale one.
 //
 // `set` writes <project>/.nexus/.local/state/<session>.json and, next to it,
-// <session>.line: the status line text, ready to print, so statusline.sh (run on
-// every refresh) needs neither Node nor JSON parsing. The folder ignores itself
-// through its own .gitignore.
+// <session>.line: the status line's parts, one per line (see lineFile), so
+// statusline.sh (run on every refresh) needs neither Node nor JSON parsing. The
+// folder ignores itself through its own .gitignore.
 //
 // install-statusline replaces `statusLine` in .claude/settings.local.json with a
 // shell command that runs the status line in effect now, unchanged, then
@@ -246,25 +246,27 @@ function buildState(old, options, branch) {
   return state;
 }
 
-// The text before the check result: pack and stage in capitals, title, progress.
-function lineHead(state) {
-  const parts = [`${state.pack.toUpperCase()} · ${state.stage.toUpperCase()}`];
-  if (state.title) parts.push(short(clean(state.title), SHOW_TITLE));
+// The progress part, such as "2/5 slices", or "" when there is none.
+function progressText(state) {
   const progress = state.progress;
   if (progress && Number.isInteger(progress.done) && Number.isInteger(progress.total) && WORD_RE.test(progress.unit || "")) {
-    parts.push(`${progress.done}/${progress.total} ${progress.unit}`);
+    return `${progress.done}/${progress.total} ${progress.unit}`;
   }
-  return parts.join(" · ");
+  return "";
 }
 
-// Five lines for statusline.sh: expiry (epoch seconds), branch, check result
-// (pass, fail, running or empty), the text before it, the note after it. The
-// icons are statusline.sh's, so the icon set can change without new state.
+// Eight lines for statusline.sh, one value each: expiry (epoch seconds), branch,
+// check result (pass, fail, running or empty), PACK and STAGE in capitals, title
+// (cleaned and shortened), progress ("2/5 slices" or empty), note (cleaned and
+// shortened). Colors and icons are statusline.sh's, so they can change without
+// new state.
 function lineFile(state) {
   const expires = Math.floor(Date.parse(state.updated_at) / 1000) + STALE_AFTER_S;
   const checks = state.checks in CHECKS ? state.checks : "";
+  const title = state.title ? short(clean(state.title), SHOW_TITLE) : "";
   const note = state.note ? short(clean(state.note), SHOW_NOTE) : "";
-  return [expires, state.branch || "", checks, lineHead(state), note].join("\n") + "\n";
+  const values = [expires, state.branch || "", checks, state.pack.toUpperCase(), state.stage.toUpperCase(), title, progressText(state), note];
+  return values.join("\n") + "\n";
 }
 
 function prune(root) {

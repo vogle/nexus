@@ -18,7 +18,7 @@ Under the project (the folder Claude Code was started in), in `.nexus/.local/sta
   | `note` | one short phrase, optional; the status line shows it as written |
   | `branch`, `updated_at` | set by the script |
 
-- `<session id>.line`, written with it for the status line, one value per line: the expiry (epoch seconds, 12 hours after the update), the branch, the check result, the text before it (pack and stage in capitals), and the note. The icons are added by `statusline.sh`, so the icon set changes without new state.
+- `<session id>.line`, written with it for the status line, one value per line: the expiry (epoch seconds, 12 hours after the update), the branch, the check result, the pack and the stage (in capitals), the title, the progress text (`2/5 slices`) and the note. Icons and colors are added by `statusline.sh`, so they change without new state.
 
 Pack and stage names, and the progress unit, are lowercase words (`[a-z][a-z0-9-]*`). Text is cut to one line, without control characters.
 
@@ -54,14 +54,14 @@ node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
 `install-statusline` replaces `statusLine` in `.claude/settings.local.json` with a short `sh` command that:
 
 1. runs the status line in effect before (local, project or user settings), unchanged, with the same input;
-2. runs `scripts/statusline.sh`, which prints this session's `.line` text when it has not expired and the branch matches, and nothing otherwise:
+2. runs `scripts/statusline.sh`, which prints this session's line when it has not expired and the branch matches, and nothing otherwise. Each part has its own 256-color: icon and pack bold violet, stage bold sky blue, title light gray, progress amber, the check result green, red or yellow, the note dim gray, the ` · ` separators gray. A non-empty `NO_COLOR` turns all color off:
 
 ```
 🧭 DEV · BUILD · Add payment retries · 2/5 slices · ✅        icons: emoji (default)
 󰆌 DEV · BUILD · Add payment retries · 2/5 slices · 󰄬        icons: nerd
 ```
 
-- Two icon sets, chosen with `install-statusline --icons emoji|nerd` and kept as `nexus_icons` in the command. `emoji` works in any terminal. `nerd` uses Nerd Font glyphs (md-compass_outline U+F018C; md-check U+F012C, md-close U+F0156 and md-timer_sand U+F051F in green, red and yellow); without a Nerd Font they show as boxes. `install-statusline` suggests `nerd` when the status line it wraps already draws Nerd Font glyphs (in its command or in the script file it names), and `emoji` otherwise. Run it again with the other `--icons` to switch.
+- Two icon sets, chosen with `install-statusline --icons emoji|nerd` and kept as `nexus_icons` in the command. `emoji` works in any terminal. `nerd` uses Nerd Font glyphs (md-compass_outline U+F018C; md-check U+F012C, md-close U+F0156 and md-timer_sand U+F051F); without a Nerd Font they show as boxes. `install-statusline` suggests `nerd` when the status line it wraps already draws Nerd Font glyphs (in its command or in the script file it names), and `emoji` otherwise. Run it again with the other `--icons` to switch.
 
 - The added part is sourced into the same shell and starts no process but `date` (the branch comes from `.git/HEAD`): about 6 ms. Node runs only when a pack records state.
 - The replaced setting is kept in the same command, in a `# nexus-wrap:` comment, so nothing else stores it. `uninstall-statusline` puts it back when it came from the same file, and otherwise removes the key so the project or user status line applies again.

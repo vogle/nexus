@@ -18,6 +18,10 @@ STATUSLINE = SCRIPTS / "statusline.sh"
 SESSION = "11111111-2222-3333-4444-555555555555"
 NODE = shutil.which("node")
 NERD_LEAD, NERD_PASS = "\U000F018C", "\U000F012C"  # Nerd Font md-compass_outline, md-check
+RESET = "\x1b[0m"
+SEP = f"\x1b[38;5;246m · {RESET}"
+VIOLET, SKY, GRAY, AMBER, DIM = (f"\x1b[{code}m" for code in
+                                 ("1;38;5;141", "1;38;5;75", "38;5;252", "38;5;179", "38;5;245"))
 
 
 @unittest.skipIf(NODE is None, "node is not installed")
@@ -54,9 +58,16 @@ class StateTestCase(unittest.TestCase):
     def read_state(self) -> dict:
         return json.loads(self.state_file().read_text(encoding="utf-8"))
 
-    def statusline(self, session: str = SESSION, icons: str | None = None) -> str:
+    def color_env(self, color: bool) -> dict:
+        """The environment with NO_COLOR set (plain text) or removed (colored)."""
+        env = {key: value for key, value in self.env.items() if key != "NO_COLOR"}
+        return env if color else {**env, "NO_COLOR": "1"}
+
+    def statusline(self, session: str = SESSION, icons: str | None = None, color: bool = False) -> str:
         payload = json.dumps({"session_id": session, "model": {"display_name": "Opus"}}, indent=2)
-        env = {**self.env, "nexus_icons": icons} if icons else self.env
+        env = self.color_env(color)
+        if icons:
+            env["nexus_icons"] = icons
         result = subprocess.run(["sh", str(STATUSLINE), str(self.root)], input=payload,
                                 capture_output=True, text=True, env=env, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -72,9 +83,11 @@ class SetTest(StateTestCase):
         self.assertEqual((state["pack"], state["stage"], state["title"]), ("dev", "build", "Add retries"))
         self.assertEqual(state["progress"], {"done": 1, "total": 3, "unit": "slices"})
         self.assertEqual(state["branch"], "main")
-        expires, branch, checks, text, note = self.state_file("line").read_text(encoding="utf-8").split("\n")[:5]
+        lines = self.state_file("line").read_text(encoding="utf-8").split("\n")
+        self.assertEqual(len(lines), 9)  # eight values, each ended by a newline
+        expires, *values = lines[:8]
         self.assertGreater(int(expires), time.time() + 11 * 3600)
-        self.assertEqual((branch, checks, text, note), ("main", "", "DEV · BUILD · Add retries · 1/3 slices", ""))
+        self.assertEqual(values, ["main", "", "DEV", "BUILD", "Add retries", "1/3 slices", ""])
         self.assertIn("*", (self.root / ".nexus" / ".local" / ".gitignore").read_text(encoding="utf-8"))
 
     def test_uses_project_option_not_environment(self) -> None:
@@ -200,11 +213,61 @@ class StatuslineTest(StateTestCase):
                        "--unit", "slices", "--checks", "pass")
         self.assertEqual(self.statusline(), "🧭 DEV · BUILD · Add retries · 2/5 slices · ✅\n")
         self.assertEqual(self.statusline(icons="nerd"),
-                         f"{NERD_LEAD} DEV · BUILD · Add retries · 2/5 slices · \x1b[32m{NERD_PASS}\x1b[0m\n")
+                         f"{NERD_LEAD} DEV · BUILD · Add retries · 2/5 slices · {NERD_PASS}\n")
+
+    def test_line_file_has_a_value_per_part(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build", "--title", "Add retries", "--done", "2", "--total", "5",
+                       "--unit", "slices", "--checks", "running", "--note", "slow  test")
+        values = self.state_file("line").read_text(encoding="utf-8").split("\n")[1:8]
+        self.assertEqual(values, ["main", "running", "DEV", "BUILD", "Add retries", "2/5 slices", "slow test"])
 
     def test_note_comes_after_the_check_result(self) -> None:
         self.set_state("--pack", "dev", "--stage", "build", "--checks", "fail", "--note", "flaky test")
         self.assertEqual(self.statusline(), "🧭 DEV · BUILD · ❌ · flaky test\n")
+
+    def test_each_part_has_its_own_color(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build", "--title", "Add retries", "--done", "2", "--total", "5",
+                       "--unit", "slices", "--checks", "pass", "--note", "flaky test")
+        parts = [f"{VIOLET}🧭 DEV{RESET}", f"{SKY}BUILD{RESET}", f"{GRAY}Add retries{RESET}",
+                 f"{AMBER}2/5 slices{RESET}", f"\x1b[38;5;114m✅{RESET}", f"{DIM}flaky test{RESET}"]
+        self.assertEqual(self.statusline(color=True), SEP.join(parts) + "\n")
+
+    def test_check_glyph_color_follows_the_result_in_the_nerd_set(self) -> None:
+        marks = {"pass": ("114", NERD_PASS), "fail": ("203", "\U000F0156"), "running": ("221", "\U000F051F")}
+        for checks, (code, glyph) in marks.items():
+            with self.subTest(checks=checks):
+                self.set_state("--pack", "dev", "--stage", "build", "--checks", checks)
+                expected = SEP.join([f"{VIOLET}{NERD_LEAD} DEV{RESET}", f"{SKY}BUILD{RESET}",
+                                     f"\x1b[38;5;{code}m{glyph}{RESET}"])
+                self.assertEqual(self.statusline(icons="nerd", color=True), expected + "\n")
+
+    def test_no_color_removes_every_escape_sequence(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build", "--title", "T", "--checks", "pass", "--note", "n")
+        for icons in ("emoji", "nerd"):
+            with self.subTest(icons=icons):
+                self.assertNotIn("\x1b", self.statusline(icons=icons))
+        self.assertIn("\x1b", self.statusline(color=True))
+
+    def test_empty_no_color_still_colors(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build")
+        payload = json.dumps({"session_id": SESSION})
+        result = subprocess.run(["sh", str(STATUSLINE), str(self.root)], input=payload, capture_output=True,
+                                text=True, env={**self.color_env(True), "NO_COLOR": ""}, check=False)
+        self.assertEqual(result.stdout, SEP.join([f"{VIOLET}🧭 DEV{RESET}", f"{SKY}BUILD{RESET}"]) + "\n")
+
+    def test_data_with_percent_signs_is_printed_as_is(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build", "--title", "100%s %d done", "--note", "50% %n")
+        self.assertEqual(self.statusline(), "🧭 DEV · BUILD · 100%s %d done · 50% %n\n")
+        colored = SEP.join([f"{VIOLET}🧭 DEV{RESET}", f"{SKY}BUILD{RESET}", f"{GRAY}100%s %d done{RESET}",
+                            f"{DIM}50% %n{RESET}"])
+        self.assertEqual(self.statusline(color=True), colored + "\n")
+
+    def test_line_file_in_the_older_five_line_format_prints_nothing(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "build")
+        line = self.state_file("line")
+        line.write_text(f"{int(time.time()) + 600}\nmain\npass\nDEV · BUILD · Old text\n\n", encoding="utf-8")
+        self.assertEqual(self.statusline(), "")
+        self.assertEqual(self.statusline(color=True), "")
 
     def test_nothing_for_other_session_stale_or_other_branch(self) -> None:
         self.set_state("--pack", "dev", "--stage", "build")
@@ -235,7 +298,7 @@ class InstallTest(StateTestCase):
     def render(self, command: str) -> str:
         payload = json.dumps({"session_id": SESSION})
         result = subprocess.run(["sh", "-c", command], input=payload, capture_output=True, text=True,
-                                cwd=self.root, env=self.env, check=False)
+                                cwd=self.root, env=self.color_env(False), check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
 
