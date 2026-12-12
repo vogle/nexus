@@ -1,0 +1,27 @@
+packs/core/skills/nexus/scripts/statusline.sh
+  s_7923cb0566baaf::t_1f8d2c180704b9 4-10,15-17,25-42,57-58,80,84-86,98-110
+tests/test_state.py
+  s_7923cb0566baaf::t_73adb2d6b8fc3f 261-270
+  s_7923cb0566baaf::t_2d9fb63f1d4a27 21-24,61-66,68-70,86-88,90,216-222,228-260,301
+  s_7923cb0566baaf::t_25172ae1e4eb2c 271
+packs/core/skills/nexus/references/state.md
+  s_7923cb0566baaf::t_fa179dc2edcb54 21,57,64
+packs/core/skills/nexus/scripts/state.mjs
+  s_7923cb0566baaf::t_ceb22c440d238c 18-20,249-250,253,255,258-262,266,268-269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c461c5265e84bae3923115b9dfd95e61576be948",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
