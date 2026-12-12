@@ -25,7 +25,7 @@
       }
     },
     "output_style": {
-      "description": "Claude Code only. installed: /nexus setup copied references/output-style.md to .claude/output-styles/Nexus.md. declined: do not offer it again.",
+      "description": "Claude Code with skill folders only; the Claude Code plugin applies the style itself. installed: /nexus setup copied references/output-style.md to .claude/output-styles/Nexus.md. declined: do not offer it again.",
       "enum": ["installed", "declined"]
     },
     "protected": {

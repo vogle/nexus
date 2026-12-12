@@ -22,6 +22,7 @@ Use one method per tool. Two methods in the same tool load every skill twice; `/
 | Either (skill folders) | `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex` |
 
 - If the repository is private, each machine needs GitHub access to it.
+- The Claude Code plugin applies the Nexus output style (`nexus:Nexus`) to every reply while it is enabled, in place of the style you selected. Restart Claude Code after installing or updating it. To keep your own style in one project, turn the plugin off there for yourself: `claude plugin disable nexus@nexus --scope local` (`--scope project` turns it off for everyone in the repository).
 - The Claude Code plugin ships the dev agents. With skill folders, `/nexus:dev setup` copies them into the project after you approve; Codex reads them from `.codex/agents/` only in a trusted project. Setup is meant to do the same under the Codex plugin, but that path has not been tried yet.
 - Codex lists plugin skills with the plugin name added again (`nexus:nexus:dev`); type `$nexus:dev` to run it.
 - `codex plugin add` installs for every project. To turn it off in one trusted project, add this to that project's `.codex/config.toml`:

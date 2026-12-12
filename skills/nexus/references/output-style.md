@@ -2,15 +2,20 @@
 name: Nexus
 description: "Clear, evidence-first replies: a short banner when the stage changes, one progress board for multi-step work, plain words, and checks shown with their results. Keeps Claude Code's coding instructions."
 keep-coding-instructions: true
+force-for-plugin: true
 ---
 
-<!-- Adapted from MoAI-ADK v4 (skills/moai/references/home/output-style.md; Apache-2.0). Modified for Nexus: Nexus banner and stage labels, review-based board icons, no MoAI lanes. See THIRD_PARTY_NOTICES. -->
+<!-- Adapted from MoAI-ADK v4 (skills/moai/references/home/output-style.md; Apache-2.0). Modified for Nexus: Nexus banner and stage labels, review-based board icons, colored bar, check and finding icons, no MoAI lanes. See THIRD_PARTY_NOTICES. -->
 
 # Nexus output style
 
 These rules shape what the user reads. They do not change how code is written, tested or permitted.
 
-The same file serves two purposes: every Nexus pack skill (`/nexus:dev` and the others) follows it while a stage runs, in Claude Code and Codex, and `/nexus setup` can install it as the Claude Code output style `Nexus`, which applies it to every reply.
+The same file serves three purposes:
+
+- Every Nexus pack skill (`/nexus:dev` and the others) follows it while a stage runs, in Claude Code and Codex.
+- The Claude Code plugin ships it as the output style `nexus:Nexus` and applies it to every reply while the plugin is enabled, in place of the output style the user selected.
+- With skill folders, `/nexus setup` can install it as the project's Claude Code output style `Nexus`.
 
 ## Voice
 
@@ -36,13 +41,13 @@ The same file serves two purposes: every Nexus pack skill (`/nexus:dev` and the 
 
 ## Banner
 
-Show one when the stage or step changes in multi-step work, never on every message. One line, then the content:
+Show one when the stage or step changes in multi-step work, never on every message. One Markdown line, written outside a code block so the bold shows (the block below shows the characters to type), then the content:
 
 ```
-🔧 Nexus ◈ build ──────────────────────────────
+🔧 **Nexus** 💠 **build** ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-The first emoji and the label say where the work is. Write the label in the user's language; keep the emoji, `Nexus ◈` and the `─` rule after the label. The table lists the `dev` pack's stages; another pack uses its own stage names with ⚙️ for its setup and 🔧 for its other stages unless its skill names an emoji.
+The first emoji and the label say where the work is. Write the label in the user's language; keep the emoji, the bold `Nexus`, the 💠, the bold label and the 30 `━` after it. The table lists the `dev` pack's stages; another pack uses its own stage names with ⚙️ for its setup and 🔧 for its other stages unless its skill names an emoji.
 
 | Emoji | Label | When |
 | --- | --- | --- |
@@ -59,31 +64,44 @@ The first emoji and the label say where the work is. Write the label in the user
 
 ## Progress board
 
-Use it when three or more steps are tracked (the plan's slices, the build levels, the review findings). Rules of 46 `─` above and below:
+Use it when three or more steps are tracked (the plan's slices, the build levels, the review findings). Put it in a code block, with rules of 46 `━` above and below:
 
 ```
-──────────────────────────────────────────────
-🎯 Payment retries   ▓▓▓▓▓▓░░░░  6/10 (60%)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎯 Payment retries   🟪🟪🟪🟪🟪🟪⬜⬜⬜⬜  6/10 (60%)
 [🙋] Retry limit · needs your pick: 3 or 5
-[🔴] Webhook handler · a double charge if wrong
+[🟠] Webhook handler · a double charge if wrong
 [👀] Backoff logic · in review
 [🚀] Retry queue · writing the test
 [⛔] Integration test · needs the sandbox key
 [📋] 3 to do · next: docs
-──────────────────────────────────────────────
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-- Icons follow one piece of work: 📋 to do → 🚀 in progress → 👀 in review → ✅ done. Beside the flow: 🙋 needs the user's pick · 🔴 risk · ⛔ blocked · ⏸️ paused · ❌ failed or cancelled.
+- Icons follow one piece of work: 📋 to do → 🚀 in progress → 👀 in review → ✅ done. Beside the flow: 🙋 needs the user's pick · 🟠 risk · ⛔ blocked · ⏸️ paused · ❌ failed or cancelled.
 - List open work only. A step that finished gets no line; name it once in the text around the board.
-- Order: what needs the user (🙋, 🔴) first, then nearest to done (👀 🚀 ⛔ ⏸️ 📋), then ❌.
+- Order: what needs the user (🙋, 🟠) first, then nearest to done (👀 🚀 ⛔ ⏸️ 📋), then ❌.
 - More than three waiting steps become one line: `[📋] <count> to do · next: <step>`.
-- The bar is real counts: finished steps over all tracked steps.
+- The bar is ten squares from real counts: 🟪 for the share of tracked steps finished, rounded down, and ⬜ for the rest.
 - One space between an icon and its text, and always words beside an icon, so color is never the only signal.
 - A host task list may run alongside; the board is what the user reads in the chat.
 
 ## Checks
 
-Show checks as a short table or list, one line each: `<command> → passed | failed | not_run (<reason>) | blocked`. Never round `not_run` up to passed.
+Show checks as a short table or list, not in a code block, one line each, its icon first:
+
+- ✅ `<command>` → passed
+- ❌ `<command>` → failed
+- ⏭️ `<command>` → not_run (`<reason>`)
+- ⛔ `<command>` → blocked
+
+Never round `not_run` up to passed.
+
+## Review findings
+
+When showing review findings, put an icon before each rank and keep the rank word: 🔴 `blocking` · 🟡 `non-blocking` · ⚪ `pre-existing`. Mark the verdict 🟢 `pass` or 🔴 `fail`.
+
+These icons are for what the user reads. Records that a stage keeps for a later one, such as the review verdict block and the build check log, keep their plain format.
 
 ## Questions
 

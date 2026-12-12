@@ -18,7 +18,7 @@ $nexus setup        (Codex)
 
 | First word | Does | Read |
 | --- | --- | --- |
-| `setup` | Detect and confirm the shared settings, write `.nexus/project.yaml` after approval, offer the Nexus output style and status line | `workflows/setup.md` |
+| `setup` | Detect and confirm the shared settings, write `.nexus/project.yaml` after approval, offer the Nexus output style (skill folders only) and status line | `workflows/setup.md` |
 | `status` or nothing | Show the installed packs, their settings files, name clashes, work in progress, and what to run next | `workflows/status.md` |
 | (anything else) | Run `status`, then name the pack skill that fits the request | `workflows/status.md` |
 
@@ -33,7 +33,7 @@ Read only the workflow file of the chosen route, plus the references it names.
 | `purpose` | what the project is for, in the user's words |
 | `language.conversation`, `.docs`, `.commits`, `.comments` | the language of replies, documents, commit and PR text, code comments |
 | `protected` | paths no Nexus skill changes or commits without asking |
-| `output_style` | whether the Nexus output style is installed in Claude Code |
+| `output_style` | whether the Nexus output style is installed in Claude Code (skill folders only; the Claude Code plugin applies it itself) |
 
 Only `/nexus setup` writes this file, with one exception: `/nexus:dev setup` moves dev keys out of it once when it finds the layout of an older Nexus. Each pack keeps its own settings in `.nexus/<pack>.yaml` and writes only that file. The packs and their files are listed in `references/packs.md`.
 
