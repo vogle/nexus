@@ -1,0 +1,127 @@
+skills/nexus-dev/references/dev-template.yaml
+  s_7923cb0566baaf::t_2fa197d9df7814 1-59
+.nexus/dev.yaml
+  s_7923cb0566baaf::t_95376a0220e613 14
+skills/nexus-dev/references/dev-schema.json
+  s_7923cb0566baaf::t_2fa197d9df7814 1-180
+scripts/render-agents
+  s_7923cb0566baaf::t_95376a0220e613 4,38-39,61,451,453
+  s_7923cb0566baaf::t_e69fa61078129a 24
+  s_7923cb0566baaf::t_a38f342c835522 10-14,34,37,117,121-122,183,186,198-238,242,245-246,296-297,299,303,413,419-420,424,514
+skills/nexus-dev/references/agents/claude/dev-builder.md
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-74
+skills/nexus-dev/workflows/finish.md
+  s_7923cb0566baaf::t_2fa197d9df7814 1-33
+skills/nexus-dev/references/agents/codex/dev-documenter.toml
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-62
+AGENTS.md
+  s_7923cb0566baaf::t_f3902cc2a2b889 7,12,21,25
+Nexus_Design.md
+  s_7923cb0566baaf::t_f3902cc2a2b889 106,113,118-119,153,168-169,222,235,395,421,423,427-428,430-433,438,445
+  s_7923cb0566baaf::t_18109c8b0a92fe 112
+  s_7923cb0566baaf::t_3c3c39a4d20363 122
+  s_7923cb0566baaf::t_85c754e11df127 134
+tests/test_state.py
+  s_7923cb0566baaf::t_ded6fee4646f2d 15
+skills/nexus/references/packs.md
+  s_7923cb0566baaf::t_b0462ac9adc670 1-2,4-14,16
+  s_7923cb0566baaf::t_ec16d97135ee32 3,15,17-18
+skills/nexus/references/project-schema.json
+  s_7923cb0566baaf::t_2fa197d9df7814 1-55
+packs.json
+  s_7923cb0566baaf::t_b0462ac9adc670 22,33
+  s_7923cb0566baaf::t_b1f609c7e93d47 1-10,12-21,23-32,34-37
+  s_7923cb0566baaf::t_95376a0220e613 11
+skills/nexus-dev/references/agents/claude/dev-slicer.md
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-77
+scripts/check-private-names
+  s_7923cb0566baaf::t_46c29282e2bb10 11,22
+skills/nexus-dev/references/agents/claude/dev-finisher.md
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-86
+THIRD_PARTY_NOTICES
+  s_7923cb0566baaf::t_f3902cc2a2b889 14,50,75
+skills/nexus-dev/references/agents/codex/dev-slicer.toml
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-75
+docs/specs/SPEC-20261212-flat-skills-layout.md
+  s_7923cb0566baaf::t_71746f81e3362f 124-125
+  s_7923cb0566baaf::t_8a59bd1202fe63 6
+  s_7923cb0566baaf::t_bbce8e298b3de7 26,68,97
+  s_7923cb0566baaf::t_da68d2f01cb3f8 1-4,7-25,28-35,37-62,65-67,69-82,91-96,98-110
+  s_7923cb0566baaf::t_b2df83491d028e 63-64,83-90
+  s_7923cb0566baaf::t_30c706c7e0ee24 27,36
+  s_7923cb0566baaf::t_f526c91c4c4008 5,111-123,126
+skills.sh.json
+  s_7923cb0566baaf::t_95376a0220e613 3
+skills/nexus-dev/references/agents/codex/dev-finisher.toml
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-84
+tests/test_scripts.py
+  s_7923cb0566baaf::t_1df60effb67ee2 258-262,267-269,272-278
+  s_7923cb0566baaf::t_a087d2ac814ff3 44-49,81,94,96-97,99-109,117-128
+  s_7923cb0566baaf::t_7dc889d54142a1 8,25,153-154,159,165,184,195-197,199-209,212-222
+  s_7923cb0566baaf::t_92f0be431ffeff 115
+  s_7923cb0566baaf::t_27b12b56f5a41d 136-147
+  s_7923cb0566baaf::t_ded6fee4646f2d 3,24,111-114,116,225,237
+  s_7923cb0566baaf::t_f4699122a6313a 18,72-76,79-80,95,98,148-152,160-164,166-170,173-182,185-186,189-192,227-230,240,263-266
+  s_7923cb0566baaf::t_77b9144dd35fe8 50,110
+.gitignore
+  s_7923cb0566baaf::t_f3902cc2a2b889 2,51
+skills/nexus-dev/references/agents/claude/dev-researcher.md
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-63
+skills/nexus-dev/references/agents/codex/dev-builder.toml
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-73
+skills/nexus/workflows/setup.md
+  s_7923cb0566baaf::t_2fa197d9df7814 1-15,17-66
+  s_7923cb0566baaf::t_6a31c68428d6b0 16
+skills/nexus-dev/SKILL.md
+  s_7923cb0566baaf::t_ec16d97135ee32 3,16-17
+  s_7923cb0566baaf::t_2fa197d9df7814 13-14,55
+  s_7923cb0566baaf::t_b0462ac9adc670 1-2,4-12,15,18-54,56-148
+skills/nexus/workflows/status.md
+  s_7923cb0566baaf::t_2fa197d9df7814 1-6,8-10,12-28
+  s_7923cb0566baaf::t_ec16d97135ee32 7,11
+scripts/check-names
+  s_7923cb0566baaf::t_05d1fd8553176f 19-20
+  s_7923cb0566baaf::t_eff311d24f54d5 13-14,17-18,36,73-83,85-98,100,104-106,108,111-114,118-119,124-130,134-140,142-143,145-148,151,153-155,181-184
+  s_7923cb0566baaf::t_71746f81e3362f 15-16,22-23
+  s_7923cb0566baaf::t_95376a0220e613 35,38,152
+  s_7923cb0566baaf::t_31211482fc367d 4-11,37,40,58-61,63,65,69-70,131-133,150
+  s_7923cb0566baaf::t_d8e8269baf4d1d 21
+  s_7923cb0566baaf::t_3c3c39a4d20363 115-116
+  s_7923cb0566baaf::t_5afb6bc9d2ba22 120-122
+  s_7923cb0566baaf::t_d7a1804556299b 12,71-72
+skills/nexus-dev/references/agent-contract.md
+  s_7923cb0566baaf::t_2fa197d9df7814 1-118
+skills/nexus-dev/references/agents/claude/dev-reviewer.md
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-77
+skills/nexus-dev/references/agents/codex/dev-reviewer.toml
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-75
+skills/nexus-dev/references/agents/claude/dev-documenter.md
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-63
+skills/nexus/references/output-style.md
+  s_7923cb0566baaf::t_2fa197d9df7814 1-111
+docs/plans/20261212-plugin-structure.md
+  s_7923cb0566baaf::t_f3902cc2a2b889 17-18
+skills/nexus/SKILL.md
+  s_7923cb0566baaf::t_2fa197d9df7814 1-48
+skills/nexus-dev/workflows/setup.md
+  s_7923cb0566baaf::t_2fa197d9df7814 1-70,72-78
+  s_7923cb0566baaf::t_ec16d97135ee32 71
+skills/nexus-dev/references/agents/codex/dev-researcher.toml
+  s_7923cb0566baaf::t_2c01cd9a4b0c12 1-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aeb23890f19372e02e6f926f4cabab5deb973ac5",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
