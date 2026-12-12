@@ -23,7 +23,7 @@ git:
   flow: trunk                    # github-flow | trunk | git-flow | other
   default_branch: main
   branch_per_change: ask         # ask | always | never
-  push: never                    # ask | never   (push always needs its own confirmation)
+  push: ask                      # ask | never   (push always needs its own confirmation)
   pr: never                      # ask | never   (a PR always needs its own confirmation)
 
 commits:
@@ -73,7 +73,8 @@ decisions:                       # Source of each value: detected | user | defau
   commands.lint:        { source: detected, from: ruff used on the scripts; node --check and sh -n for the core state scripts, at: "2026-12-11" }
   commands.integration: { source: detected, from: AGENTS.md "Checks before a commit", at: "2026-12-11" }
   method:               { source: default, at: "2026-12-11" }
-  git:                  { source: detected, from: "git branch (main), no remote, no tags; push and PR off: the user never pushes from this repository", at: "2026-12-11" }
+  git:                  { source: detected, from: "git branch (main), no tags; PR off", at: "2026-12-11" }
+  git.push:             { source: user, from: "remote origin vogle/nexus (private) added; push after asking", at: "2026-12-12" }
   commits:              { source: detected, from: git log -20, at: "2026-12-11" }
   specs_dir:            { source: default, at: "2026-12-11" }
   plans_dir:            { source: default, at: "2026-12-11" }
