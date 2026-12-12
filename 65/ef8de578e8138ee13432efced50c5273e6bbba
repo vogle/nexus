@@ -1,0 +1,57 @@
+tests/test_state.py
+  s_7923cb0566baaf::t_0080103a205db6 150-183,197-205,207-214
+  s_7923cb0566baaf::t_9838588e1f1d12 184-196
+  s_7923cb0566baaf::t_a72000e01f023e 206,485-497
+  s_7923cb0566baaf::t_c6a3ae5f74f75c 473-484,498-514
+scripts/render-agents
+  s_7923cb0566baaf::t_7753f12cb5cd52 22-26,33-34,81-82,336-340,342-345,348,351,356-367,559-560,566-567,571-574
+skills/nexus/references/packs.md
+  s_7923cb0566baaf::t_f6a03db37b8b3b 3
+skills/nexus/workflows/setup.md
+  s_7923cb0566baaf::t_9838588e1f1d12 52
+skills/nexus/scripts/state.mjs
+  s_7923cb0566baaf::t_9473b2ddcebdf4 6-7,10-11,28-35,297-315,326,442,545-547,549-554,557,584-586,588-589,592
+skills/nexus/references/state.md
+  s_7923cb0566baaf::t_9838588e1f1d12 69
+  s_7923cb0566baaf::t_677cf332e09c22 35,70
+scripts/check-private-names
+  s_7923cb0566baaf::t_7753f12cb5cd52 11-12,23
+docs/specs/SPEC-20261212-plugin-setup.md
+  s_7923cb0566baaf::t_6e0c150c4c2f5c 1-4,6-21,23-24,26-81
+  s_7923cb0566baaf::t_9186758706aaaa 22,25
+  s_7923cb0566baaf::t_389ea31afdbaab 5,82-92
+  s_7923cb0566baaf::t_97125c719b6c4a 93-94
+skills/nexus/workflows/status.md
+  s_7923cb0566baaf::t_f6a03db37b8b3b 16
+  s_7923cb0566baaf::t_9838588e1f1d12 7-10
+skills/nexus-dev/workflows/setup.md
+  s_7923cb0566baaf::t_9838588e1f1d12 54,76
+  s_7923cb0566baaf::t_f6a03db37b8b3b 53
+skills/nexus-dev/SKILL.md
+  s_7923cb0566baaf::t_f6a03db37b8b3b 120-121,127
+skills/nexus/SKILL.md
+  s_7923cb0566baaf::t_f6a03db37b8b3b 44-48
+tests/test_scripts.py
+  s_7923cb0566baaf::t_d45e96ce2b56e8 97-128,340-350
+  s_7923cb0566baaf::t_8a9051aeedb8fc 351
+AGENTS.md
+  s_7923cb0566baaf::t_93947f4d871eb5 7,12
+docs/plans/20261212-plugin-structure.md
+  s_7923cb0566baaf::t_aed9c5f71fa23e 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "65ef8de578e8138ee13432efced50c5273e6bbba",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
