@@ -11,7 +11,7 @@ commands:                        # null = the project has none.
   test: "python3 -m unittest discover -s tests"
   test_one: "python3 -m unittest {file}" # One test file; {file} is replaced by the path.
   build: null
-  lint: "uvx ruff check --select E,F,W,B --line-length 120 scripts/render-agents scripts/check-names scripts/check-private-names tests/ && node --check packs/core/skills/nexus/scripts/state.mjs && sh -n packs/core/skills/nexus/scripts/statusline.sh"
+  lint: "uvx ruff check --select E,F,W,B --line-length 120 scripts/render-agents scripts/check-names scripts/check-private-names tests/ && node --check skills/nexus/scripts/state.mjs && sh -n skills/nexus/scripts/statusline.sh"
   typecheck: null
   format: null                   # Check only; must not change files.
   integration: "scripts/render-agents --check && scripts/check-names"

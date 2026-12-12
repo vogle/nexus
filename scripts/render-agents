@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Render Nexus agent sources into host agent files.
 
-Source:  packs/<pack>/skills/<skill>/references/agents/<role>.md
+Source:  skills/<skill>/references/agents/<role>.md
 Output:  .../references/agents/claude/<pack>-<role>.md   (Claude Code subagent)
          .../references/agents/codex/<pack>-<role>.toml  (Codex custom agent)
          .../references/agent-contract.md               (the model and ladder tables
                                                          between render-agents markers)
 
-Each agent is named <pack>-<role>: the pack folder's name, then the source
-file's name. A skill with agent sources must ship references/agent-contract.md
+Each agent is named <pack>-<role>: the id of the pack in the root packs.json
+whose skills list the skill folder holding the source (matched by the entry's
+repository-relative path), then the source file's name. A skill folder with
+agent sources that no pack lists, and a missing or unreadable packs.json, are
+errors (exit 2). A skill with agent sources must ship references/agent-contract.md
 with a render-agents:models marker pair, and a render-agents:ladder pair
 exactly when builder.md has a ladder line. Agent names must be unique across
 the repository. The .md files in claude/ and the .toml files in codex/ of every
@@ -18,7 +21,7 @@ Usage:
   scripts/render-agents           write the outputs and remove orphaned ones
   scripts/render-agents --check   exit 1 when an output is missing, out of date or orphaned
 
-Exit codes: 0 ok, 1 out of date (--check only), 2 bad source or bad arguments.
+Exit codes: 0 ok, 1 out of date (--check only), 2 bad source, bad packs.json or bad arguments.
 Both modes also warn, without failing, about Codex model names (gpt-*-<family>)
 that this machine's Codex does not list or that have a newer version.
 Standard library only, so it runs wherever python3 does.
@@ -28,11 +31,12 @@ import json
 import os
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 REPO = Path(__file__).resolve().parent.parent
-SOURCE_GLOB = "packs/*/skills/*/references/agents/*.md"
-AGENT_DIRS_GLOB = "packs/*/skills/*/references/agents"
+PACKS_FILE = REPO / "packs.json"
+SOURCE_GLOB = "skills/*/references/agents/*.md"
+AGENT_DIRS_GLOB = "skills/*/references/agents"
 REQUIRED_KEYS = ("name", "description", "readonly", "claude", "codex", "why", "order", "reads", "version")
 # ladder: the builder's hard and escalate rungs, {"hard": {"claude": .., "codex": ..}, "escalate": {..}}.
 OPTIONAL_KEYS = ("ladder",)
@@ -54,7 +58,7 @@ INTEGER = re.compile(r"^[0-9]+$")
 # TOML literal strings and YAML both reject these; tab and newline are allowed.
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 USAGE = "usage: scripts/render-agents [--check]"
-# Codex model names named anywhere in the packs, checked against the local Codex
+# Codex model names named anywhere in the skills, checked against the local Codex
 # model list. Warnings only: the list is per machine, so it never fails a run.
 CODEX_SLUG = re.compile(r"\bgpt-\d+(?:\.\d+)*-[a-z]+\b")
 CODEX_SLUG_PARTS = re.compile(r"^gpt-(\d+(?:\.\d+)*)-([a-z]+)$")
@@ -110,12 +114,12 @@ def validate_keys(path, meta):
         raise SourceError(f"{path}: missing keys {missing}, unknown keys {unknown}")
 
 
-def validate_types(path, meta):
+def validate_types(path, meta, name):
     role = path.stem
     if not SLUG.match(role):
         raise SourceError(f"{path}: file name must be a lowercase slug (a-z, 0-9, -)")
-    if meta["name"] != agent_name(path):
-        raise SourceError(f"{path}: name must be {agent_name(path)}")
+    if meta["name"] != name:
+        raise SourceError(f"{path}: name must be {name}")
     if not isinstance(meta["description"], str) or not meta["description"].strip():
         raise SourceError(f"{path}: description must be a non-empty string")
     if not isinstance(meta["readonly"], bool):
@@ -176,10 +180,10 @@ def validate_text(path, label, text):
         raise SourceError(f"{path}: {label} must not contain ''' (Codex literal string)")
 
 
-def validate(path, meta, body):
+def validate(path, meta, body, name):
     """Raise SourceError when the source breaks a rule the renderers rely on."""
     validate_keys(path, meta)
-    validate_types(path, meta)
+    validate_types(path, meta, name)
     for host in HOSTS:
         validate_host(path, host, meta[host], host)
     validate_ladder(path, meta)
@@ -191,17 +195,55 @@ def validate(path, meta, body):
     validate_text(path, "body", body)
 
 
-def pack_of(path):
-    """The pack folder of a source: packs/<pack>/skills/<skill>/references/agents/<role>.md."""
-    return path.parents[4].name
+def load_packs():
+    """{skill folder path relative to the repository: pack id}, from packs.json.
+
+    packs.json is {"packs": {"<id>": {..., "skills": {"<key>": {"name": ..., "path": ...}}}}}.
+    """
+    rel = PACKS_FILE.name
+    if not PACKS_FILE.is_file():
+        raise SourceError(f"{rel}: missing")
+    try:
+        data = json.loads(PACKS_FILE.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise SourceError(f"{rel}: cannot be read ({error})") from error
+    packs = data.get("packs") if isinstance(data, dict) else None
+    if not isinstance(packs, dict) or not all(
+        isinstance(pack, dict) and isinstance(pack.get("skills", {}), dict) for pack in packs.values()
+    ):
+        raise SourceError(f"{rel}: packs must be an object of pack objects, each with a skills object")
+    index = {}
+    for pack_id, pack in packs.items():
+        for key, skill in pack.get("skills", {}).items():
+            path = skill.get("path") if isinstance(skill, dict) else None
+            if not isinstance(path, str) or not path.strip():
+                raise SourceError(f"{rel}: pack {pack_id}: skill {key} needs a string path")
+            folder = PurePosixPath(path).as_posix()
+            if index.get(folder, pack_id) != pack_id:
+                raise SourceError(f"{rel}: {folder} is listed by both pack {index[folder]} and pack {pack_id}")
+            index = {**index, folder: pack_id}
+    return index
+
+
+def skill_folder(path):
+    """The skill folder of a source: <skill folder>/references/agents/<role>.md."""
+    return path.parents[2]
+
+
+def pack_of(path, packs):
+    """The id of the pack whose packs.json entry lists the source's skill folder."""
+    folder = skill_folder(path).relative_to(REPO).as_posix()
+    if folder not in packs:
+        raise SourceError(f"{folder}: holds agent sources, but no pack in {PACKS_FILE.name} lists this skill folder")
+    return packs[folder]
 
 
 def skill_of(path):
-    return path.parents[2].name
+    return skill_folder(path).name
 
 
-def agent_name(path):
-    return f"{pack_of(path)}-{path.stem}"
+def agent_name(path, packs):
+    return f"{pack_of(path, packs)}-{path.stem}"
 
 
 def preamble(path, meta):
@@ -251,16 +293,15 @@ def render_codex(path, meta, body, source_rel):
     return "\n".join(lines) + "\n"
 
 
-def load(path):
-    """A validated source: (meta, body)."""
+def load(path, name):
+    """A validated source named name: (meta, body)."""
     meta, body = split_source(path)
-    validate(path, meta, body)
+    validate(path, meta, body, name)
     return meta, body
 
 
-def outputs_for(path, meta, body):
+def outputs_for(path, meta, body, name):
     """Map each output path to its expected text for one source file."""
-    name = agent_name(path)
     source_rel = path.relative_to(path.parents[2]).as_posix()
     return {
         path.parent / "claude" / f"{name}.md": render_claude(path, meta, body, source_rel),
@@ -369,18 +410,18 @@ def contract_output(references, loaded):
     return {path: text}
 
 
-def plan(sources):
+def plan(sources, packs):
     """Render every source first, so a bad source writes nothing."""
     expected = {}
     by_skill = {}
     names = {}
     for source in sources:
-        meta, body = load(source)
-        name = agent_name(source)
+        name = agent_name(source, packs)
+        meta, body = load(source, name)
         if name in names:
             raise SourceError(f"{source}: agent name {name} is also produced by {names[name]}")
         names[name] = source
-        expected.update(outputs_for(source, meta, body))
+        expected.update(outputs_for(source, meta, body, name))
         by_skill.setdefault(source.parent.parent, []).append((source, meta))
     for references, loaded in by_skill.items():
         expected.update(contract_output(references, loaded))
@@ -407,9 +448,9 @@ def codex_model_list():
 
 
 def codex_model_mentions():
-    """Every Codex model name the packs name, with where: {slug: ["file:line", ...]}."""
+    """Every Codex model name the skills name, with where: {slug: ["file:line", ...]}."""
     mentions = {}
-    for path in sorted(REPO.glob("packs/**/*")):
+    for path in sorted(REPO.glob("skills/**/*")):
         if path.suffix not in MENTION_SUFFIXES or path.parent.name in GENERATED_DIRS:
             continue
         generated = False
@@ -470,7 +511,7 @@ def main(argv):
     if not sources:
         print(f"no sources match {SOURCE_GLOB}", file=sys.stderr)
         return 2
-    expected, stale, dead = plan(sources)
+    expected, stale, dead = plan(sources, load_packs())
     if not check_only:
         for out in stale:
             out.parent.mkdir(parents=True, exist_ok=True)

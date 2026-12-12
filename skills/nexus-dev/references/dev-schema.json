@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vogle.local/nexus/dev.schema.json",
+  "title": "Nexus dev pack settings (.nexus/dev.yaml)",
+  "description": "Settings of the dev pack. Written only by /nexus:dev setup. Settings every pack shares (purpose, language, protected, output_style) are in .nexus/project.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "method"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "commands": {
+      "description": "Commands build runs for each validation level. null means the project has none.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "test": { "$ref": "#/$defs/command" },
+        "test_one": { "$ref": "#/$defs/command", "description": "Runs one test file; {file} is replaced by the path." },
+        "build": { "$ref": "#/$defs/command" },
+        "lint": { "$ref": "#/$defs/command" },
+        "typecheck": { "$ref": "#/$defs/command" },
+        "format": { "$ref": "#/$defs/command", "description": "Checks formatting without changing files." },
+        "integration": { "$ref": "#/$defs/command" },
+        "run_check": { "$ref": "#/$defs/command", "description": "How to see the change working when the app runs." }
+      }
+    },
+    "method": {
+      "description": "tdd: write the failing test first. preserve-then-change: pin current behavior with a test before changing existing code.",
+      "enum": ["tdd", "preserve-then-change"]
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "flow": { "enum": ["github-flow", "trunk", "git-flow", "other"] },
+        "default_branch": { "type": "string", "minLength": 1 },
+        "branch_per_change": {
+          "description": "Whether finish works on a new branch: ask each time, always create one, or commit on the current branch.",
+          "enum": ["ask", "always", "never"]
+        },
+        "push": {
+          "description": "ask: offer to push after the commit, with its own confirmation. never: do not offer.",
+          "enum": ["ask", "never"]
+        },
+        "pr": {
+          "description": "ask: offer a pull request after the push, with its own confirmation. never: do not offer.",
+          "enum": ["ask", "never"]
+        }
+      }
+    },
+    "commits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "description": "conventional: Conventional Commits. detect: follow the style of recent commits.",
+          "enum": ["conventional", "detect"]
+        },
+        "scope_required": { "type": "boolean" }
+      }
+    },
+    "specs_dir": { "$ref": "#/$defs/relpath" },
+    "plans_dir": { "$ref": "#/$defs/relpath" },
+    "versioning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scheme": { "enum": ["semver", "calver", "headver", "none"] },
+        "format": { "type": "string", "description": "CalVer format or HeadVer head number, when the scheme needs one." }
+      }
+    },
+    "agents": {
+      "description": "Per-role agent settings, per host. Set by setup step 9; models are optional. See references/agent-contract.md.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "researcher": { "$ref": "#/$defs/agent" },
+        "slicer": { "$ref": "#/$defs/agent" },
+        "builder": { "$ref": "#/$defs/builder_agent" },
+        "documenter": { "$ref": "#/$defs/agent" },
+        "reviewer": { "$ref": "#/$defs/agent" },
+        "finisher": { "$ref": "#/$defs/agent" }
+      }
+    },
+    "templates": {
+      "description": "The user's own commit and pull request templates for finish. Missing: .nexus/templates/commit.md and pr.md, then the repository's own templates, then the default format.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commit": { "$ref": "#/$defs/relpath" },
+        "pr": { "$ref": "#/$defs/relpath" }
+      }
+    },
+    "review_blocks": {
+      "description": "Problems that make review fail. Known ids: secret-in-code, change-without-test, out-of-scope, failing-check. Free text is allowed.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "decisions": {
+      "description": "Where each value came from, keyed by the setting path (for example commands.test).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source"],
+        "properties": {
+          "source": { "enum": ["detected", "user", "default"] },
+          "from": { "type": "string", "description": "File or command the value was read from." },
+          "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "command": { "type": ["string", "null"], "minLength": 1 },
+    "relpath": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[^\\s].*$" },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claude": { "$ref": "#/$defs/agent_host" },
+        "codex": { "$ref": "#/$defs/agent_host" }
+      }
+    },
+    "builder_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claude": { "$ref": "#/$defs/builder_host" },
+        "codex": { "$ref": "#/$defs/builder_host" }
+      }
+    },
+    "builder_host": {
+      "description": "agent_host plus the hard and escalate rungs of the builder ladder.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "install": { "$ref": "#/$defs/agent_host/properties/install" },
+        "model": { "$ref": "#/$defs/agent_host/properties/model" },
+        "effort": { "$ref": "#/$defs/agent_host/properties/effort" },
+        "hard": {
+          "description": "Overrides the hard rung. Defaults: the builder source's ladder line, listed in references/agent-contract.md -> Builder ladder.",
+          "$ref": "#/$defs/rung"
+        },
+        "escalate": {
+          "description": "Overrides the top rung. Defaults: the builder source's ladder line, listed in references/agent-contract.md -> Builder ladder.",
+          "$ref": "#/$defs/rung"
+        }
+      }
+    },
+    "rung": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "model": { "$ref": "#/$defs/agent_host/properties/model" },
+        "effort": { "$ref": "#/$defs/agent_host/properties/effort" }
+      }
+    },
+    "agent_host": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "install": {
+          "description": "installed: setup copied the agent file. declined: do not offer it again. Missing: not offered yet.",
+          "enum": ["installed", "declined"]
+        },
+        "model": {
+          "description": "Overrides the role's default model when the agent starts. Claude Code: sonnet, opus, haiku or fable (the agent call takes an alias). Codex: a model name such as gpt-6.2-sol.",
+          "type": "string",
+          "minLength": 1
+        },
+        "effort": {
+          "description": "Overrides the role's default effort. Levels both hosts accept; Codex ultra is left out because it delegates on its own, and agents never start agents.",
+          "enum": ["low", "medium", "high", "xhigh", "max"]
+        }
+      }
+    }
+  }
+}

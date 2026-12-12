@@ -1,5 +1,5 @@
 # Nexus pack repository: files that must never be committed.
-# Tracked on purpose: packs/ (including generated agent files), scripts/,
+# Tracked on purpose: skills/ (including generated agent files), packs.json, scripts/,
 # tests/, docs/, skills.sh.json, AGENTS.md, CLAUDE.md, THIRD_PARTY_NOTICES, licenses/.
 
 # ---------------------------------------------------------------- OS and editors
@@ -48,7 +48,7 @@ npm-debug.log*
 .claude/settings.local.json
 .nexus/.local/
 # Skills and agents installed into this checkout for trying them out (the sources
-# are in packs/; /dev setup copies the agent files).
+# are in skills/; /nexus:dev setup copies the agent files).
 /.agents/skills/
 /.claude/skills/
 /.claude/agents/

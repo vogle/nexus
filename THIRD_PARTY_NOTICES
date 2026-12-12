@@ -11,7 +11,7 @@ MoAI-ADK
 Source:   https://github.com/modu-ai/moai-adk (branch v4, commit f497bd1)
 License:  Apache License 2.0 (licenses/moai-adk-LICENSE)
 
-Used in packs/dev/skills/dev:
+Used in skills/nexus-dev:
   - references/core-rules.md          from skills/moai/references/internal/core-rules.md
   - references/test-design.md         from skills/moai/references/internal/test-design.md
   - references/check-completeness.md  from skills/moai/references/internal/check-completeness.md
@@ -47,7 +47,7 @@ Used in packs/dev/skills/dev:
                                       (quality, git-strategy, git-convention);
                                       safety default review_blocks from interview.md
 
-Used in packs/core/skills/nexus:
+Used in skills/nexus:
   - workflows/setup.md                detect → confirm → ask → preview → apply flow
                                       and the question bank, from
                                       skills/moai/workflows/project.md and
@@ -72,7 +72,7 @@ Everything Claude Code (ECC)
 Source:   https://github.com/affaan-m/ECC (v2.2.3, commit 4adeee6)
 License:  MIT License (licenses/ecc-LICENSE)
 
-Used in packs/dev/skills/dev:
+Used in skills/nexus-dev:
   - SKILL.md                size tiers, security trigger and the two approval
                             gates, from skills/orch-pipeline
   - workflows/plan.md       research-and-reuse order and thin vertical slices,

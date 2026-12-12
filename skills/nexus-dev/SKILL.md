@@ -1,0 +1,148 @@
+---
+name: nexus:dev
+description: "Nexus development workflow for code changes: setup, plan, spec, build, review and finish. Sizes the change first and runs only the stages it needs, with two user approvals (the plan, then the commit). Use when the user types /nexus:dev or $nexus:dev (in Claude Code /dev also works), or asks to set up, plan, specify, implement, review or wrap up a code change with this workflow."
+argument-hint: "[setup|plan|spec|build|review|finish] <task>"
+allowed-tools: Bash(node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" *)
+---
+
+# dev
+
+One entry point for a code change, part of the Nexus kit. The first word after the command picks the stage; the rest is the task.
+
+```
+/nexus:dev plan add payment retries        (Claude Code)
+$nexus:dev plan add payment retries        (Codex)
+```
+
+In Claude Code `/dev …` also works when no other command uses that name.
+
+## Routes
+
+| First word | Stage | Read |
+| --- | --- | --- |
+| `setup` | Detect the project and write `.nexus/dev.yaml` after approval | `workflows/setup.md` |
+| `plan` | Size the change, research, write the plan, get approval ① | `workflows/plan.md` |
+| `spec` | Write or update a SPEC for a large change, get approval ① | `workflows/spec.md` |
+| `build` | Test first, implement, validate, sync docs and SPEC | `workflows/build.md` |
+| `review` | Independent read-only review of the change | `workflows/review.md` |
+| `finish` | Summary, commit after approval ②, close the SPEC, optional PR | `workflows/finish.md` |
+| (nothing) | Show the stage picker below | — |
+| (anything else) | Treat the whole text as the task and start at `plan`; it sizes the change and names the next stage | `workflows/plan.md` |
+
+Read only the workflow file of the chosen stage, plus the references it names. Do not load the other workflow files.
+
+A first word that is one letter away from a stage name (`biuld`, `reveiw`) is that stage: say which one you took.
+
+### Stage picker
+
+When the command has no text after it, read the state and offer the stages as one choice, the likely next stage first and marked recommended:
+
+| State | Recommended |
+| --- | --- |
+| no `.nexus/dev.yaml` | `setup` |
+| a SPEC in `specs_dir` with `status: approved` | `build` |
+| uncommitted changes, no review verdict for them in this conversation | `review` |
+| a `pass` review verdict for the current changes | `finish` |
+| otherwise | `plan` |
+
+- Claude Code: use the question tool. It takes at most four options, so offer the recommended stage and the three most likely others; the user can type any stage in the free-text field.
+- Codex, or no question tool: list all six stages as numbered choices, one line each with what it does, and wait for the answer.
+
+After the pick, ask for the task in one line if the stage needs one (`plan`, `spec`) and the conversation does not already hold it.
+
+## Project settings
+
+Before any stage, read the two settings files that exist: `.nexus/project.yaml`, shared by every Nexus pack and written by `/nexus setup`, and `.nexus/dev.yaml`, this pack's own, written by `/nexus:dev setup` (format: `references/dev-schema.json`). The stages use them for:
+
+| Setting | Used by |
+| --- | --- |
+| `language.conversation` | every reply to the user |
+| `language.docs`, `plans_dir`, `specs_dir` | plan, spec |
+| `commands.*`, `method`, `protected` | build |
+| `review_blocks`, `protected` | review |
+| `language.commits`, `commits.*`, `git.*`, `versioning`, `templates.*` | finish |
+| `agents.<role>.<host>` (install state, model, effort) | every stage that hands work to an agent |
+
+`language.*` and `protected` come from `.nexus/project.yaml`; everything else from `.nexus/dev.yaml`.
+
+- `.nexus/dev.yaml` missing but `.nexus/project.yaml` holds dev keys (an older Nexus wrote one file): read those keys from there for this run, with `agents.planner` as `agents.slicer` and `agents.docs` as `agents.documenter`, and recommend `setup`, which moves them.
+- `.nexus/dev.yaml` missing otherwise: say so once, offer `setup`, and continue with the defaults in `references/dev-template.yaml` (commands are then detected from the manifests for this run only).
+- `.nexus/project.yaml` missing: reply in the user's language, write documents, commits and comments in English, and protect `.env`, `.env.*`, `**/*secret*`, `**/*.pem` and `**/*.key` until `/nexus setup` saves the user's choices.
+- Never create either file outside setup.
+
+Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md` > the `.nexus` files > the defaults in this skill. When two disagree, follow the higher one and name the conflict.
+
+## Size tiers
+
+`plan` sizes every change first. Take the highest tier any signal reaches and state it in one line so the user can override it.
+
+| Tier | Signals | Stages |
+| --- | --- | --- |
+| trivial | 1 file, a few lines, obvious change | build → finish |
+| small | 1 file or 1 function, clear once the code is read | plan (short) → build → review → finish |
+| standard | 2–5 files, or one real design choice | plan (approval ①) → build → review → finish |
+| large | many files, a new external dependency, a public API, or several open questions | plan → spec (approval ①) → build → review → finish |
+
+- A change that touches security (authentication, authorization, user input, queries, file paths, external calls, cryptography, secrets) or a public API is at least **standard**.
+- A change that deletes data, changes permissions, deploy settings or payment is **large**.
+- A change that touches a `protected` path is at least **standard**, and the path is named in the plan.
+
+## Agents
+
+Some steps go to an agent; the stage keeps the order, the approvals and the verdict. Read `references/agent-contract.md` before the first handoff of a session.
+
+| Role | Used in | Writes |
+| --- | --- | --- |
+| `researcher` | plan step 4, one question each (standard, large) | nothing |
+| `slicer` | build step 0 (standard, large) | nothing |
+| `builder` | build, one slice at a time (not trivial) | the slice's files |
+| `documenter` | build step 5, before review (standard, large) | the named documents, the SPEC Result, comment lines |
+| `reviewer` | review | nothing |
+| `finisher` | finish (commit and PR drafts) | nothing |
+
+An agent that is not installed is replaced by a general subagent given its source file, or by this session; the result says which ran. Agent files from an older Nexus (`nexus-<role>`) are never used: recommend `setup`, which replaces them. `setup` installs the agent files after approval. Trivial changes use no agent.
+
+## Rules for every stage
+
+- Read `references/core-rules.md` once per session before the first stage.
+- Present the work as the Nexus output style says: `references/output-style.md` in the `nexus` skill folder (`.agents/skills/nexus/` or `.claude/skills/nexus/`): banner on each stage change, progress board for three or more steps, checks with their results. When the `nexus` skill is not installed, show the checks with their results and track multi-step work as a plain numbered list. Inside a stage these rules apply even when another output style is active; outside the workflow, the active output style decides.
+- Two approvals only: ① the plan (or SPEC) before any code is written, ② the commit. Everything between them runs without stopping, unless a blocker or an open question appears.
+- Never push, open a pull request, merge, or deploy without a separate explicit confirmation.
+- Never report a check as passed unless its command ran in this session and its exit code was seen. Record each check as `passed`, `failed`, `not_run` (with the reason) or `blocked`.
+- The session that wrote the change does not review it. See `workflows/review.md`.
+- Never edit `CLAUDE.md`, `AGENTS.md`, tool settings or MCP config as a side effect of a stage.
+- Work in the checkout the session was started in. Never create a git worktree; when the session already runs in one, stay inside it.
+
+## Session state
+
+Record what this session is doing, so the Nexus status line and `/nexus status` can show it (`references/state.md` in the `nexus` skill folder). Every command starts with this prefix, written as shown:
+
+```
+node "${CLAUDE_PROJECT_DIR}/.claude/skills/nexus/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}"
+```
+
+| When | `<command>` and options after the prefix | Send it with |
+| --- | --- | --- |
+| a stage other than `setup` starts | `set --pack dev --stage <stage> --title '<task in a few words>'` | the stage's first other tool call |
+| build: a slice passed its checks | `set --pack dev --stage build --done <slices done> --total <slices> --unit slices --checks pass` | the next slice's handoff, or the step 4 validation |
+| build: a check failed | `set --pack dev --stage build --checks fail` | the fix's first tool call |
+| review: the verdict is in | `set --pack dev --stage review --checks pass` for `pass`, `--checks fail` otherwise | the next tool call, or alone when the stage has none left |
+| finish committed, or the user dropped the change | `clear --pack dev` | the call after `git commit` (such as `git log -1`), or alone |
+
+- **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
+- Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep secrets out of it; it shows on the screen.
+- These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing or installed only globally), or when `node` is missing; do not mention a failure unless the user asks.
+
+## Handoff between stages
+
+No hidden state: each stage leaves its output in the conversation or in a file the next stage reads. The session state above is only for display; no stage reads it to decide anything.
+
+| Stage | Leaves |
+| --- | --- |
+| setup | `.nexus/dev.yaml` |
+| plan | The tier, and the plan as an ordered task list (in the conversation; in `plans_dir` when the user wants it kept) |
+| spec | `<specs_dir>/SPEC-YYYYMMDD-<slug>.md` with `status: approved` |
+| build | The change, the check log, and for a SPEC its `## Result` |
+| review | Findings ranked `blocking` / `non-blocking` / `pre-existing`, and a verdict |
+| finish | The commit, and for a SPEC `status: completed` |
+

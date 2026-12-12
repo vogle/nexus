@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-SCRIPTS = REPO / "packs" / "core" / "skills" / "nexus" / "scripts"
+SCRIPTS = REPO / "skills" / "nexus" / "scripts"
 STATE = SCRIPTS / "state.mjs"
 STATUSLINE = SCRIPTS / "statusline.sh"
 SESSION = "11111111-2222-3333-4444-555555555555"

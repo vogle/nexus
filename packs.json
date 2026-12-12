@@ -1,0 +1,37 @@
+{
+  "packs": {
+    "core": {
+      "description": "Nexus hub: shared project settings, installed packs and what to run next",
+      "domain": "core",
+      "version": "0.1.0",
+      "targets": ["claude-code", "codex"],
+      "settings": ".nexus/project.yaml",
+      "requires": [],
+      "skills": {
+        "hub": { "name": "nexus", "path": "skills/nexus" }
+      }
+    },
+    "dev": {
+      "description": "Development workflow: setup, plan, spec, build, review and finish",
+      "domain": "engineering",
+      "version": "0.1.0",
+      "targets": ["claude-code", "codex"],
+      "settings": ".nexus/dev.yaml",
+      "requires": ["core"],
+      "skills": {
+        "flow": { "name": "nexus:dev", "path": "skills/nexus-dev" }
+      }
+    },
+    "blog": {
+      "description": "Blog content: brief, draft and pre-publish review",
+      "domain": "content",
+      "version": "0.1.0",
+      "targets": ["claude-code", "codex"],
+      "settings": ".nexus/blog.yaml",
+      "requires": ["core"],
+      "skills": {
+        "flow": { "name": "nexus:blog", "path": "skills/nexus-blog" }
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ ignores case. Keeping the list there means the list itself is never
 committed.
 
 Usage:
-  check-private-names --staged          added lines staged under packs/, scripts/ and tests/
+  check-private-names --staged          added lines staged under skills/, scripts/, tests/ and in packs.json
   check-private-names --message FILE    a commit message (lines starting with # skipped)
   check-private-names --text [FILE]     any text, such as a PR body; stdin without FILE
 
@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-STAGED_PATHS = ("packs", "scripts", "tests")
+STAGED_PATHS = ("skills", "scripts", "tests", "packs.json")
 
 
 class UsageError(Exception):

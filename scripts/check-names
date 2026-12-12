@@ -1,17 +1,26 @@
 #!/usr/bin/env python3
 """Check that every pack skill follows the Nexus naming rule.
 
-Rule: a pack's entry skill is named after the pack (dev), any other skill is
-<pack>-<skill> (react-review), and agents are <pack>-<role> (render-agents
-checks those). The one exception is the core pack, whose entry skill is
-nexus. Skill names are unique across the repository, because every installed
-skill shares one folder per tool.
+Rule: a pack's entry skill is nexus:<pack> (nexus:dev), any other skill is
+nexus:<pack>-<skill> (nexus:react-review), where <pack> is the pack whose
+packs.json entry lists the skill; nexus:<pack>-<pack> is refused. The one
+exception is the core pack, whose entry skill is nexus. A skill's folder is
+its name with : replaced by - (skills/nexus-dev), the folder npx skills
+installs it into. Agents are <pack>-<role> (render-agents checks those).
+Skill names are unique across the repository, because every installed skill
+shares one folder per tool.
 
-Also checks that every pack folder has a pack.json naming the folder, that
-every skill folder is listed in its pack.json under a name matching its
-SKILL.md, and that the core catalog (packs.md) has exactly one row per pack
-with an existing entry skill. A pack.json skill path that does not exist yet
-is reported as planned, not as an error.
+Packs are described in one root file, packs.json:
+{"packs": {"<id>": {..., "skills": {"<key>": {"name": ..., "path": ...}}}}}
+with each path relative to the repository root and exactly skills/<folder>,
+since npx skills and render-agents look only there. A skill's pack is the pack
+that lists it. A missing or malformed packs.json is an error on its own.
+
+Also checks that every skill folder (skills/<folder>/SKILL.md) is listed in
+packs.json under a name matching its SKILL.md and its folder, and that the
+core catalog (packs.md) has exactly one row per pack with an existing entry
+skill. A listed skills/<folder> path that does not exist yet is reported as
+planned, not as an error.
 
 Usage: scripts/check-names
 Exit codes: 0 ok, 1 a rule is broken, 2 bad arguments.
@@ -23,11 +32,12 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PACKS = REPO / "packs"
-EXCEPTIONS = {("core", "nexus")}
-CATALOG = PACKS / "core" / "skills" / "nexus" / "references" / "packs.md"
+SKILLS = REPO / "skills"
+PACKS_FILE = REPO / "packs.json"
+HUB = ("core", "nexus")
+CATALOG = SKILLS / "nexus" / "references" / "packs.md"
 NAME_LINE = re.compile(r"^name:\s*(\S+)\s*$", re.MULTILINE)
-CATALOG_ROW = re.compile(r"^\| `([a-z0-9-]+)` \| `([a-z0-9-]+)` \|", re.MULTILINE)
+CATALOG_ROW = re.compile(r"^\| `([a-z0-9-]+)` \| `([a-z0-9:-]+)` \|", re.MULTILINE)
 SAFE_PATH = re.compile(r"^(?!/)(?!.*(?:^|/)\.\.(?:/|$))[A-Za-z0-9._/-]+$")
 
 
@@ -45,92 +55,104 @@ def skill_name(skill_md):
     return name
 
 
+def is_entry(pack, name):
+    return (pack, name) == HUB or name == f"nexus:{pack}"
+
+
 def name_ok(pack, name):
-    if (pack, name) in EXCEPTIONS or name == pack:
+    if is_entry(pack, name):
         return True
-    rest = name.removeprefix(f"{pack}-")
+    rest = name.removeprefix(f"nexus:{pack}-")
     return rest != name and rest != pack and bool(rest)
 
 
-def check_skills(errors):
-    """Folder name, SKILL.md name and the prefix rule; returns {name: path}."""
-    seen = {}
-    for skill_md in sorted(PACKS.glob("*/skills/*/SKILL.md")):
-        folder = skill_md.parent
-        pack = folder.parents[1].name
-        rel = skill_md.relative_to(REPO)
-        name = skill_name(skill_md)
-        if name is None:
-            errors.append(f"{rel}: no name in the frontmatter")
+def folder_for(name):
+    return name.replace(":", "-")
+
+
+def shape_errors(data):
+    """Why data is not {"packs": {id: {"skills": {key: {name, path}}}}}; empty when it is."""
+    rel = PACKS_FILE.name
+    packs = data.get("packs") if isinstance(data, dict) else None
+    if not isinstance(packs, dict) or not all(isinstance(pack, dict) for pack in packs.values()):
+        return [f"{rel}: packs must be an object of pack objects"]
+    errors = []
+    for pack_id, pack in packs.items():
+        skills = pack.get("skills", {})
+        if not isinstance(skills, dict):
+            errors.append(f"{rel}: pack {pack_id}: skills must be an object")
             continue
-        if name != folder.name:
-            errors.append(f"{rel}: name {name} differs from its folder {folder.name}")
-        if not name_ok(pack, name):
-            errors.append(f"{rel}: name {name} must be {pack} or {pack}-<skill>")
-        if name in seen:
-            errors.append(f"{rel}: name {name} is also used by {seen[name]}")
-        seen[name] = rel
-    return seen
+        for key, skill in skills.items():
+            fields = skill if isinstance(skill, dict) else {}
+            name, path = fields.get("name"), fields.get("path")
+            if not isinstance(name, str) or not isinstance(path, str) or not SAFE_PATH.match(path):
+                errors.append(f"{rel}: pack {pack_id}: skill {key} needs a string name and a safe relative path")
+    return errors
 
 
-def load_manifest(manifest, errors):
-    """The parsed pack.json, or None after recording why it cannot be used."""
-    rel = manifest.relative_to(REPO)
+def load_packs(errors):
+    """The packs object of packs.json, or None after recording why it cannot be used."""
+    rel = PACKS_FILE.name
+    if not PACKS_FILE.is_file():
+        errors.append(f"{rel}: missing")
+        return None
     try:
-        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data = json.loads(PACKS_FILE.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
         errors.append(f"{rel}: {error}")
         return None
-    if not isinstance(data, dict) or not isinstance(data.get("skills", {}), dict):
-        errors.append(f"{rel}: must be an object whose skills is an object")
+    problems = shape_errors(data)
+    if problems:
+        errors.extend(problems)
         return None
-    return data
+    return data["packs"]
 
 
-def check_entry(manifest, key, skill, errors, notes):
-    """One pack.json skill entry; returns (folder, name) when its SKILL.md exists."""
-    rel = manifest.relative_to(REPO)
-    path = skill.get("path") if isinstance(skill, dict) else None
-    if not isinstance(path, str) or not SAFE_PATH.match(path):
-        errors.append(f"{rel}: skill {key} needs a relative path inside the pack")
+def check_skill(pack, key, skill, errors, notes):
+    """One listed skill; returns its folder when its SKILL.md exists."""
+    folder = REPO / skill["path"]
+    name = skill["name"]
+    if Path(skill["path"]).parent != Path("skills"):
+        errors.append(f"{PACKS_FILE.name}: skill {key} of pack {pack}: path {skill['path']} must be skills/<folder>")
         return None
-    folder = manifest.parent / path
-    name = skill.get("name", folder.name)
-    if not (folder / "SKILL.md").is_file():
-        notes.append(f"{rel}: skill {key} ({name}) is planned; {folder.relative_to(REPO)} does not exist yet")
+    skill_md = folder / "SKILL.md"
+    if not skill_md.is_file():
+        notes.append(
+            f"{PACKS_FILE.name}: skill {key} ({name}) of pack {pack} is planned; {skill['path']} does not exist yet"
+        )
         return None
-    if skill_name(folder / "SKILL.md") != name:
-        errors.append(f"{rel}: skill {key} names {name}, but its SKILL.md says otherwise")
-    return folder, name
+    rel = skill_md.relative_to(REPO)
+    found = skill_name(skill_md)
+    if found is None:
+        errors.append(f"{rel}: no name in the frontmatter")
+    elif found != name:
+        errors.append(f"{PACKS_FILE.name}: skill {key} of pack {pack} names {name}, but its SKILL.md says {found}")
+    if not name_ok(pack, name):
+        errors.append(f"{rel}: name {name} must be nexus:{pack} or nexus:{pack}-<skill>")
+    if folder.name != folder_for(name):
+        errors.append(f"{rel}: folder {folder.name} must be {folder_for(name)}")
+    return folder
 
 
-def check_manifests(errors, notes):
-    """pack.json per pack folder and per skill; returns {pack: entry skill name}."""
-    entries = {}
-    for pack_dir in sorted(path for path in PACKS.iterdir() if path.is_dir() and not path.name.startswith(".")):
-        pack = pack_dir.name
-        manifest = pack_dir / "pack.json"
-        if not manifest.is_file():
-            errors.append(f"packs/{pack}: no pack.json")
-            continue
-        data = load_manifest(manifest, errors)
-        if data is None:
-            continue
-        if data.get("id") != pack:
-            errors.append(f"{manifest.relative_to(REPO)}: id must be {pack}")
-        listed = set()
+def check_packs(packs, errors, notes):
+    """Every listed skill and every skill folder; returns ({name: path}, {pack: entry skill name})."""
+    seen, entries, listed = {}, {}, set()
+    for pack, data in packs.items():
         for key, skill in data.get("skills", {}).items():
-            found = check_entry(manifest, key, skill, errors, notes)
-            if found is None:
+            folder = check_skill(pack, key, skill, errors, notes)
+            if folder is None:
                 continue
-            folder, name = found
+            name, rel = skill["name"], skill["path"]
+            if name in seen:
+                errors.append(f"{rel}: name {name} is also used by {seen[name]}")
+            seen = {**seen, name: rel}
             listed.add(folder.resolve())
-            if name == pack or (pack, name) in EXCEPTIONS:
-                entries[pack] = name
-        for skill_md in sorted(pack_dir.glob("skills/*/SKILL.md")):
-            if skill_md.parent.resolve() not in listed:
-                errors.append(f"{skill_md.relative_to(REPO)}: not listed in packs/{pack}/pack.json")
-    return entries
+            if is_entry(pack, name):
+                entries = {**entries, pack: name}
+    for skill_md in sorted(SKILLS.glob("*/SKILL.md")):
+        if skill_md.parent.resolve() not in listed:
+            errors.append(f"{skill_md.relative_to(REPO)}: not listed in {PACKS_FILE.name}")
+    return seen, entries
 
 
 def check_catalog(errors, entries):
@@ -156,9 +178,10 @@ def main(argv):
         print("usage: scripts/check-names", file=sys.stderr)
         return 2
     errors, notes = [], []
-    seen = check_skills(errors)
-    entries = check_manifests(errors, notes)
-    check_catalog(errors, entries)
+    packs = load_packs(errors)
+    seen, entries = check_packs(packs, errors, notes) if packs is not None else ({}, {})
+    if packs is not None:
+        check_catalog(errors, entries)
     for note in notes:
         print(f"note: {note}", file=sys.stderr)
     for error in errors:
