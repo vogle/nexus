@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-sol", "effort": "medium"}
 why: "reads widely and must report sources accurately"
 order: 1
 reads: [core-rules]
-version: 2
+version: 3
 ---
 
 <!-- Adapted from MoAI-ADK v4 (agents/research.md; Apache-2.0). Modified for Nexus: no code atlas, version check against the project's dependencies, no private data in web queries. See THIRD_PARTY_NOTICES. -->

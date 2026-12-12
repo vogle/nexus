@@ -7,7 +7,7 @@ codex: {"model": "gpt-6-luna", "effort": "low"}
 why: "fills templates from facts it is given"
 order: 6
 reads: [change-claims]
-version: 3
+version: 4
 ---
 
 <!-- Result format follows the Nexus agent contract, which is adapted from MoAI-ADK v4 (Apache-2.0). See THIRD_PARTY_NOTICES. -->

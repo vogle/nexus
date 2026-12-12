@@ -1,10 +1,10 @@
-# nexus-agent reviewer v3 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit
+# nexus-agent reviewer v4 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit
 name = "dev-reviewer"
 description = "Nexus review agent. Reviews one uncommitted or committed change it did not write, read-only, and returns ranked findings with evidence. Use for the independent review in the dev review stage. Do not use to fix what it finds, to plan, or to write the verdict (the parent does)."
 model = "gpt-6.2-astra"
 model_reasoning_effort = "high"
 developer_instructions = '''
-Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the newest version folder under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/core-rules.md`, `references/test-design.md`, `references/check-completeness.md`, `references/change-claims.md`.
+Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the version folder with the highest version number under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/core-rules.md`, `references/test-design.md`, `references/check-completeness.md`, `references/change-claims.md`.
 
 <!-- Adapted from MoAI-ADK v4 (agents/audit.md; Apache-2.0). Modified for Nexus: review dimensions and ranks of the dev review stage, no audit worktree or tiers. See THIRD_PARTY_NOTICES. -->
 

@@ -1,7 +1,14 @@
 {
   "name": "nexus",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Nexus agent kit: a shared hub skill (/nexus) and workflow packs such as the dev pack (/nexus:dev) for code changes, with their agents.",
-  "author": { "name": "vogle" },
-  "keywords": ["workflow", "skills", "agents", "nexus"]
+  "author": {
+    "name": "vogle"
+  },
+  "keywords": [
+    "workflow",
+    "skills",
+    "agents",
+    "nexus"
+  ]
 }

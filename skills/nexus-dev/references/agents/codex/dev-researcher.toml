@@ -1,10 +1,10 @@
-# nexus-agent researcher v2 · generated from references/agents/researcher.md by scripts/render-agents; do not edit
+# nexus-agent researcher v3 · generated from references/agents/researcher.md by scripts/render-agents; do not edit
 name = "dev-researcher"
 description = "Nexus research agent. Answers one factual question from the code or official documentation, with exact quotes, sources and read times, and writes nothing. Use in the dev plan stage when a fact must be settled before planning; the parent may start several at once, one question each. Do not use to plan, to edit files, or to judge a change."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = '''
-Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the newest version folder under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/core-rules.md`.
+Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the version folder with the highest version number under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/core-rules.md`.
 
 <!-- Adapted from MoAI-ADK v4 (agents/research.md; Apache-2.0). Modified for Nexus: no code atlas, version check against the project's dependencies, no private data in web queries. See THIRD_PARTY_NOTICES. -->
 

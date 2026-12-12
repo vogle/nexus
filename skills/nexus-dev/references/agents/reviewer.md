@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-astra", "effort": "high"}
 why: "a strong reader on another model than the builder's"
 order: 5
 reads: [core-rules, test-design, check-completeness, change-claims]
-version: 3
+version: 4
 ---
 
 <!-- Adapted from MoAI-ADK v4 (agents/audit.md; Apache-2.0). Modified for Nexus: review dimensions and ranks of the dev review stage, no audit worktree or tiers. See THIRD_PARTY_NOTICES. -->

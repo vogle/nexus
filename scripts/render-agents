@@ -277,7 +277,7 @@ def preamble(path, meta, plugin=False, codex=False):
         folders = f"`{PLUGIN_ROOT}/{rel}/`"
     elif codex:
         folders = (f"`.agents/skills/{skill}/`, `.claude/skills/{skill}/`, or for the Codex plugin "
-                   f"`{rel}/` in the newest version folder under `$CODEX_HOME/plugins/cache/nexus/nexus/` "
+                   f"`{rel}/` in the version folder with the highest version number under `$CODEX_HOME/plugins/cache/nexus/nexus/` "
                    f"(by default `~/.codex/plugins/cache/nexus/nexus/`)")
     else:
         folders = f"`.agents/skills/{skill}/` or `.claude/skills/{skill}/`"

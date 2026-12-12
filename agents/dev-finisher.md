@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: haiku
 effort: low
 ---
-<!-- nexus-agent finisher v3 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent finisher v4 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/change-claims.md`.
 

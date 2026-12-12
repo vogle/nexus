@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-sol", "effort": "high"}
 why: "slicing decides the whole build; sol's larger context fits reading many files"
 order: 2
 reads: [core-rules, test-design]
-version: 5
+version: 6
 ---
 
 <!-- Adapted from MoAI-ADK v4 (agents/plan.md; Apache-2.0). Modified for Nexus: no card ledger, slices sized for dev-builder. See THIRD_PARTY_NOTICES. -->

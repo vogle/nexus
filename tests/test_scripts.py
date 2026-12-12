@@ -127,6 +127,7 @@ class RenderAgentsTest(Sandbox):
         self.assertTrue((self.tmp / "agents/x/y.md").is_file())
 
     def test_codex_agent_also_names_the_codex_plugin_cache(self):
+        self.assertEqual(self.run_script("render-agents").returncode, 0)
         text = (self.tmp / AGENTS / "codex/dev-builder.toml").read_text(encoding="utf-8")
         self.assertIn("`.agents/skills/nexus-dev/`", text)
         self.assertIn("plugins/cache/nexus/nexus/", text)
