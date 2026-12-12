@@ -1,0 +1,33 @@
+skills/nexus-dev/references/agents/codex/dev-builder.toml
+  s_7923cb0566baaf::t_0db48ea887c0c7 7
+tests/test_scripts.py
+  s_7923cb0566baaf::t_44fd8db56544e7 129-135
+scripts/render-agents
+  s_7923cb0566baaf::t_0db48ea887c0c7 265,269-271,275,277-281,321
+skills/nexus-dev/references/agents/codex/dev-reviewer.toml
+  s_7923cb0566baaf::t_0db48ea887c0c7 7
+skills/nexus-dev/references/agents/codex/dev-slicer.toml
+  s_7923cb0566baaf::t_0db48ea887c0c7 7
+skills/nexus-dev/references/agents/codex/dev-documenter.toml
+  s_7923cb0566baaf::t_0db48ea887c0c7 7
+skills/nexus-dev/references/agents/codex/dev-researcher.toml
+  s_7923cb0566baaf::t_0db48ea887c0c7 7
+skills/nexus-dev/references/agents/codex/dev-finisher.toml
+  s_7923cb0566baaf::t_0db48ea887c0c7 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3345d1668c76297c42a82f51fffeb5a98bb521af",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
