@@ -1,0 +1,23 @@
+README.md
+  s_763d17c216a30a::t_37661c43b82316 1-15,17-23,27-56,58-76,78-96
+  s_763d17c216a30a::t_62533fa4a875e9 16
+  s_763d17c216a30a::t_bcaf0305848df1 24-26,57,77
+LICENSE
+  s_763d17c216a30a::t_bf34da4570bd27 1-202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1c79227e0688cd845ce23af6a8cb8a4c9d4718ec",
+  "prompts": {},
+  "sessions": {
+    "s_763d17c216a30a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "82426863-19ea-43ad-990f-21554c4fb0cb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
