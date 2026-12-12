@@ -1,0 +1,71 @@
+skills/nexus-dev/references/agents/claude/dev-reviewer.md
+  s_7923cb0566baaf::t_63bd8d7488212d 8
+skills/nexus-dev/references/agents/codex/dev-finisher.toml
+  s_7923cb0566baaf::t_63bd8d7488212d 1,7
+skills/nexus-dev/references/agents/codex/dev-researcher.toml
+  s_7923cb0566baaf::t_63bd8d7488212d 1,7
+skills/nexus-dev/references/agents/codex/dev-reviewer.toml
+  s_7923cb0566baaf::t_63bd8d7488212d 1,7
+agents/dev-researcher.md
+  s_7923cb0566baaf::t_63bd8d7488212d 8
+agents/dev-slicer.md
+  s_7923cb0566baaf::t_63bd8d7488212d 8
+skills/nexus-dev/references/agents/codex/dev-slicer.toml
+  s_7923cb0566baaf::t_63bd8d7488212d 1,7
+skills/nexus-dev/references/agents/documenter.md
+  s_7923cb0566baaf::t_63bd8d7488212d 10
+skills/nexus-dev/references/agents/finisher.md
+  s_7923cb0566baaf::t_63bd8d7488212d 10
+skills/nexus-dev/references/agents/slicer.md
+  s_7923cb0566baaf::t_63bd8d7488212d 10
+.claude-plugin/plugin.json
+  s_7923cb0566baaf::t_63bd8d7488212d 3,5-13
+scripts/render-agents
+  s_7923cb0566baaf::t_63bd8d7488212d 280
+skills/nexus-dev/references/agents/codex/dev-builder.toml
+  s_7923cb0566baaf::t_63bd8d7488212d 1,7
+skills/nexus-dev/references/agents/reviewer.md
+  s_7923cb0566baaf::t_63bd8d7488212d 10
+skills/nexus-dev/references/agents/claude/dev-builder.md
+  s_7923cb0566baaf::t_63bd8d7488212d 7
+agents/dev-documenter.md
+  s_7923cb0566baaf::t_63bd8d7488212d 7
+tests/test_scripts.py
+  s_7923cb0566baaf::t_63bd8d7488212d 130
+agents/dev-finisher.md
+  s_7923cb0566baaf::t_63bd8d7488212d 8
+skills/nexus-dev/references/agents/researcher.md
+  s_7923cb0566baaf::t_63bd8d7488212d 10
+skills/nexus-dev/references/agents/claude/dev-documenter.md
+  s_7923cb0566baaf::t_63bd8d7488212d 7
+skills/nexus-dev/references/agents/codex/dev-documenter.toml
+  s_7923cb0566baaf::t_63bd8d7488212d 1,7
+agents/dev-reviewer.md
+  s_7923cb0566baaf::t_63bd8d7488212d 8
+skills/nexus-dev/references/agents/claude/dev-researcher.md
+  s_7923cb0566baaf::t_63bd8d7488212d 8
+skills/nexus-dev/references/agents/claude/dev-finisher.md
+  s_7923cb0566baaf::t_63bd8d7488212d 8
+agents/dev-builder.md
+  s_7923cb0566baaf::t_63bd8d7488212d 7
+skills/nexus-dev/references/agents/builder.md
+  s_7923cb0566baaf::t_63bd8d7488212d 11
+skills/nexus-dev/references/agents/claude/dev-slicer.md
+  s_7923cb0566baaf::t_63bd8d7488212d 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "562cd53a0461a99496036d484d955c602bb88bdf",
+  "prompts": {},
+  "sessions": {
+    "s_7923cb0566baaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "384c4aae-370a-4b08-8c76-c08d31b4c0f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
