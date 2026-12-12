@@ -66,4 +66,5 @@ node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
 - The added part is sourced into the same shell and starts no process but `date` (the branch comes from `.git/HEAD`): about 6 ms. Node runs only when a pack records state.
 - The replaced setting is kept in the same command, in a `# nexus-wrap:` comment, so nothing else stores it. `uninstall-statusline` puts it back when it came from the same file, and otherwise removes the key so the project or user status line applies again.
 - When `statusline.sh` is gone, the command runs the wrapped status line alone.
+- When `.claude/settings.local.json` or the `.claude` folder is a symlink, the script writes the file it leads to and reports it as `settings_target`. If that file is outside the project, it refuses unless given `--allow-outside`, so a cloned repository cannot make it write to another settings file.
 - `/nexus setup` step 9 installs and removes it.

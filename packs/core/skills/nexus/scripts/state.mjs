@@ -7,8 +7,8 @@
 //   state.mjs clear --session ID [--pack dev] [--project DIR]
 //   state.mjs show --session ID [--project DIR]
 //   state.mjs list [--project DIR]
-//   state.mjs install-statusline [--icons emoji|nerd] [--dry-run] [--project DIR]
-//   state.mjs uninstall-statusline [--dry-run] [--project DIR]
+//   state.mjs install-statusline [--icons emoji|nerd] [--dry-run] [--allow-outside] [--project DIR]
+//   state.mjs uninstall-statusline [--dry-run] [--allow-outside] [--project DIR]
 //
 // The project is --project, else the current folder. Skills pass the folder Claude
 // Code fills in for ${CLAUDE_PROJECT_DIR}; the environment variable of that name is
@@ -150,8 +150,14 @@ function stateDir(root, { create = false } = {}) {
       stat = fs.lstatSync(folder);
     } catch {
       if (!create) return null;
-      fs.mkdirSync(folder);
-      continue;
+      try {
+        fs.mkdirSync(folder);
+        continue;
+      } catch (error) {
+        // Another session made it first: check what it made.
+        if (error.code !== "EEXIST") throw error;
+        stat = fs.lstatSync(folder);
+      }
     }
     if (stat.isSymbolicLink() || !stat.isDirectory()) {
       throw new FileError(`${folder}: not a real folder (a symlink or a file); refusing to use it`);
@@ -435,18 +441,46 @@ function isOurs(status) {
   return Boolean(status && typeof status.command === "string" && WRAP_RE.test(status.command));
 }
 
-// A settings file that is a symlink is written where it points; say where.
+// Where a write to the settings file really lands, following a symlinked file or
+// a symlinked .claude folder: null when that is the path itself.
 function settingsTarget(file) {
+  let real;
   try {
-    return fs.lstatSync(file).isSymbolicLink() ? fs.realpathSync(file) : null;
+    real = fs.realpathSync(file);
   } catch {
-    return null;
+    try {
+      real = path.join(fs.realpathSync(path.dirname(file)), path.basename(file));
+    } catch {
+      return null;
+    }
+  }
+  return real === path.resolve(file) ? null : real;
+}
+
+function insideProject(file, root) {
+  let realRoot;
+  try {
+    realRoot = fs.realpathSync(root);
+  } catch {
+    realRoot = path.resolve(root);
+  }
+  const relative = path.relative(realRoot, file);
+  return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
+}
+
+// A settings file that leads outside the project (a dotfile link, or a link a
+// cloned repository planted) is written only with --allow-outside, which
+// /nexus setup passes after the user confirms the target.
+function checkSettingsWrite(file, root, options) {
+  const target = settingsTarget(file);
+  if (target && !insideProject(target, root) && !options.allowOutside) {
+    throw new FileError(`${file} leads to ${target}, outside the project; run again with --allow-outside to write there`);
   }
 }
 
-function report(action, change, dryRun) {
+function report(action, change, dryRun, root) {
   const target = change.settings ? settingsTarget(change.settings) : null;
-  const extra = target ? { settings_target: target } : {};
+  const extra = target ? { settings_target: target, outside_project: !insideProject(target, root) } : {};
   console.log(JSON.stringify({ action, dry_run: dryRun, ...change, ...extra }, null, 2));
 }
 
@@ -464,25 +498,27 @@ function cmdInstall(options) {
   if (isOurs(current)) {
     const icons = iconsOf(current.command);
     if (!asked || asked === icons || !isOurs(local.statusLine)) {
-      report("already-installed", { settings: localFile, icons }, options.dryRun);
+      report("already-installed", { settings: localFile, icons }, options.dryRun, root);
       return 0;
     }
     const command = /^nexus_icons=/m.test(current.command)
       ? current.command.replace(/^nexus_icons='(emoji|nerd)'$/m, `nexus_icons='${asked}'`)
       : current.command.replace(/^(nexus_project=.*)$/m, `$1\nnexus_icons='${asked}'`);
     const status = { ...local.statusLine, command };
+    if (!options.dryRun) checkSettingsWrite(localFile, root, options);
     if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile), { follow: true });
-    report("icons-changed", { settings: localFile, icons: asked, was: icons }, options.dryRun);
+    report("icons-changed", { settings: localFile, icons: asked, was: icons }, options.dryRun, root);
     return 0;
   }
   const suggested = usesNerdFont(current, root) ? "nerd" : "emoji";
   const icons = asked || suggested;
   const status = { type: "command", command: installCommand(root, current, source, icons) };
   for (const key of STATUS_KEYS) if (current && key in current) status[key] = current[key];
+  if (!options.dryRun) checkSettingsWrite(localFile, root, options);
   if (!options.dryRun) writeJson(localFile, { ...local, statusLine: status }, indentOf(localFile), { follow: true });
   report("install", {
     settings: localFile, icons, suggested_icons: suggested, statusLine: status, wraps: current, wraps_from: source,
-  }, options.dryRun);
+  }, options.dryRun, root);
   return 0;
 }
 
@@ -491,15 +527,18 @@ function cmdUninstall(options) {
   const localFile = settingsFiles(root)[0][1];
   const local = readJson(localFile) || {};
   if (!isOurs(local.statusLine)) {
-    report("not-installed", { settings: localFile }, options.dryRun);
+    report("not-installed", { settings: localFile }, options.dryRun, root);
     return 0;
   }
   const saved = decodeWrap(local.statusLine.command) || {};
   const next = { ...local };
   if (saved.source === "local" && saved.wrap && typeof saved.wrap === "object") next.statusLine = saved.wrap;
   else delete next.statusLine;
-  if (!options.dryRun) writeJson(localFile, next, indentOf(localFile), { follow: true });
-  report("uninstall", { settings: localFile, statusLine: next.statusLine ?? null }, options.dryRun);
+  if (!options.dryRun) {
+    checkSettingsWrite(localFile, root, options);
+    writeJson(localFile, next, indentOf(localFile), { follow: true });
+  }
+  report("uninstall", { settings: localFile, statusLine: next.statusLine ?? null }, options.dryRun, root);
   return 0;
 }
 
@@ -511,8 +550,8 @@ const ALLOWED = {
   clear: ["session", "pack", "project"],
   show: ["session", "project"],
   list: ["project"],
-  "install-statusline": ["project", "dryRun", "icons"],
-  "uninstall-statusline": ["project", "dryRun"],
+  "install-statusline": ["project", "dryRun", "icons", "allowOutside"],
+  "uninstall-statusline": ["project", "dryRun", "allowOutside"],
 };
 const REQUIRED = { set: ["session", "pack", "stage"], clear: ["session"], show: ["session"] };
 const COMMANDS = {
@@ -526,8 +565,8 @@ export function parseArgs(argv) {
   const options = {};
   for (let i = 0; i < rest.length; i += 1) {
     const flag = rest[i];
-    if (flag === "--dry-run") {
-      options.dryRun = true;
+    if (flag === "--dry-run" || flag === "--allow-outside") {
+      options[flag === "--dry-run" ? "dryRun" : "allowOutside"] = true;
       continue;
     }
     const name = flag.startsWith("--") ? flag.slice(2) : "";

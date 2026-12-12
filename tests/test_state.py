@@ -284,10 +284,38 @@ class InstallTest(StateTestCase):
         self.settings("x").parent.mkdir(parents=True)
         self.settings("settings.local.json").symlink_to(real)
         dry = json.loads(self.run_state("install-statusline", "--dry-run").stdout)
-        self.assertEqual(dry["settings_target"], str(real.resolve()))
+        self.assertEqual((dry["settings_target"], dry["outside_project"]), (str(real.resolve()), False))
         self.run_state("install-statusline")
         self.assertTrue(self.settings("settings.local.json").is_symlink())
         self.assertIn("statusLine", json.loads(real.read_text()))
+
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_settings_outside_the_project_need_allow_outside(self) -> None:
+        outside = Path(self.temp.name) / "outside"
+        cases = {
+            "file link": lambda: self.settings("settings.local.json").symlink_to(outside / "settings.local.json"),
+            "folder link": lambda: (self.root / ".claude").symlink_to(outside, target_is_directory=True),
+        }
+        for name, make_link in cases.items():
+            with self.subTest(name):
+                shutil.rmtree(outside, ignore_errors=True)
+                claude = self.root / ".claude"
+                if claude.is_symlink():
+                    claude.unlink()
+                shutil.rmtree(claude, ignore_errors=True)
+                outside.mkdir()
+                (outside / "settings.local.json").write_text('{"theme": "dark"}\n', encoding="utf-8")
+                if name == "file link":
+                    claude.mkdir()
+                make_link()
+                dry = json.loads(self.run_state("install-statusline", "--dry-run").stdout)
+                self.assertTrue(dry["outside_project"])
+                refused = self.run_state("install-statusline")
+                self.assertEqual(refused.returncode, 1)
+                self.assertIn("--allow-outside", refused.stderr)
+                self.assertEqual((outside / "settings.local.json").read_text(), '{"theme": "dark"}\n')
+                self.assertEqual(self.run_state("install-statusline", "--allow-outside").returncode, 0)
+                self.assertIn("statusLine", json.loads((outside / "settings.local.json").read_text()))
 
     def test_install_wraps_project_status_line_and_uninstall_restores(self) -> None:
         moai = {"type": "command", "command": "moai statusline", "refreshInterval": 10}
