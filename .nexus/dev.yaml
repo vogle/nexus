@@ -1,0 +1,82 @@
+# .nexus/dev.yaml — settings of the dev pack (code changes).
+# Written by `/dev setup` (Claude Code) or `$dev setup` (Codex). Commit this file.
+# Shared settings (purpose, language, protected paths) are in .nexus/project.yaml (`/nexus setup`).
+# Format: references/dev-schema.json. Edit by hand or run setup again;
+# setup shows every change as a diff before it writes.
+# Precedence: the user's request > CLAUDE.md / AGENTS.md > the .nexus files > skill defaults.
+
+schema_version: 1
+
+commands:                        # null = the project has none.
+  test: "python3 -m unittest discover -s tests"
+  test_one: "python3 -m unittest {file}" # One test file; {file} is replaced by the path.
+  build: null
+  lint: "uvx ruff check --select E,F,W,B --line-length 120 scripts/render-agents scripts/check-names scripts/check-private-names tests/ && node --check packs/core/skills/nexus/scripts/state.mjs && sh -n packs/core/skills/nexus/scripts/statusline.sh"
+  typecheck: null
+  format: null                   # Check only; must not change files.
+  integration: "scripts/render-agents --check && scripts/check-names"
+  run_check: null                # How to see the change working in the running app.
+
+method: tdd                      # tdd | preserve-then-change
+
+git:
+  flow: trunk                    # github-flow | trunk | git-flow | other
+  default_branch: main
+  branch_per_change: ask         # ask | always | never
+  push: never                    # ask | never   (push always needs its own confirmation)
+  pr: never                      # ask | never   (a PR always needs its own confirmation)
+
+commits:
+  style: conventional            # conventional | detect
+  scope_required: false
+
+specs_dir: docs/specs
+plans_dir: docs/plans
+
+versioning:
+  scheme: none                   # semver | calver | headver | none
+
+agents:                          # Set by setup step 9. model / effort override the role's default
+                                 # (see references/agent-contract.md -> Model); omit them to keep it.
+  researcher:
+    claude: { install: installed }
+    codex:  { install: installed }
+  slicer:
+    claude: { install: installed }
+    codex:  { install: installed }
+  builder:
+    claude: { install: installed }
+    codex:  { install: installed }
+  documenter:
+    claude: { install: installed }
+    codex:  { install: installed }
+  reviewer:
+    claude: { install: installed }
+    codex:  { install: installed }
+  finisher:
+    claude: { install: installed }
+    codex:  { install: installed }
+
+# templates:                     # Your own commit / PR templates for finish.
+#   commit: .nexus/templates/commit.md
+#   pr: .nexus/templates/pr.md
+
+review_blocks:                   # Review fails when one of these is found.
+  - secret-in-code
+  - change-without-test
+  - out-of-scope
+  - failing-check
+
+decisions:                       # Source of each value: detected | user | default.
+  commands.test:        { source: detected, from: AGENTS.md "Checks before a commit", at: "2026-12-11" }
+  commands.test_one:    { source: detected, from: tests/ (unittest), at: "2026-12-11" }
+  commands.lint:        { source: detected, from: ruff used on the scripts; node --check and sh -n for the core state scripts, at: "2026-12-11" }
+  commands.integration: { source: detected, from: AGENTS.md "Checks before a commit", at: "2026-12-11" }
+  method:               { source: default, at: "2026-12-11" }
+  git:                  { source: detected, from: "git branch (main), no remote, no tags; push and PR off: the user never pushes from this repository", at: "2026-12-11" }
+  commits:              { source: detected, from: git log -20, at: "2026-12-11" }
+  specs_dir:            { source: default, at: "2026-12-11" }
+  plans_dir:            { source: default, at: "2026-12-11" }
+  versioning:           { source: detected, from: git tag (none), at: "2026-12-11" }
+  agents:               { source: user, at: "2026-12-11" }
+  review_blocks:        { source: default, at: "2026-12-11" }

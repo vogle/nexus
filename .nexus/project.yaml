@@ -1,0 +1,31 @@
+# .nexus/project.yaml — settings shared by every Nexus pack.
+# Written by `/nexus setup` (Claude Code) or `$nexus setup` (Codex). Commit this file.
+# Each pack keeps its own settings in .nexus/<pack>.yaml (for example .nexus/dev.yaml).
+# Format: references/project-schema.json. Edit by hand or run setup again;
+# setup shows every change as a diff before it writes.
+# Precedence: the user's request > CLAUDE.md / AGENTS.md > the .nexus files > skill defaults.
+
+schema_version: 1
+
+purpose: ""                      # One or two sentences, in the user's own words.
+
+language:
+  conversation: ko               # Replies to the user.
+  docs: ko                       # Plans, SPECs, project docs.
+  commits: en                    # Commit messages and PR text.
+  comments: en                   # Code comments.
+
+output_style: declined           # Claude Code only: installed | declined (set by setup step 8).
+
+protected:                       # Never changed or committed without asking.
+  - ".env"
+  - ".env.*"
+  - "**/*secret*"
+  - "**/*.pem"
+  - "**/*.key"
+
+decisions:                       # Source of each value: detected | user | default.
+  purpose:              { source: user, from: "decide later", at: "2026-12-11" }
+  language:             { source: user, from: "conversation ko; AGENTS.md and git log: English source text and commits", at: "2026-12-11" }
+  output_style:         { source: user, from: "not needed by Nexus skills", at: "2026-12-11" }
+  protected:            { source: default, at: "2026-12-11" }

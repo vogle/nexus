@@ -47,9 +47,12 @@ npm-debug.log*
 # Personal Claude Code settings and Nexus session state when Nexus runs here.
 .claude/settings.local.json
 .nexus/.local/
-# Skills installed into this checkout for trying them out (the sources are in packs/).
+# Skills and agents installed into this checkout for trying them out (the sources
+# are in packs/; /dev setup copies the agent files).
 /.agents/skills/
 /.claude/skills/
+/.claude/agents/
+/.codex/agents/
 /skills-lock.json
 
 # ---------------------------------------------------------------- scratch
