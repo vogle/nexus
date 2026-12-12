@@ -53,6 +53,8 @@ npm-debug.log*
 /.claude/skills/
 /.claude/agents/
 /.codex/agents/
+# Turns off the user-scope Codex plugin where the links above load Nexus from source.
+/.codex/config.toml
 /skills-lock.json
 
 # ---------------------------------------------------------------- scratch
