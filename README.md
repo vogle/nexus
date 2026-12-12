@@ -1,0 +1,96 @@
+# Nexus
+
+A hub skill and workflow packs for Claude Code and Codex. Each pack turns one kind of work into a short series of stages with explicit approvals, and hands the narrow parts to focused agents.
+
+## Packs
+
+| Pack | Command | What it does |
+| --- | --- | --- |
+| `core` | `/nexus` | Settings every pack shares (purpose, languages, protected paths), the installed packs, and what to run next |
+| `dev` | `/nexus:dev` | Code changes: setup, plan, spec, build, review and finish |
+
+In Codex, write `$nexus` and `$nexus:dev` instead of `/nexus` and `/nexus:dev`.
+
+## Install
+
+Use one method per tool. Two methods in the same tool load every skill twice; `/nexus status` warns when that happens. Claude Code may also read `.agents/skills/`, so do not pair the Claude Code plugin with skill folders for Codex: with both tools, use the two plugins (or skill folders for both).
+
+| Tool | Commands |
+| --- | --- |
+| Claude Code (plugin) | `/plugin marketplace add vogle/nexus`, then `/plugin install nexus@nexus`. From a shell: `claude plugin install nexus@nexus --scope project` |
+| Codex (plugin) | `codex plugin marketplace add vogle/nexus`, then `codex plugin add nexus@nexus` |
+| Either (skill folders) | `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex` |
+
+- If the repository is private, each machine needs GitHub access to it.
+- The Claude Code plugin ships the dev agents. With skill folders, `/nexus:dev setup` copies them into the project after you approve; Codex reads them from `.codex/agents/` only in a trusted project. Setup is meant to do the same under the Codex plugin, but that path has not been tried yet.
+- Codex lists plugin skills with the plugin name added again (`nexus:nexus:dev`); type `$nexus:dev` to run it.
+- `codex plugin add` installs for every project. To turn it off in one trusted project, add this to that project's `.codex/config.toml`:
+
+  ```toml
+  [plugins."nexus@nexus"]
+  enabled = false
+  ```
+
+## Quick start
+
+```
+/nexus setup                         # shared settings: .nexus/project.yaml
+/nexus:dev setup                     # dev settings and agents: .nexus/dev.yaml
+/nexus:dev plan add payment retries  # start a change
+```
+
+Run `/nexus:dev` with nothing after it to pick the next stage.
+
+## The dev workflow
+
+`plan` sizes every change first and runs only the stages that size needs:
+
+| Size | Signals | Stages |
+| --- | --- | --- |
+| trivial | 1 file, a few lines | build → finish |
+| small | 1 file or 1 function | plan (short) → build → review → finish |
+| standard | 2–5 files, or one real design choice | plan → build → review → finish |
+| large | many files, a new dependency, a public API, or several open questions | plan → spec → build → review → finish |
+
+A change that touches security or a public API is at least standard. One that deletes data or changes permissions, deploy settings or payment is large.
+
+Standard and large changes stop for approval twice: the plan (or SPEC) before any code is written, and the commit. A small change shows its plan and goes on unless you object; a trivial one goes straight to build. Every commit waits for your approval, and pushing and pull requests always ask separately.
+
+Agents do the narrow parts; the session running `/nexus:dev` keeps the order, the approvals and the verdict:
+
+| Agent | Does | Writes |
+| --- | --- | --- |
+| `researcher` | Answers one factual question from the code or official docs, with sources | nothing |
+| `slicer` | Splits the approved plan or SPEC into slices: one behavior, its test and its code | nothing |
+| `builder` | Builds one slice test-first and runs its check | the slice's files |
+| `documenter` | Brings the docs and the SPEC result in line with the change | the named documents |
+| `reviewer` | Reviews a change it did not write and ranks the findings | nothing |
+| `finisher` | Drafts the commit message and pull request text | nothing |
+
+## Settings
+
+| File | Written by | Holds |
+| --- | --- | --- |
+| `.nexus/project.yaml` | `/nexus setup` | purpose, languages, protected paths |
+| `.nexus/dev.yaml` | `/nexus:dev setup` | test and lint commands, git and commit rules, agent models |
+
+Commit both files. Setup shows a new file in full, and an existing one as a diff, before it writes.
+
+## Contributing
+
+Agent sources live in `skills/*/references/agents/*.md`. After changing one, run `scripts/render-agents` to regenerate its outputs. Before a commit:
+
+```bash
+scripts/render-agents --check          # generated agent files are current
+scripts/check-names                    # skill naming rule and packs.json
+python3 -m unittest discover -s tests  # tests for the scripts
+claude plugin validate .               # plugin and marketplace manifests
+```
+
+`AGENTS.md` has the full rules.
+
+## License
+
+Copyright 2026 vogle. Licensed under the [Apache License 2.0](LICENSE).
+
+Parts of the packs are adapted from other projects. [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) lists each source, its license and what changed; the full license texts are in [`licenses/`](licenses/).
