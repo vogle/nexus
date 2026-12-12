@@ -334,7 +334,7 @@ builder 단위는 세 단 중 하나에서 돈다.
 - 에이전트, 훅, 규칙, 권한 설정은 도구마다 기능과 형식이 다르다. 단순 복사로 모두 지원된다고 가정하지 않는다. MVP는 스킬만 설치하고, 다른 항목을 추가할 때는 도구별 호환성 표를 먼저 만든다. v0.7에서 dev 팩 에이전트를 추가했다(「에이전트」 절의 변환 표). 에이전트 파일은 `npx skills`가 아니라 setup이 승인 후 복사한다.
 - **미지원 항목 정책**: 매니페스트의 `targets`에 없는 도구에는 그 팩을 설치하지 않고 경고를 출력한다.
 - **같은 내용을 두 곳에 설치한다**: 두 도구는 자기 경로만 읽는다(Claude Code 문서의 스킬 위치에 `.agents/skills`는 없다). 한 도구만 쓰는 프로젝트는 설치할 때 `-a`로 그 도구만 고른다.
-- **(v0.11에서 바뀜) Claude Code 플러그인 방식은 쓰지 않는다**: 아래는 v0.8의 판단이다. v0.11 안은 플러그인을 Claude Code의 주 설치 방법으로 쓴다(「Claude Code 플러그인 구조 (v0.11 안)」). 프로젝트의 `.claude/skills/<폴더>/`에 `.claude-plugin/plugin.json`을 두면 `/nexus:plan` 같은 네임스페이스를 쓸 수 있다. 하지만 저장소 플러그인은 폴더 신뢰 확인을 거쳐야 로드되고, 하위 폴더에서 시작한 세션은 찾지 못한다. Codex 플러그인은 프로젝트 범위 없이 `~/.codex`에 전역으로 켜진다. 두 도구의 동작을 같게 유지하고 프로젝트별 잠금 파일을 지키기 위해 일반 스킬 폴더로 설치한다. 필요해지면 Claude Code 어댑터의 선택 옵션으로 검토한다. (v0.9) 플러그인은 에이전트·출력 스타일·hook을 함께 배포할 수 있어 Claude Code 전용의 추가 설치 경로로 다시 검토한다. Codex 플러그인은 서브에이전트를 담지 못하므로 Codex는 `npx skills`와 setup 복사를 그대로 쓴다(「Codex 지원 범위」 규칙 1).
+- **(v0.11에서 바뀜) Claude Code 플러그인 방식은 쓰지 않는다**: 아래는 v0.8의 판단이다. v0.11 안은 플러그인을 Claude Code의 주 설치 방법으로 쓴다(「Claude Code 플러그인 구조 (v0.11 안)」). 프로젝트의 `.claude/skills/<폴더>/`에 `.claude-plugin/plugin.json`을 두면 `/nexus:plan` 같은 네임스페이스를 쓸 수 있다. 하지만 저장소 플러그인은 폴더 신뢰 확인을 거쳐야 로드되고, 하위 폴더에서 시작한 세션은 찾지 못한다. Codex 플러그인은 프로젝트 범위 없이 `~/.codex`에 전역으로 켜진다. 두 도구의 동작을 같게 유지하고 프로젝트별 잠금 파일을 지키기 위해 일반 스킬 폴더로 설치한다. 필요해지면 Claude Code 어댑터의 선택 옵션으로 검토한다. (v0.9) 플러그인은 에이전트·출력 스타일·hook을 함께 배포할 수 있어 Claude Code 전용의 추가 설치 경로로 다시 검토한다. Codex 플러그인은 서브에이전트를 담지 못하므로 Codex는 `npx skills`와 setup 복사를 그대로 쓴다(「Codex 지원 범위」 규칙 1). (v0.11 4단계에서 바뀜: Codex도 Codex 플러그인을 기본으로 하고, 에이전트만 setup이 복사한다.)
 - **설치 방식 (v0.8에서 확인)**: `npx skills`는 원본을 `.agents/skills/<이름>/`에 한 벌 두고, Claude Code 경로(`.claude/skills/<이름>`)는 그 폴더를 가리키는 심볼릭 링크로 만든다. 처음 설계(도구별 복사)와 다르다. 링크가 문제를 일으키는 환경(Windows 등)을 만나면 그때 복사 방식을 검토한다. 에이전트 파일은 setup이 바이트 그대로 복사한다.
 
 ### Codex 지원 범위 (v0.9)
@@ -404,10 +404,10 @@ Claude Code가 주 도구, Codex는 두 번째 도구다. Codex를 계속 지원
 | 방법 | 명령 | 쓰는 경우 |
 | --- | --- | --- |
 | Claude Code 플러그인 | `/plugin marketplace add vogle/nexus`, `/plugin install nexus@nexus` (셸: `claude plugin install nexus@nexus --scope project`) | Claude Code의 기본. 에이전트가 함께 오고 `/plugin update` 한 번으로 업데이트된다. `--scope project`는 `.claude/settings.json`에 한 줄만 남긴다 |
-| Codex 플러그인 | `codex plugin marketplace add vogle/nexus`, `codex plugin add nexus@nexus` | Codex. 에이전트는 `/dev setup`이 `.codex/agents/`에 복사한다. 프로젝트별 켜기는 신뢰한 프로젝트의 `.codex/config.toml`에서 한다 |
+| Codex 플러그인 | `codex plugin marketplace add vogle/nexus`, `codex plugin add nexus@nexus` | **Codex의 기본(v0.11 4단계에서 결정)**. Codex는 플러그인 스킬을 `nexus:nexus:dev`처럼 플러그인 이름을 한 번 더 붙여 보여 주지만 `$nexus:dev`로 실행된다. 에이전트는 `$nexus:dev setup`이 `.codex/agents/`에 복사하도록 되어 있다(Codex 플러그인에서 setup을 실제로 돌려 보지는 않았다). `codex plugin add`는 사용자 범위로 설치해서 모든 프로젝트에서 켜진다. 신뢰한 프로젝트의 `.codex/config.toml`에 `[plugins."nexus@nexus"] enabled = false`를 두면 그 프로젝트에서 꺼진다(2026-12-12 시험). 사용자 설정에서 끄고 프로젝트에서만 켜는 방식은 시험하지 않았다 |
 | `npx skills` | `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex` | 팩을 골라 설치하거나, 프로젝트에 스킬 파일을 커밋해 두고 싶을 때 |
 
-- 한 프로젝트에서는 한 방법만 쓴다. 같은 스킬이 두 번 뜨기 때문이다. `/nexus status`가 설치 방법을 보여 주고, 두 방법이 겹치면 경고한다.
+- 도구마다 한 방법만 쓴다(Claude Code는 플러그인 또는 스킬 폴더, Codex는 Codex 플러그인 또는 스킬 폴더). Claude Code가 `.agents/skills/`도 읽을 수 있으므로(열린 질문 8) Claude Code 플러그인과 Codex용 스킬 폴더를 함께 두는 조합은 피한다. 같은 도구에서 두 방법이 겹치면 같은 스킬이 두 번 뜨기 때문이다. 두 도구를 쓰는 프로젝트는 Claude Code 플러그인과 Codex 플러그인을 함께 쓸 수 있다. `/nexus status`가 설치 방법을 보여 주고, 두 방법이 겹치면 경고한다.
 - 비공개 저장소면 각 컴퓨터에 GitHub 인증이 필요하다.
 - 이 저장소에서 직접 써 볼 때는 지금처럼 원본 링크를 쓰거나 `claude --plugin-dir .`로 띄운다. 로컬 마켓플레이스 설치는 캐시에 복사본을 두므로 고친 내용이 바로 반영되지 않는다.
 
@@ -670,11 +670,12 @@ nexus init --preset solo-founder
 
 ## 열린 질문
 
-1. **이름**: Nexus는 Sonatype Nexus, GraphQL Nexus 등과 겹친다. 비공개로 운영하는 동안은 그대로 쓰고, 범용 팩을 공개하기로 할 때 저장소명과 패키지명(crates.io, Homebrew)을 확인해 정한다.
+1. **이름**: Nexus는 Sonatype Nexus, GraphQL Nexus 등과 겹친다. (v0.11) OpenAI 공식 플러그인 목록에도 `nexus-ai`, `agent-nexus`, `nexusplus` 등 이름에 nexus가 든 플러그인이 10개 있다(2026-12-12 `codex plugin list`). 비공개로 운영하는 동안은 그대로 쓰고, 범용 팩을 공개하기로 할 때 저장소명과 패키지명(crates.io, Homebrew)을 확인해 정한다.
 2. **builder 조각 크기**: 계획의 작업 하나를 builder 한 번으로 볼지, 더 잘게 나눌지는 saju에서 써 보고 정한다.
 3. **Codex 에이전트 모델 지정**: `.toml`의 기본 모델·effort가 실제로 적용되는지, 띄울 때 넘긴 값이 그것을 덮어쓰는지 Codex 0.175에서 확인해야 한다.
 4. **Codex `.toml` 설치 기본값**: 읽기 전용이 강제되지 않으므로 Codex에서는 에이전트 파일 없이 대체 경로만 쓸지 정한다. (v0.9) 에이전트가 실제로 실행되는 것을 확인해 설치를 기본으로 유지한다. 읽기 전용 역할은 지시로만 막는다는 점을 setup이 묻기 전에 알린다.
 5. **플러그인으로 내보낼 범위 (v0.11)**: 플러그인 루트를 저장소 루트로 두면 `docs/`, 설계 문서, 테스트까지 설치본에 들어간다. 비공개로 쓰는 동안은 그대로 두고, 공개 전에 플러그인 폴더를 나눌지(또는 생성 단계를 둘지) 정한다.
-6. **Codex에서 플러그인 스킬을 부르는 이름 (v0.11)**: Claude Code에서는 플러그인 `nexus` 안의 `name: nexus:dev`가 `/nexus:dev`가 되고 접두어가 겹치지 않는 것을 확인했다(사실 8). Codex 플러그인에서 `$nexus:dev`가 되는지 `$nexus:nexus:dev`가 되는지는 확인되지 않았다. 계획 4단계에서 시험한다.
+6. **Codex에서 플러그인 스킬을 부르는 이름 (v0.11, 해결)**: Claude Code에서는 `name: nexus:dev`가 `/nexus:dev`가 되고 접두어가 겹치지 않는다(사실 8). Codex 0.175에서는 이 저장소를 `codex plugin marketplace add`·`codex plugin add nexus@nexus`로 설치하면 목록에 `nexus:nexus`, `nexus:nexus:dev`로 보이지만, `$nexus:dev`와 `$nexus:nexus:dev` 둘 다 dev 스킬을 실행한다(2026-12-12, 임시 `CODEX_HOME`에서 시험). core 스킬 `$nexus`도 Codex 플러그인에서 실행되고 상태를 `Codex plugin`으로 보고했다(이 시험은 status 글의 Codex 판단 문구를 고치기 전 판으로 했다). 그래서 스킬 글은 `$nexus:dev`, `$nexus`로 둔다.
 7. **`allowed-tools`의 `..` 경로 (v0.11, 해결)**: `Bash(… "${CLAUDE_SKILL_DIR}/../nexus/…" *)` 규칙이 권한 질문 없이 그대로 맞는 것을 시험했고(2026-12-12), 2단계에서 dev 스킬이 이 경로를 쓴다.
 8. **Claude Code가 `.agents/skills/`를 읽는지 (v0.11)**: `npx skills`가 `.agents/skills/`에만 설치하고 `.claude/skills/`가 비어 있던 시험에서도 Claude Code 2.1.341이 그 스킬을 실행했다. 「도구 어댑터」의 "Claude Code는 `.agents/skills`를 읽지 않는다"는 판단을 다시 확인한다.
+9. **Codex 플러그인을 프로젝트에서만 켜기 (v0.11)**: `codex plugin add`는 사용자 범위라 모든 프로젝트에서 켜진다. 프로젝트 설정으로 끄는 것은 시험했지만, 사용자 설정에서 끄고 신뢰한 프로젝트의 `.codex/config.toml`에서만 켜는 방식은 시험하지 않았다. Codex 플러그인에서 `$nexus:dev setup`을 실제로 돌려 보는 것도 남았다.

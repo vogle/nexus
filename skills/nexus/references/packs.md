@@ -1,6 +1,6 @@
 # Nexus packs
 
-The packs `/nexus` knows about. Under the Claude Code plugin `nexus` every pack the plugin holds is installed. Otherwise a pack is installed when its entry skill's install folder (the name with `:` replaced by `-`, so `nexus-dev` for `nexus:dev`) exists in the project (`.agents/skills/`, `.claude/skills/`) or globally (`~/.agents/skills/`, `~/.claude/skills/`). Each pack keeps its settings in its own file under `.nexus/`; only `/nexus setup` writes `.nexus/project.yaml` (and `/nexus:dev setup` once, to move dev keys out of an older layout). The core skill is the `nexus` folder that has `workflows/status.md`.
+The packs `/nexus` knows about. Under the Claude Code plugin or the Codex plugin `nexus` every pack the plugin holds is installed. Otherwise a pack is installed when its entry skill's install folder (the name with `:` replaced by `-`, so `nexus-dev` for `nexus:dev`) exists in the project (`.agents/skills/`, `.claude/skills/`) or globally (`~/.agents/skills/`, `~/.claude/skills/`). Each pack keeps its settings in its own file under `.nexus/`; only `/nexus setup` writes `.nexus/project.yaml` (and `/nexus:dev setup` once, to move dev keys out of an older layout). The core skill is the `nexus` folder that has `workflows/status.md`.
 
 | Pack | Entry skill | Settings | What it does |
 | --- | --- | --- | --- |
@@ -9,10 +9,16 @@ The packs `/nexus` knows about. Under the Claude Code plugin `nexus` every pack 
 
 Every pack records what it is doing in the session with this skill's `scripts/state.mjs` (`references/state.md`), so the status line and `/nexus status` show it without changes here.
 
-Install a pack (both hosts):
+Install Nexus one way per host: in Claude Code the plugin or skill folders, in Codex the Codex plugin or skill folders, never both for one host (the skills would show twice):
 
 ```
-npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex
+/plugin marketplace add vogle/nexus        # Claude Code plugin: every pack, agents included
+/plugin install nexus@nexus
+
+codex plugin marketplace add vogle/nexus   # Codex plugin: every pack; $nexus:dev setup offers the Codex agents
+codex plugin add nexus@nexus
+
+npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex   # skill folders, both hosts
 ```
 
-To install one pack, name only its entry skill after `--skill`.
+With `npx skills`, install one pack by naming only its entry skill (and `nexus`) after `--skill`. Codex lists plugin skills with the plugin name added again (`nexus:nexus:dev`); `$nexus:dev` still runs it.

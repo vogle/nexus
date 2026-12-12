@@ -45,7 +45,7 @@ Packs record what they are doing in this session with `scripts/state.mjs` (`refe
 
 ## How Nexus is installed
 
-This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path, and from skill folders (`npx skills`, or links) when it is left as written. Under the plugin, every pack in `references/packs.md` whose entry skill has a folder in the plugin's `skills/` is installed, and the plugin's data folder is `${CLAUDE_PLUGIN_DATA}`.
+This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path, and, in Claude Code, from skill folders (`npx skills`, or links) when it is left as written. Codex never fills it in, so in Codex it says nothing; `workflows/status.md` step 1 tells a Codex plugin from skill folders by where this skill was loaded from. Under the plugin, every pack in `references/packs.md` whose entry skill has a folder in the plugin's `skills/` is installed, and the plugin's data folder is `${CLAUDE_PLUGIN_DATA}`.
 
 ## Presentation
 

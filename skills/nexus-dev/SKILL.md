@@ -117,7 +117,7 @@ A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` insta
 
 The `nexus` skill (the core pack) sits next to this one: its folder is `${CLAUDE_SKILL_DIR}/../nexus/`, both for a Claude Code plugin install and for `npx skills`. In Codex, which fills in nothing, it is the `nexus` folder next to this skill's folder. The workflows say "the `nexus` skill folder" for this path. It counts as installed when `workflows/status.md` exists there; a `nexus` folder without that file is the dev workflow of an older Nexus.
 
-This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path; the plugin then ships the Claude Code agents itself (`nexus:dev-<role>`), and `setup` installs only the Codex agent files. Left as written, this skill was installed from skill folders (`npx skills`, or links).
+This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path; the plugin then ships the Claude Code agents itself (`nexus:dev-<role>`), and `setup` installs only the Codex agent files. In Claude Code, left as written means this skill was installed from skill folders (`npx skills`, or links); Codex never fills it in, so there it says nothing about how Nexus is installed.
 
 ## Session state
 
