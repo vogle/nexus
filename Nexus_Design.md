@@ -371,7 +371,7 @@ Claude Code가 주 도구, Codex는 두 번째 도구다. Codex를 계속 지원
 | 6 | `npx skills`는 플러그인 구조에서도 `skills/` 아래 스킬을 찾는다 | `npx skills add --list` 시험 |
 | 8 | 플러그인 `nexus`에서 폴더 `skills/nexus-dev`, 이름 `nexus:dev`인 스킬은 `/nexus:dev`와 `/dev`로 실행되고, 접두어가 `nexus:nexus:dev`처럼 겹쳐 붙지 않는다(폴더 이름 `/nexus:nexus-dev`로도 실행된다) | `claude -p --plugin-dir`로 시험 |
 | 9 | 2단계 구현 뒤, 이 저장소를 `claude --plugin-dir`로 불러온 빈 프로젝트에서 `/nexus:dev plan`이 `${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs`로 권한 질문 없이 상태를 기록하고, 플러그인 에이전트 `nexus:dev-researcher`가 실행된다. `claude plugin validate .`는 통과한다(검사 도구는 스킬을 폴더 이름 기준으로 `nexus:nexus-dev`라고 표시하지만, 실행 이름은 `name` 칸의 `nexus:dev`다) | SPEC-20261212-plugin-files AC-1, AC-4 |
-| 10 | 로컬 경로로 추가한 마켓플레이스의 플러그인은 캐시 복사본이 아니라 원본 폴더에서 바로 불러온다(`claude plugin list`의 "Read from"). 그래서 이 저장소를 로컬 마켓플레이스로 쓰는 프로젝트는 이 저장소의 지금 내용을 그대로 쓴다. Codex는 설치할 때 `~/.codex/plugins/cache/vogle/nexus/<판>/`에 복사하므로 판을 올려 다시 설치해야 바뀐다. 데이터 폴더는 `~/.claude/plugins/data/nexus-vogle/`다(5단계 설치 때는 마켓플레이스 이름이 `nexus`여서 `nexus-nexus`였다. 새 이름은 문서의 규칙으로 정한 값이고 아직 디스크에서 보지 않았다) | 공식 문서(plugins/loading, manifest-reference) + 5단계 설치 |
+| 10 | 로컬 경로로 추가한 마켓플레이스의 플러그인은 캐시 복사본이 아니라 원본 폴더에서 바로 불러온다(`claude plugin list`의 "Read from"). 그래서 이 저장소를 로컬 마켓플레이스로 쓰는 프로젝트는 이 저장소의 지금 내용을 그대로 쓴다. Codex는 설치할 때 `~/.codex/plugins/cache/vogle/nexus/<판>/`에 복사하므로 판을 올려 다시 설치해야 바뀐다. 데이터 폴더는 `~/.claude/plugins/data/nexus-vogle/`다(5단계 설치 때는 마켓플레이스 이름이 `nexus`여서 `nexus-nexus`였다. 새 이름은 문서의 규칙대로 2026-12-13에 디스크에서 확인했다. 이름이 바뀌면 상태줄을 설치한 프로젝트마다 다시 설치해야 한다) | 공식 문서(plugins/loading, manifest-reference) + 5단계 설치 |
 | 7 | Codex CLI는 Claude 형식 `.claude-plugin/marketplace.json`을 `codex plugin marketplace add`로 받고 `codex plugin add nexus@<마켓>`으로 설치한다. Codex 플러그인은 서브에이전트를 담지 못한다 | 임시 `CODEX_HOME`에서 시험(설치까지) + 공식 문서 |
 
 ### 구조

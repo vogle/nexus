@@ -41,12 +41,13 @@
 | 5a53b87 | 마켓플레이스 이름을 `nexus`에서 `vogle`로 바꿈: 설치 이름 `nexus@vogle`(플러그인 이름 `nexus`는 그대로), Codex 캐시 `cache/vogle/nexus/`, 에이전트 버전 1씩 올림, 플러그인 0.13.0 |
 | — | 이 컴퓨터의 설치를 새 이름으로 옮김: Claude Code 마켓플레이스 `vogle` 다시 등록, Codex `nexus@vogle` 0.13.0 재설치, 이 저장소의 무시되는 `.codex/config.toml`을 `nexus@vogle`로 |
 | 첫 파일럿 2f8e560 | 첫 파일럿 프로젝트: Claude Code 플러그인 `nexus@vogle`(프로젝트 범위, `.claude/settings.json` 한 줄), Codex 에이전트 6개를 새 판으로 복사. 그 저장소의 원격 `main`을 받아 합치고(ef486c8, 충돌 없음) 푸시함 |
+| — | 첫 파일럿 프로젝트의 상태줄이 지워진 `data/nexus-nexus/statusline.sh`를 가리켜 Nexus 줄이 사라진 것을 찾음. `state.mjs uninstall-statusline` 뒤 `install-statusline --icons nerd --data ~/.claude/plugins/data/nexus-vogle`로 다시 설치(개인 설정 `.claude/settings.local.json`의 `statusLine`만 바뀜, 감싸는 상태줄과 아이콘은 그대로). 마켓플레이스 이름을 바꾸면 데이터 폴더도 바뀌므로, 상태줄을 설치한 프로젝트마다 다시 설치해야 한다 |
 
 남은 확인:
 
 - 강제 출력 스타일이 플러그인을 켠 프로젝트에서 다시 시작한 뒤 모든 응답에 적용되는지(첫 파일럿 프로젝트에서 확인).
-- 새 데이터 폴더 `~/.claude/plugins/data/nexus-vogle/`가 실제로 생기고, 첫 `set` 때 상태줄 복사본이 그곳에 다시 만들어지는지. 옛 마켓플레이스를 지울 때 `nexus-nexus` 데이터는 지워졌다.
 - 끝남: 첫 파일럿 프로젝트의 Codex 플러그인을 `nexus@vogle` 0.13.0으로 재설치하고, 그 저장소의 `main`을 원격과 합쳐 푸시함(2026-12-13).
+- 끝남: 새 데이터 폴더 `~/.claude/plugins/data/nexus-vogle/`가 생기고 상태줄 사본이 원본과 같음(첫 파일럿 상태줄 재설치 때, 2026-12-13). 옛 `nexus-nexus` 데이터는 옛 마켓플레이스를 지울 때 함께 지워졌다.
 - 4단계의 "프로젝트에서만 켜기"는 아직 확인하지 않았다.
 
 ## 위험과 대응
