@@ -22,13 +22,35 @@
 | 5 | **옮기기**: vogle-nexus는 1단계에서 바꾼 링크를 그대로 쓰거나 `--plugin-dir`로 바꿈. saju는 `npx skills`로 설치한 `nexus`·`dev`와 `.claude/agents/dev-*`를 정리하고 플러그인(`--scope project`)을 설치, Codex 에이전트는 유지. `.nexus/` 설정은 그대로 | 두 저장소에서 `/nexus status`, `/dev plan` 한 번 | 완료: saju는 Claude Code 플러그인(프로젝트 범위)과 Codex 플러그인(사용자 범위)으로 옮김(saju 1356314). vogle-nexus는 원본 링크 유지 |
 | 6 | **나중**: hook(보호 경로 강제, 단계 시작 자동 기록), mod 띠, 공개 전 플러그인 폴더 분리(열린 질문 5) | — | 보류 |
 
+## 계획 밖 작업 (2026-12-12)
+
+5단계 뒤에 같은 날 이어서 한 작업이다. 모두 `/nexus:dev` 리뷰를 거쳐 커밋했고 `vogle/nexus`(비공개)에 푸시했다.
+
+| 커밋 | 내용 |
+| --- | --- |
+| 54303f5 | `render-agents`의 긴 Codex 안내 줄을 나눠 린트(E501)를 통과시킴 |
+| a9d3016 | 이 저장소의 `.codex/config.toml`(사용자 범위 Codex 플러그인 끄기)을 무시 목록에 추가. 새 클론에는 링크가 없어서 커밋하지 않는다 |
+| ae5982c | 계획 단위를 slicer와 같은 이름 slice로 통일, 플러그인 0.11.2 |
+| 1c79227 | 영문 README와 Apache-2.0 LICENSE 추가 |
+| — | 원격 저장소 `vogle/nexus`(비공개) 생성, `main` 푸시 |
+| 78cdcc6 | `.nexus/dev.yaml`의 `git.push`를 `never`에서 `ask`로 |
+| 06aec03 | 출력 스타일을 색 이모지로 꾸미고(배너 💠, 진행 막대 🟪⬜, 체크 ✅❌⏭️⛔, 리뷰 🔴🟡⚪🟢, 보드 위험 🟠), Claude Code 플러그인이 `outputStyles`로 내보내며 `force-for-plugin: true`로 강제. setup 8단계는 플러그인 설치에서 건너뜀. 플러그인 0.12.0 |
+| e61939c | 이 저장소에서 `.claude/output-styles/Nexus.md`를 원본에 링크(무시됨), `output_style: installed` |
+| 00fc510 | 한국어·일본어 README(`README.ko.md`, `README.ja.md`)와 언어 링크 |
+
+남은 확인:
+
+- 강제 출력 스타일이 플러그인을 켠 프로젝트에서 다시 시작한 뒤 모든 응답에 적용되는지(첫 파일럿 프로젝트에서 확인).
+- 첫 파일럿 프로젝트의 Codex 플러그인은 0.11.1이다. `codex plugin add nexus@nexus`로 0.12.0을 다시 설치한다.
+- 4단계의 "프로젝트에서만 켜기"는 아직 확인하지 않았다.
+
 ## 위험과 대응
 
 - **두 설치 방법이 한 프로젝트에 겹침**: 같은 스킬이 두 번 뜬다. 3단계의 `/nexus status` 경고와 5단계의 정리 순서(옛 설치 제거 → 플러그인 설치)로 막는다.
 - **콜론 이름을 못 받는 도구**: 지금 쓰는 세 도구는 확인했다. 다른 도구를 붙일 때 다시 확인하고, 안 되면 그 도구에는 하이픈 이름을 쓴다.
 - **플러그인 경로가 업데이트마다 바뀜**: 상태줄은 고정 경로 복사로 피한다(3단계). 스킬 안의 경로는 `${CLAUDE_SKILL_DIR}` 치환이라 영향이 없다.
 - **설치본에 설계 문서가 들어감**: 비공개 동안은 감수하고, 공개 전에 나눈다.
-- **이 저장소에서 직접 써 보기**: 로컬 마켓플레이스 설치는 복사본이라 고친 내용이 바로 반영되지 않는다. 링크나 `--plugin-dir`를 쓴다.
+- **이 저장소에서 직접 써 보기**: Claude Code는 로컬 경로로 추가한 마켓플레이스의 플러그인을 제자리에서 읽어서 고친 내용이 다시 시작하면 반영된다(5단계에서 확인). Codex는 `~/.codex/plugins/cache/`로 복사하므로 `plugin.json`의 버전을 올리고 `codex plugin add nexus@nexus`로 다시 설치해야 반영된다. 이 저장소는 원본 링크를 쓰고, 두 플러그인을 이 저장소에서는 끈다(Claude Code는 프로젝트 범위 disabled, Codex는 무시되는 `.codex/config.toml`).
 
 ## 되돌리기
 
