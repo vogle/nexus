@@ -23,8 +23,8 @@
 | 단계 | 내용 | 크기 | 상태 |
 | --- | --- | --- | --- |
 | E | 안전·정확성 규칙 6개 | standard | 완료 (e539406) |
-| F | 품질 규칙 8개 | standard | 리뷰 중 (E 리뷰 뒤 지적 R5와 자동 보안 리뷰 지적인 binary·textconv·NUL 처리도 함께) |
-| G5 | 반복 지적을 `review_blocks`로 제안 | small | 할 일 |
+| F | 품질 규칙 8개 | standard | 완료 (cb04b8a; E 리뷰의 R5와 자동 보안 리뷰 지적인 binary·textconv·NUL·locale 처리도 함께) |
+| G5 | 반복 지적을 `review_blocks`로 제안 | small | 리뷰 중 |
 | G3 | build 체크포인트와 재개 | standard | 할 일 |
 | G1 | 플러그인 hook으로 위험한 쓰기 막기 | large (SPEC) | 할 일 |
 | G2 | 다른 호스트 리뷰어 | large (SPEC) | 할 일 |

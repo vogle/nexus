@@ -174,7 +174,10 @@ Ideas and structure only:
         skills/orch-refine-code/SKILL.md
   - skills/nexus-dev/workflows/finish.md
         gated Conventional Commit, from skills/orch-pipeline/SKILL.md;
-        pull request template search, from commands/pr.md
+        pull request template search, from commands/pr.md; proposing a
+        review rule from a repeated finding with an overlap check and an
+        add, merge or drop verdict, never saved without the user, from
+        commands/learn-eval.md
   - skills/nexus-dev/scripts/key-scan
         scan of the staged added lines for key formats, from
         scripts/hooks/pre-bash-commit-quality.js

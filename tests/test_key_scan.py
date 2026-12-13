@@ -132,6 +132,12 @@ class KeyScanTest(unittest.TestCase):
         self.assertTrue(result.stdout.startswith("raw.bin:1: "), repr(result.stdout))
 
     def utf8_scan(self):
+        try:
+            found = subprocess.run(["locale", "-a"], capture_output=True, text=True).stdout.split()
+        except FileNotFoundError:
+            found = []
+        if not {"en_US.UTF-8", "en_US.utf8"} & set(found):
+            self.skipTest("the en_US.UTF-8 locale is not installed, so the locale case cannot be shown")
         env = {**self.env, "LC_ALL": "en_US.UTF-8", "LANG": "en_US.UTF-8"}
         return subprocess.run(["sh", str(SCRIPT)], cwd=self.repo, env=env, capture_output=True, text=True,
                               errors="replace")

@@ -25,11 +25,13 @@ Wrap up the change: summarize it, commit it after approval ② (or without it wh
 
    Opening a pull request needs its own confirmation, even after approval ②; so does pushing, unless `git.push` is `auto`.
 
+8. **Lessons.** When the same kind of blocking finding came up twice in this change's reviews, or the user says it keeps coming back (`references/core-rules.md` rule 15), propose one line that would catch it next time: a `review_blocks` entry or a `REVIEW.md` line. Same kind means the same cause or the same `review_blocks` id, found again in another place or after a fix was claimed; a finding reported again because it is still unfixed does not count. First search the current `review_blocks` and `REVIEW.md` for an entry that already covers it, then pick one: add it, merge it into the entry it overlaps, or drop it (already covered, or too specific to recur). Show an add or a merge as a diff, and a drop as one line with the reason. Never write it: `/nexus:dev setup` saves a `review_blocks` entry, and the user edits `REVIEW.md`. It never holds up the commit or the push: show it after step 7, whatever step 7 did, also under `git.commit: auto`.
+
 When `versioning.scheme` is not `none` and the user asks for a release, propose the next version by that scheme; never tag without a separate confirmation.
 
 ## Output
 
-The commit sha, and for a SPEC `status: completed`. For `finish pr`: the PR title and body, and the PR link if the branch was pushed.
+The commit sha, for a SPEC `status: completed`, and the step 8 proposal when there is one. For `finish pr`: the PR title and body, and the PR link if the branch was pushed.
 
 ## Never
 
