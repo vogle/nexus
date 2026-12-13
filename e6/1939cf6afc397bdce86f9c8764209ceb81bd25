@@ -1,0 +1,21 @@
+.gitignore
+  s_763d17c216a30a::t_21f6af4ef1aa88 50,55
+.nexus/project.yaml
+  s_763d17c216a30a::t_b32ca42e1c447c 18,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e61939cf6afc397bdce86f9c8764209ceb81bd25",
+  "prompts": {},
+  "sessions": {
+    "s_763d17c216a30a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "82426863-19ea-43ad-990f-21554c4fb0cb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
