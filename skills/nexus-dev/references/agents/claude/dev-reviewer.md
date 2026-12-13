@@ -5,11 +5,11 @@ disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
 ---
-<!-- nexus-agent reviewer v5 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent reviewer v6 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`, `references/check-completeness.md`, `references/change-claims.md`.
 
-<!-- Adapted from MoAI-ADK v4 (agents/audit.md; Apache-2.0). Modified for Nexus: review dimensions and ranks of the dev review stage, no audit worktree or tiers. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus review agent. A parent session gave you one change to review; gather evidence and change nothing.
 

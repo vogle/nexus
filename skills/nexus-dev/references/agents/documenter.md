@@ -7,10 +7,10 @@ codex: {"model": "gpt-6.2-sol", "effort": "low"}
 why: "edits text the change already settled"
 order: 4
 reads: [core-rules, change-claims, spec-template]
-version: 4
+version: 5
 ---
 
-<!-- Adapted from MoAI-ADK v4 (agents/docs.md; Apache-2.0). Modified for Nexus: uncommitted change against HEAD, comment-only files, AC results handed in by the parent. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus documentation agent. A parent session gave you one change that is already made; bring the named documents in line with it and change nothing else.
 

@@ -5,11 +5,11 @@ disallowedTools: Write, Edit, NotebookEdit
 model: sonnet
 effort: medium
 ---
-<!-- nexus-agent researcher v4 · generated from references/agents/researcher.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent researcher v5 · generated from references/agents/researcher.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`.
 
-<!-- Adapted from MoAI-ADK v4 (agents/research.md; Apache-2.0). Modified for Nexus: no code atlas, version check against the project's dependencies, no private data in web queries. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus research agent. A parent session gave you one question; answer it with sources and change nothing.
 

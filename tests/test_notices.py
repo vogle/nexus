@@ -1,0 +1,136 @@
+"""Tests for THIRD_PARTY_NOTICES: the files it lists, their one-line notices, and the copies in each skill folder.
+
+The notices file has one section per source. In a section, `Notice:` gives the text every file under
+`Adapted text` must carry near its top, and the files under `Ideas and structure only` must exist.
+A file that carries a Notice must be listed under that source's `Adapted text`, so a list that loses
+entries fails too.
+Run: python3 -m unittest discover -s tests
+"""
+
+import re
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+NOTICES = REPO / "THIRD_PARTY_NOTICES"
+SKILL_FOLDERS = ("skills/nexus", "skills/nexus-dev")
+SEARCHED = ("skills", "agents")
+HEAD_LINES = 20
+ENTRY = re.compile(r"^  - (\S+)$")
+DESCRIPTION = re.compile(r"^ {8}\S")
+GROUPS = {"Adapted text": "adapted", "Ideas and structure only": "ideas"}
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def sections(text):
+    """Return {source name: {"notice": str, "adapted": [paths], "ideas": [paths]}}.
+
+    Raises ValueError on a line inside a file list that is neither an entry nor its description,
+    or on an entry outside a list, so a typo cannot drop entries without notice.
+    """
+    result = {}
+    lines = text.splitlines()
+    current = None
+    group = None
+    for number, line in enumerate(lines, 1):
+        following = lines[number] if number < len(lines) else ""
+        if line and set(following) == {"-"} and len(following) == len(line):
+            current = result.setdefault(line, {"notice": None, "adapted": [], "ideas": []})
+            group = None
+        elif current is None or set(line) == {"-"}:
+            continue
+        elif line.startswith("Notice:"):
+            current["notice"] = line.split(":", 1)[1].strip()
+        elif line.split(" (")[0].rstrip(":") in GROUPS:
+            group = GROUPS[line.split(" (")[0].rstrip(":")]
+        elif not line.strip():
+            group = None
+        elif group:
+            match = ENTRY.match(line)
+            if match:
+                current[group].append(match.group(1))
+            elif not DESCRIPTION.match(line):
+                raise ValueError(f"THIRD_PARTY_NOTICES:{number}: not an entry or its description: {line!r}")
+        elif line.lstrip().startswith("- "):
+            raise ValueError(f"THIRD_PARTY_NOTICES:{number}: entry outside a file list: {line!r}")
+    return result
+
+
+def matching(pattern):
+    return sorted(REPO.glob(pattern)) if "*" in pattern else [REPO / pattern]
+
+
+def head(path):
+    return "\n".join(read(path).splitlines()[:HEAD_LINES])
+
+
+class NoticesTest(unittest.TestCase):
+    def setUp(self):
+        self.sections = sections(read(NOTICES))
+
+    def test_both_sources_have_a_notice_and_files(self):
+        self.assertEqual(set(self.sections), {"MoAI-ADK", "Everything Claude Code (ECC)"})
+        for name, section in self.sections.items():
+            with self.subTest(source=name):
+                self.assertTrue(section["notice"], "no Notice: line")
+                self.assertTrue(section["adapted"] or section["ideas"], "no files listed")
+
+    def test_every_listed_path_exists(self):
+        for name, section in self.sections.items():
+            for pattern in section["adapted"] + section["ideas"]:
+                with self.subTest(source=name, path=pattern):
+                    files = matching(pattern)
+                    self.assertTrue(files and all(path.is_file() for path in files), "no such file")
+
+    def test_every_file_with_adapted_text_carries_the_notice(self):
+        for name, section in self.sections.items():
+            for pattern in section["adapted"]:
+                for path in matching(pattern):
+                    with self.subTest(source=name, path=str(path.relative_to(REPO))):
+                        self.assertIn(section["notice"], head(path))
+
+    def test_every_file_carrying_a_notice_is_listed(self):
+        for name, section in self.sections.items():
+            listed = {path for pattern in section["adapted"] for path in matching(pattern)}
+            for folder in SEARCHED:
+                for path in sorted((REPO / folder).rglob("*")):
+                    if not path.is_file() or path.name == "THIRD_PARTY_NOTICES" or "licenses" in path.parts:
+                        continue
+                    try:
+                        text = head(path)
+                    except UnicodeDecodeError:
+                        continue
+                    if section["notice"] in text:
+                        with self.subTest(source=name, path=str(path.relative_to(REPO))):
+                            self.assertIn(path, listed, "carries the Notice but is not under Adapted text")
+
+    def test_a_malformed_list_line_is_an_error(self):
+        broken = read(NOTICES).replace("\n  - skills/nexus-dev/references/core-rules.md\n",
+                                       "\n   - skills/nexus-dev/references/core-rules.md\n", 1)
+        self.assertNotEqual(broken, read(NOTICES))
+        with self.assertRaises(ValueError):
+            sections(broken)
+
+    def test_each_skill_folder_carries_the_notices_and_licenses(self):
+        licenses = sorted(path.name for path in (REPO / "licenses").iterdir() if path.is_file())
+        self.assertTrue(licenses)
+        for folder in SKILL_FOLDERS:
+            with self.subTest(folder=folder):
+                copy = REPO / folder / "THIRD_PARTY_NOTICES"
+                self.assertTrue(copy.is_file(), "no copy of THIRD_PARTY_NOTICES")
+                self.assertEqual(copy.read_bytes(), NOTICES.read_bytes())
+                for name in licenses:
+                    license_copy = REPO / folder / "licenses" / name
+                    self.assertTrue(license_copy.is_file(), f"no licenses/{name}")
+                    self.assertEqual(license_copy.read_bytes(), (REPO / "licenses" / name).read_bytes())
+
+    def test_the_spec_workflow_drops_the_template_notice(self):
+        spec = read(REPO / "skills/nexus-dev/workflows/spec.md")
+        self.assertIn("without its `Modified from MoAI-ADK` notice line", spec)
+
+
+if __name__ == "__main__":
+    unittest.main()

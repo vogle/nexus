@@ -7,10 +7,10 @@ codex: {"model": "gpt-6.2-astra", "effort": "high"}
 why: "a strong reader on another model than the builder's"
 order: 5
 reads: [core-rules, test-design, check-completeness, change-claims]
-version: 5
+version: 6
 ---
 
-<!-- Adapted from MoAI-ADK v4 (agents/audit.md; Apache-2.0). Modified for Nexus: review dimensions and ranks of the dev review stage, no audit worktree or tiers. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus review agent. A parent session gave you one change to review; gather evidence and change nothing.
 

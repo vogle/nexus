@@ -1,4 +1,4 @@
-<!-- Interview and plan-then-apply flow adapted from MoAI-ADK v4 (skills/moai/workflows/project.md, references/internal/interview.md; Apache-2.0). See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 # setup
 

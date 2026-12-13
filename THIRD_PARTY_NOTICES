@@ -3,84 +3,133 @@ Third-party notices
 
 Nexus packs contain material adapted from the projects below. Each entry
 lists the source, its license, the files that use it, and what was changed.
-Full license texts are in the licenses/ folder.
+Files under "Adapted text" are modified versions of source files and carry
+the entry's Notice line near their top. Files under "Ideas and structure
+only" take rules or structure, written anew, and are listed here only.
+Full license texts are in the licenses/ folder. Each skill folder holds a
+copy of this file and of licenses/, so a skill installed on its own keeps them.
 
 
 MoAI-ADK
 --------
 Source:   https://github.com/modu-ai/moai-adk (branch v4, commit f497bd1)
 License:  Apache License 2.0 (licenses/moai-adk-LICENSE)
+Notice:   Modified from MoAI-ADK (Apache-2.0)
 
-Used in skills/nexus-dev:
-  - references/core-rules.md          from skills/moai/references/internal/core-rules.md
-  - references/test-design.md         from skills/moai/references/internal/test-design.md
-  - references/check-completeness.md  from skills/moai/references/internal/check-completeness.md
-  - references/self-check.md          from skills/moai/references/internal/self-check.md
-  - references/change-claims.md       from skills/moai/references/internal/change-claims.md
-  - references/spec-template.md       SPEC form from skills/moai/references/internal/sdd.md
-  - workflows/spec.md                 GEARS requirements, acceptance with verify:,
-                                      scope, NEEDS CLARIFICATION, approval
-  - workflows/build.md                sync step (Result per AC, drift classes)
-  - workflows/review.md               independent audit, finding verification
-  - workflows/setup.md                detect → confirm → ask → preview → apply flow
-                                      and the question bank, from
-                                      skills/moai/workflows/project.md and
-                                      skills/moai/references/internal/interview.md
-  - references/agent-contract.md      handoff block, RESULT line and parent checks from
-                                      skills/moai/workflows/run.md ("Base agents") and
-                                      skills/moai/references/chains/index.md; no card
-                                      ledger or worktrees, per-host models added
-  - references/agents/slicer.md       from agents/plan.md (no card ledger; slices sized
-                                      for dev-builder)
-  - references/agents/builder.md      from agents/impl.md (no card ledger or worktree;
-                                      project commands and method from the handoff)
-  - references/agents/reviewer.md     from agents/audit.md (nexus review dimensions and
-                                      ranks; no audit worktree or tiers)
-  - references/agents/researcher.md   from agents/research.md (no code atlas; version
-                                      check against the project's dependencies)
-  - references/agents/documenter.md   from agents/docs.md (uncommitted change against
-                                      HEAD; comment-only files; AC results from the parent)
-  - references/agents/claude/*.md,    generated from the files above by
-    references/agents/codex/*.toml    scripts/render-agents; they carry the same notices
-  - references/dev-schema.json        setting set reduced from the v4 project
-  - references/dev-template.yaml      profile and the v3 .moai/config/sections
-                                      (quality, git-strategy, git-convention);
-                                      safety default review_blocks from interview.md
+Adapted text (each file carries the Notice line):
+  - skills/nexus-dev/references/core-rules.md
+        from skills/moai/references/internal/core-rules.md
+  - skills/nexus-dev/references/test-design.md
+        from skills/moai/references/internal/test-design.md
+  - skills/nexus-dev/references/check-completeness.md
+        from skills/moai/references/internal/check-completeness.md
+  - skills/nexus-dev/references/self-check.md
+        from skills/moai/references/internal/self-check.md
+  - skills/nexus-dev/references/change-claims.md
+        from skills/moai/references/internal/change-claims.md
+  - skills/nexus-dev/references/spec-template.md
+        SPEC form from templates/spec/full.md and templates/spec/minimal.md,
+        with the rules of skills/moai/references/internal/sdd.md
+  - skills/nexus-dev/references/agent-contract.md
+        handoff block, RESULT line and parent checks from
+        skills/moai/workflows/run.md ("Base agents") and
+        skills/moai/references/chains/index.md; no card ledger or
+        worktrees, per-host models added
+  - skills/nexus-dev/references/agents/slicer.md
+        from agents/plan.md (no card ledger; slices sized for dev-builder)
+  - skills/nexus-dev/references/agents/builder.md
+        from agents/impl.md (no card ledger, worktree or commits; project
+        commands and method from the handoff)
+  - skills/nexus-dev/references/agents/reviewer.md
+        from agents/audit.md (nexus review dimensions and ranks; no audit
+        worktree or tiers; checks that write files are not run)
+  - skills/nexus-dev/references/agents/researcher.md
+        from agents/research.md (no code atlas; version check against the
+        project's dependencies)
+  - skills/nexus-dev/references/agents/documenter.md
+        from agents/docs.md (uncommitted change against HEAD; comment-only
+        files; AC results from the parent)
+  - skills/nexus-dev/references/agents/finisher.md
+        agent skeleton (input block, boundaries, result format) from
+        agents/audit.md
+  - skills/nexus-dev/references/agents/claude/*.md
+  - skills/nexus-dev/references/agents/codex/*.toml
+  - agents/*.md
+        generated from the agent files above by scripts/render-agents
+  - skills/nexus-dev/workflows/setup.md
+  - skills/nexus/workflows/setup.md
+        detect → confirm → ask → preview → apply flow and the question
+        bank, from skills/moai/workflows/project.md and
+        skills/moai/references/internal/interview.md
+  - skills/nexus/references/output-style.md
+        from skills/moai/references/home/output-style.md (voice, rhythm,
+        size, banner, progress board); Nexus banner, stage labels and
+        icons changed
 
-Used in skills/nexus:
-  - workflows/setup.md                detect → confirm → ask → preview → apply flow
-                                      and the question bank, from
-                                      skills/moai/workflows/project.md and
-                                      skills/moai/references/internal/interview.md
-  - references/output-style.md        from skills/moai/references/home/output-style.md
-                                      (voice, rhythm, size, banner, progress board);
-                                      Nexus banner, stage labels and icons changed
-  - references/project-schema.json    setting set reduced from the v4 project
-  - references/project-template.yaml  profile and the v3 .moai/config/sections
-                                      (language); safety default protected from
-                                      interview.md
+Ideas and structure only:
+  - skills/nexus-dev/workflows/spec.md
+        from skills/moai/references/internal/sdd.md and
+        skills/moai/workflows/plan.md: GEARS requirements, acceptance with
+        verify:, scope, NEEDS CLARIFICATION, approval
+  - skills/nexus-dev/workflows/plan.md
+        restating the task with a testable done-condition, asking when it
+        is unclear, and the cheapest-source-first order, from
+        skills/moai/references/internal/core-rules.md (rules 1, 3 and 5)
+  - skills/nexus-dev/workflows/build.md
+        sync step (Result per AC; three of the drift classes), from
+        skills/moai/workflows/sync.md
+  - skills/nexus-dev/workflows/review.md
+        review outside the context that wrote the change, finding
+        verification, from skills/moai/workflows/audit.md
+  - skills/nexus-dev/references/dev-schema.json
+  - skills/nexus-dev/references/dev-template.yaml
+        setting set reduced from the v4 project profile and the v3
+        .moai/config/sections (quality, git-strategy, git-convention);
+        safety default review_blocks from interview.md, failing-check added
+  - skills/nexus/references/project-schema.json
+  - skills/nexus/references/project-template.yaml
+        setting set reduced from the v4 project profile and the v3
+        .moai/config/sections (language); safety default protected from
+        interview.md
 
 Changes: rewritten to be tool-neutral for Claude Code and Codex; removed the
 MoAI CLI commands (moai spec, moai card, review-check and others), cards,
 lanes, worktree leader rules, commit trailers, audit tiers and Rust/cargo
-specifics; renumbered and shortened the rules; merged with the ECC workflow
-below. Each adapted reference file carries a notice in its first line.
+specifics; left out rules these packs do not use (code navigation through
+LSP, @cc comments, observe mode, lenses and others); renumbered and
+shortened the rules; merged with the ECC workflow below.
 
 
 Everything Claude Code (ECC)
 ----------------------------
-Source:   https://github.com/affaan-m/ECC (v2.2.3, commit 4adeee6)
+Source:   https://github.com/affaan-m/ECC (main, commit 4adeee6; package version 2.2.3)
 License:  MIT License (licenses/ecc-LICENSE)
+Notice:   Modified from ECC (MIT)
 
-Used in skills/nexus-dev:
-  - SKILL.md                size tiers, security trigger and the two approval
-                            gates, from skills/orch-pipeline
-  - workflows/plan.md       research-and-reuse order and thin vertical slices,
-                            from skills/orch-pipeline
-  - workflows/build.md      five validation levels, from skills/prp-implement;
-                            red-green-refactor, from skills/tdd-workflow and
-                            skills/verification-loop
-  - workflows/finish.md     gated Conventional Commit, from skills/orch-pipeline
+Ideas and structure only:
+  - skills/nexus-dev/SKILL.md
+        size tiers, security trigger and the two approval gates, from
+        skills/orch-pipeline/SKILL.md
+  - skills/nexus-dev/workflows/plan.md
+        research before code and thin vertical slices, from
+        skills/orch-pipeline/SKILL.md; restating the requirements, from
+        commands/plan.md
+  - skills/nexus-dev/workflows/build.md
+        five validation levels, from commands/prp-implement.md (which ECC
+        credits to PRPs-agentic-eng by Wirasm); red-green-refactor, from
+        skills/tdd-workflow/SKILL.md; verification phases, from
+        skills/verification-loop/SKILL.md
+  - skills/nexus-dev/workflows/review.md
+  - skills/nexus-dev/references/agents/reviewer.md
+        test and silent-failure dimensions and verifying before reporting,
+        from agents/pr-test-analyzer.md, agents/silent-failure-hunter.md
+        and agents/code-reviewer.md
+  - skills/nexus-dev/workflows/finish.md
+        gated Conventional Commit, from skills/orch-pipeline/SKILL.md;
+        pull request template search, from commands/pr.md
+  - skills/nexus-dev/references/agents/finisher.md
+        split suggestion, imperative subject and following git log, from
+        skills/conventional-commit-review/SKILL.md
 
 Changes: merged into one entry skill with routes; removed agent and command
 names specific to ECC; adapted to the plan/spec/build/review/finish stages.

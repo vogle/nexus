@@ -1,4 +1,4 @@
-<!-- Handoff block, RESULT line and parent checks adapted from MoAI-ADK v4 (skills/moai/workflows/run.md "Base agents", references/chains/index.md; Apache-2.0). Modified for Nexus: project-level agents, per-host models, fallback order, no card ledger or worktrees. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 # Agent contract
 

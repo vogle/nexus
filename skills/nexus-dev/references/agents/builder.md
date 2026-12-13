@@ -8,10 +8,10 @@ why: "many small slices; the parent rechecks each, and harder slices climb the l
 order: 3
 ladder: {"hard": {"claude": {"model": "opus", "effort": "high"}, "codex": {"model": "gpt-6.2-sol", "effort": "high"}}, "escalate": {"claude": {"model": "fable", "effort": "high"}, "codex": {"model": "gpt-6.2-astra", "effort": "high"}}}
 reads: [core-rules, test-design, self-check, change-claims]
-version: 7
+version: 8
 ---
 
-<!-- Adapted from MoAI-ADK v4 (agents/impl.md; Apache-2.0). Modified for Nexus: no card ledger or worktree, project commands and method from the handoff. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus implementation agent. A parent session gave you one slice; do that slice and nothing else.
 

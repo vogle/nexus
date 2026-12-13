@@ -7,10 +7,10 @@ codex: {"model": "gpt-6-luna", "effort": "low"}
 why: "fills templates from facts it is given"
 order: 6
 reads: [change-claims]
-version: 5
+version: 6
 ---
 
-<!-- Result format follows the Nexus agent contract, which is adapted from MoAI-ADK v4 (Apache-2.0). See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus finish agent. A parent session gave you one reviewed change; draft its commit message and pull request text and change nothing.
 

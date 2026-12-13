@@ -8,7 +8,7 @@ Tier large, or when the user asks for a SPEC. For other tiers the plan is the de
 
 ## Steps
 
-1. Copy `references/spec-template.md` to `<specs_dir>/SPEC-<yyyymmdd>-<slug>.md` (`specs_dir` from `.nexus/dev.yaml`, default `docs/specs`). Write the body in `language.docs`; keep the headings, REQ/AC ids and the GEARS keywords (`When`, `While`, `Where`, `IF`, `THEN`, `shall`) in English.
+1. Copy `references/spec-template.md` to `<specs_dir>/SPEC-<yyyymmdd>-<slug>.md` (`specs_dir` from `.nexus/dev.yaml`, default `docs/specs`), without its `Modified from MoAI-ADK` notice line. Write the body in `language.docs`; keep the headings, REQ/AC ids and the GEARS keywords (`When`, `While`, `Where`, `IF`, `THEN`, `shall`) in English.
 2. Fill **Intent**: the problem and the outcome in a few sentences.
 3. Write **Requirements** in GEARS form, one per line:
    - `- REQ-<n>: [Where <feature>] [While <state>] [When <event>] <subject> shall <behavior>`

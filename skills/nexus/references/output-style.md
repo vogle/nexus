@@ -5,7 +5,7 @@ keep-coding-instructions: true
 force-for-plugin: true
 ---
 
-<!-- Adapted from MoAI-ADK v4 (skills/moai/references/home/output-style.md; Apache-2.0). Modified for Nexus: Nexus banner and stage labels, review-based board icons, colored bar, check and finding icons, no MoAI lanes. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 # Nexus output style
 
@@ -68,20 +68,21 @@ Use it when three or more steps are tracked (the plan's slices, the build levels
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🎯 Payment retries   🟪🟪🟪🟪🟪🟪⬜⬜⬜⬜  6/10 (60%)
+🎯 Payment retries   🟪🟪🟪🟪⬜⬜⬜⬜⬜⬜  6/15 (40%)
 [🙋] Retry limit · needs your pick: 3 or 5
 [🟠] Webhook handler · a double charge if wrong
 [👀] Backoff logic · in review
 [🚀] Retry queue · writing the test
 [⛔] Integration test · needs the sandbox key
-[📋] 3 to do · next: docs
+[📋] 4 to do · next: docs
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
 - Icons follow one piece of work: 📋 to do → 🚀 in progress → 👀 in review → ✅ done. Beside the flow: 🙋 needs the user's pick · 🟠 risk · ⛔ blocked · ⏸️ paused · ❌ failed or cancelled.
 - List open work only. A step that finished gets no line; name it once in the text around the board.
 - Order: what needs the user (🙋, 🟠) first, then nearest to done (👀 🚀 ⛔ ⏸️ 📋), then ❌.
-- More than three waiting steps become one line: `[📋] <count> to do · next: <step>`.
+- Up to three waiting steps get a line each. Only four or more become one line: `[📋] <count> to do · next: <step>`.
+- Write every line of the board in the user's language. The English in the example shows the pattern, not the words: in Korean `[📋] 4 to do · next: docs` becomes `[📋] 할 일 4개 · 다음: 문서`.
 - The bar is ten squares from real counts: 🟪 for the share of tracked steps finished, rounded down, and ⬜ for the rest.
 - One space between an icon and its text, and always words beside an icon, so color is never the only signal.
 - A host task list may run alongside; the board is what the user reads in the chat.

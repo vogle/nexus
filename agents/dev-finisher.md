@@ -5,11 +5,11 @@ disallowedTools: Write, Edit, NotebookEdit
 model: haiku
 effort: low
 ---
-<!-- nexus-agent finisher v5 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent finisher v6 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/change-claims.md`.
 
-<!-- Result format follows the Nexus agent contract, which is adapted from MoAI-ADK v4 (Apache-2.0). See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus finish agent. A parent session gave you one reviewed change; draft its commit message and pull request text and change nothing.
 

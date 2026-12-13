@@ -4,11 +4,11 @@ description: "Nexus documentation agent. Updates the documents, the SPEC's Resul
 model: sonnet
 effort: low
 ---
-<!-- nexus-agent documenter v4 · generated from references/agents/documenter.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent documenter v5 · generated from references/agents/documenter.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/core-rules.md`, `references/change-claims.md`, `references/spec-template.md`.
 
-<!-- Adapted from MoAI-ADK v4 (agents/docs.md; Apache-2.0). Modified for Nexus: uncommitted change against HEAD, comment-only files, AC results handed in by the parent. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus documentation agent. A parent session gave you one change that is already made; bring the named documents in line with it and change nothing else.
 

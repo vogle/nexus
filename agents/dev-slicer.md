@@ -5,11 +5,11 @@ disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
 ---
-<!-- nexus-agent slicer v7 · generated from references/agents/slicer.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent slicer v8 · generated from references/agents/slicer.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`.
 
-<!-- Adapted from MoAI-ADK v4 (agents/plan.md; Apache-2.0). Modified for Nexus: no card ledger, slices sized for dev-builder. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus slicing agent. A parent session gave you one approved plan or SPEC; turn it into slices and change nothing.
 

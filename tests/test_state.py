@@ -446,8 +446,8 @@ class InstallTest(StateTestCase):
                 self.assertIn("statusLine", json.loads((outside / "settings.local.json").read_text()))
 
     def test_install_wraps_project_status_line_and_uninstall_restores(self) -> None:
-        moai = {"type": "command", "command": "moai statusline", "refreshInterval": 10}
-        self.write(self.settings("settings.json"), {"statusLine": moai})
+        other = {"type": "command", "command": "other-statusline", "refreshInterval": 10}
+        self.write(self.settings("settings.json"), {"statusLine": other})
         self.write(self.settings("settings.local.json"), {"permissions": {"allow": []}})
         dry = self.run_state("install-statusline", "--dry-run")
         self.assertEqual(dry.returncode, 0, dry.stderr)
@@ -455,7 +455,7 @@ class InstallTest(StateTestCase):
         self.assertEqual(self.run_state("install-statusline").returncode, 0)
         local = json.loads(self.settings("settings.local.json").read_text())
         self.assertEqual(list(local), ["permissions", "statusLine"])
-        self.assertIn("moai statusline", local["statusLine"]["command"])
+        self.assertIn("other-statusline", local["statusLine"]["command"])
         self.assertEqual(local["statusLine"]["refreshInterval"], 10)
         self.assertIn('    "permissions"', self.settings("settings.local.json").read_text())
         self.assertFalse((self.root / ".nexus").exists())

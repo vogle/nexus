@@ -7,10 +7,10 @@ codex: {"model": "gpt-6.2-sol", "effort": "high"}
 why: "slicing decides the whole build; sol's larger context fits reading many files"
 order: 2
 reads: [core-rules, test-design]
-version: 7
+version: 8
 ---
 
-<!-- Adapted from MoAI-ADK v4 (agents/plan.md; Apache-2.0). Modified for Nexus: no card ledger, slices sized for dev-builder. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus slicing agent. A parent session gave you one approved plan or SPEC; turn it into slices and change nothing.
 

@@ -1,4 +1,4 @@
-<!-- Adapted from MoAI-ADK (modu-ai/moai-adk, v4, Apache-2.0). Modified for Nexus: tool-neutral, no MoAI CLI. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 # Core rules
 

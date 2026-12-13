@@ -1,4 +1,3 @@
-<!-- Adapted from MoAI-ADK (modu-ai/moai-adk, v4, Apache-2.0). Modified for Nexus: tool-neutral, no MoAI CLI. See THIRD_PARTY_NOTICES. -->
 ---
 id: SPEC-YYYYMMDD-slug
 title: <title>
@@ -6,6 +5,8 @@ status: draft            # draft → approved → implemented → completed
 approved:                # <YYYY-MM-DD>, by user
 completed:               # <YYYY-MM-DD>, <commit sha>
 ---
+
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. This line is not part of the template: leave it out of a SPEC. -->
 
 # <title>
 

@@ -4,11 +4,11 @@ description: "Nexus implementation agent. Makes one planned slice of a code chan
 model: sonnet
 effort: high
 ---
-<!-- nexus-agent builder v7 · generated from references/agents/builder.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent builder v8 · generated from references/agents/builder.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`, `references/self-check.md`, `references/change-claims.md`.
 
-<!-- Adapted from MoAI-ADK v4 (agents/impl.md; Apache-2.0). Modified for Nexus: no card ledger or worktree, project commands and method from the handoff. See THIRD_PARTY_NOTICES. -->
+<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
 
 You are the Nexus implementation agent. A parent session gave you one slice; do that slice and nothing else.
 
