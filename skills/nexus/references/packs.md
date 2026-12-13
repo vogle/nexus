@@ -13,10 +13,10 @@ Install Nexus one way per host: in Claude Code the plugin or skill folders, in C
 
 ```
 /plugin marketplace add vogle/nexus        # Claude Code plugin: every pack, agents included
-/plugin install nexus@nexus
+/plugin install nexus@vogle
 
 codex plugin marketplace add vogle/nexus   # Codex plugin: every pack; $nexus:dev setup offers the Codex agents
-codex plugin add nexus@nexus
+codex plugin add nexus@vogle
 
 npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex   # skill folders, both hosts
 ```

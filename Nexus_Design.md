@@ -371,7 +371,7 @@ Claude Code가 주 도구, Codex는 두 번째 도구다. Codex를 계속 지원
 | 6 | `npx skills`는 플러그인 구조에서도 `skills/` 아래 스킬을 찾는다 | `npx skills add --list` 시험 |
 | 8 | 플러그인 `nexus`에서 폴더 `skills/nexus-dev`, 이름 `nexus:dev`인 스킬은 `/nexus:dev`와 `/dev`로 실행되고, 접두어가 `nexus:nexus:dev`처럼 겹쳐 붙지 않는다(폴더 이름 `/nexus:nexus-dev`로도 실행된다) | `claude -p --plugin-dir`로 시험 |
 | 9 | 2단계 구현 뒤, 이 저장소를 `claude --plugin-dir`로 불러온 빈 프로젝트에서 `/nexus:dev plan`이 `${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs`로 권한 질문 없이 상태를 기록하고, 플러그인 에이전트 `nexus:dev-researcher`가 실행된다. `claude plugin validate .`는 통과한다(검사 도구는 스킬을 폴더 이름 기준으로 `nexus:nexus-dev`라고 표시하지만, 실행 이름은 `name` 칸의 `nexus:dev`다) | SPEC-20261212-plugin-files AC-1, AC-4 |
-| 10 | 로컬 경로로 추가한 마켓플레이스의 플러그인은 캐시 복사본이 아니라 원본 폴더에서 바로 불러온다(`claude plugin list`의 "Read from"). 그래서 이 저장소를 로컬 마켓플레이스로 쓰는 프로젝트는 이 저장소의 지금 내용을 그대로 쓴다. Codex는 설치할 때 `~/.codex/plugins/cache/nexus/nexus/<판>/`에 복사하므로 판을 올려 다시 설치해야 바뀐다. 데이터 폴더는 `~/.claude/plugins/data/nexus-nexus/`다 | 공식 문서(plugins/loading, manifest-reference) + 5단계 설치 |
+| 10 | 로컬 경로로 추가한 마켓플레이스의 플러그인은 캐시 복사본이 아니라 원본 폴더에서 바로 불러온다(`claude plugin list`의 "Read from"). 그래서 이 저장소를 로컬 마켓플레이스로 쓰는 프로젝트는 이 저장소의 지금 내용을 그대로 쓴다. Codex는 설치할 때 `~/.codex/plugins/cache/vogle/nexus/<판>/`에 복사하므로 판을 올려 다시 설치해야 바뀐다. 데이터 폴더는 `~/.claude/plugins/data/nexus-vogle/`다(5단계 설치 때는 마켓플레이스 이름이 `nexus`여서 `nexus-nexus`였다. 새 이름은 문서의 규칙으로 정한 값이고 아직 디스크에서 보지 않았다) | 공식 문서(plugins/loading, manifest-reference) + 5단계 설치 |
 | 7 | Codex CLI는 Claude 형식 `.claude-plugin/marketplace.json`을 `codex plugin marketplace add`로 받고 `codex plugin add nexus@<마켓>`으로 설치한다. Codex 플러그인은 서브에이전트를 담지 못한다 | 임시 `CODEX_HOME`에서 시험(설치까지) + 공식 문서 |
 
 ### 구조
@@ -404,8 +404,8 @@ Claude Code가 주 도구, Codex는 두 번째 도구다. Codex를 계속 지원
 
 | 방법 | 명령 | 쓰는 경우 |
 | --- | --- | --- |
-| Claude Code 플러그인 | `/plugin marketplace add vogle/nexus`, `/plugin install nexus@nexus` (셸: `claude plugin install nexus@nexus --scope project`) | Claude Code의 기본. 에이전트가 함께 오고 `/plugin update` 한 번으로 업데이트된다. `--scope project`는 `.claude/settings.json`에 한 줄만 남긴다 |
-| Codex 플러그인 | `codex plugin marketplace add vogle/nexus`, `codex plugin add nexus@nexus` | **Codex의 기본(v0.11 4단계에서 결정)**. Codex는 플러그인 스킬을 `nexus:nexus:dev`처럼 플러그인 이름을 한 번 더 붙여 보여 주지만 `$nexus:dev`로 실행된다. 에이전트는 `$nexus:dev setup`이 `.codex/agents/`에 복사하도록 되어 있다(Codex 플러그인에서 setup을 실제로 돌려 보지는 않았다). `codex plugin add`는 사용자 범위로 설치해서 모든 프로젝트에서 켜진다. 신뢰한 프로젝트의 `.codex/config.toml`에 `[plugins."nexus@nexus"] enabled = false`를 두면 그 프로젝트에서 꺼진다(2026-12-12 시험). 사용자 설정에서 끄고 프로젝트에서만 켜는 방식은 시험하지 않았다 |
+| Claude Code 플러그인 | `/plugin marketplace add vogle/nexus`, `/plugin install nexus@vogle` (셸: `claude plugin install nexus@vogle --scope project`) | Claude Code의 기본. 에이전트가 함께 오고 `/plugin update` 한 번으로 업데이트된다. `--scope project`는 `.claude/settings.json`에 한 줄만 남긴다. 마켓플레이스 이름은 v0.13에서 `nexus`에서 `vogle`로 바꿨다(`<플러그인>@<마켓플레이스>`가 `nexus@vogle`) |
+| Codex 플러그인 | `codex plugin marketplace add vogle/nexus`, `codex plugin add nexus@vogle` | **Codex의 기본(v0.11 4단계에서 결정)**. Codex는 플러그인 스킬을 `nexus:nexus:dev`처럼 플러그인 이름을 한 번 더 붙여 보여 주지만 `$nexus:dev`로 실행된다. 에이전트는 `$nexus:dev setup`이 `.codex/agents/`에 복사하도록 되어 있다(Codex 플러그인에서 setup을 실제로 돌려 보지는 않았다). `codex plugin add`는 사용자 범위로 설치해서 모든 프로젝트에서 켜진다. 신뢰한 프로젝트의 `.codex/config.toml`에 `[plugins."nexus@vogle"] enabled = false`를 두면 그 프로젝트에서 꺼진다(2026-12-12 시험). 사용자 설정에서 끄고 프로젝트에서만 켜는 방식은 시험하지 않았다 |
 | `npx skills` | `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex` | 팩을 골라 설치하거나, 프로젝트에 스킬 파일을 커밋해 두고 싶을 때 |
 
 - 도구마다 한 방법만 쓴다(Claude Code는 플러그인 또는 스킬 폴더, Codex는 Codex 플러그인 또는 스킬 폴더). Claude Code가 `.agents/skills/`도 읽을 수 있으므로(열린 질문 8) Claude Code 플러그인과 Codex용 스킬 폴더를 함께 두는 조합은 피한다. 같은 도구에서 두 방법이 겹치면 같은 스킬이 두 번 뜨기 때문이다. 두 도구를 쓰는 프로젝트는 Claude Code 플러그인과 Codex 플러그인을 함께 쓸 수 있다. `/nexus status`가 설치 방법을 보여 주고, 두 방법이 겹치면 경고한다.
@@ -443,7 +443,7 @@ nexus/                   (github.com/vogle/nexus; local folder: vogle-nexus)
 ## 배포
 
 - **저장소 공개 범위**: CLI와 팩 저장소는 비공개로 운영한다. 스킬에 SajuCards·Vogle의 내부 규칙이 들어갈 수 있고, 이름과 라이선스 결정을 공개 시점까지 미룰 수 있기 때문이다. 나중에 공개할 때는 다듬어진 범용 팩만 공개 저장소로 분리한다.
-- **팩 설치 (v0.11 안)**: Claude Code는 플러그인(`/plugin install nexus@nexus`), Codex는 Codex 플러그인 또는 `npx skills`, 팩을 골라 설치할 때는 `npx skills`를 쓴다. 「Claude Code 플러그인 구조」 절의 설치 표.
+- **팩 설치 (v0.11 안)**: Claude Code는 플러그인(`/plugin install nexus@vogle`), Codex는 Codex 플러그인 또는 `npx skills`, 팩을 골라 설치할 때는 `npx skills`를 쓴다. 「Claude Code 플러그인 구조」 절의 설치 표.
 - **팩 설치 (`npx skills`)**: 공통 팩과 쓸 팩을 함께 설치한다: `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex`. `.agents/skills/`, `.claude/skills/`, `skills-lock.json`을 커밋한다. (v0.11 1단계에서 팩 폴더가 없어져 팩 폴더째 설치하는 줄은 없앴다.) CLI 배포는 「보류: Nexus CLI」 절에 있다.
 
 ## MVP 개발 순서와 완료 기준

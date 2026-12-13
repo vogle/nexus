@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: sonnet
 effort: medium
 ---
-<!-- nexus-agent researcher v3 · generated from references/agents/researcher.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent researcher v4 · generated from references/agents/researcher.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`.
 

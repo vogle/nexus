@@ -4,7 +4,7 @@ description: "Nexus documentation agent. Updates the documents, the SPEC's Resul
 model: sonnet
 effort: low
 ---
-<!-- nexus-agent documenter v3 · generated from references/agents/documenter.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent documenter v4 · generated from references/agents/documenter.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/change-claims.md`, `references/spec-template.md`.
 

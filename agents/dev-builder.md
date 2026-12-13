@@ -4,7 +4,7 @@ description: "Nexus implementation agent. Makes one planned slice of a code chan
 model: sonnet
 effort: high
 ---
-<!-- nexus-agent builder v6 · generated from references/agents/builder.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent builder v7 · generated from references/agents/builder.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`, `references/self-check.md`, `references/change-claims.md`.
 

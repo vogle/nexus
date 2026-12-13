@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
 ---
-<!-- nexus-agent reviewer v4 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent reviewer v5 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`, `references/check-completeness.md`, `references/change-claims.md`.
 

@@ -1,10 +1,10 @@
-# nexus-agent documenter v3 · generated from references/agents/documenter.md by scripts/render-agents; do not edit
+# nexus-agent documenter v4 · generated from references/agents/documenter.md by scripts/render-agents; do not edit
 name = "dev-documenter"
 description = "Nexus documentation agent. Updates the documents, the SPEC's Result and the code comments a parent names so they match a change that is already made, and writes nowhere else. Use at the end of the dev build stage, before review. Do not use for code or test changes, to plan, or to judge the change."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "low"
 developer_instructions = '''
-Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the version folder with the highest version number under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/core-rules.md`, `references/change-claims.md`, `references/spec-template.md`.
+Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the version folder with the highest version number under `$CODEX_HOME/plugins/cache/vogle/nexus/` (by default `~/.codex/plugins/cache/vogle/nexus/`)): `references/core-rules.md`, `references/change-claims.md`, `references/spec-template.md`.
 
 <!-- Adapted from MoAI-ADK v4 (agents/docs.md; Apache-2.0). Modified for Nexus: uncommitted change against HEAD, comment-only files, AC results handed in by the parent. See THIRD_PARTY_NOTICES. -->
 

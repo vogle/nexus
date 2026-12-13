@@ -19,18 +19,18 @@ Codex에서는 `/nexus`와 `/nexus:dev` 대신 `$nexus`와 `$nexus:dev`를 입�
 
 | 도구 | 명령 |
 | --- | --- |
-| Claude Code (플러그인) | `/plugin marketplace add vogle/nexus` 다음에 `/plugin install nexus@nexus`. 셸에서는 `claude plugin install nexus@nexus --scope project` |
-| Codex (플러그인) | `codex plugin marketplace add vogle/nexus` 다음에 `codex plugin add nexus@nexus` |
+| Claude Code (플러그인) | `/plugin marketplace add vogle/nexus` 다음에 `/plugin install nexus@vogle`. 셸에서는 `claude plugin install nexus@vogle --scope project` |
+| Codex (플러그인) | `codex plugin marketplace add vogle/nexus` 다음에 `codex plugin add nexus@vogle` |
 | 어느 쪽이든 (스킬 폴더) | `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex` |
 
 - 저장소가 비공개라면 설치하는 컴퓨터마다 이 저장소에 대한 GitHub 접근 권한이 필요합니다.
-- Claude Code 플러그인이 켜져 있는 동안에는 모든 응답에 Nexus 출력 스타일(`nexus:Nexus`)이 적용되며, 사용자가 고른 스타일보다 우선합니다. 설치하거나 업데이트한 뒤에는 Claude Code를 다시 시작하세요. 특정 프로젝트에서 자신의 스타일을 쓰려면 그 프로젝트에서 본인에게만 플러그인을 끄세요: `claude plugin disable nexus@nexus --scope local` (`--scope project`로 끄면 저장소를 쓰는 모든 사람에게 꺼집니다).
+- Claude Code 플러그인이 켜져 있는 동안에는 모든 응답에 Nexus 출력 스타일(`nexus:Nexus`)이 적용되며, 사용자가 고른 스타일보다 우선합니다. 설치하거나 업데이트한 뒤에는 Claude Code를 다시 시작하세요. 특정 프로젝트에서 자신의 스타일을 쓰려면 그 프로젝트에서 본인에게만 플러그인을 끄세요: `claude plugin disable nexus@vogle --scope local` (`--scope project`로 끄면 저장소를 쓰는 모든 사람에게 꺼집니다).
 - Claude Code 플러그인에는 dev 에이전트가 들어 있습니다. 스킬 폴더로 설치했다면 `/nexus:dev setup`이 승인을 받은 뒤 에이전트를 프로젝트에 복사합니다. Codex는 신뢰한 프로젝트에서만 `.codex/agents/`를 읽습니다. Codex 플러그인에서도 setup이 같은 일을 하도록 되어 있지만, 이 경로는 아직 시험해 보지 않았습니다.
 - Codex는 플러그인 스킬 이름 앞에 플러그인 이름을 한 번 더 붙여 표시합니다(`nexus:nexus:dev`). 실행할 때는 `$nexus:dev`를 입력하세요.
 - `codex plugin add`로 설치하면 모든 프로젝트에 적용됩니다. 신뢰한 프로젝트 하나에서만 끄려면 그 프로젝트의 `.codex/config.toml`에 다음을 추가하세요.
 
   ```toml
-  [plugins."nexus@nexus"]
+  [plugins."nexus@vogle"]
   enabled = false
   ```
 

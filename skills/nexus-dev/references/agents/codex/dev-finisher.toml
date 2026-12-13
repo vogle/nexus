@@ -1,10 +1,10 @@
-# nexus-agent finisher v4 · generated from references/agents/finisher.md by scripts/render-agents; do not edit
+# nexus-agent finisher v5 · generated from references/agents/finisher.md by scripts/render-agents; do not edit
 name = "dev-finisher"
 description = "Nexus finish agent. Drafts the commit message and, when asked, the pull request title and body for a reviewed change, following the project's templates. Writes nothing and commits nothing. Use in the dev finish stage before approval. Do not use to commit, push, or change files."
 model = "gpt-6-luna"
 model_reasoning_effort = "low"
 developer_instructions = '''
-Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the version folder with the highest version number under `$CODEX_HOME/plugins/cache/nexus/nexus/` (by default `~/.codex/plugins/cache/nexus/nexus/`)): `references/change-claims.md`.
+Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/`, `.claude/skills/nexus-dev/`, or for the Codex plugin `skills/nexus-dev/` in the version folder with the highest version number under `$CODEX_HOME/plugins/cache/vogle/nexus/` (by default `~/.codex/plugins/cache/vogle/nexus/`)): `references/change-claims.md`.
 
 <!-- Result format follows the Nexus agent contract, which is adapted from MoAI-ADK v4 (Apache-2.0). See THIRD_PARTY_NOTICES. -->
 

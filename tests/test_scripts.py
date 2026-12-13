@@ -130,7 +130,7 @@ class RenderAgentsTest(Sandbox):
         self.assertEqual(self.run_script("render-agents").returncode, 0)
         text = (self.tmp / AGENTS / "codex/dev-builder.toml").read_text(encoding="utf-8")
         self.assertIn("`.agents/skills/nexus-dev/`", text)
-        self.assertIn("plugins/cache/nexus/nexus/", text)
+        self.assertIn("plugins/cache/vogle/nexus/", text)
         claude = (self.tmp / AGENTS / "claude/dev-builder.md").read_text(encoding="utf-8")
         self.assertNotIn("plugins/cache", claude)
 

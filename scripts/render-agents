@@ -278,8 +278,8 @@ def preamble(path, meta, plugin=False, codex=False):
     elif codex:
         folders = (f"`.agents/skills/{skill}/`, `.claude/skills/{skill}/`, or for the Codex plugin "
                    f"`{rel}/` in the version folder with the highest version number under "
-                   f"`$CODEX_HOME/plugins/cache/nexus/nexus/` "
-                   f"(by default `~/.codex/plugins/cache/nexus/nexus/`)")
+                   f"`$CODEX_HOME/plugins/cache/vogle/nexus/` "
+                   f"(by default `~/.codex/plugins/cache/vogle/nexus/`)")
     else:
         folders = f"`.agents/skills/{skill}/` or `.claude/skills/{skill}/`"
     return f"Read these files first, from the {skill} skill folder ({folders}): {refs}.\n"

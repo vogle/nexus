@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
 ---
-<!-- nexus-agent slicer v6 · generated from references/agents/slicer.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent slicer v7 · generated from references/agents/slicer.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`.
 
