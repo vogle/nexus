@@ -51,6 +51,7 @@ completed:               # <YYYY-MM-DD>, <commit sha>
 
 ## Result
 
-<!-- Written by build (sync). One line per AC. -->
+<!-- Written by build (sync). One line per AC: met, not met, or withdrawn with the reason and the user's approval. -->
 
 - AC-1: met — `<command>` exit 0
+- AC-2: withdrawn — <reason>, approved by the user <YYYY-MM-DD>

@@ -14,14 +14,14 @@ Tier large, or when the user asks for a SPEC. For other tiers the plan is the de
    - `- REQ-<n>: [Where <feature>] [While <state>] [When <event>] <subject> shall <behavior>`
    - Exactly one `shall` per line. A second behavior gets its own REQ.
    - Every `When` requirement has a failure path: `- REQ-<m> (REQ-<n>): IF <condition>, THEN <subject> shall <behavior>`, or ends with `· failure: none — <reason>`.
-4. Write **Acceptance** criteria: `- AC-<n> (REQ-<a>, REQ-<b>): <result>` followed by an indented `verify: <command>`. A criterion nobody can check is not acceptance; rewrite it until a command can decide it. Apply `references/check-completeness.md` item 5 (mutant probe) to each criterion.
+4. Write **Acceptance** criteria: `- AC-<n> (REQ-<a>, REQ-<b>): <result>` followed by an indented `verify: <command>` (a withdrawn AC has `withdrawn: <reason>` in its place, see Changes after approval). A criterion nobody can check is not acceptance; rewrite it until a command can decide it. Apply `references/check-completeness.md` item 5 (mutant probe) to each criterion.
 5. Write **Scope**: `write` paths, `read-only` paths, and `forbidden` paths. Build may change only the `write` paths.
 6. Write **Decisions** (choice, options, reason) and **Non-goals**.
 7. Mark every missing answer as `[NEEDS CLARIFICATION: <question>]`. Ask the user those questions together.
 8. Check the SPEC yourself before showing it:
    - every REQ has one `shall`;
    - every `When` REQ has a failure path;
-   - every AC names its REQs and has a `verify:` line;
+   - every AC names its REQs and has a `verify:` line, or a `withdrawn:` line after a withdrawal (Changes after approval);
    - no `[NEEDS CLARIFICATION]` is left;
    - more than 12 requirements or 400 lines: propose splitting the SPEC.
 9. **Approval ①.** Show the SPEC. When the user approves, set the frontmatter `status: approved` and `approved: <YYYY-MM-DD>, by user`.
@@ -33,3 +33,5 @@ An approved SPEC file. Next stage: `build`.
 ## Changes after approval
 
 If build finds the SPEC wrong or incomplete, it stops and comes back here. Change the SPEC, list what changed, and get approval ① again before build continues.
+
+To withdraw an AC (the user agrees it no longer applies), keep its line in **Acceptance**, replace its `verify:` line with `withdrawn: <reason>`, and get approval ① again. Build then runs no command for it, and its Result line is `- AC-<n>: withdrawn — <reason>, approved by the user <YYYY-MM-DD>`.

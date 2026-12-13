@@ -4,9 +4,12 @@ An independent, read-only check of the change before it is committed.
 
 ## Who reviews
 
-Not the context that wrote the change. Read `references/agent-contract.md` and hand the review to `reviewer` in its order: the installed `dev-reviewer`, then a general subagent given `references/agents/reviewer.md`, then a new session (Codex: `codex exec -s read-only`), then this session with `independence: same session`. Pass the model from `agents.reviewer`.
+Not the context that wrote the change. Read `references/agent-contract.md` and hand the review to `reviewer` in its order: the installed `dev-reviewer`, then a general subagent given `references/agents/reviewer.md`, then a new session with no part in the change. Pass the model from `agents.reviewer`.
 
-The reviewer changes nothing. Before you hand it over, compute the change fingerprint (agent contract); after it returns, compute it again. A different fingerprint means something changed during the review: say so and review again.
+- **New session.** Write the review package below as one handoff block. Codex: run `codex exec -s read-only` with the body of `references/agents/reviewer.md` and that block as the prompt. Claude Code: ask the user to open a new session in this checkout and paste the block after `/nexus:dev review`; that session reviews by `references/agents/reviewer.md` and ends with the verdict block, which the user pastes back here. Check its fingerprint as for any reviewer.
+- **Never this session.** The session that wrote the change never reviews it, not even as a last resort. When no reviewer can run, the verdict is `blocked`: say which were tried, and do not go on to `finish`.
+
+The reviewer changes nothing. Before you hand it over, compute the change fingerprint (agent contract); after it returns, compute it again. A different fingerprint means something changed during the review: show the user the changed files and let them decide what to keep; never delete them yourself. Review again once the cause is fixed. When a check writes files the ignore list does not cover, the user fixes the command or the ignore list (through `/nexus:dev setup` or by hand) and commits that before the review runs again, since the reviewer reads the settings at `base`.
 
 ## Review package
 
@@ -15,17 +18,18 @@ Give the reviewer the contract's handoff block with only:
 - the diff: `git diff` for uncommitted work, or `git diff <base>...HEAD`;
 - the plan or SPEC, and the scope;
 - the build check log and the claims list;
-- the project's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) and the `.nexus` settings files as they were before the change (`git show <base>:<path>`), so a change cannot weaken its own review.
+- the project's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) and the `.nexus` settings files as they were before the change (`git show <base>:<path>`), so a change cannot weaken its own review;
+- `commands` from `.nexus/dev.yaml` as they were at `base`: the checks the reviewer may run.
 
 ## Steps
 
-The reviewer follows `references/agents/reviewer.md`; when this session reviews, follow that file the same way. The steps it covers:
+The reviewer follows `references/agents/reviewer.md`; a new session that reviews follows that file the same way. The steps it covers:
 
 1. Read `references/change-claims.md` (reviewer part) and `references/check-completeness.md`.
 2. **Find** candidate problems in each dimension:
    - correctness: the code does what the plan or SPEC says, including the failure paths;
    - scope: only files in the plan or the SPEC's `write` scope changed (`git diff --name-only`);
-   - evidence: every AC and every claim has a command with an exit code; a missing one is a finding;
+   - evidence: every AC that is not withdrawn and every claim has a command with an exit code; a missing one is a finding;
    - tests: deleted or weakened tests, added skips, and tests that never failed for the stated reason;
    - silent failures: swallowed errors, empty catch blocks, fallbacks that hide a failure;
    - security, when the diff touches a security trigger listed in `SKILL.md`;
@@ -42,12 +46,14 @@ The reviewer follows `references/agents/reviewer.md`; when this session reviews,
 The parent writes the verdict from the reviewer's findings, after checking that each blocking finding's evidence holds (read the line or rerun the command).
 
 ```
-verdict: pass | fail
-independence: agent | subagent | new session | same session
+verdict: pass | fail | blocked
+independence: agent | subagent | new session | none (blocked)
 fingerprint: <change fingerprint>
 findings:
 - [blocking] path/to/file.ts:42 — <problem> — evidence: <quoted line or command output>
 - [non-blocking] ...
 ```
 
-`fail` when any blocking finding is open. Then go back to `build`, fix, and review again. A fix is reviewed on the new diff, not on the old verdict.
+`fail` when any blocking finding is open: go back to `build`, fix, and review again. A fix is reviewed on the new diff, not on the old verdict. For each blocking finding it fixed, the build log shows the command that reproduces the finding, failing before the fix and passing after; for a finding no command reproduces (a missing check, a claim mismatch, a wrong document), say so and show how the fix was checked.
+
+`blocked` when no independent reviewer could run: nothing goes back to `build`; review again once one can.

@@ -22,7 +22,7 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
    - small: write the slices yourself from the short plan: each with its test, the files it writes, its check, and `hard` by the `hard` reasons in `references/agents/slicer.md`.
    - standard and large: hand the approved plan or SPEC to `slicer` (agent contract: who does the step, model, handoff block). Give `scope.read` the planned files and `commands`. Show its `Slices` as a progress board with a `hard` column (the reason, or empty); the user may add or remove a mark. Ask the user its `Open questions`; when an answer changes the approved plan or SPEC, get approval ① again before going on.
 1. **Write each slice**, one at a time, in order. Hand the slice to `builder` with `slice`, `scope` (`write` = the slice's files, `read`, `forbidden` = `protected` paths not allowed in this session), `base` = `git rev-parse HEAD`, `commands` and `method`. Start each slice on its rung of the builder ladder (agent contract → Builder ladder): `hard` slices on `hard`, the rest on `default`; say which slices start where. In trivial changes do the slice yourself the same way: the test first by `method`, then the smallest change, then refactor while green.
-   - `tdd` (default): write the test, run it (`commands.test_one`, else `commands.test`), and confirm it fails for the expected reason.
+   - `tdd` (default): write the test (for a bug fix, one that reproduces the reported bug), run it (`commands.test_one`, else `commands.test`), and confirm it fails for the expected reason.
    - `preserve-then-change`: pin what the existing code does now with a passing test, then write the test for the new behavior and see it fail.
 2. **Check each slice yourself** before the next one, as the agent contract's parent checks say:
    - `Files written` matches `git status --short`, and every path is inside the slice's `write`;
@@ -44,17 +44,17 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
 
    When the change is visible in the running app and `commands.run_check` is set, do that check last and record what you saw.
 
-   Large: also run each AC's `verify:` command.
+   Large: also run each AC's `verify:` command (a withdrawn AC has none). Read each one first: a command that deletes, overwrites, pushes, deploys, or downloads and runs code (`curl … | sh`) runs only after the user confirms it.
 
-   Record every check as `<command> → passed | failed | not_run (<reason>) | blocked`. A run that selected zero tests is `not_run`.
+   Record every check as `<command> → passed | failed | not_run (<reason>) | blocked`. A run that selected zero tests is `not_run`. When a check's output goes through a pipe (`<command> | tail`), run it with `set -o pipefail`: without it the pipe returns the last command's exit code.
 5. **Sync.** Make the written record match the code:
-   - **SPEC** (large): add `## Result` with one line per AC: `- AC-<n>: met — <command> exit 0` or `- AC-<n>: not met — <what is missing>`. Set `status: implemented`.
+   - **SPEC** (large): add `## Result` with one line per AC: `- AC-<n>: met — <command> exit 0`, `- AC-<n>: not met — <what is missing>`, or `- AC-<n>: withdrawn — <reason>, approved by the user <YYYY-MM-DD>`. An AC is withdrawn only through `spec` (Changes after approval), with approval ① again. Set `status: implemented` only when every AC is met or withdrawn; otherwise leave `approved` and report what is not met.
    - **Drift**: compare the change with the SPEC or plan and classify each difference:
      - *omission*: something planned was not built → build it or report it;
      - *amendment*: the code had to differ from the SPEC → stop, go back to `spec`, and get approval ① again;
      - *doc mismatch*: README, docs, comments or examples no longer match (the builders' `Doc mismatches` included) → fix them now.
    - Update comments, docs and examples the change made wrong. Leave unrelated text alone. Write new comments in `language.comments` and docs in `language.docs`.
-   - Classify the drift yourself; omissions and amendments stay with you and the user. Hand the writing (doc mismatches, the SPEC `## Result` and `status`, a CHANGELOG entry when the project keeps one) to `documenter` for standard and large changes, with `task` = the claims list, the builders' `Doc mismatches` and each AC's command and exit code; `scope.write` = the SPEC file and the documents to change; `comments` = code files whose comments are wrong; `language`. Do it yourself for small changes.
+   - Classify the drift yourself; omissions and amendments stay with you and the user. Hand the writing (doc mismatches, the SPEC `## Result` and `status`, a CHANGELOG entry when the project keeps one) to `documenter` for standard and large changes, with `task` = the claims list, the builders' `Doc mismatches` and each AC's command and exit code, or for a withdrawn AC its reason and approval date; `scope.write` = the SPEC file and the documents to change; `comments` = code files whose comments are wrong; `language`. Do it yourself for small changes.
    - Check its work as for a builder: `Files written` against `git status --short`, every path inside its scope, and read every changed sentence against the diff. A `Questions` entry goes to the user before review.
 6. **Self-check.** Walk `references/self-check.md` and `references/change-claims.md` (implementer part). Merge the slices' claims into one claims list.
 
@@ -62,7 +62,7 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
 
 - The change, uncommitted.
 - The check log from steps 2 and 4.
-- For a SPEC: `## Result` and `status: implemented`.
+- For a SPEC: `## Result`, and `status: implemented` when every AC is met or withdrawn.
 - A claims list: one row per claim with the `file:line` or the command and exit code that shows it.
 - Which steps ran as agents and which in this session, and which rung each slice finished on and why (`hard: <reason>`, or `climbed after a check block`).
 

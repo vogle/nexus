@@ -42,7 +42,7 @@ Adapted text (each file carries the Notice line):
         commands and method from the handoff)
   - skills/nexus-dev/references/agents/reviewer.md
         from agents/audit.md (nexus review dimensions and ranks; no audit
-        worktree or tiers; checks that write files are not run)
+        worktree or tiers; only the project's configured checks run)
   - skills/nexus-dev/references/agents/researcher.md
         from agents/research.md (no code atlas; version check against the
         project's dependencies)

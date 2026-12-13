@@ -24,8 +24,8 @@ Use the first that works, and say in one line which one ran:
 1. **The plugin agent** `nexus:dev-<role>` (Claude Code, when Nexus is installed as the plugin `nexus`; the plugin ships it from its `agents/` folder).
 2. **The project agent** `dev-<role>` (Claude Code: `.claude/agents/dev-<role>.md`; Codex: `.codex/agents/dev-<role>.toml`, installed by `/nexus:dev setup`).
 3. **A general subagent** the host offers, given the body of `references/agents/<role>.md` (everything after its frontmatter) followed by the handoff block.
-4. **Review only:** a new session the user starts. In Codex, `codex exec -s read-only` with the same prompt keeps it read-only.
-5. **This session**, following the same source file, and the result says `ran in: this session`. For review, the verdict then says `independence: same session`.
+4. **Review only:** a new session with no part in the change: in Codex the parent runs `codex exec -s read-only` with the same prompt; in Claude Code the user opens one (`workflows/review.md`, Who reviews).
+5. **This session**, following the same source file, and the result says `ran in: this session`. Never for review: when 1–4 cannot run, the review is `blocked` (`workflows/review.md`).
 
 Plugin agents always match the plugin's version. When a project agent file's marker line (`<!-- nexus-agent <role> v<n> · ... -->` after the frontmatter in Claude Code, `# nexus-agent <role> v<n> · ...` on the first line in Codex) names an older version than the `version` in the source's frontmatter, say once that `/nexus:dev setup` can update it, and continue.
 
@@ -102,6 +102,8 @@ Then the sections its source file names. `blocked` comes with the reason and, wh
 
 - **An agent's `ok` is not evidence.** Check `Files written` against `git status --short`, check that every written path is inside `scope.write`, and run the slice's test or the named check again yourself before you go on.
 - **Read-only is checked, not trusted.** Read-only roles keep the shell to run checks, so in Claude Code they could still write through it, and in Codex nothing in the agent file stops a write. Take the change fingerprint (below) before and after a read-only agent; when it moved, discard the agent's result and tell the user which files changed.
+- **Wait for the result.** An agent started in the background is done only when its completion notice arrives. Do not read its output file, guess its result or start the step that depends on it before then; while it runs, end a turn with the progress board.
+- **Relay, do not paste.** Tell the user what an agent found in their language and in the Nexus output style; never paste its `RESULT` block or the handoff block as the reply. The one exception is the review package a user carries to a new session (`workflows/review.md`).
 - **Questions go to the user from the parent.** Agents never ask the user. When an answer changes the approved plan or SPEC, get approval ① again.
 - **One level.** Agents never start other agents. Start them only from the parent.
 - **One writer at a time.** Never run two writing agents (builder, documenter) at once. Read-only agents may run side by side; `researcher` is meant to, one question each. Take the change fingerprint before and after the whole batch.

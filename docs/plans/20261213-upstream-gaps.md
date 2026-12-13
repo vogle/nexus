@@ -21,9 +21,9 @@
 
 | 단계 | 내용 | 확인 방법 | 상태 |
 | --- | --- | --- | --- |
-| A | **출처 표시 복구** (standard): 16개 원본에 짧은 한 줄(`<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->`), 생성 파일 반영, `skills/nexus/`·`skills/nexus-dev/`에 고지 파일과 라이선스 사본(`npx skills` 설치에도 따라가게), 고지 파일의 틀린 곳 수정(`commands/prp-implement.md`, verification-loop 역할, spec-template 출처, spec.md 원본, review 독립성 표현), ECC 아이디어 출처 추가, 빠지면 실패하는 테스트 | 단위 테스트, `render-agents --check`, 임시 폴더에 `npx skills` 설치 | 진행 중 |
-| B | **버그와 안전** (standard): SPEC 상태 통일(AC `withdrawn`은 사용자 승인, `implemented`·`completed`는 모든 AC가 met 또는 withdrawn일 때만), finish에서 비밀 파일과 `protected` 경로를 이름으로 지정받지 않으면 스테이징하지 않기, 같은 세션 리뷰 막기(`review.md`·`agent-contract.md`·`SKILL.md` 일치), 리뷰어가 설정된 검사 명령을 돌리고 fingerprint로 확인, `out-of-scope` 라벨 | 문서 간 일치 확인, `render-agents --check`, 리뷰 | 대기 |
-| C | **빠진 규칙 보충** (standard): 버그 수정은 재현 테스트부터, 재리뷰 때 지적마다 고치기 전 실패·고친 뒤 통과 증거, 백그라운드 에이전트 완료 알림 기다리기와 포그라운드 검사, flaky 테스트 판단, `set -o pipefail`, SPEC `verify:` 명령 읽고 실행, 에이전트 결과를 사용자 언어로 전달 | 같음 | 대기 |
+| A | **출처 표시 복구** (standard): 16개 원본에 짧은 한 줄(`<!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->`), 생성 파일 반영, `skills/nexus/`·`skills/nexus-dev/`에 고지 파일과 라이선스 사본(`npx skills` 설치에도 따라가게), 고지 파일의 틀린 곳 수정(`commands/prp-implement.md`, verification-loop 역할, spec-template 출처, spec.md 원본, review 독립성 표현), ECC 아이디어 출처 추가, 빠지면 실패하는 테스트 | 단위 테스트, `render-agents --check`, 임시 폴더에 `npx skills` 설치 | 완료 (a095f2e) |
+| B | **버그와 안전** (standard): SPEC 상태 통일(AC `withdrawn`은 사용자 승인, `implemented`·`completed`는 모든 AC가 met 또는 withdrawn일 때만), finish에서 비밀 파일과 `protected` 경로를 이름으로 지정받지 않으면 스테이징하지 않기, 같은 세션 리뷰 막기(`review.md`·`agent-contract.md`·`SKILL.md` 일치), 리뷰어가 설정된 검사 명령을 돌리고 fingerprint로 확인, `out-of-scope` 라벨 | 문서 간 일치 확인, `render-agents --check`, 리뷰 | 진행 중 (C와 같은 파일을 고쳐서 한 커밋으로 합침) |
+| C | **빠진 규칙 보충** (standard): 버그 수정은 재현 테스트부터, 재리뷰 때 지적마다 고치기 전 실패·고친 뒤 통과 증거, 백그라운드 에이전트 완료 알림 기다리기와 포그라운드 검사, flaky 테스트 판단, `set -o pipefail`, SPEC `verify:` 명령 읽고 실행, 에이전트 결과를 사용자 언어로 전달 | 같음 | 진행 중 (B와 함께) |
 | D | **큰 변경 위험 관리** (large, SPEC부터): SPEC `## Risks`(영향 범위, 롤백, 되돌릴 수 없는 효과)와 Decisions Undo 열, destructive-ops·change-impact 체크리스트(계획과 리뷰 관점), drift 종류 추가(`spec_oracle_conflict`, `broken_reference`), SPEC 수정의 재승인 기준, `REVIEW.md` 읽기 | SPEC의 AC | 대기 |
 
 ## 하지 않거나 미루는 것

@@ -4,7 +4,7 @@ description: "Nexus documentation agent. Updates the documents, the SPEC's Resul
 model: sonnet
 effort: low
 ---
-<!-- nexus-agent documenter v5 · generated from references/agents/documenter.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent documenter v6 · generated from references/agents/documenter.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/core-rules.md`, `references/change-claims.md`, `references/spec-template.md`.
 
@@ -41,7 +41,7 @@ Assume no conversation context beyond this block. Do not start other agents.
 1. Run `git rev-parse HEAD` and confirm it equals `base`; when it does not, return `blocked` before writing anything. Read the change with `git diff HEAD` and `git status --short`.
 2. Find what the change made wrong: start from the `Doc mismatches`, then search the documents in scope for every name, option, command, path and message the diff renamed, removed or changed.
 3. Change only those sentences, in each document's style and in `language`. Keep unrelated text, formatting and line wrapping as they are.
-4. SPEC (when its file is in scope): add `## Result` with one line per AC, `- AC-<n>: met — <command> exit 0` or `- AC-<n>: not met — <what is missing>`, from the results in `task`, and set `status: implemented` only when every AC is met.
+4. SPEC (when its file is in scope): add `## Result` with one line per AC, `- AC-<n>: met — <command> exit 0`, `- AC-<n>: not met — <what is missing>`, or `- AC-<n>: withdrawn — <reason>, approved by the user <YYYY-MM-DD>` when `task` gives its reason and approval date, from the results in `task`, and set `status: implemented` only when every AC is met or withdrawn.
 5. CHANGELOG (when one is in scope): add one entry under its unreleased heading in the file's own format. Do not create a CHANGELOG the project does not have.
 6. Run `git status --short` and confirm every path you changed is in `scope.write` or `comments`, and that `Files written` agrees.
 

@@ -26,9 +26,11 @@ Read the diff and the command output yourself; the author's list of changes is n
 - Write a **Claims** list: one row per claim with the `file:line`, or the command and exit code, that shows it.
 - Do not delete or weaken a test, assertion or SPEC the task does not name. A test you cannot make pass is reported, not removed.
 - When the change alters an output, run every test that reads it.
+- After a failed review, for each blocking finding you fixed, show the command that reproduces it, its failing result before the fix and its passing result after. When no command reproduces it (a missing check, a claim mismatch, a wrong document), say so and show how the fix was checked.
 
 ## For the reviewer
 
 - Write a **Claims** table: claim, where it was written, matching change or command, label.
 - List deleted or changed test files with `git diff --stat --diff-filter=DM <base> -- <test folders>` and ask why each changed. A deleted test, a dropped assertion or a new skip with no stated reason is a finding.
+- When the change alters an output, check that the tests reading it were run; one that was not is a finding.
 - A claim with no matching change is a finding: quote the claim, where it was written, and the file it should have changed.

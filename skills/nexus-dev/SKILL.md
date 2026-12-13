@@ -42,6 +42,7 @@ When the command has no text after it, read the state and offer the stages as on
 | no `.nexus/dev.yaml` | `setup` |
 | a SPEC in `specs_dir` with `status: approved` | `build` |
 | uncommitted changes, no review verdict for them in this conversation | `review` |
+| a `blocked` review verdict for the current changes | `review`, by a reviewer that can run (`workflows/review.md`) |
 | a `pass` review verdict for the current changes | `finish` |
 | otherwise | `plan` |
 
@@ -100,7 +101,7 @@ Some steps go to an agent; the stage keeps the order, the approvals and the verd
 | `reviewer` | review | nothing |
 | `finisher` | finish (commit and PR drafts) | nothing |
 
-A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` installs them as `dev-<role>`. An agent that is not installed is replaced by a general subagent given its source file, or by this session; the result says which ran. Agent files from an older Nexus (`nexus-<role>`) are never used: recommend `setup`, which replaces them. `setup` installs the agent files after approval. Trivial changes use no agent.
+A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` installs them as `dev-<role>`. An agent that is not installed is replaced by a general subagent given its source file, or by this session (never for review: `workflows/review.md`); the result says which ran. Agent files from an older Nexus (`nexus-<role>`) are never used: recommend `setup`, which replaces them. `setup` installs the agent files after approval. Trivial changes use no agent.
 
 ## Rules for every stage
 
@@ -132,7 +133,7 @@ node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLA
 | a stage other than `setup` starts | `set --pack dev --stage <stage> --title '<task in a few words>'` | the stage's first other tool call |
 | build: a slice passed its checks | `set --pack dev --stage build --done <slices done> --total <slices> --unit slices --checks pass` | the next slice's handoff, or the step 4 validation |
 | build: a check failed | `set --pack dev --stage build --checks fail` | the fix's first tool call |
-| review: the verdict is in | `set --pack dev --stage review --checks pass` for `pass`, `--checks fail` otherwise | the next tool call, or alone when the stage has none left |
+| review: the verdict is in | `set --pack dev --stage review --checks pass` for `pass`, `--checks fail` for `fail`, `--checks none` for `blocked` | the next tool call, or alone when the stage has none left |
 | finish committed, or the user dropped the change | `clear --pack dev` | the call after `git commit` (such as `git log -1`), or alone |
 
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
