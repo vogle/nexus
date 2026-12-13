@@ -1,6 +1,6 @@
 ---
 name: nexus:dev
-description: "Nexus development workflow for code changes: setup, plan, spec, build, review and finish. Sizes the change first and runs only the stages it needs, with two user approvals (the plan, then the commit). Use when the user types /nexus:dev or $nexus:dev (in Claude Code /dev also works), or asks to set up, plan, specify, implement, review or wrap up a code change with this workflow."
+description: "Nexus development workflow for code changes: setup, plan, spec, build, review and finish. Sizes the change first and runs only the stages it needs, with two user approvals (the plan, then the commit, which a setting can make automatic). Use when the user types /nexus:dev or $nexus:dev (in Claude Code /dev also works), or asks to set up, plan, specify, implement, review or wrap up a code change with this workflow."
 argument-hint: "[setup|plan|spec|build|review|finish] <task>"
 allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *)
 ---
@@ -25,7 +25,7 @@ In Claude Code `/dev …` also works when no other command uses that name.
 | `spec` | Write or update a SPEC for a large change, get approval ① | `workflows/spec.md` |
 | `build` | Test first, implement, validate, sync docs and SPEC | `workflows/build.md` |
 | `review` | Independent read-only review of the change | `workflows/review.md` |
-| `finish` | Summary, commit after approval ②, close the SPEC, optional PR | `workflows/finish.md` |
+| `finish` | Summary, commit after approval ② (or by `git.commit: auto`), close the SPEC, optional PR | `workflows/finish.md` |
 | (nothing) | Show the stage picker below | — |
 | (anything else) | Treat the whole text as the task and start at `plan`; it sizes the change and names the next stage | `workflows/plan.md` |
 
@@ -107,8 +107,8 @@ A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` insta
 
 - Read `references/core-rules.md` once per session before the first stage.
 - Present the work as the Nexus output style says: `references/output-style.md` in the `nexus` skill folder (see the core skill, below): banner on each stage change, progress board for three or more steps, checks with their results. When the `nexus` skill is not installed, show the checks with their results and track multi-step work as a plain numbered list. Inside a stage these rules apply even when another output style is active; outside the workflow, the active output style decides.
-- Two approvals only: ① the plan (or SPEC) before any code is written, ② the commit. Everything between them runs without stopping, unless a blocker or an open question appears.
-- Never push, open a pull request, merge, or deploy without a separate explicit confirmation.
+- Two approvals only: ① the plan (or SPEC) before any code is written, ② the commit. Everything between them runs without stopping, unless a blocker or an open question appears. With `git.commit: auto`, finish commits without approval ② when its conditions hold (`workflows/finish.md` step 6).
+- Never open a pull request, merge, deploy or force-push without a separate explicit confirmation. Never push without one unless `git.push` is `auto`.
 - Never report a check as passed unless its command ran in this session and its exit code was seen. Record each check as `passed`, `failed`, `not_run` (with the reason) or `blocked`.
 - The session that wrote the change does not review it. See `workflows/review.md`.
 - Never edit `CLAUDE.md`, `AGENTS.md`, tool settings or MCP config as a side effect of a stage.

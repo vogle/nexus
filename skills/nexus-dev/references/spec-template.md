@@ -3,7 +3,7 @@ id: SPEC-YYYYMMDD-slug
 title: <title>
 status: draft            # draft → approved → implemented → completed
 approved:                # <YYYY-MM-DD>, by user
-completed:               # <YYYY-MM-DD>, <commit sha>
+completed:               # <YYYY-MM-DD>, <commit subject>
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. This line is not part of the template: leave it out of a SPEC. -->

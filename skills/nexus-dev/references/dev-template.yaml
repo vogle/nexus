@@ -23,7 +23,8 @@ git:
   flow: github-flow              # github-flow | trunk | git-flow | other
   default_branch: main
   branch_per_change: ask         # ask | always | never
-  push: ask                      # ask | never   (push always needs its own confirmation)
+  commit: ask                    # ask | auto   (auto: commit without approval ② after a passing review; no last look at the message)
+  push: ask                      # ask | never | auto   (auto: push right after the commit, never forced; a pushed commit is hard to take back)
   pr: ask                        # ask | never   (a PR always needs its own confirmation)
 
 commits:

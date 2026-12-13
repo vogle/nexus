@@ -37,9 +37,13 @@
           "description": "Whether finish works on a new branch: ask each time, always create one, or commit on the current branch.",
           "enum": ["ask", "always", "never"]
         },
+        "commit": {
+          "description": "ask: commit only after approval ②. auto: commit without asking when the review passed (trivial: a check passed and none failed) and finish's other conditions hold, then report what was committed.",
+          "enum": ["ask", "auto"]
+        },
         "push": {
-          "description": "ask: offer to push after the commit, with its own confirmation. never: do not offer.",
-          "enum": ["ask", "never"]
+          "description": "ask: offer to push after the commit, with its own confirmation. never: do not offer. auto: push right after the commit, never with force.",
+          "enum": ["ask", "never", "auto"]
         },
         "pr": {
           "description": "ask: offer a pull request after the push, with its own confirmation. never: do not offer.",

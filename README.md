@@ -57,7 +57,7 @@ Run `/nexus:dev` with nothing after it to pick the next stage.
 
 A change that touches security or a public API is at least standard. One that deletes data or changes permissions, deploy settings or payment is large.
 
-Standard and large changes stop for approval twice: the plan (or SPEC) before any code is written, and the commit. A small change shows its plan and goes on unless you object; a trivial one goes straight to build. Every commit waits for your approval, and pushing and pull requests always ask separately.
+Standard and large changes stop for approval twice: the plan (or SPEC) before any code is written, and the commit. A small change shows its plan and goes on unless you object; a trivial one goes straight to build. Every commit waits for your approval and pushing asks separately, unless you set `git.commit` or `git.push` to `auto` in `.nexus/dev.yaml`; pull requests always ask.
 
 Agents do the narrow parts; the session running `/nexus:dev` keeps the order, the approvals and the verdict:
 

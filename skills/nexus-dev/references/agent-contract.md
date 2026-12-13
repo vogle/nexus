@@ -108,7 +108,7 @@ Then the sections its source file names. `blocked` comes with the reason and, wh
 - **One level.** Agents never start other agents. Start them only from the parent.
 - **One writer at a time.** Never run two writing agents (builder, documenter) at once. Read-only agents may run side by side; `researcher` is meant to, one question each. Take the change fingerprint before and after the whole batch.
 - **No worktrees.** Agents work in the folder the parent works in and never create or enter a git worktree. If the session already runs inside a worktree, everything stays inside it.
-- **No commits.** Agents never commit, push, or open a pull request. The parent commits in `finish` after approval ②.
+- **No commits.** Agents never commit, push, or open a pull request. The parent commits in `finish` after approval ②, or without it when `git.commit` is `auto` (`workflows/finish.md` step 6).
 
 ## Change fingerprint
 

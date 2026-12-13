@@ -7,7 +7,7 @@ codex: {"model": "gpt-6-luna", "effort": "low"}
 why: "fills templates from facts it is given"
 order: 6
 reads: [change-claims]
-version: 6
+version: 7
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -84,4 +84,4 @@ Then these sections:
 
 ## Handoff
 
-Return `ok` when the drafts are complete; `blocked` when an input is missing, naming it; `not_run` when you drafted nothing. The parent shows the drafts to the user and commits only after approval.
+Return `ok` when the drafts are complete; `blocked` when an input is missing, naming it; `not_run` when you drafted nothing. The parent shows the drafts to the user and commits only after approval, or, when `git.commit` is `auto`, commits the drafted message as it is and shows the drafts as a report.

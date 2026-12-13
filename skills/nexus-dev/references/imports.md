@@ -10,7 +10,7 @@ Read during `setup` step 2 only when the project has one of the folders below. E
 | `git-strategy.yaml` | `git_strategy.<mode>.commit_style.format` | `commits.style` | `conventional` → `conventional`; anything else → `detect` |
 | `git-strategy.yaml` | `git_strategy.<mode>.commit_style.scope_required` | `commits.scope_required` | as is |
 | `git-strategy.yaml` | `git_strategy.<mode>.branch_creation.auto_enabled` | `git.branch_per_change` | `true` → `always`; `false` with `prompt_always: true` → `ask`; otherwise `never` |
-| `git-strategy.yaml` | `git_strategy.<mode>.automation.auto_push` | `git.push` | always `ask` (Nexus never pushes without confirmation); `false` is shown as the source |
+| `git-strategy.yaml` | `git_strategy.<mode>.automation.auto_push` | `git.push` | `true` → `auto`, shown for confirmation; `false` → `ask` |
 | `git-strategy.yaml` | `git_strategy.<mode>.automation.auto_pr` | `git.pr` | always `ask`; `false` is shown as the source |
 | `git-strategy.yaml` | `git_strategy.<mode>.main_branch` | `git.default_branch` | as is, when set |
 | `git-convention.yaml` | `git_convention.convention` | `commits.style` | `auto` → `detect`; `conventional-commits` → `conventional` |

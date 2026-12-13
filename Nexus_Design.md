@@ -166,7 +166,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 | 파일 | 쓰는 쪽 | 형식 | 담는 값 |
 | --- | --- | --- | --- |
 | `.nexus/project.yaml` | `/nexus setup` (core) | `skills/nexus/references/project-schema.json` | 목적, 언어 4가지(대화, 문서, 커밋, 주석), 보호 경로, 출력 스타일 설치 여부, 각 값의 출처 |
-| `.nexus/dev.yaml` | `/dev setup` | `skills/nexus-dev/references/dev-schema.json` | 검증 명령(test, build, lint, typecheck, format, integration, run_check), 개발 방식(`tdd` / `preserve-then-change`), git(흐름, 기본 브랜치, 변경별 브랜치, 푸시·PR 제안 여부), 커밋 규칙, SPEC·계획 폴더, 버전 방식, 에이전트, 템플릿, 리뷰 차단 기준, 각 값의 출처 |
+| `.nexus/dev.yaml` | `/dev setup` | `skills/nexus-dev/references/dev-schema.json` | 검증 명령(test, build, lint, typecheck, format, integration, run_check), 개발 방식(`tdd` / `preserve-then-change`), git(흐름, 기본 브랜치, 변경별 브랜치, 자동 커밋, 푸시 방식, PR 제안 여부), 커밋 규칙, SPEC·계획 폴더, 버전 방식, 에이전트, 템플릿, 리뷰 차단 기준, 각 값의 출처 |
 
 - **만드는 방법**: 매니페스트, CI, git 기록, 지시 파일, 기존 MoAI 설정을 읽어 값을 감지한다 → 표 하나로 확인받는다 → 목적과 언어처럼 읽을 수 없는 값만 묻는다 → 파일 내용(바꿀 때는 차이)을 보여 주고 승인 후 쓴다.
 - **`git`과 `commits`는 dev에 둔다.** 두 번째 팩도 커밋을 하게 되면 공통으로 옮긴다.
@@ -197,12 +197,13 @@ plan ───▶ [researcher × N] ──▶ 메인: 계획 (large는 spec에�
       ──▶ [slicer] 조각 + 쓰기 범위 + 확인 명령
 build ──▶ [builder] 조각마다 (scope = slicer의 쓰기 범위) ──▶ 메인: 범위·결과 재확인, 검증 5단계 ──▶ [documenter]
 review ─▶ [reviewer] ──▶ 메인: 판정 기록
-finish ─▶ [finisher] 초안 ──▶ 메인: 리뷰한 트리인지 확인 ──② 승인 ──▶ 커밋 (push·PR은 별도 확인)
+finish ─▶ [finisher] 초안 ──▶ 메인: 리뷰한 트리인지 확인 ──② 승인 ──▶ 커밋 (push·PR은 별도 확인; v0.16부터 `git.commit`·`git.push`가 `auto`면 조건을 만족할 때 묻지 않음)
 ```
 
 - SPEC은 메인이 쓴다. 사용자가 대화에서 고른 선택과 승인이 들어가므로 대화 맥락이 없는 에이전트는 쓸 수 없다(MoAI v4도 같다). slicer는 승인 ① 뒤에 승인받은 내용만 쪼갠다. 계획은 plan 단계에서 메인이 세우고, slicer는 그 계획을 builder 단위로 나누는 일만 한다(v0.8에서 planner에서 이름을 바꾼 이유). 쪼개다 열린 질문이 나오면 메인이 사용자에게 묻고, 계획이 바뀌면 다시 승인을 받는다.
 - 문서 작업은 finish가 아니라 review 앞에 둔다. 문서도 리뷰를 거쳐 커밋되게 하기 위해서다(MoAI v4의 impl → docs → audit와 같은 순서).
-- finish의 승인 ②, 커밋 실행, push·PR 확인은 메인 세션이 한다. 에이전트는 사용자에게 물을 수 없고, 바깥으로 나가는 작업은 별도 확인이 필요하기 때문이다. finisher는 초안만 만든다.
+- finish의 승인 ②, 커밋 실행, push·PR 확인은 메인 세션이 한다. 에이전트는 사용자에게 물을 수 없고, 바깥으로 나가는 작업은 별도 확인이 필요하기 때문이다(사용자가 `git.commit`·`git.push`를 `auto`로 고른 경우만 예외). finisher는 초안만 만든다.
+- v0.16: `git.commit: auto`와 `git.push: auto`를 고를 수 있다. 기본값은 둘 다 `ask`다. 자동 커밋은 리뷰 `pass`(trivial은 통과한 체크가 있고 실패 없음), fingerprint 일치, 빠지는 파일 없음, 초안의 `Unfilled`와 커밋 분리 제안 없음일 때만 하고, 아니면 승인 ②로 돌아간다. 자동 push는 이번 finish가 만든 커밋만 나갈 때 force 없이 하고, 다른 커밋이 섞이거나 거부되면 멈추고 묻는다. 브랜치 질문(`branch_per_change: ask`)은 자동이 아니다. SPEC 닫기는 커밋 전에 해서 같은 커밋에 넣는다(sha 대신 커밋 제목을 적는다). PR·merge·배포·force push는 계속 별도 확인이다. 위험은 사용자가 고른다.
 - trivial 등급은 에이전트를 거치지 않는다. 넘기는 비용이 일보다 크다.
 - **worktree는 만들지 않는다.** 모든 단계와 에이전트는 사용자가 세션을 시작한 checkout에서 작업한다. 사용자가 이미 worktree 안에서 시작했으면(Claude Code `-w`, Codex worktree, Conductor·Vibe Kanban 같은 앱) 그 안에서만 작업한다. 에이전트에 `isolation: worktree`를 쓰지 않는다. 새 worktree가 지금 HEAD가 아니라 기본 브랜치에서 갈라지고, 절대 경로로 원래 checkout에 쓰는 문제가 보고되어 있기 때문이다(anthropics/claude-code#56137). superpowers의 `using-git-worktrees`처럼 사용자가 정한 작업 공간을 존중하는 쪽을 택했다.
 - **가져오지 않는 것: 카드 장부와 lane.** MoAI v4의 카드 장부(SQLite에 카드·AC·예약·메모 기록)와 lane·leader(여러 세션이 각자 worktree에서 카드를 처리하고 leader가 통합)는 여러 세션이 한 저장소에서 동시에 작업할 때 충돌을 막는 장치다. Nexus는 한 세션이 한 변경을 처리한다. 장부가 하던 일은 slicer의 쓰기 범위, builder의 `blocked`와 질문, GitHub 이슈와 변경별 브랜치가 맡는다. 안전하게 만들려면 CLI, DB, git 훅, 세션 간 메시지가 필요하고 대부분 Claude Code 전용 기능에 묶인다. 한 저장소에서 세션 2개 이상을 자주 동시에 돌리게 되면 Vibe Kanban, Orbit 같은 기존 도구부터 검토한다.
@@ -312,7 +313,7 @@ builder 단위는 세 단 중 하나에서 돈다.
 - **찾는 순서**: `templates.commit` / `templates.pr`에 적힌 경로 → `.nexus/templates/commit.md`, `pr.md` → 저장소 기본 템플릿(git `commit.template`, `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`) → `commits.style` 기본 형식.
 - **형식**: Markdown이다. `{{이름}}` 자리표시자는 정해진 목록(type, scope, subject, why, changes, checks, not_checked, review, spec, issue, breaking, risk)에서 채운다. `<!-- -->` 주석은 작성 지시로 읽고 결과에서 지운다. 채울 수 없는 자리는 `unfilled`로 보고한다.
 - **언어와 우선순위**: 언어는 `language.commits`를 따른다(PR 본문도 같다). 형식은 템플릿이 `commits.style`보다 우선한다.
-- **적용**: finisher가 초안을 돌려주면 부모가 그대로 보여 준다. 사용자가 고치거나 승인하면(②) 그 메시지로 `git commit -F`를 실행한다. PR 본문은 `git.pr` 설정과 별도 확인을 거쳐 쓴다.
+- **적용**: finisher가 초안을 돌려주면 부모가 그대로 보여 준다. 사용자가 고치거나 승인하면(②) 그 메시지로 `git commit -F`를 실행한다. `git.commit: auto`이고 조건을 만족하면 승인 없이 초안 그대로 커밋하고 보고한다. PR 본문은 `git.pr` 설정과 별도 확인을 거쳐 쓴다.
 
 ### 도입 순서
 

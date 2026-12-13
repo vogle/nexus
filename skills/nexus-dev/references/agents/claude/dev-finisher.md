@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: haiku
 effort: low
 ---
-<!-- nexus-agent finisher v6 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent finisher v7 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/change-claims.md`.
 
@@ -83,4 +83,4 @@ Then these sections:
 
 ## Handoff
 
-Return `ok` when the drafts are complete; `blocked` when an input is missing, naming it; `not_run` when you drafted nothing. The parent shows the drafts to the user and commits only after approval.
+Return `ok` when the drafts are complete; `blocked` when an input is missing, naming it; `not_run` when you drafted nothing. The parent shows the drafts to the user and commits only after approval, or, when `git.commit` is `auto`, commits the drafted message as it is and shows the drafts as a report.
