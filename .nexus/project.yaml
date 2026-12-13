@@ -15,7 +15,7 @@ language:
   commits: en                    # Commit messages and PR text.
   comments: en                   # Code comments.
 
-output_style: declined           # Claude Code with skill folders only: installed | declined (set by setup step 8).
+output_style: installed          # Claude Code with skill folders only: installed | declined (set by setup step 8).
 
 protected:                       # Never changed or committed without asking.
   - ".env"
@@ -27,5 +27,5 @@ protected:                       # Never changed or committed without asking.
 decisions:                       # Source of each value: detected | user | default.
   purpose:              { source: user, from: "decide later", at: "2026-12-11" }
   language:             { source: user, from: "conversation ko; AGENTS.md and git log: English source text and commits", at: "2026-12-11" }
-  output_style:         { source: user, from: "not needed by Nexus skills", at: "2026-12-11" }
+  output_style:         { source: user, from: "linked to the source in this checkout", at: "2026-12-12" }
   protected:            { source: default, at: "2026-12-11" }

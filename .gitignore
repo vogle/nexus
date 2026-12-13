@@ -47,11 +47,12 @@ npm-debug.log*
 # Personal Claude Code settings and Nexus session state when Nexus runs here.
 .claude/settings.local.json
 .nexus/.local/
-# Skills and agents installed into this checkout for trying them out (the sources
+# Skills, agents and the output style installed into this checkout for trying them out (the sources
 # are in skills/; /nexus:dev setup copies the agent files).
 /.agents/skills/
 /.claude/skills/
 /.claude/agents/
+/.claude/output-styles/
 /.codex/agents/
 # Turns off the user-scope Codex plugin where the links above load Nexus from source.
 /.codex/config.toml
