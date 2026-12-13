@@ -1,0 +1,81 @@
+docs/plans/20261213-upstream-gaps.md
+  s_4d5978c4794109::t_bcd141bfbab704 25-27
+skills/nexus-dev/references/agents/claude/dev-reviewer.md
+  s_4d5978c4794109::t_6f77848ee8b506 8,30,53
+  s_4d5978c4794109::t_168ae92db40fa8 54
+skills/nexus-dev/SKILL.md
+  s_4d5978c4794109::t_14a400e3288e49 74
+skills/nexus-dev/references/agents/codex/dev-builder.toml
+  s_4d5978c4794109::t_168ae92db40fa8 1,48
+skills/nexus-dev/workflows/review.md
+  s_4d5978c4794109::t_14a400e3288e49 38
+  s_4d5978c4794109::t_6f77848ee8b506 21,37
+agents/dev-builder.md
+  s_4d5978c4794109::t_168ae92db40fa8 7,50
+skills/nexus-dev/references/spec-template.md
+  s_4d5978c4794109::t_14a400e3288e49 40
+  s_4d5978c4794109::t_6f77848ee8b506 38-39,41-45,48-50
+agents/dev-reviewer.md
+  s_4d5978c4794109::t_6f77848ee8b506 8,30,53
+  s_4d5978c4794109::t_168ae92db40fa8 54
+skills/nexus/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_6f77848ee8b506 64-66,82,112-114
+  s_4d5978c4794109::t_c0a29d2fc2bbd6 115
+skills/nexus-dev/references/agents/codex/dev-reviewer.toml
+  s_4d5978c4794109::t_6f77848ee8b506 1,27,50
+  s_4d5978c4794109::t_168ae92db40fa8 51
+skills/nexus-dev/references/agents/builder.md
+  s_4d5978c4794109::t_14a400e3288e49 11,53
+skills/nexus-dev/references/agent-contract.md
+  s_4d5978c4794109::t_14a400e3288e49 107
+tests/test_notices.py
+  s_4d5978c4794109::t_62a9bff4b1dd88 110-115
+docs/specs/SPEC-20261213-risk-checks.md
+  s_4d5978c4794109::t_40d77abdd0beb7 1-3,6-12,14-19,22,24-25,28-41,43-44,52-55,57-62,64-83
+  s_4d5978c4794109::t_c75cfe49c9ca0f 27,50,90
+  s_4d5978c4794109::t_14a400e3288e49 5,20-21,23,26,42,47-49,51,87-89
+  s_4d5978c4794109::t_35b14a3d078929 13,56,63,84-85,106
+  s_4d5978c4794109::t_dadfbb5e5c2cd5 4,45-46,91-105
+  s_4d5978c4794109::t_bcd141bfbab704 86
+skills/nexus-dev/workflows/build.md
+  s_4d5978c4794109::t_6f77848ee8b506 55-56
+  s_4d5978c4794109::t_14a400e3288e49 23
+  s_4d5978c4794109::t_35b14a3d078929 57
+skills/nexus/SKILL.md
+  s_4d5978c4794109::t_35b14a3d078929 40
+skills/nexus-dev/workflows/spec.md
+  s_4d5978c4794109::t_6f77848ee8b506 20-22,29
+  s_4d5978c4794109::t_14a400e3288e49 19,26,37
+skills/nexus-dev/references/risk-checklist.md
+  s_4d5978c4794109::t_9284f7b0ed5e52 1-5,7-16,18-24,26-29
+  s_4d5978c4794109::t_14a400e3288e49 6,17,25,30
+skills/nexus-dev/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_6f77848ee8b506 64-66,82,112-114
+  s_4d5978c4794109::t_cda6399b0f5fe8 115
+skills/nexus-dev/references/agents/reviewer.md
+  s_4d5978c4794109::t_6f77848ee8b506 10,31,54
+  s_4d5978c4794109::t_14a400e3288e49 55
+skills/nexus-dev/references/agents/claude/dev-builder.md
+  s_4d5978c4794109::t_168ae92db40fa8 7,50
+THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_6f77848ee8b506 64-66,82,112-114
+  s_4d5978c4794109::t_2000d54836d84b 115
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_6f77848ee8b506 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0ef6255f27fad3578421667d9ae023f6865efbbc",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
