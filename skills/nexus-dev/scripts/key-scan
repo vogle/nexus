@@ -1,0 +1,53 @@
+#!/bin/sh
+# Look for key formats in the added lines of the staged change, before a commit.
+# Exit 0: none found. Exit 1: found; each hit is printed as "path:line: value",
+# with the value cut short. Exit 2: the scan could not run.
+set -u
+
+pattern='(^|[^A-Za-z0-9_-])(sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj|svcacct|admin)-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35})|-----BEGIN ([A-Z]+ )*PRIVATE KEY( BLOCK)?-----'
+
+tmp=$(mktemp) || exit 2
+trap 'rm -f "$tmp" "$tmp.where" "$tmp.text" "$tmp.hits"' EXIT HUP INT TERM
+
+# The whole staged change, with fixed prefixes, plain paths, no colour and no
+# external diff tool, whatever the user's git config says.
+if ! git -c core.quotePath=false diff --cached --no-color --no-ext-diff \
+    --no-relative --src-prefix=a/ --dst-prefix=b/ -U0 >"$tmp"; then
+  echo "key-scan: git diff failed" >&2
+  exit 2
+fi
+
+# Each added line goes to two files at the same line number: "path:line" to
+# one, its text to the other, so only the text is scanned. Header lines are
+# skipped by state, so an added line that starts with "++" is still scanned.
+if ! awk -v where="$tmp.where" -v text="$tmp.text" '
+  /^diff --git /      { head = 1; next }
+  head && /^\+\+\+ /  { path = substr($0, 5); sub(/^b\//, "", path); next }
+  /^@@/               { head = 0; split($3, part, /[+,]/); line = part[2]; next }
+  head                { next }
+  /^\+/               { print path ":" line > where; print substr($0, 2) > text; line++ }
+' "$tmp" || ! touch "$tmp.where" "$tmp.text"; then
+  echo "key-scan: reading the diff failed" >&2
+  exit 2
+fi
+
+grep -nE "$pattern" "$tmp.text" >"$tmp.hits"
+case $? in
+  0) ;;
+  1) exit 0 ;;
+  *) echo "key-scan: grep failed" >&2; exit 2 ;;
+esac
+
+while IFS= read -r numbered; do
+  number=${numbered%%:*}
+  text=${numbered#*:}
+  place=$(sed -n "${number}p" "$tmp.where")
+  hit=$(printf '%s\n' "$text" | grep -oE "$pattern" | head -n 1)
+  [ -n "$hit" ] || continue
+  case $hit in
+    [!A-Za-z0-9-]*) hit=${hit#?} ;;
+  esac
+  short=$(printf '%s' "$hit" | cut -c1-10)
+  echo "$place: $short..."
+done <"$tmp.hits"
+exit 1

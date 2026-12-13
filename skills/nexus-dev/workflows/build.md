@@ -11,6 +11,7 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
 - Read `references/agent-contract.md`, `references/test-design.md` and `references/self-check.md`.
 - Take the commands from `.nexus/dev.yaml` `commands`. A level whose command is `null` or missing is `not_run (no command)`, unless the user names one; never invent a command the project does not have.
 - Do not change a `protected` path without asking first.
+- A new dependency is added only when the plan names it with its registry lookup. The user installs it, or you do after their yes, before the slice that needs it starts; builders never install. Lockfiles change only through the package manager, never by hand.
 - Large: read the SPEC. If any `[NEEDS CLARIFICATION]` is left or `status` is not `approved`, stop and go back to `spec`.
 - Stay inside the plan's files or the SPEC's `write` scope. A needed change outside it is a stop: report it, do not make it.
 - Work in the checkout this session runs in. Never create a git worktree; if the session already runs in one, stay in it.
@@ -30,6 +31,7 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
    - `blocked`: read `Blocked by` and the reason.
      - `check` below the top rung: hand the slice once more on the next rung up, with the earlier attempts' commands and reasons in `task`. Their edits stay in the working tree for the next attempt.
      - `check` on the top rung, `decision`: ask the user, with the `Questions` and what was tried.
+     - `refused`: ask the user, showing the refused command and the reason as given. Never hand it to a higher rung.
      - `scope`: a stop; report the path. `base`: someone moved HEAD; report it and ask before going on.
 3. **Collect** each slice's claims and `Doc mismatches` for steps 5 and 6.
 4. **Validate** the whole change. Run every level the project has, in this order, and stop at the first failure to fix it (a fix is a new slice for `builder`):

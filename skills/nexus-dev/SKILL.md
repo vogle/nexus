@@ -2,7 +2,7 @@
 name: nexus:dev
 description: "Nexus development workflow for code changes: setup, plan, spec, build, review and finish. Sizes the change first and runs only the stages it needs, with two user approvals (the plan, then the commit, which a setting can make automatic). Use when the user types /nexus:dev or $nexus:dev (in Claude Code /dev also works), or asks to set up, plan, specify, implement, review or wrap up a code change with this workflow."
 argument-hint: "[setup|plan|spec|build|review|finish] <task>"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(sh "${CLAUDE_SKILL_DIR}/scripts/key-scan")
 ---
 
 # dev
@@ -115,6 +115,8 @@ A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` insta
 - Work in the checkout the session was started in. Never create a git worktree; when the session already runs in one, stay inside it.
 
 ## The core skill
+
+This skill's own folder is `${CLAUDE_SKILL_DIR}` (in Codex, the folder that holds this file). Workflows run its scripts from there, such as `scripts/key-scan`.
 
 The `nexus` skill (the core pack) sits next to this one: its folder is `${CLAUDE_SKILL_DIR}/../nexus/`, both for a Claude Code plugin install and for `npx skills`. In Codex, which fills in nothing, it is the `nexus` folder next to this skill's folder. The workflows say "the `nexus` skill folder" for this path. It counts as installed when `workflows/status.md` exists there; a `nexus` folder without that file is the dev workflow of an older Nexus.
 

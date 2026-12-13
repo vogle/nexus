@@ -6,8 +6,8 @@ claude: {"model": "haiku", "effort": "low"}
 codex: {"model": "gpt-6-luna", "effort": "low"}
 why: "fills templates from facts it is given"
 order: 6
-reads: [change-claims]
-version: 7
+reads: [core-rules, change-claims]
+version: 8
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->

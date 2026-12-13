@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
 ---
-<!-- nexus-agent reviewer v8 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent reviewer v9 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`, `references/check-completeness.md`, `references/change-claims.md`.
 
@@ -46,7 +46,11 @@ Assume no conversation context beyond this block. Do not start other agents.
    - correctness: the code does what the plan or SPEC says, including the failure paths;
    - scope: only planned paths changed (`git diff <base> --name-only` and untracked files);
    - evidence: every acceptance criterion that is not withdrawn and every claim has a command with an exit code;
-   - tests: deleted or weakened tests, added skips, tests that never failed for the stated reason;
+   - tests: deleted or weakened tests, added skips, check settings loosened or suppressions added that the plan does not name, tests that never failed for the stated reason (a compile error is not a red run);
+   - dependencies, when the diff adds or changes a dependency, a manifest, a lockfile, a container image or a CI action:
+     - each new name and version has a registry lookup in the plan or the check log, or one you make read-only. When there is none and you cannot make one (no network), list it under `Not run`; an unverified new dependency is a blocking missing check;
+     - versions are pinned: `@latest`, `*`, a bare name, or an open range (`>=`, `^`, `~`, `~=`) with no lockfile pinning it, an image without a digest, and a CI action pinned only by a tag are non-blocking findings unless `review_blocks` lists them;
+     - the lockfile changed only through the package manager;
    - silent failures: swallowed errors, empty catch blocks, fallbacks that hide a failure;
    - security, when the diff touches authentication, authorization, user input, queries, file paths, external calls, cryptography or secrets;
    - docs: comments and docs the change made wrong;

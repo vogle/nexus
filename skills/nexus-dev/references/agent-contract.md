@@ -65,7 +65,7 @@ A builder slice runs on one of three rungs:
 <!-- render-agents:ladder end -->
 
 - A slice marked `hard` (by `slicer`, or by the parent for a small change) starts on `hard`; every other slice starts on `default`.
-- When an attempt returns `blocked` with `Blocked by: check`, hand the slice once more on the next rung up. Each rung is tried once per slice. Scope, base and decision blocks never climb: they need the user, not a stronger model.
+- When an attempt returns `blocked` with `Blocked by: check`, hand the slice once more on the next rung up. Each rung is tried once per slice. Scope, base, decision and refused blocks never climb: they need the user, not a stronger model.
 - A rung whose model and effort equal the rung below is skipped. When there is no rung left, the block goes to the user as any other block does.
 - The default rung is the agent file's own model and effort, so nothing is passed for it unless the project overrides it; the `hard` and `escalate` rungs are always passed when the builder starts.
 

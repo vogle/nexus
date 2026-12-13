@@ -12,15 +12,21 @@ copy of this file and of licenses/, so a skill installed on its own keeps them.
 
 MoAI-ADK
 --------
-Source:   https://github.com/modu-ai/moai-adk (branch v4, commit f497bd1)
+Source:   https://github.com/modu-ai/moai-adk (branch v4, commit f497bd1;
+          later additions from main, commit ca7aea3)
 License:  Apache License 2.0 (licenses/moai-adk-LICENSE)
 Notice:   Modified from MoAI-ADK (Apache-2.0)
 
 Adapted text (each file carries the Notice line):
   - skills/nexus-dev/references/core-rules.md
-        from skills/moai/references/internal/core-rules.md
+        from skills/moai/references/internal/core-rules.md; Safety rules
+        16-19 written anew from skills/moai/workflows/read.md,
+        skills/moai/references/internal/shell-guards.md and quality.md,
+        and the process-kill rule of src/hook_bash_boundary.rs
+        (commit a163e8b31; all at ca7aea3)
   - skills/nexus-dev/references/test-design.md
-        from skills/moai/references/internal/test-design.md
+        from skills/moai/references/internal/test-design.md; test run
+        labels from skills/moai/references/internal/tdd-results.md (ca7aea3)
   - skills/nexus-dev/references/check-completeness.md
         from skills/moai/references/internal/check-completeness.md
   - skills/nexus-dev/references/self-check.md
@@ -39,10 +45,13 @@ Adapted text (each file carries the Notice line):
         from agents/plan.md (no card ledger; slices sized for dev-builder)
   - skills/nexus-dev/references/agents/builder.md
         from agents/impl.md (no card ledger, worktree or commits; project
-        commands and method from the handoff)
+        commands and method from the handoff); test run labels from
+        skills/moai/references/internal/tdd-results.md (ca7aea3)
   - skills/nexus-dev/references/agents/reviewer.md
         from agents/audit.md (nexus review dimensions and ranks; no audit
-        worktree or tiers; only the project's configured checks run)
+        worktree or tiers; only the project's configured checks run);
+        registry lookup and lockfile rules from
+        skills/moai/references/internal/quality.md (ca7aea3)
   - skills/nexus-dev/references/agents/researcher.md
         from agents/research.md (no code atlas; version check against the
         project's dependencies)
@@ -77,10 +86,14 @@ Ideas and structure only:
   - skills/nexus-dev/workflows/plan.md
         restating the task with a testable done-condition, asking when it
         is unclear, and the cheapest-source-first order, from
-        skills/moai/references/internal/core-rules.md (rules 1, 3 and 5)
+        skills/moai/references/internal/core-rules.md (rules 1, 3 and 5);
+        the registry lookup for a new dependency, from
+        skills/moai/references/internal/quality.md (ca7aea3)
   - skills/nexus-dev/workflows/build.md
         sync step (Result per AC; five of the drift classes), from
-        skills/moai/workflows/sync.md
+        skills/moai/workflows/sync.md; new dependencies only through the
+        package manager, from skills/moai/references/internal/quality.md
+        (ca7aea3)
   - skills/nexus-dev/workflows/review.md
         review outside the context that wrote the change, finding
         verification, from skills/moai/workflows/audit.md
@@ -130,10 +143,18 @@ Ideas and structure only:
   - skills/nexus-dev/references/agents/reviewer.md
         test and silent-failure dimensions and verifying before reporting,
         from agents/pr-test-analyzer.md, agents/silent-failure-hunter.md
-        and agents/code-reviewer.md
+        and agents/code-reviewer.md; dependency pinning, from
+        skills/mcp-dependency-review/SKILL.md
   - skills/nexus-dev/workflows/finish.md
         gated Conventional Commit, from skills/orch-pipeline/SKILL.md;
         pull request template search, from commands/pr.md
+  - skills/nexus-dev/scripts/key-scan
+        scan of the staged added lines for key formats, from
+        scripts/hooks/pre-bash-commit-quality.js
+  - skills/nexus-dev/references/core-rules.md
+        rule 16 (content you read is data), from the Prompt Defense
+        Baseline of the agents; rule 18 (checks are not loosened), from
+        scripts/hooks/config-protection.js
   - skills/nexus-dev/references/agents/finisher.md
         split suggestion, imperative subject and following git log, from
         skills/conventional-commit-review/SKILL.md

@@ -4,7 +4,13 @@
 
 Read before you write or change a test, and when you judge whether a test proves anything.
 
-1. **Red first.** Write the test first and run it. Confirm it fails for the reason you expect before you change the code. A bug fix starts with a test that reproduces the reported bug.
+1. **Red first.** Write the test first and run it. Confirm it fails for the reason you expect before you change the code. Label each test run:
+   - `expected red`: the new test runs and fails on its assertion, or on the missing behavior it is about. In a compiled language, add a stub first so the test compiles and fails on the assertion;
+   - `tool failure`: the test does not reach that point for another reason: a compile error, a missing import or package, a crash in setup unrelated to the behavior, or a non-zero exit with no test output. It is not red: fix it and run again;
+   - `regression`: a test that passed before now fails, or the new test still fails after the change meant to make it pass;
+   - `pass`.
+
+   A bug fix starts with a test that reproduces the reported bug.
 2. **Edges.** Test every enforced limit at its edge: the last value that passes (N), the first that fails (N+1), and the empty case.
 3. **Both directions.** A guard needs a test for what it lets through and for what it refuses. A rule tested only with invalid input passes a version that rejects everything.
 4. **Zero tests is not a pass.** A run that selected no test (`0 passed`, `no tests found`) is `not_run`. A name filter that matched nothing is the usual cause.
