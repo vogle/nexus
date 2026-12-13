@@ -1,5 +1,7 @@
 # Nexus
 
+English · [한국어](README.ko.md) · [日本語](README.ja.md)
+
 A hub skill and workflow packs for Claude Code and Codex. Each pack turns one kind of work into a short series of stages with explicit approvals, and hands the narrow parts to focused agents.
 
 ## Packs

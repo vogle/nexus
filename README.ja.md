@@ -1,0 +1,99 @@
+# Nexus
+
+[English](README.md) · [한국어](README.ko.md) · 日本語
+
+Claude Code と Codex で使うハブスキルとワークフローパックです。各パックは一種類の作業を、明示的な承認を挟む短いステージの流れに分け、範囲の狭い作業は専任のエージェントに任せます。
+
+## パック
+
+| パック | コマンド | 内容 |
+| --- | --- | --- |
+| `core` | `/nexus` | すべてのパックが共有する設定（目的、言語、保護パス）、インストール済みのパック、次に実行すること |
+| `dev` | `/nexus:dev` | コード変更：setup、plan、spec、build、review、finish |
+
+Codex では `/nexus` と `/nexus:dev` の代わりに `$nexus` と `$nexus:dev` と入力します。
+
+## インストール
+
+ツールごとにインストール方法は一つだけにしてください。同じツールに二つの方法でインストールすると、すべてのスキルが二重に読み込まれます。その場合は `/nexus status` が警告します。Claude Code は `.agents/skills/` も読むことがあるため、Claude Code プラグインと Codex 用のスキルフォルダーを組み合わせないでください。両方のツールを使う場合は、二つのプラグインを使うか、両方ともスキルフォルダーでインストールしてください。
+
+| ツール | コマンド |
+| --- | --- |
+| Claude Code（プラグイン） | `/plugin marketplace add vogle/nexus` の後に `/plugin install nexus@nexus`。シェルからは `claude plugin install nexus@nexus --scope project` |
+| Codex（プラグイン） | `codex plugin marketplace add vogle/nexus` の後に `codex plugin add nexus@nexus` |
+| どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex` |
+
+- リポジトリが非公開の場合、インストールするマシンごとにこのリポジトリへの GitHub アクセス権が必要です。
+- Claude Code プラグインが有効な間は、すべての応答に Nexus 出力スタイル（`nexus:Nexus`）が適用され、ユーザーが選んだスタイルより優先されます。インストールまたは更新した後は Claude Code を再起動してください。特定のプロジェクトで自分のスタイルを使いたい場合は、そのプロジェクトで自分だけプラグインを無効にします：`claude plugin disable nexus@nexus --scope local`（`--scope project` にするとリポジトリを使う全員に対して無効になります）。
+- Claude Code プラグインには dev エージェントが含まれています。スキルフォルダーでインストールした場合は、`/nexus:dev setup` が承認を得てからエージェントをプロジェクトにコピーします。Codex は信頼済みのプロジェクトでのみ `.codex/agents/` を読みます。Codex プラグインでも setup が同じ処理をする想定ですが、その経路はまだ試していません。
+- Codex はプラグインのスキル名にプラグイン名をもう一度付けて表示します（`nexus:nexus:dev`）。実行するときは `$nexus:dev` と入力してください。
+- `codex plugin add` はすべてのプロジェクトを対象にインストールします。信頼済みのプロジェクト一つだけで無効にするには、そのプロジェクトの `.codex/config.toml` に次を追加します。
+
+  ```toml
+  [plugins."nexus@nexus"]
+  enabled = false
+  ```
+
+## クイックスタート
+
+```
+/nexus setup                         # 共有設定：.nexus/project.yaml
+/nexus:dev setup                     # dev の設定とエージェント：.nexus/dev.yaml
+/nexus:dev plan add payment retries  # 変更を始める
+```
+
+`/nexus:dev` を何も付けずに実行すると、次のステージを選べます。
+
+## dev ワークフロー
+
+`plan` はまずすべての変更の規模を決め、その規模に必要なステージだけを実行します。
+
+| 規模 | 目安 | ステージ |
+| --- | --- | --- |
+| trivial | ファイル 1 つ、数行 | build → finish |
+| small | ファイル 1 つまたは関数 1 つ | plan（短く） → build → review → finish |
+| standard | ファイル 2〜5 つ、または実質的な設計判断が一つ | plan → build → review → finish |
+| large | 多数のファイル、新しい依存関係、公開 API、または未解決の問いが複数 | plan → spec → build → review → finish |
+
+セキュリティや公開 API に関わる変更は最低でも standard です。データの削除や、権限、デプロイ設定、決済を変える変更は large です。
+
+standard と large の変更は二回止まって承認を求めます。コードを書く前に plan（または SPEC）を、そしてコミットを承認してもらいます。small の変更は plan を示した後、異論がなければ続け、trivial の変更はそのまま build に進みます。すべてのコミットは承認を待ち、push と pull request は常に別途確認します。
+
+範囲の狭い作業はエージェントが担い、`/nexus:dev` を実行したセッションが順序、承認、判定を受け持ちます。
+
+| エージェント | 役割 | 書き込むもの |
+| --- | --- | --- |
+| `researcher` | 一つの事実の問いに、コードや公式ドキュメントを根拠に、出典付きで答えます | なし |
+| `slicer` | 承認済みの plan や SPEC を slice に分けます。slice 一つは一つの振る舞いとそのテスト、コードです | なし |
+| `builder` | slice を一つ、テストから先に作り、そのチェックを実行します | その slice のファイル |
+| `documenter` | ドキュメントと SPEC の結果を変更内容に合わせます | 指定されたドキュメント |
+| `reviewer` | 自分が書いていない変更をレビューし、指摘に等級を付けます | なし |
+| `finisher` | コミットメッセージと pull request の本文の下書きを作ります | なし |
+
+## 設定
+
+| ファイル | 作成元 | 内容 |
+| --- | --- | --- |
+| `.nexus/project.yaml` | `/nexus setup` | 目的、言語、保護パス |
+| `.nexus/dev.yaml` | `/nexus:dev setup` | テストとリントのコマンド、git とコミットのルール、エージェントのモデル |
+
+両方のファイルをコミットしてください。setup は書き込む前に、新しいファイルは全体を、既存のファイルは diff を表示します。
+
+## コントリビュート
+
+エージェントのソースは `skills/*/references/agents/*.md` にあります。ソースを変更したら `scripts/render-agents` を実行して生成ファイルを作り直してください。コミットの前に次を実行します。
+
+```bash
+scripts/render-agents --check          # 生成されたエージェントファイルが最新か
+scripts/check-names                    # スキル名のルールと packs.json
+python3 -m unittest discover -s tests  # スクリプトのテスト
+claude plugin validate .               # プラグインとマーケットプレイスのマニフェスト
+```
+
+ルールの全体は `AGENTS.md` にあります。
+
+## ライセンス
+
+Copyright 2026 vogle. [Apache License 2.0](LICENSE) で提供しています。
+
+パックの一部は他のプロジェクトから取り入れて改変しています。出典、ライセンス、変更点は [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) に、ライセンスの全文は [`licenses/`](licenses/) にあります。

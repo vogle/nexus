@@ -1,0 +1,99 @@
+# Nexus
+
+[English](README.md) · 한국어 · [日本語](README.ja.md)
+
+Claude Code와 Codex에서 쓰는 허브 스킬과 워크플로 팩입니다. 팩마다 한 종류의 작업을 명시적인 승인을 거치는 짧은 단계들로 나누고, 범위가 좁은 일은 전담 에이전트에게 맡깁니다.
+
+## 팩
+
+| 팩 | 명령 | 하는 일 |
+| --- | --- | --- |
+| `core` | `/nexus` | 모든 팩이 함께 쓰는 설정(목적, 언어, 보호 경로), 설치된 팩, 다음에 실행할 것 |
+| `dev` | `/nexus:dev` | 코드 변경: setup, plan, spec, build, review, finish |
+
+Codex에서는 `/nexus`와 `/nexus:dev` 대신 `$nexus`와 `$nexus:dev`를 입력합니다.
+
+## 설치
+
+도구마다 설치 방법은 하나만 쓰세요. 한 도구에 두 방법으로 설치하면 모든 스킬이 두 번 로드되며, 이때 `/nexus status`가 경고합니다. Claude Code는 `.agents/skills/`도 읽을 수 있으므로, Claude Code 플러그인과 Codex용 스킬 폴더를 함께 쓰지 마세요. 두 도구를 모두 쓴다면 플러그인 두 개를 쓰거나, 둘 다 스킬 폴더로 설치하세요.
+
+| 도구 | 명령 |
+| --- | --- |
+| Claude Code (플러그인) | `/plugin marketplace add vogle/nexus` 다음에 `/plugin install nexus@nexus`. 셸에서는 `claude plugin install nexus@nexus --scope project` |
+| Codex (플러그인) | `codex plugin marketplace add vogle/nexus` 다음에 `codex plugin add nexus@nexus` |
+| 어느 쪽이든 (스킬 폴더) | `npx skills add vogle/nexus --skill nexus nexus:dev -a claude-code -a codex` |
+
+- 저장소가 비공개라면 설치하는 컴퓨터마다 이 저장소에 대한 GitHub 접근 권한이 필요합니다.
+- Claude Code 플러그인이 켜져 있는 동안에는 모든 응답에 Nexus 출력 스타일(`nexus:Nexus`)이 적용되며, 사용자가 고른 스타일보다 우선합니다. 설치하거나 업데이트한 뒤에는 Claude Code를 다시 시작하세요. 특정 프로젝트에서 자신의 스타일을 쓰려면 그 프로젝트에서 본인에게만 플러그인을 끄세요: `claude plugin disable nexus@nexus --scope local` (`--scope project`로 끄면 저장소를 쓰는 모든 사람에게 꺼집니다).
+- Claude Code 플러그인에는 dev 에이전트가 들어 있습니다. 스킬 폴더로 설치했다면 `/nexus:dev setup`이 승인을 받은 뒤 에이전트를 프로젝트에 복사합니다. Codex는 신뢰한 프로젝트에서만 `.codex/agents/`를 읽습니다. Codex 플러그인에서도 setup이 같은 일을 하도록 되어 있지만, 이 경로는 아직 시험해 보지 않았습니다.
+- Codex는 플러그인 스킬 이름 앞에 플러그인 이름을 한 번 더 붙여 표시합니다(`nexus:nexus:dev`). 실행할 때는 `$nexus:dev`를 입력하세요.
+- `codex plugin add`로 설치하면 모든 프로젝트에 적용됩니다. 신뢰한 프로젝트 하나에서만 끄려면 그 프로젝트의 `.codex/config.toml`에 다음을 추가하세요.
+
+  ```toml
+  [plugins."nexus@nexus"]
+  enabled = false
+  ```
+
+## 빠른 시작
+
+```
+/nexus setup                         # 공유 설정: .nexus/project.yaml
+/nexus:dev setup                     # dev 설정과 에이전트: .nexus/dev.yaml
+/nexus:dev plan add payment retries  # 변경 시작
+```
+
+`/nexus:dev`를 아무것도 붙이지 않고 실행하면 다음 단계를 고를 수 있습니다.
+
+## dev 워크플로
+
+`plan`은 모든 변경의 규모를 먼저 정하고, 그 규모에 필요한 단계만 실행합니다.
+
+| 규모 | 기준 | 단계 |
+| --- | --- | --- |
+| trivial | 파일 1개, 몇 줄 | build → finish |
+| small | 파일 1개 또는 함수 1개 | plan(짧게) → build → review → finish |
+| standard | 파일 2~5개, 또는 실질적인 설계 결정 하나 | plan → build → review → finish |
+| large | 많은 파일, 새 의존성, 공개 API, 또는 열린 질문 여러 개 | plan → spec → build → review → finish |
+
+보안이나 공개 API를 건드리는 변경은 최소 standard입니다. 데이터를 지우거나 권한, 배포 설정, 결제를 바꾸는 변경은 large입니다.
+
+standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰기 전에 plan(또는 SPEC)을, 그리고 커밋을 승인받습니다. small 변경은 plan을 보여 준 뒤 반대가 없으면 계속하고, trivial 변경은 바로 build로 갑니다. 모든 커밋은 승인을 기다리며, push와 pull request는 항상 따로 묻습니다.
+
+범위가 좁은 일은 에이전트가 맡고, `/nexus:dev`를 실행한 세션은 순서와 승인, 판정을 맡습니다.
+
+| 에이전트 | 하는 일 | 쓰는 파일 |
+| --- | --- | --- |
+| `researcher` | 사실 질문 하나에 코드나 공식 문서를 근거로 출처와 함께 답합니다 | 없음 |
+| `slicer` | 승인된 plan이나 SPEC을 slice로 나눕니다. slice 하나는 동작 하나와 그 테스트, 코드입니다 | 없음 |
+| `builder` | slice 하나를 테스트 먼저 만들고 그 체크를 실행합니다 | 해당 slice의 파일 |
+| `documenter` | 문서와 SPEC 결과를 변경 내용에 맞춥니다 | 지정된 문서 |
+| `reviewer` | 자신이 쓰지 않은 변경을 리뷰하고 발견 사항에 등급을 매깁니다 | 없음 |
+| `finisher` | 커밋 메시지와 pull request 본문 초안을 씁니다 | 없음 |
+
+## 설정
+
+| 파일 | 작성 | 내용 |
+| --- | --- | --- |
+| `.nexus/project.yaml` | `/nexus setup` | 목적, 언어, 보호 경로 |
+| `.nexus/dev.yaml` | `/nexus:dev setup` | 테스트와 린트 명령, git과 커밋 규칙, 에이전트 모델 |
+
+두 파일 모두 커밋하세요. setup은 파일을 쓰기 전에 새 파일은 전체를, 기존 파일은 diff로 보여 줍니다.
+
+## 기여
+
+에이전트 원본은 `skills/*/references/agents/*.md`에 있습니다. 원본을 고친 뒤에는 `scripts/render-agents`를 실행해 생성 파일을 다시 만드세요. 커밋하기 전에 다음을 실행합니다.
+
+```bash
+scripts/render-agents --check          # 생성된 에이전트 파일이 최신인지
+scripts/check-names                    # 스킬 이름 규칙과 packs.json
+python3 -m unittest discover -s tests  # 스크립트 테스트
+claude plugin validate .               # 플러그인과 마켓플레이스 매니페스트
+```
+
+전체 규칙은 `AGENTS.md`에 있습니다.
+
+## 라이선스
+
+Copyright 2026 vogle. [Apache License 2.0](LICENSE)으로 배포합니다.
+
+팩의 일부는 다른 프로젝트에서 가져와 고쳐 썼습니다. 출처와 라이선스, 바꾼 내용은 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)에 있고, 라이선스 전문은 [`licenses/`](licenses/)에 있습니다.
