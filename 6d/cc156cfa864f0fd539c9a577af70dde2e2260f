@@ -1,0 +1,19 @@
+docs/plans/20261212-plugin-structure.md
+  s_763d17c216a30a::t_b577ab835b5652 25-46,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6dcc156cfa864f0fd539c9a577af70dde2e2260f",
+  "prompts": {},
+  "sessions": {
+    "s_763d17c216a30a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "82426863-19ea-43ad-990f-21554c4fb0cb",
+        "model": "unknown"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
