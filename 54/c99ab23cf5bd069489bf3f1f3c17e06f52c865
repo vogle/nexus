@@ -1,0 +1,43 @@
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_97c2ecf6de7b25 3
+docs/plans/20261213-upstream-additions.md
+  s_4d5978c4794109::t_97c2ecf6de7b25 26-27
+agents/dev-builder.md
+  s_4d5978c4794109::t_97c2ecf6de7b25 7,53
+tests/test_key_scan.py
+  s_4d5978c4794109::t_6d8d0455dbc142 135-138
+  s_4d5978c4794109::t_97c2ecf6de7b25 139-140
+skills/nexus-dev/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_97c2ecf6de7b25 177-180
+skills/nexus-dev/workflows/setup.md
+  s_4d5978c4794109::t_6d8d0455dbc142 43
+skills/nexus-dev/references/agents/claude/dev-builder.md
+  s_4d5978c4794109::t_97c2ecf6de7b25 7,53
+THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_97c2ecf6de7b25 177-180
+skills/nexus-dev/references/agents/codex/dev-builder.toml
+  s_4d5978c4794109::t_97c2ecf6de7b25 1,51
+skills/nexus-dev/references/agents/builder.md
+  s_4d5978c4794109::t_97c2ecf6de7b25 11,56
+skills/nexus/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_97c2ecf6de7b25 177-180
+skills/nexus-dev/workflows/finish.md
+  s_4d5978c4794109::t_97c2ecf6de7b25 29
+  s_4d5978c4794109::t_6d8d0455dbc142 28,34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "54c99ab23cf5bd069489bf3f1f3c17e06f52c865",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
