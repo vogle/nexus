@@ -1,0 +1,62 @@
+skills/nexus-dev/references/agents/finisher.md
+  s_4d5978c4794109::t_ab9a72e845c5fe 87
+  s_4d5978c4794109::t_78c4a404db310b 10
+skills/nexus-dev/SKILL.md
+  s_4d5978c4794109::t_ab9a72e845c5fe 3,28,110
+  s_4d5978c4794109::t_78c4a404db310b 111
+skills/nexus-dev/workflows/finish.md
+  s_4d5978c4794109::t_78c4a404db310b 3,24,34-35
+  s_4d5978c4794109::t_ab9a72e845c5fe 15,19,21-22,30
+  s_4d5978c4794109::t_ca182557439838 18
+  s_4d5978c4794109::t_3f2d7ac0d3d3fb 23
+skills/nexus-dev/workflows/setup.md
+  s_4d5978c4794109::t_78c4a404db310b 43
+skills/nexus-dev/references/imports.md
+  s_4d5978c4794109::t_78c4a404db310b 13
+agents/dev-finisher.md
+  s_4d5978c4794109::t_fa7daa5c169218 8
+  s_4d5978c4794109::t_ab9a72e845c5fe 86
+Nexus_Design.md
+  s_4d5978c4794109::t_ca182557439838 205
+  s_4d5978c4794109::t_ab9a72e845c5fe 169,200,206,316
+README.md
+  s_4d5978c4794109::t_78c4a404db310b 60
+skills/nexus-dev/references/spec-template.md
+  s_4d5978c4794109::t_fd5baf502e75e9 6
+skills/nexus-dev/references/agents/claude/dev-finisher.md
+  s_4d5978c4794109::t_ab9a72e845c5fe 86
+  s_4d5978c4794109::t_fa7daa5c169218 8
+skills/nexus-dev/references/agents/codex/dev-finisher.toml
+  s_4d5978c4794109::t_fa7daa5c169218 1
+  s_4d5978c4794109::t_ab9a72e845c5fe 83
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_78c4a404db310b 3
+skills/nexus-dev/references/dev-template.yaml
+  s_4d5978c4794109::t_78c4a404db310b 26-27
+tests/test_dev_settings.py
+  s_4d5978c4794109::t_d18e901a91fc10 1-51
+skills/nexus-dev/references/dev-schema.json
+  s_4d5978c4794109::t_ab9a72e845c5fe 41
+  s_4d5978c4794109::t_78c4a404db310b 40,42-43,45-46
+skills/nexus-dev/references/agent-contract.md
+  s_4d5978c4794109::t_ab9a72e845c5fe 111
+.nexus/dev.yaml
+  s_4d5978c4794109::t_ab9a72e845c5fe 25,78
+  s_4d5978c4794109::t_479c497db2f310 26-27,79-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "29bac2a8a5bfd8a39e9e6dbc7d6bbe02f1b1e11f",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
