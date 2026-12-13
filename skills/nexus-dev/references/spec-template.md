@@ -35,11 +35,19 @@ completed:               # <YYYY-MM-DD>, <commit sha>
 - read-only: <paths build may read but not change>
 - forbidden: <paths nobody touches in this change>
 
+## Risks
+
+<!-- From references/risk-checklist.md, "Before the change". A change that deletes, moves, overwrites or migrates data or files, or changes a public interface, permissions or deployment names its rollback and every irreversible effect. -->
+
+- <what could go wrong, and how it would be noticed>
+- Rollback: <how to undo the change>
+- Irreversible: <effects that cannot be undone, or "none">
+
 ## Decisions
 
-| Decision | Options | Choice and reason |
-| --- | --- | --- |
-| | | |
+| Decision | Options | Choice and reason | Undo |
+| --- | --- | --- | --- |
+| | | | |
 
 ## Non-goals
 

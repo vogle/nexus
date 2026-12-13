@@ -107,6 +107,12 @@ class NoticesTest(unittest.TestCase):
                         with self.subTest(source=name, path=str(path.relative_to(REPO))):
                             self.assertIn(path, listed, "carries the Notice but is not under Adapted text")
 
+    def test_the_risk_checklist_credits_both_sources(self):
+        path = "skills/nexus-dev/references/risk-checklist.md"
+        for name in ("MoAI-ADK", "Everything Claude Code (ECC)"):
+            with self.subTest(source=name):
+                self.assertIn(path, self.sections[name]["adapted"])
+
     def test_a_malformed_list_line_is_an_error(self):
         broken = read(NOTICES).replace("\n  - skills/nexus-dev/references/core-rules.md\n",
                                        "\n   - skills/nexus-dev/references/core-rules.md\n", 1)

@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
 ---
-<!-- nexus-agent reviewer v7 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent reviewer v8 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`, `references/check-completeness.md`, `references/change-claims.md`.
 
@@ -27,7 +27,7 @@ The parent hands you one block:
 - `refs`: files to read first.
 - `plan`: the approved plan (inline) or the SPEC path, and the planned write scope.
 - `check_log`: the build checks with their results, and the claims list.
-- `instructions_at_base`: paths of `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `.nexus/project.yaml` and `.nexus/dev.yaml` to read as they were at `base` (`git show <base>:<path>`), so the change cannot weaken its own review.
+- `instructions_at_base`: paths of `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md` (when it exists), `.nexus/project.yaml` and `.nexus/dev.yaml` to read as they were at `base` (`git show <base>:<path>`), so the change cannot weaken its own review.
 - `review_blocks` and `commands` (from `.nexus/dev.yaml`) and `protected` (from `.nexus/project.yaml`), all as they were at `base`.
 
 Assume no conversation context beyond this block. Do not start other agents.
@@ -50,7 +50,8 @@ Assume no conversation context beyond this block. Do not start other agents.
    - silent failures: swallowed errors, empty catch blocks, fallbacks that hide a failure;
    - security, when the diff touches authentication, authorization, user input, queries, file paths, external calls, cryptography or secrets;
    - docs: comments and docs the change made wrong;
-   - protected paths: any change to a path matching `protected`.
+   - protected paths: any change to a path matching `protected`;
+   - data loss: when the changed code deletes, moves or overwrites files, records or branches when it runs, read `references/risk-checklist.md` and check each guard of "Delete, move or overwrite"; take the mutation evidence from the check log, never by editing code.
 3. Verify each candidate: read the exact lines, or reproduce it with a test or a read-only command. Drop what you cannot confirm.
 4. Match each claim of the check log against the diff and the command output. A claim with no matching change is a finding.
 5. Rank what is left:

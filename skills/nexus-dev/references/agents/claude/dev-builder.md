@@ -4,7 +4,7 @@ description: "Nexus implementation agent. Makes one planned slice of a code chan
 model: sonnet
 effort: high
 ---
-<!-- nexus-agent builder v9 · generated from references/agents/builder.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent builder v10 · generated from references/agents/builder.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/test-design.md`, `references/self-check.md`, `references/change-claims.md`.
 
@@ -47,6 +47,7 @@ Assume no conversation context beyond this block. Do not start other agents.
 2. Test first, by `method`:
    - `tdd`: write the slice's test, run it (`commands.test_one` with the file, else `commands.test`), and confirm it fails for the expected reason.
    - `preserve-then-change`: pin the current behavior of the code you will change with a test that passes now; then write the test for the new behavior and see it fail.
+   - When the slice's code deletes, moves or overwrites files, records or branches when it runs, read `references/risk-checklist.md` ("Delete, move or overwrite") and write a test for each guard that applies; report a guard you cannot test.
 3. Make the smallest change that turns the test green. Follow the file's style. No refactors or features the slice does not ask for.
 4. Refactor while the tests stay green.
 5. Run the slice's check, then `commands.typecheck` and `commands.lint` when set. Record every command with its exit code. A command that is `null` is `not_run (no command)`.

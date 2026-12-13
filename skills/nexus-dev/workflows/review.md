@@ -18,7 +18,7 @@ Give the reviewer the contract's handoff block with only:
 - the diff: `git diff` for uncommitted work, or `git diff <base>...HEAD`;
 - the plan or SPEC, and the scope;
 - the build check log and the claims list;
-- the project's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) and the `.nexus` settings files as they were before the change (`git show <base>:<path>`), so a change cannot weaken its own review;
+- the project's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md` when it exists) and the `.nexus` settings files as they were before the change (`git show <base>:<path>`), so a change cannot weaken its own review;
 - `commands` from `.nexus/dev.yaml` as they were at `base`: the checks the reviewer may run.
 
 ## Steps
@@ -34,7 +34,8 @@ The reviewer follows `references/agents/reviewer.md`; a new session that reviews
    - silent failures: swallowed errors, empty catch blocks, fallbacks that hide a failure;
    - security, when the diff touches a security trigger listed in `SKILL.md`;
    - docs: comments and docs that the change made wrong;
-   - protected paths: any change to a path matching `protected`.
+   - protected paths: any change to a path matching `protected`;
+   - data loss: when the changed code deletes, moves or overwrites files, records or branches when it runs, each guard of "Delete, move or overwrite" in `references/risk-checklist.md`, with the mutation evidence taken from the build log.
 3. **Verify** each candidate against the code: read the exact lines or reproduce it with a test or a command. Drop what you cannot confirm.
 4. **Rank** what is left:
    - `blocking`: wrong behavior, a scope violation, a missing or failing check, a security problem, or anything listed in `review_blocks` (`secret-in-code`, `change-without-test`, `out-of-scope`, `failing-check`, or the project's own entries). Must be fixed before `finish`.

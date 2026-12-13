@@ -71,7 +71,7 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 - `.nexus/project.yaml` missing: reply in the user's language, write documents, commits and comments in English, and protect `.env`, `.env.*`, `**/*secret*`, `**/*.pem` and `**/*.key` until `/nexus setup` saves the user's choices.
 - Never create either file outside setup.
 
-Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md` > the `.nexus` files > the defaults in this skill. When two disagree, follow the higher one and name the conflict.
+Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md` / `REVIEW.md` > the `.nexus` files > the defaults in this skill. When two disagree, follow the higher one and name the conflict.
 
 ## Size tiers
 

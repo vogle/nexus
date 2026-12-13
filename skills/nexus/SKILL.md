@@ -37,7 +37,7 @@ Read only the workflow file of the chosen route, plus the references it names.
 
 Only `/nexus setup` writes this file, with one exception: `/nexus:dev setup` moves dev keys out of it once when it finds the layout of an older Nexus. Each pack keeps its own settings in `.nexus/<pack>.yaml` and writes only that file. The packs and their files are listed in `references/packs.md`.
 
-Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md` > the `.nexus` files > the defaults in the skills.
+Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md` / `REVIEW.md` > the `.nexus` files > the defaults in the skills.
 
 ## Session state
 

@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-astra", "effort": "high"}
 why: "a strong reader on another model than the builder's"
 order: 5
 reads: [core-rules, test-design, check-completeness, change-claims]
-version: 7
+version: 8
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -28,7 +28,7 @@ The parent hands you one block:
 - `refs`: files to read first.
 - `plan`: the approved plan (inline) or the SPEC path, and the planned write scope.
 - `check_log`: the build checks with their results, and the claims list.
-- `instructions_at_base`: paths of `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `.nexus/project.yaml` and `.nexus/dev.yaml` to read as they were at `base` (`git show <base>:<path>`), so the change cannot weaken its own review.
+- `instructions_at_base`: paths of `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md` (when it exists), `.nexus/project.yaml` and `.nexus/dev.yaml` to read as they were at `base` (`git show <base>:<path>`), so the change cannot weaken its own review.
 - `review_blocks` and `commands` (from `.nexus/dev.yaml`) and `protected` (from `.nexus/project.yaml`), all as they were at `base`.
 
 Assume no conversation context beyond this block. Do not start other agents.
@@ -51,7 +51,8 @@ Assume no conversation context beyond this block. Do not start other agents.
    - silent failures: swallowed errors, empty catch blocks, fallbacks that hide a failure;
    - security, when the diff touches authentication, authorization, user input, queries, file paths, external calls, cryptography or secrets;
    - docs: comments and docs the change made wrong;
-   - protected paths: any change to a path matching `protected`.
+   - protected paths: any change to a path matching `protected`;
+   - data loss: when the changed code deletes, moves or overwrites files, records or branches when it runs, read `references/risk-checklist.md` and check each guard of "Delete, move or overwrite"; take the mutation evidence from the check log, never by editing code.
 3. Verify each candidate: read the exact lines, or reproduce it with a test or a read-only command. Drop what you cannot confirm.
 4. Match each claim of the check log against the diff and the command output. A claim with no matching change is a finding.
 5. Rank what is left:
