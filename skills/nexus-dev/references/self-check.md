@@ -7,7 +7,7 @@ Walk this list after build and before review. One line per item. Skip an item th
 ## Tests
 
 1. **Limits:** every limit the change enforces has tests at N, N+1 and empty (`test-design.md` item 2).
-2. **Red seen:** each new test had an `expected red` run before the fix (`test-design.md` item 1); a compile error or a crash in setup does not count.
+2. **Red seen:** each new test had an `expected red` run before the fix (`test-design.md` item 1); a compile error or a crash in setup does not count. For a `refactor`, the covering tests passed before the first edit and after the last.
 3. **Acceptance:** for a SPEC, every AC's `verify:` command ran; each is written with its exit code.
 4. **Lint and format:** the project's linter and formatter pass on the changed files.
 5. **Tests that read changed output:** if the change alters what a command prints, a file layout or a table, find the tests that read that output (search the test folders for the command, the file and the changed text) and run them.
@@ -16,7 +16,7 @@ Walk this list after build and before review. One line per item. Skip an item th
 
 ## Documents
 
-8. **Docs match code:** every statement you changed about a default, limit, count, version or command matches the code or a command's output you can name.
+8. **Docs match code:** every statement you changed about a default, limit, count, version or command matches the code or a command's output you can name. In a document for users, each changed claim is `verified` by `doc-claims.md`.
 9. **Examples run:** every example in a help text or README you changed runs as typed.
 
 ## Change

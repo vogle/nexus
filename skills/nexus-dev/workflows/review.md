@@ -30,13 +30,14 @@ The reviewer follows `references/agents/reviewer.md`; a new session that reviews
    - correctness: the code does what the plan or SPEC says, including the failure paths;
    - scope: only files in the plan or the SPEC's `write` scope changed (`git diff --name-only`);
    - evidence: every AC that is not withdrawn and every claim has a command with an exit code; a missing one is a finding;
-   - tests: deleted or weakened tests, added skips, and tests that never failed for the stated reason;
+   - tests: deleted or weakened tests, added skips, and tests that never failed for the stated reason (a `refactor` has no red run; its covering tests pass before and after);
    - silent failures: swallowed errors, empty catch blocks, fallbacks that hide a failure;
-   - security, when the diff touches a security trigger listed in `SKILL.md`;
-   - docs: comments and docs that the change made wrong;
+   - security, when the diff touches a security trigger listed in `SKILL.md`: the "Security" part of `references/risk-checklist.md`;
+   - docs: comments and docs that the change made wrong, and in a document for users the claim labels of `references/doc-claims.md`;
+   - maintainability (non-blocking unless `review_blocks` lists it): deep nesting, duplication, type escape hatches, comments that only restate the code;
    - protected paths: any change to a path matching `protected`;
    - data loss: when the changed code deletes, moves or overwrites files, records or branches when it runs, each guard of "Delete, move or overwrite" in `references/risk-checklist.md`, with the mutation evidence taken from the build log.
-3. **Verify** each candidate against the code: read the exact lines or reproduce it with a test or a command. Drop what you cannot confirm.
+3. **Verify** each candidate against the code: read the exact lines or reproduce it with a test or a command. Drop what you cannot confirm. A defect in the code is kept only when it names the line and the concrete failure; a finding about something missing or out of place (a missing check or test, a scope or protected path, anything in `review_blocks`) keeps its rank (`references/agents/reviewer.md` step 3). Zero findings is a valid review.
 4. **Rank** what is left:
    - `blocking`: wrong behavior, a scope violation, a missing or failing check, a security problem, or anything listed in `review_blocks` (`secret-in-code`, `change-without-test`, `out-of-scope`, `failing-check`, or the project's own entries). Must be fixed before `finish`.
    - `non-blocking`: worth fixing, does not stop the commit.

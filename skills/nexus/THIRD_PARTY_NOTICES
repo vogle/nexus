@@ -26,7 +26,9 @@ Adapted text (each file carries the Notice line):
         (commit a163e8b31; all at ca7aea3)
   - skills/nexus-dev/references/test-design.md
         from skills/moai/references/internal/test-design.md; test run
-        labels from skills/moai/references/internal/tdd-results.md (ca7aea3)
+        labels from skills/moai/references/internal/tdd-results.md, and
+        naming the AC a test proves from
+        skills/moai/references/internal/quality.md (both ca7aea3)
   - skills/nexus-dev/references/check-completeness.md
         from skills/moai/references/internal/check-completeness.md
   - skills/nexus-dev/references/self-check.md
@@ -69,14 +71,21 @@ Adapted text (each file carries the Notice line):
   - skills/nexus/workflows/setup.md
         detect → confirm → ask → preview → apply flow and the question
         bank, from skills/moai/workflows/project.md and
-        skills/moai/references/internal/interview.md
+        skills/moai/references/internal/interview.md; command sources in
+        order and recorded as file:line, from
+        skills/moai/references/internal/quality.md (ca7aea3)
   - skills/nexus-dev/references/risk-checklist.md
         "Delete, move or overwrite" from
-        skills/moai/references/internal/destructive-ops.md
+        skills/moai/references/internal/destructive-ops.md; "Security"
+        from skills/moai/references/internal/security-checklist.md
+        (trust boundaries; input, secrets and output; ca7aea3)
+  - skills/nexus-dev/references/doc-claims.md
+        from skills/moai/references/internal/doc-claims.md (ca7aea3)
   - skills/nexus/references/output-style.md
         from skills/moai/references/home/output-style.md (voice, rhythm,
         size, banner, progress board); Nexus banner, stage labels and
-        icons changed
+        icons changed; rereading for translated wording from
+        skills/moai/references/home/routing.md (ca7aea3)
 
 Ideas and structure only:
   - skills/nexus-dev/workflows/spec.md
@@ -88,12 +97,19 @@ Ideas and structure only:
         is unclear, and the cheapest-source-first order, from
         skills/moai/references/internal/core-rules.md (rules 1, 3 and 5);
         the registry lookup for a new dependency, from
-        skills/moai/references/internal/quality.md (ca7aea3)
+        skills/moai/references/internal/quality.md (ca7aea3); updating an
+        open SPEC instead of adding one, from
+        skills/moai/references/home/routing.md (ca7aea3)
+  - skills/nexus-dev/SKILL.md
+        large tier for home and state writes, install and release code,
+        and the project's checks and review rules, from the five floor
+        classes of skills/moai/references/flows/landing-release.md
+        (commit 897a811d8; at ca7aea3)
   - skills/nexus-dev/workflows/build.md
         sync step (Result per AC; five of the drift classes), from
         skills/moai/workflows/sync.md; new dependencies only through the
-        package manager, from skills/moai/references/internal/quality.md
-        (ca7aea3)
+        package manager, and a missing configured tool as blocked, from
+        skills/moai/references/internal/quality.md (ca7aea3)
   - skills/nexus-dev/workflows/review.md
         review outside the context that wrote the change, finding
         verification, from skills/moai/workflows/audit.md
@@ -124,7 +140,8 @@ Notice:   Modified from ECC (MIT)
 
 Adapted text (each file carries the Notice line):
   - skills/nexus-dev/references/risk-checklist.md
-        "Before the change" from skills/change-impact/SKILL.md
+        "Before the change" from skills/change-impact/SKILL.md; "Removing
+        dead code" tiers and searches from commands/refactor-clean.md
 
 Ideas and structure only:
   - skills/nexus-dev/SKILL.md
@@ -144,7 +161,17 @@ Ideas and structure only:
         test and silent-failure dimensions and verifying before reporting,
         from agents/pr-test-analyzer.md, agents/silent-failure-hunter.md
         and agents/code-reviewer.md; dependency pinning, from
-        skills/mcp-dependency-review/SKILL.md
+        skills/mcp-dependency-review/SKILL.md; the four questions before
+        keeping a finding, proof for blocking findings, zero findings as a
+        valid result and the false positives to skip, from
+        agents/code-reviewer.md; the maintainability dimension, from
+        agents/code-simplifier.md, agents/type-design-analyzer.md and
+        agents/comment-analyzer.md
+  - skills/nexus-dev/references/agents/builder.md
+  - skills/nexus-dev/workflows/plan.md
+        the refactor method (green tests before any edit, characterization
+        tests when coverage is thin, small steps), from
+        skills/orch-refine-code/SKILL.md
   - skills/nexus-dev/workflows/finish.md
         gated Conventional Commit, from skills/orch-pipeline/SKILL.md;
         pull request template search, from commands/pr.md

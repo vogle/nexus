@@ -29,7 +29,7 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
    - instruction files: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` (they may name commands and rules);
    - settings left by another agent kit: when the project has a folder listed in `references/imports.md`, read that file and take the values it maps;
    - an existing specs folder (`docs/specs`, `specs`, or one named in `references/imports.md`).
-   Record for each value where it came from (`from: package.json scripts.test`).
+   Record for each value where it came from, as `file:line` when there is a line (`from: package.json:12 scripts.test`). A command comes from the project's own declaration first (a CI step, a manifest script, a Makefile or justfile target, an instruction file); a tool's usual default only when its config file or lockfile is present; otherwise it stays `null`.
 
 3. **Confirm in one table.** Show every setting with its value and source (`saved`, `detected`, `default`):
 

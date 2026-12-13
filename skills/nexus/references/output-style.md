@@ -21,6 +21,7 @@ The same file serves three purposes:
 
 - Write in the user's language: `language.conversation` in `.nexus/project.yaml`, otherwise the language they write in. In Korean use polite 해요체.
 - Use the words developers use (테스트, 브랜치, 커밋, 리뷰), not word-for-word coinages.
+- Before sending, reread the reply as a developer who speaks that language and rewrite whatever reads as translated: an English word order, a string of nouns, an awkward passive, spacing or particles that break the language's spelling rules. Explain a technical term in one short clause only when the reader may not know it.
 - Keep code, commands, paths and identifiers exactly as written.
 - No time estimates; give order instead ("first A, then B").
 

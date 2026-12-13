@@ -9,7 +9,7 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
 ## Before you start
 
 - Read `references/agent-contract.md`, `references/test-design.md` and `references/self-check.md`.
-- Take the commands from `.nexus/dev.yaml` `commands`. A level whose command is `null` or missing is `not_run (no command)`, unless the user names one; never invent a command the project does not have.
+- Take the commands from `.nexus/dev.yaml` `commands`. A level whose command is `null` or missing is `not_run (no command)`, unless the user names one; never invent a command the project does not have. A configured tool that is missing on the machine is `blocked: <tool> not installed`, never a pass; do not install it or put it on PATH for the run.
 - Do not change a `protected` path without asking first.
 - A new dependency is added only when the plan names it with its registry lookup. The user installs it, or you do after their yes, before the slice that needs it starts; builders never install. Lockfiles change only through the package manager, never by hand.
 - Large: read the SPEC. If any `[NEEDS CLARIFICATION]` is left or `status` is not `approved`, stop and go back to `spec`.
@@ -22,9 +22,10 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
    - trivial: no slices and no agents; do steps 1–3 yourself.
    - small: write the slices yourself from the short plan: each with its test, the files it writes, its check, and `hard` by the `hard` reasons in `references/agents/slicer.md`.
    - standard and large: hand the approved plan or SPEC to `slicer` (agent contract: who does the step, model, handoff block). Give `scope.read` the planned files and `commands`. Show its `Slices` as a progress board with a `hard` column (the reason, or empty); the user may add or remove a mark. Ask the user its `Open questions`; when an answer changes the approved plan, or a part of the SPEC that `workflows/spec.md` (Changes after approval) lists, get approval ① again before going on.
-1. **Write each slice**, one at a time, in order. Hand the slice to `builder` with `slice`, `scope` (`write` = the slice's files, `read`, `forbidden` = `protected` paths not allowed in this session), `base` = `git rev-parse HEAD`, `commands` and `method`. Start each slice on its rung of the builder ladder (agent contract → Builder ladder): `hard` slices on `hard`, the rest on `default`; say which slices start where. In trivial changes do the slice yourself the same way: the test first by `method`, then the smallest change, then refactor while green.
+1. **Write each slice**, one at a time, in order. Hand the slice to `builder` with `slice`, `scope` (`write` = the slice's files, `read`, `forbidden` = `protected` paths not allowed in this session), `base` = `git rev-parse HEAD`, `commands` and `method` (`refactor` when the plan or the SPEC's Intent says `kind: refactor`, otherwise the project's `method`). Start each slice on its rung of the builder ladder (agent contract → Builder ladder): `hard` slices on `hard`, the rest on `default`; say which slices start where. In trivial changes do the slice yourself the same way: the test first by `method`, then the smallest change, then refactor while green.
    - `tdd` (default): write the test (for a bug fix, one that reproduces the reported bug), run it (`commands.test_one`, else `commands.test`), and confirm it fails for the expected reason.
    - `preserve-then-change`: pin what the existing code does now with a passing test, then write the test for the new behavior and see it fail.
+   - `refactor`: run the tests that cover the code and see them pass before the first edit (add characterization tests when none do), change in small steps, and run them after each.
 2. **Check each slice yourself** before the next one, as the agent contract's parent checks say:
    - `Files written` matches `git status --short`, and every path is inside the slice's `write`;
    - run the slice's check again and record its exit code;

@@ -9,13 +9,13 @@ The task as the user wrote it, the repository, `.nexus/project.yaml` (`purpose`,
 ## Steps
 
 1. **Restate.** Write the task back in one or two sentences, with the done-condition as a testable sentence ("done when X gives Y"). List your assumptions. If the request is unclear or two requirements conflict, ask instead of picking a reading.
-2. **Read the code.** Find the files, callers and tests the change touches. Trace the existing path before proposing a new one.
+2. **Read the code.** Find the files, callers and tests the change touches. Trace the existing path before proposing a new one. Look in `specs_dir` and `plans_dir` for an open SPEC or plan (not `completed`) that covers the same outcome; when there is one, update it instead of starting a second.
 3. **Size.** Apply the tier table in `SKILL.md`. State the tier and the signal that set it in one line, for example `tier: standard — touches 3 files and the session cookie (security)`.
 4. **Research and reuse** (standard and large). Look for the cheapest source first: not needed at all, existing code, the standard library, a platform feature, an installed dependency, a proven library, then new code. For an unfamiliar feature, compare at least two public implementations and note why you chose one.
    - Write each fact the plan depends on and you have not confirmed as a question with an id (`Q1: does <library> <version> support X?`). Hand each to `researcher`, one question per agent, several at once (agent contract: who does the step, model, handoff block), with `web: allowed` unless the user said otherwise. Ask yourself in this session when there is only one short question.
    - A new dependency: look up its exact name and version in its registry (for example `npm view <name>@<version> version`, `pip index versions <name>`, `cargo search <name>`) and cite the output. A name you cannot find is not used; compare a name that looks like a popular package letter by letter.
    - Use only answers that carry sources. Show what stayed `Unconfirmed` or in `Conflicts` as an assumption or an open question; never as a fact.
-5. **Plan.** Write an ordered list of thin vertical slices. Each slice names the files it changes and the check that proves it (a test name or a command).
+5. **Plan.** Write an ordered list of thin vertical slices. Each slice names the files it changes and the check that proves it (a test name or a command). When behavior must not change (a restructure, a rename, a dead-code sweep), say `kind: refactor`; build then uses the `refactor` method for its slices. A dead-code sweep names the tests that go with the code it removes.
    - small: three to five lines are enough.
    - standard: add the one design choice, the options considered, and the reason for the pick.
    - large: stop here and go to `spec` instead of writing a full plan; the SPEC is the plan.

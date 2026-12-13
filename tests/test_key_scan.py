@@ -111,6 +111,50 @@ class KeyScanTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertTrue(result.stdout.startswith("t\u00e9st.txt:1: "), result.stdout)
 
+    def test_a_file_git_treats_as_binary_is_still_scanned(self):
+        self.stage(".gitattributes", "*.dat -diff\n")
+        self.stage("blob.dat", "value = " + keys()["github token"] + "\n")
+        result = self.scan()
+        self.assertEqual(result.returncode, 1)
+        self.assertTrue(result.stdout.startswith("blob.dat:1: "), repr(result.stdout))
+
+    def test_a_textconv_filter_does_not_hide_a_key(self):
+        self.stage(".gitattributes", "*.cfg diff=hide\n")
+        self.git("config", "diff.hide.textconv", "true")
+        self.stage("app.cfg", "value = " + keys()["aws access key"] + "\n")
+        self.assertEqual(self.scan().returncode, 1)
+
+    def test_a_line_with_a_nul_byte_is_scanned(self):
+        Path(self.repo, "raw.bin").write_bytes(b"\x00\x01 value = " + keys()["aws access key"].encode() + b"\n")
+        self.git("add", "raw.bin")
+        result = self.scan()
+        self.assertEqual(result.returncode, 1)
+        self.assertTrue(result.stdout.startswith("raw.bin:1: "), repr(result.stdout))
+
+    def utf8_scan(self):
+        env = {**self.env, "LC_ALL": "en_US.UTF-8", "LANG": "en_US.UTF-8"}
+        return subprocess.run(["sh", str(SCRIPT)], cwd=self.repo, env=env, capture_output=True, text=True,
+                              errors="replace")
+
+    def test_a_binary_file_passes_in_a_utf8_locale(self):
+        Path(self.repo, "image.png").write_bytes(bytes(range(256)) * 4)
+        self.git("add", "image.png")
+        result = self.utf8_scan()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_key_after_an_invalid_byte_is_found_in_a_utf8_locale(self):
+        Path(self.repo, "latin1.txt").write_bytes(b"caf\xe9 \xff" + keys()["aws access key"].encode() + b"\n")
+        self.git("add", "latin1.txt")
+        result = self.utf8_scan()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertTrue(result.stdout.startswith("latin1.txt:1: "), repr(result.stdout))
+
+    def test_a_path_with_a_space_prints_clean(self):
+        self.stage("my file.txt", "clean\nvalue = " + keys()["aws access key"] + "\n")
+        result = self.scan()
+        self.assertEqual(result.returncode, 1)
+        self.assertTrue(result.stdout.startswith("my file.txt:2: "), repr(result.stdout))
+
     def test_a_key_shaped_path_alone_is_not_a_hit(self):
         Path(self.repo, "cred").mkdir()
         self.stage("cred/" + keys()["aws access key"] + ".json", "{}\n")

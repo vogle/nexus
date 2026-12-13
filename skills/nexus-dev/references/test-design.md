@@ -20,3 +20,4 @@ Read before you write or change a test, and when you judge whether a test proves
 8. **Count work, not seconds.** A test that a routine stays within a time bound counts the work done (calls, bytes, iterations), not wall-clock time, which changes with machine load.
 9. **Optional mutation check** (large changes, or when a review asks): for a new guard, break the guarded line on purpose, run its test and expect it to fail, then restore the file and confirm `git diff` is clean. A test that still passes is a missing test.
 10. **Flaky is a finding from runs, not a guess.** Call a test flaky only from a failing and a passing run on the same commit and tree. A rerun that passes does not fix a failure: report both runs.
+11. **Name the criterion.** In a change with a SPEC, put the acceptance criterion a test proves in its name or in a comment next to it (`SPEC-20261213-retry AC-3`), so `git grep` finds the test for each AC.

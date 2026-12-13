@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-astra", "effort": "high"}
 why: "a strong reader on another model than the builder's"
 order: 5
 reads: [core-rules, test-design, check-completeness, change-claims]
-version: 9
+version: 10
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -47,17 +47,26 @@ Assume no conversation context beyond this block. Do not start other agents.
    - correctness: the code does what the plan or SPEC says, including the failure paths;
    - scope: only planned paths changed (`git diff <base> --name-only` and untracked files);
    - evidence: every acceptance criterion that is not withdrawn and every claim has a command with an exit code;
-   - tests: deleted or weakened tests, added skips, check settings loosened or suppressions added that the plan does not name, tests that never failed for the stated reason (a compile error is not a red run);
+   - tests: deleted or weakened tests, added skips, check settings loosened or suppressions added that the plan does not name, tests that never failed for the stated reason (a compile error is not a red run). A `refactor` has no red run: its covering tests pass before the first edit and after the last;
    - dependencies, when the diff adds or changes a dependency, a manifest, a lockfile, a container image or a CI action:
      - each new name and version has a registry lookup in the plan or the check log, or one you make read-only. When there is none and you cannot make one (no network), list it under `Not run`; an unverified new dependency is a blocking missing check;
      - versions are pinned: `@latest`, `*`, a bare name, or an open range (`>=`, `^`, `~`, `~=`) with no lockfile pinning it, an image without a digest, and a CI action pinned only by a tag are non-blocking findings unless `review_blocks` lists them;
      - the lockfile changed only through the package manager;
    - silent failures: swallowed errors, empty catch blocks, fallbacks that hide a failure;
-   - security, when the diff touches authentication, authorization, user input, queries, file paths, external calls, cryptography or secrets;
-   - docs: comments and docs the change made wrong;
+   - security, when the diff touches authentication, authorization, user input, queries, file paths, external calls, cryptography or secrets: walk the "Security" part of `references/risk-checklist.md`;
+   - docs: comments and docs the change made wrong; in a document for users, each claim the change wrote is `verified` by `references/doc-claims.md`; a claim with another label is a finding;
+   - maintainability (non-blocking unless `review_blocks` lists it): nesting deeper than four levels, duplicated logic, type escape hatches (`any`, unchecked casts), comments that only restate the code (a comment the change made wrong belongs to docs);
    - protected paths: any change to a path matching `protected`;
    - data loss: when the changed code deletes, moves or overwrites files, records or branches when it runs, read `references/risk-checklist.md` and check each guard of "Delete, move or overwrite"; take the mutation evidence from the check log, never by editing code.
-3. Verify each candidate: read the exact lines, or reproduce it with a test or a read-only command. Drop what you cannot confirm.
+3. Verify each candidate: read the exact lines, or reproduce it with a test or a read-only command. Drop what you cannot confirm. For a defect in the code, answer four questions before you keep it; when any answer is no, drop it or rank it `non-blocking` in step 5:
+   - Can you cite the exact line?
+   - Can you name the concrete failure: the input, the state and the bad outcome?
+   - Have you read its callers, imports and tests? Many apparent problems are handled one frame up.
+   - Is the rank defensible?
+
+   A `blocking` defect carries the lines, the failure scenario, and why the existing guards (types, validation, framework defaults) do not catch it. Skip these defect candidates unless the code shows otherwise: error handling that a caller or the framework already does; validation in an internal function whose callers validate (trace one caller); well-known constants; the length of a switch, a table, a configuration or generated code; a null check after a guard that already narrows; a deliberate fire-and-forget call; fixed inputs and fixtures in tests (expected values follow `test-design.md` item 6); a suggestion to change the language or stack; non-security randomness flagged as insecure.
+
+   The questions and the skip list are for defects only. A finding about something missing or out of place keeps the rank steps 4 and 5 give it: a missing check, test or `verify:` command, a claim with no matching change, an out-of-scope or protected path, an unverified dependency, or anything `review_blocks` lists. It names what is missing and where it belongs. Zero findings is a valid result; never add filler.
 4. Match each claim of the check log against the diff and the command output. A claim with no matching change is a finding.
 5. Rank what is left:
    - `blocking`: wrong behavior, a scope violation, a missing or failing check, a security problem, or anything in `review_blocks`;
