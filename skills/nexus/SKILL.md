@@ -35,7 +35,7 @@ Read only the workflow file of the chosen route, plus the references it names.
 | `protected` | paths no Nexus skill changes or commits without asking |
 | `output_style` | whether the Nexus output style is installed in Claude Code (skill folders only; the Claude Code plugin applies it itself) |
 
-Only `/nexus setup` writes this file, with one exception: `/nexus:dev setup` moves dev keys out of it once when it finds the layout of an older Nexus. Each pack keeps its own settings in `.nexus/<pack>.yaml` and writes only that file. The packs and their files are listed in `references/packs.md`.
+Only `/nexus setup` writes this file, with one exception: `/nexus:dev setup` moves dev keys out of it once when it finds the layout of an older Nexus. Each pack keeps its own settings in `.nexus/<pack>.yaml` and writes only that file, apart from local files under `.nexus/.local/` (session state, run records) that are never committed. The packs and their files are listed in `references/packs.md`.
 
 Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md` / `REVIEW.md` > the `.nexus` files > the defaults in the skills.
 

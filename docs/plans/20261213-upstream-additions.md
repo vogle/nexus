@@ -16,7 +16,7 @@
 - 계획 승인(승인 ①): E, F, G5, G3. G1, G2, G4는 SPEC에서 다시 승인한다.
 - G1: 파일 편집(`protected` 경로, 검사 설정 파일)은 Claude Code 권한 창으로 묻고, 우회(`--no-verify`, `core.hooksPath=`, force push)는 막는다.
 - G2: 설치된 리뷰어 에이전트와 서브에이전트가 없을 때, 새 세션에 붙여 넣는 대신 다른 호스트가 리뷰한다. 설정으로만 켜고 기본값은 꺼짐.
-- G3: 진행 기록은 git이 무시하는 `.nexus/runs/`에 두고 finish에서 지운다.
+- G3: 진행 기록은 git이 무시하는 `.nexus/runs/`에 두고 finish에서 지운다. (리뷰 뒤) 위치는 `.nexus/.local/runs/`로 옮겼다: 이미 스스로 git에서 빠지고 symlink 방어가 있는 폴더라서다.
 
 ## 단계
 
@@ -24,8 +24,8 @@
 | --- | --- | --- | --- |
 | E | 안전·정확성 규칙 6개 | standard | 완료 (e539406) |
 | F | 품질 규칙 8개 | standard | 완료 (cb04b8a; E 리뷰의 R5와 자동 보안 리뷰 지적인 binary·textconv·NUL·locale 처리도 함께) |
-| G5 | 반복 지적을 `review_blocks`로 제안 | small | 리뷰 중 |
-| G3 | build 체크포인트와 재개 | standard | 할 일 |
+| G5 | 반복 지적을 `review_blocks`로 제안 | small | 완료 (54c99ab) |
+| G3 | build 체크포인트와 재개 | standard | 리뷰 중 |
 | G1 | 플러그인 hook으로 위험한 쓰기 막기 | large (SPEC) | 할 일 |
 | G2 | 다른 호스트 리뷰어 | large (SPEC) | 할 일 |
 | G4 | 리뷰어·스킬 eval 세트 | large (SPEC) | 할 일 |

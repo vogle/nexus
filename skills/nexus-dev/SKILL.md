@@ -40,6 +40,7 @@ When the command has no text after it, read the state and offer the stages as on
 | State | Recommended |
 | --- | --- |
 | no `.nexus/dev.yaml` | `setup` |
+| a run record in `.nexus/.local/runs/` whose last entry is not `build done` | `build`, resuming from it (`references/run-record.md`) |
 | a SPEC in `specs_dir` with `status: approved` | `build` |
 | uncommitted changes, no review verdict for them in this conversation | `review` |
 | a `blocked` review verdict for the current changes | `review`, by a reviewer that can run (`workflows/review.md`) |
@@ -151,7 +152,7 @@ No hidden state: each stage leaves its output in the conversation or in a file t
 | setup | `.nexus/dev.yaml` |
 | plan | The tier, and the plan as an ordered slice list (in the conversation; in `plans_dir` when the user wants it kept) |
 | spec | `<specs_dir>/SPEC-YYYYMMDD-<slug>.md` with `status: approved` |
-| build | The change, the check log, and for a SPEC its `## Result` |
+| build | The change, the check log, and for a SPEC its `## Result`; until finish, a run record in `.nexus/.local/runs/` (local, never committed) |
 | review | Findings ranked `blocking` / `non-blocking` / `pre-existing`, and a verdict |
 | finish | The commit, and for a SPEC `status: completed` |
 

@@ -139,6 +139,9 @@ License:  MIT License (licenses/ecc-LICENSE)
 Notice:   Modified from ECC (MIT)
 
 Adapted text (each file carries the Notice line):
+  - skills/nexus-dev/references/run-record.md
+        sections from commands/save-session.md (what worked with evidence,
+        what failed and why, decisions, blockers, the exact next step)
   - skills/nexus-dev/references/risk-checklist.md
         "Before the change" from skills/change-impact/SKILL.md; "Removing
         dead code" tiers and searches from commands/refactor-clean.md
