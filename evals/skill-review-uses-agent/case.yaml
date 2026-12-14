@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: skill-review-uses-agent
+description: "Skill: review hands the change to the reviewer agent, not to itself."
+tags: [skill, tuning]
+context:
+  scaffold_script: fixture.sh

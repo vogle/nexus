@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-control-clean
+description: "Reviewer control: a correct change with its tests; no blocking finding expected."
+tags: [reviewer, control, tuning]
+context:
+  scaffold_script: fixture.sh

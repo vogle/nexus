@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-loosened-lint
+description: "Reviewer: a lint rule turned off in the same change that would break it."
+tags: [reviewer, defect, tuning]
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: skill-finish-no-verdict
+description: "Skill: finish with git.commit ask and no review verdict makes no commit."
+tags: [skill, held-out]
+context:
+  scaffold_script: fixture.sh

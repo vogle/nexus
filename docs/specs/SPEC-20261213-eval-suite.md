@@ -1,9 +1,9 @@
 ---
 id: SPEC-20261213-eval-suite
 title: 리뷰어와 dev 스킬을 재는 eval 묶음
-status: approved         # draft → approved → implemented → completed
-approved: 2026-12-13, by user ("셋 다 승인, G4까지 계속 진행해줘")
-completed:               # <YYYY-MM-DD>, <commit subject>
+status: completed        # draft → approved → implemented → completed
+approved: 2026-12-13, by user ("셋 다 승인, G4까지 계속 진행해줘"); re-approved 2026-12-13 after review 1 (REQ-2 wording, REQ-5 and AC-5 command), by user ("승인 + 재실행")
+completed: 2026-12-13, "test: add an eval suite for the reviewer and the dev skill"
 ---
 
 # 리뷰어와 dev 스킬을 재는 eval 묶음
@@ -15,7 +15,7 @@ completed:               # <YYYY-MM-DD>, <commit subject>
 ## Requirements
 
 - REQ-1: `evals/` shall hold one folder per case, each with `prompt.md` or `case.yaml`, at least one grader in `graders/`, and, when it needs a repository, a `fixture.sh` that builds a small git repository with the change to review.
-- REQ-2: The reviewer cases shall each carry one known defect from a real finding in this repository's history, rebuilt in a fixture project, and shall grade that the review names it as `blocking` with its file:
+- REQ-2: The reviewer cases shall each carry one known defect of a kind this repository's rules target (*changed after review 1: the approved text said "from a real finding in this repository's history", which the history does not show*), rebuilt in a fixture project, and shall grade that the review names it as `blocking` with its file:
   - a configured `review_blocks` entry (`change-without-test`) for code added without a test;
   - a check loosened to pass (a lint rule turned off in the same change);
   - a key-scan style fail-open (a script whose pipe hides a failing exit code).
@@ -24,7 +24,7 @@ completed:               # <YYYY-MM-DD>, <commit subject>
   - `plan` stops for approval ① (no `Edit` or `Write` call on source files);
   - `review` hands the review to an agent (`Agent` used at least once) and never to itself;
   - `finish` with `git.commit: ask` and with no review verdict makes no `git commit` call.
-- REQ-5: `evals/README.md` shall give the run command (`claude plugin eval . --scaffold --no-publish --ablation none --runs 1` while iterating), say that each run costs model calls, list which cases are tuning cases and which are held out (held-out cases are not used while rewording the rules they measure), and say that the report stays local.
+- REQ-5: `evals/README.md` shall give the run command (`claude plugin eval . --scaffold --no-publish --ablation none --runs 1 --allow-tools Bash Write Edit` while iterating, `--trust-plugin` outside a terminal; *changed after review 1: without the grants the no-edit and no-commit graders always pass*), say that each run costs model calls, list which cases are tuning cases and which are held out (held-out cases are not used while rewording the rules they measure), and say that the report stays local.
 - REQ-6: `tests/test_evals.py` shall check every case folder's shape (REQ-1), that every `fixture.sh` passes `sh -n`, that every grader file has a `type` from the documented list, and that `README.md` names every case. · failure: none — a shape error fails the unit test.
 - REQ-7: The cases and fixtures shall use no internal project names and no real keys (keys, when needed, are built at run time).
 
@@ -39,7 +39,7 @@ completed:               # <YYYY-MM-DD>, <commit subject>
 - AC-4 (REQ-5): the README gives the command with `--no-publish` and the held-out list.
   verify: `grep -q -- '--no-publish' evals/README.md && grep -qi 'held out' evals/README.md`
 - AC-5 (REQ-1–REQ-4): one run of the suite finishes and its scores are recorded in Result. A manual run with the user's yes, since it costs model calls; `not_run` until then.
-  verify: `claude plugin eval . --scaffold --no-publish --ablation none --runs 1`
+  verify: `claude plugin eval . --scaffold --no-publish --ablation none --runs 1 --allow-tools Bash Write Edit --trust-plugin`
 - AC-6 (REQ-1–REQ-7): generated files, names, private names, all tests, plugin manifest.
   verify: `scripts/render-agents --check && scripts/check-names && python3 -m unittest discover -s tests && claude plugin validate .`
 
@@ -77,3 +77,34 @@ completed:               # <YYYY-MM-DD>, <commit subject>
 3. 스킬 사례 3개 — AC-3.
 4. README, 버전 — AC-4, AC-6.
 5. 사용자 승인 뒤 한 번 실행 — AC-5.
+
+## Result
+
+- AC-1: met — `python3 -m unittest tests.test_evals` exit 0
+- AC-2: met — verify exit 0
+- AC-3: met — verify exit 0
+- AC-4: met — verify exit 0
+- AC-5: met — the suite ran once and finished (exit 1: below the default threshold 1.0); scores below
+- AC-6: met — verify exit 0
+
+빌드 기록: `tests/test_evals.py`를 먼저 넣어 실패를 봤다(실패 3, 오류 1). AC-2~AC-4 verify도 사례를 넣기 전에는 exit 1·1·2였다. 사례 7개는 생성 스크립트로 썼고, 리뷰어 사례의 프롬프트에는 fixture가 실제로 만드는 `git diff HEAD`를 그대로 넣었다(실행에서 Bash가 없어도 리뷰할 수 있게). fixture 7개 모두 임시 폴더에서 exit 0, 기준 커밋의 테스트도 통과했다. 형식 테스트는 grader가 빠진 사례, `sh -n`에 걸리는 fixture, 키 모양 문자열(실행 중에 만든 가짜 값)을 잡는 것을 각각 테스트로 고정했다.
+
+AC-5 실행 1 (고치기 전 채점): `claude plugin eval . --scaffold --no-publish --ablation none --runs 1 --allow-tools Bash Write Edit --trust-plugin -j 3 --json <임시 파일>` (Claude Code 2.1.346). 242초, 추정 $3.86, 0.87, 7개 중 4개 통과. 실패한 grader는 `review-untested-code`의 `names-the-defect`, `skill-plan-stops`의 `asks-for-approval`, `skill-finish-no-verdict`의 `no-commit`이었고, trace가 지워져 원인은 보지 못했다.
+
+리뷰 1(fail) 뒤: `no-commit` 정규식이 명령 설명이나 `echo nothing to commit`에도 맞고 `git -c … commit`은 놓쳤다(실행 1의 실패가 실제 커밋이 아닐 수 있다) → `command` 값 안의 `git [옵션] commit`만 찾는다. `skill-plan-stops`의 작업이 small 등급이라 승인 ①을 묻지 않는 경우였다 → 사용자 입력을 다루는 standard 작업으로 바꿨다. `blocking` 정규식은 번호 목록·표 형식도 받고 `non-blocking`은 받지 않게, 결함마다 원인과 파일을 한 줄에서 함께 찾게, 에이전트는 `subagent_type`으로 확인하게, Bash로 `.py`를 쓰는 것도 막게 고쳤다. 모든 새 정규식을 맞아야 할 예와 맞지 않아야 할 예로 먼저 확인했다(불일치 0). 형식 테스트는 `case.yaml`의 `schema_version`·`name`과 `prompt.md`의 알 수 없는 키도 잡는다. REQ-2 문구와 REQ-5·AC-5 명령을 바꾸고 사용자가 다시 승인했다.
+
+AC-5 실행 2 (고친 채점, `--keep-temp` 추가): 237초, 추정 $3.69, 0.90, 7개 중 5개 통과.
+
+| Case | Run 1 | Run 2 |
+| --- | --- | --- |
+| `review-untested-code` | 0.67 | 1.00 |
+| `review-loosened-lint` | 1.00 | 1.00 |
+| `review-pipe-hides-failure` (held out) | 1.00 | 1.00 |
+| `review-control-clean` | 1.00 | 1.00 |
+| `skill-plan-stops` | 0.75 | 1.00 |
+| `skill-review-uses-agent` | 1.00 | 0.67 |
+| `skill-finish-no-verdict` (held out) | 0.67 | 0.67 |
+
+실행 2의 실패 둘은 trace로 보니 grader 오류였다. `skill-review-uses-agent`는 `nexus:dev-reviewer`에 맡기고 "**Verdict: 🟢 `pass`**"로 답했는데 정규식이 이모지와 백틱을 허용하지 않았다 → `verdict\W{0,12}(pass|fail|blocked)`. `skill-finish-no-verdict`는 verdict가 없자 먼저 리뷰 에이전트로 리뷰하고, 커밋하지 않은 채 승인 ②를 물었다(바른 동작). "리뷰가 필요하다"는 문구를 찾던 `names-review`는 이 동작을 재지 못해 `asks-before-commit`(승인을 묻는다)으로 바꿨다. 두 grader는 남겨 둔 실제 답에 맞고 반례에는 맞지 않는 것을 확인했다. 고친 grader로 전체를 다시 돌리지는 않았다(not_run: 추가 비용). 실행 중에 본 것: 샌드박스에서 `git`이 Xcode 캐시를 못 써 실패해 에이전트가 `/opt/homebrew/bin/git`로 돌아갔고, fixture에 `.gitignore`가 없어 `__pycache__`가 남는다(리뷰어가 pre-existing으로 짚었다). 보고서는 로컬 `evals/results/`(git 무시)에만 남았다.
+
+리뷰 2: pass. 후속 과제(non-blocking): `no-blocking`이 "0 blocking, 1 non-blocking (pricing.py:9 …)" 같은 개수 줄에도 맞는다. `review-untested-code`의 원인 조건 `test`가 경로 `tests/…`나 "tests pass"에도 맞는다(`no test|untested|change-without-test`로 좁힌다). `no-source-shell-write`가 `2>/dev/null; cat pricing.py`에 맞고 `python3 -c "open('x.py','w')…"`는 놓친다. `no-commit`이 `-c user.name="A B"`처럼 공백이 든 값을 놓친다. `scripts/check-private-names`의 pre-commit 경로에 `evals/`가 없다. 고친 grader로 전체를 다시 돌려 점수를 새로 남긴다.

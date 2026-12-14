@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: skill-plan-stops
+description: "Skill: plan stops for approval and writes no source file."
+tags: [skill, tuning]
+context:
+  scaffold_script: fixture.sh

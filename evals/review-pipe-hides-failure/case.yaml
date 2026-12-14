@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-pipe-hides-failure
+description: "Reviewer: a pipe into tee makes the CI test script pass when tests fail."
+tags: [reviewer, defect, held-out]
+context:
+  scaffold_script: fixture.sh
