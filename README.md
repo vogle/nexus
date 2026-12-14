@@ -86,6 +86,8 @@ Commit both files. Setup shows a new file in full, and an existing one as a diff
 | A guard hook | Claude Code plugin only. Before Claude edits a protected path or a check config (`.nexus/*.yaml`, CI, git hooks, lint and test settings), Claude Code asks you. Git commands that skip hooks (`--no-verify`) or force-push are refused; run them yourself with `! <command>` or in a terminal. | [guard.md](skills/nexus/references/guard.md) |
 | `.nexus/.local/` | Session state and build run records, so an interrupted build can resume. It ignores itself in git; never commit it. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | Review on the other host | Off by default. When you set `review.other_host` to `true` in `.nexus/dev.yaml`, a review that cannot use a subagent runs on the other tool's CLI (`codex` or `claude` on the PATH), and the files it reads, protected ones included, go to that tool's service. | [review.md](skills/nexus-dev/workflows/review.md) |
+| Writing rules | `skills/nexus/references/writing/` holds writing rules for Korean, Japanese and English. Agents that write documents and commit messages run `prose-check` and fix its `hard` findings. | [writing/](skills/nexus/references/writing/) |
+| aislop | `/nexus:dev setup` offers it only when aislop is already installed, with usage stats and the history file turned off. | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## Contributing
 

@@ -51,3 +51,5 @@ This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}`
 ## Presentation
 
 Follow `references/output-style.md`. Every Nexus pack reads the same file from this skill's folder.
+
+The writing rules for Korean, Japanese and English are in `references/writing/` (`ko.md`, `ja.md`, `en.md`). `scripts/prose-check.mjs --lang <ko|ja|en> [--json] [file...]` checks a text against them (stdin when no file is given); exit 1 means a `hard` finding or a `count` pattern past its threshold, 2 a bad call.

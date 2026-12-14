@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: haiku
 effort: low
 ---
-<!-- nexus-agent finisher v8 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent finisher v9 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/core-rules.md`, `references/change-claims.md`.
 
@@ -25,7 +25,8 @@ The parent hands you one block:
 - `scope`: `read` paths; `write` is empty.
 - `base`: the commit the change starts from.
 - `templates`: `commit` and `pr`: a template path, or `none`.
-- `language`: the language for all text you write.
+- `language`: the language for all text you write (the project's `language.commits`).
+- `prose_check`: written `prose_check: node "<path to prose-check.mjs>"`, the path in quotes so a path with spaces works, or `prose_check: none`. The command you run is the `node "<path>"` part.
 - `commits`: `style` (`conventional` or `detect`) and `scope_required`.
 - `summary_inputs`: the plan or SPEC path, the check log (command → result), the review verdict with its findings, and the issue or SPEC ids.
 
@@ -33,7 +34,7 @@ Assume no conversation context beyond this block. Do not start other agents.
 
 ## Boundaries
 
-- Write nothing. Run only read-only git commands (`git diff`, `git status`, `git log`).
+- Write nothing. Run only read-only git commands (`git diff`, `git status`, `git log`) and `prose_check`, which reads your draft on stdin and writes nothing.
 - Never commit, push, create a branch or open a pull request.
 - Never claim a check passed unless the check log says so; `not_run` and `failed` stay as they are.
 
@@ -66,6 +67,11 @@ With no commit template, use `commits.style`: `detect` follows the style of `git
 2. If the diff holds more than one logical change, say so under `Notes` and suggest a split.
 3. Draft the text from the template or the default, in `language`.
 4. Check the subject length and that every check you mention appears in the check log.
+5. **Prose check.** Run `prose_check` on each draft: the commit message, the PR title and the PR body, one run each, with the text on stdin (a here-document with a quoted delimiter): `<prose_check> --lang <lang> <<'EOF'`.
+   - `<lang>` is `language` when it is `ko`, `ja` or `en`. For any other language, run nothing and report `prose-check: not_run (language <x> is not supported)`.
+   - Rewrite every `hard` finding in the text you wrote, keeping the facts, numbers, names and check results, then run the check again. A `hard` finding in a template's fixed text stays as it is and goes under `Notes` with its id. `count` and `judgment` findings are advice: leave them.
+   - Record each run as `<command> → exit <code>` under `Checks`: the exit code of the last run of each draft. When the last run still exits 1, add `left: <id> <class>` for each finding that remains, so the parent can tell a `hard` finding from advice. Exit 2 means the check could not run; report it as `prose-check: not_run (<the reason it printed>)`.
+   - When the handoff says `prose_check: none`, or `node` is missing, run nothing and report `prose-check: not_run (<reason>)`; go on.
 
 ## Output
 
@@ -78,6 +84,7 @@ Then these sections:
 - `Commit message`: the full message in one fenced block.
 - `PR title` and `PR body`: when the task includes `pr`, each in a fenced block.
 - `Unfilled`: placeholders left as they are, with the reason, or `none`.
+- `Checks`: each prose check as `<command> → exit <code>`, or `prose-check: not_run (<reason>)`.
 - `Notes`: a suggested split, or anything the parent should tell the user, or `none`.
 - `Files written`: `none`.
 

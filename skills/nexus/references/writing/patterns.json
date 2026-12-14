@@ -1,0 +1,52 @@
+{
+  "ko": [
+    {"id": "ko-double-passive", "class": "hard", "regex": "(?:되어|보여|쓰여|잊혀)[지진졌져]", "example": "배포 일정이 공지되어진다."},
+    {"id": "ko-chatbot-closing", "class": "hard", "regex": "도움이\\s*되(?:셨|었)(?:길|기를|으면)\\s*(?:바랍니다|바라요|바랄게요|바래요|좋겠(?:습니다|어요|네요)|합니다|해요)(?![가-힣])", "example": "이 답변이 도움이 되셨길 바랍니다."},
+    {"id": "ko-chatbot-praise", "class": "hard", "regex": "좋은\\s*질문(?:입니다|이에요|이네요|이군요|이십니다)(?![가-힣])", "example": "정말 좋은 질문입니다."},
+    {"id": "ko-chatbot-invite", "class": "hard", "regex": "궁금한\\s*점이\\s*있으시면\\s*언제든", "example": "궁금한 점이 있으시면 언제든지 말씀해 주세요."},
+    {"id": "ko-eseo-isseo-abstract", "class": "hard", "regex": "(?<![가-힣])(?:이|그|이런|그런|이러한|그러한|해당|다른|여러|모든|어떤|같은)\\s+(?:점|측면|분야|관점)에\\s*있어서(?!(?:는|도)?\\s*(?:안|못)(?![가-힣]))", "example": "이 점에 있어서 차이가 크다."},
+    {"id": "ko-reul-tonghae", "class": "count", "regex": "[을를]\\s*통(?:해|하여|한)", "example": "이를 통해 확인한다.", "threshold": 2},
+    {"id": "ko-e-daehae", "class": "count", "regex": "에\\s*대(?:해|하여|한)", "example": "성능에 대해 설명한다.", "threshold": 5},
+    {"id": "ko-hype", "class": "count", "regex": "(?:혁신|획기|압도|파격|독보)적", "example": "혁신적인 방식이다.", "threshold": 2},
+    {"id": "ko-sentence-conj", "class": "count", "regex": "(?:^|(?<=[.!?][ \\t]{0,3}))(?:또한|따라서|나아가|아울러|게다가|더욱이)(?=[\\s,])", "example": "또한 속도가 빠르다.", "flags": "m", "threshold": 4},
+    {"id": "ko-conclusion", "class": "count", "regex": "결론적으로|요약하면|정리하면|종합하면|요컨대", "example": "결론적으로 문제가 없다.", "threshold": 2},
+    {"id": "ko-rago-halsu", "class": "count", "regex": "라고\\s*(?:할|볼)\\s*수\\s*있", "example": "의미 있는 변화라고 할 수 있다.", "threshold": 2},
+    {"id": "ko-halsu-itda", "class": "count", "regex": "\\s수\\s+있(?:다|습니다|어요|죠|으며|고)", "example": "값을 바꿀 수 있다.", "threshold": 8},
+    {"id": "ko-double-particle", "class": "count", "regex": "에서의|에로의|으로의|로부터의|에의", "example": "서울에서의 생활이 길었다.", "threshold": 3},
+    {"id": "ko-significance", "class": "count", "regex": "시사하는\\s*바가\\s*(?:크|많)|주목할\\s*만", "example": "이 결과가 시사하는 바가 크다.", "threshold": 1},
+    {"id": "ko-essence", "class": "count", "regex": "본질적으로|핵심적으로", "example": "본질적으로 같은 문제다.", "threshold": 2},
+    {"id": "ko-pronoun", "class": "judgment", "regex": "그녀(?:는|가|를|의|에게|와|도|만)?|그들(?:은|이|을|의|에게|과|도)?|(?<![가-힣])그(?:는|가|를|의|에게|와|도|만)(?=[\\s.,!?]|$)", "example": "그녀는 어제 왔다."},
+    {"id": "ko-geosida", "class": "judgment", "regex": "것(?:이다|입니다)", "example": "내일이면 끝날 것이다."},
+    {"id": "ko-contrast", "class": "judgment", "regex": "[이가]\\s*아니라(?=[\\s,])", "example": "문제가 아니라 설계가 원인이다."},
+    {"id": "ko-eseo-isseo", "class": "judgment", "regex": "에\\s*있어서", "example": "서버에 있어서 지웠다."}
+  ],
+  "ja": [
+    {"id": "ja-chatbot-closing", "class": "hard", "regex": "この(?:回答|返信)が(?:少しでも)?(?:お役に立てれば|お役に立てたなら|お役に立てましたら|参考になれば|参考になりましたら)(?:幸い|嬉しい|うれしい)(?:です|でございます|に存じます)", "example": "この回答がお役に立てれば幸いです。"},
+    {"id": "ja-vague-quantity", "class": "count", "regex": "さまざまな|様々な|数多くの", "example": "さまざまな顧客に対応します。", "threshold": 4},
+    {"id": "ja-koto-ga-dekiru", "class": "count", "regex": "ことができ(?:ます|る|ました|た)", "example": "設定を変更することができます。", "threshold": 6},
+    {"id": "ja-to-ieru", "class": "count", "regex": "と(?:言|い)える(?:でしょう|だろう)?|と(?:言|い)えます", "example": "これは大きな前進と言えるでしょう。", "threshold": 2},
+    {"id": "ja-dewanaideshouka", "class": "count", "regex": "ではないでしょうか", "example": "運用が楽になるのではないでしょうか。", "threshold": 2},
+    {"id": "ja-hype", "class": "count", "regex": "革命的|ゲームチェンジャー|パラダイムシフト|可能性を解き放", "example": "これは革命的な変更です。", "threshold": 2},
+    {"id": "ja-opener", "class": "count", "regex": "結論として|結論から言うと|言うまでもなく", "example": "結論として、問題はありません。", "threshold": 2},
+    {"id": "ja-closing-plain", "class": "judgment", "regex": "お役に立てれば(?:幸い|嬉しい|うれしい)です", "example": "お役に立てれば幸いです。"},
+    {"id": "ja-cjk-space", "class": "judgment", "regex": "[ぁ-んァ-ヶ一-龠ー] [A-Za-z0-9]+|[A-Za-z0-9]+ [ぁ-んァ-ヶ一-龠]", "example": "これは API を使う手順です。"}
+  ],
+  "en": [
+    {"id": "en-chatbot-praise", "class": "hard", "regex": "(?:^[ \\t>*-]*|(?<=[.!?][ \\t]{0,3}))(?:Great|Excellent|Fantastic|Wonderful) (?:question|point)!", "example": "Great question! The cache survives a restart.", "flags": "im"},
+    {"id": "en-chatbot-closing", "class": "hard", "regex": "\\b(?:I )?hope (?:this|that) (?:helps|clears (?:things|it) up|was helpful|answers your question)(?: you)?(?=\\s*(?:[.!?…]|$))", "example": "I hope this helps.", "flags": "im"},
+    {"id": "en-chatbot-opener", "class": "hard", "regex": "(?:^[ \\t>*-]*|(?<=[.!?][ \\t]{0,3}))Certainly!", "example": "Certainly! Here is the summary.", "flags": "im"},
+    {"id": "en-model-disclaimer", "class": "hard", "regex": "\\bas of my (?:last|latest|most recent) (?:training|knowledge)(?=,| (?:update|cut-?off|data|date)\\b)|\\bmy (?:knowledge|training)(?: data)? cut-?off\\b|\\bup to my last training update\\b|\\bas an AI language model\\b", "example": "As of my last training update, the API was stable.", "flags": "i"},
+    {"id": "en-ai-vocab", "class": "count", "regex": "\\bdelv(?:e|es|ed|ing)\\b|\\btapestry\\b|\\btestament to\\b|\\bpivotal\\b|\\bshowcas(?:es|ed|ing)\\b|\\bto showcase\\b|\\bunderscor(?:e|es|ed|ing) (?:the|its|their|how|that|this|an?|our)\\b|\\bmeticulous(?:ly)?\\b|\\bintricate\\b|\\bintricacies\\b|\\bvibrant\\b|\\binterplay\\b|\\bgarner(?:s|ed|ing)?\\b|\\bbolster(?:s|ed|ing)?\\b", "example": "We delve into the details.", "flags": "i", "threshold": 2},
+    {"id": "en-significance", "class": "count", "regex": "\\b(?:lasting|enduring) legacy\\b|\\bsetting the stage for\\b|\\b(?:ever-)?evolving landscape\\b|\\bindelible mark\\b|\\bthe future looks bright\\b|\\bexciting times (?:lie )?ahead\\b|\\bplays an? (?:crucial|vital) role\\b|\\bmarking a significant (?:moment|milestone|shift)\\b", "example": "This change is setting the stage for the next release.", "flags": "i", "threshold": 1},
+    {"id": "en-worth-noting", "class": "count", "regex": "\\bit(?:['’]s| is) (?:worth (?:noting|mentioning|highlighting)|important to note)\\b", "example": "It's worth noting that the cache is warm.", "flags": "i", "threshold": 2},
+    {"id": "en-staged-opener", "class": "count", "regex": "\\blet['’]s (?:dive|delve|unpack|break (?:this|it|that) down)\\b|\\bhere['’]s what you need to know\\b|\\bwithout further ado\\b|\\bbuckle up\\b|\\bhere['’]s the (?:catch|kicker|thing)\\b", "example": "Let's unpack what the scheduler does on a restart.", "flags": "i", "threshold": 1},
+    {"id": "en-not-just", "class": "count", "regex": "(?:\\bnot|n['’]t) (?:just|merely|simply)\\b[^.!?\\n]{1,60}?(?:[,;—]\\s*|\\s+)(?:but|it['’]s|it is)\\b", "example": "It is not just a cache, but a contract.", "flags": "i", "threshold": 1},
+    {"id": "en-hype", "class": "count", "regex": "\\b(?:groundbreaking|game-chang(?:er|ing)|revolutionary|cutting-edge|breathtaking|unparalleled|best-in-class|world-class|nestled)\\b", "example": "It is a groundbreaking tool.", "flags": "i", "threshold": 2},
+    {"id": "en-summary-opener", "class": "count", "regex": "(?:^[ \\t>*-]*|(?<=[.!?][ \\t]{0,3}))(?:In conclusion|In summary|To sum up|To summarize|Ultimately|Overall),", "example": "In conclusion, the change works.", "flags": "im", "threshold": 2},
+    {"id": "en-transition", "class": "count", "regex": "(?:^[ \\t>*-]*|(?<=[.!?][ \\t]{0,3}))(?:Additionally|Moreover|Furthermore),", "example": "Additionally, the cache is warm.", "flags": "im", "threshold": 3},
+    {"id": "en-em-dash", "class": "judgment", "regex": "—", "example": "The cache is warm — mostly."},
+    {"id": "en-triad", "class": "judgment", "regex": "\\b\\w+(?:tion|ity|ness|ment|ance|ence|ights?)s?, \\w+(?:tion|ity|ness|ment|ance|ence|ights?)s?,? (?:and|or) \\w+(?:tion|ity|ness|ment|ance|ence|ights?)s?\\b", "example": "The tool brings flexibility, simplicity, and reliability.", "flags": "i"},
+    {"id": "en-serves-as", "class": "judgment", "regex": "\\b(?:serves|stands|functions|operates) as (?:a|an|the)\\b", "example": "This module serves as the entry point.", "flags": "i"},
+    {"id": "en-let-me-know", "class": "judgment", "regex": "\\blet me know\\b", "example": "Let me know if the build fails.", "flags": "i"}
+  ]
+}

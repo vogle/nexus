@@ -17,6 +17,7 @@ SKILL_FOLDERS = ("skills/nexus", "skills/nexus-dev")
 SEARCHED = ("skills", "agents")
 HEAD_LINES = 20
 ENTRY = re.compile(r"^  - (\S+)$")
+LICENSE_PATH = re.compile(r"\((licenses/[^)\s]+)\)")
 DESCRIPTION = re.compile(r"^ {8}\S")
 GROUPS = {"Adapted text": "adapted", "Ideas and structure only": "ideas"}
 
@@ -26,7 +27,7 @@ def read(path):
 
 
 def sections(text):
-    """Return {source name: {"notice": str, "adapted": [paths], "ideas": [paths]}}.
+    """Return {source name: {"notice": str, "license": [paths], "adapted": [paths], "ideas": [paths]}}.
 
     Raises ValueError on a line inside a file list that is neither an entry nor its description,
     or on an entry outside a list, so a typo cannot drop entries without notice.
@@ -38,12 +39,14 @@ def sections(text):
     for number, line in enumerate(lines, 1):
         following = lines[number] if number < len(lines) else ""
         if line and set(following) == {"-"} and len(following) == len(line):
-            current = result.setdefault(line, {"notice": None, "adapted": [], "ideas": []})
+            current = result.setdefault(line, {"notice": None, "license": [], "adapted": [], "ideas": []})
             group = None
         elif current is None or set(line) == {"-"}:
             continue
         elif line.startswith("Notice:"):
             current["notice"] = line.split(":", 1)[1].strip()
+        elif line.startswith("License:"):
+            current["license"] = LICENSE_PATH.findall(line)
         elif line.split(" (")[0].rstrip(":") in GROUPS:
             group = GROUPS[line.split(" (")[0].rstrip(":")]
         elif not line.strip():
@@ -71,8 +74,9 @@ class NoticesTest(unittest.TestCase):
     def setUp(self):
         self.sections = sections(read(NOTICES))
 
-    def test_both_sources_have_a_notice_and_files(self):
-        self.assertEqual(set(self.sections), {"MoAI-ADK", "Everything Claude Code (ECC)"})
+    def test_every_source_has_a_notice_and_files(self):
+        expected = {"MoAI-ADK", "Everything Claude Code (ECC)", "humanizer", "MoAI-Cowork", "im-not-ai"}
+        self.assertEqual(set(self.sections), expected)
         for name, section in self.sections.items():
             with self.subTest(source=name):
                 self.assertTrue(section["notice"], "no Notice: line")
@@ -84,6 +88,31 @@ class NoticesTest(unittest.TestCase):
                 with self.subTest(source=name, path=pattern):
                     files = matching(pattern)
                     self.assertTrue(files and all(path.is_file() for path in files), "no such file")
+
+    def test_every_license_path_exists(self):
+        for name, section in self.sections.items():
+            with self.subTest(source=name):
+                self.assertTrue(section["license"], "no License: line naming a licenses/ path")
+                for pattern in section["license"]:
+                    self.assertTrue((REPO / pattern).is_file(), f"{pattern} does not exist")
+
+    def test_a_license_path_that_does_not_exist_is_found(self):
+        broken = read(NOTICES).replace("(licenses/ecc-LICENSE)", "(licenses/no-such-LICENSE)", 1)
+        self.assertNotEqual(broken, read(NOTICES))
+        paths = [path for section in sections(broken).values() for path in section["license"]]
+        self.assertIn("licenses/no-such-LICENSE", paths)
+        self.assertFalse((REPO / "licenses/no-such-LICENSE").exists())
+
+    def test_the_writing_rule_files_credit_their_sources(self):
+        listed = {
+            "humanizer": ["skills/nexus/references/writing/en.md"],
+            "MoAI-Cowork": ["skills/nexus/references/writing/ko.md"],
+            "im-not-ai": ["skills/nexus/references/writing/ko.md"],
+        }
+        for name, paths in listed.items():
+            for path in paths:
+                with self.subTest(source=name, path=path):
+                    self.assertIn(path, self.sections[name]["adapted"])
 
     def test_every_file_with_adapted_text_carries_the_notice(self):
         for name, section in self.sections.items():

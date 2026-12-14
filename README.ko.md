@@ -86,6 +86,8 @@ standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰
 | 가드 hook | Claude Code 플러그인에서만 동작합니다. Claude가 보호 경로나 검사 설정(`.nexus/*.yaml`, CI, git hook, 린트·테스트 설정)을 고치기 전에 Claude Code가 확인을 묻습니다. hook을 건너뛰는 git 명령(`--no-verify`)과 강제 push는 거부됩니다. 꼭 필요하면 `! <명령>`이나 터미널에서 직접 실행하세요. | [guard.md](skills/nexus/references/guard.md) |
 | `.nexus/.local/` | 세션 상태와 빌드 실행 기록이 들어 있어, 중간에 끊긴 빌드를 이어 갈 수 있습니다. git에서 스스로 제외되니 커밋하지 마세요. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 다른 도구로 리뷰 | 기본은 꺼져 있습니다. `.nexus/dev.yaml`에서 `review.other_host`를 `true`로 설정하면, 서브에이전트를 쓸 수 없을 때 다른 도구의 CLI(PATH의 `codex`나 `claude`)로 리뷰하고, 리뷰어가 읽는 파일은 보호 파일까지 그 도구의 서비스로 전송됩니다. | [review.md](skills/nexus-dev/workflows/review.md) |
+| 글쓰기 규칙 | `skills/nexus/references/writing/`에 한국어·일본어·영어 글쓰기 규칙이 있습니다. 문서와 커밋 글을 쓰는 에이전트는 `prose-check`를 돌려 `hard` 항목을 고칩니다. | [writing/](skills/nexus/references/writing/) |
+| aislop | `/nexus:dev setup`은 aislop이 이미 설치된 경우에만 제안하고, 사용 통계와 기록 파일은 끈 채로 실행합니다. | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## 기여
 

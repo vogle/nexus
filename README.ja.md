@@ -86,6 +86,8 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | ガードフック | Claude Code プラグインでのみ動作します。Claude が保護パスやチェック設定(`.nexus/*.yaml`、CI、git フック、リントとテストの設定)を編集する前に Claude Code が確認します。フックを飛ばす git コマンド(`--no-verify`)と強制 push は拒否されます。必要なときは `! <コマンド>` かターミナルで自分で実行してください。 | [guard.md](skills/nexus/references/guard.md) |
 | `.nexus/.local/` | セッションの状態とビルドの実行記録が入り、中断したビルドを再開できます。git では自分自身を除外するので、コミットしないでください。 | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 別のツールでレビュー | 既定ではオフです。`.nexus/dev.yaml` で `review.other_host` を `true` にすると、サブエージェントを使えないときに別のツールの CLI(PATH 上の `codex` か `claude`)でレビューし、レビュアーが読むファイルは保護ファイルも含めてそのツールのサービスに送られます。 | [review.md](skills/nexus-dev/workflows/review.md) |
+| 文章ルール | `skills/nexus/references/writing/` に韓国語・日本語・英語の文章ルールがあります。文書とコミット文を書くエージェントは `prose-check` を実行し、`hard` の指摘を直します。 | [writing/](skills/nexus/references/writing/) |
+| aislop | `/nexus:dev setup` は aislop がすでに入っているときだけ提案し、利用統計と履歴ファイルはオフにして実行します。 | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## コントリビュート
 

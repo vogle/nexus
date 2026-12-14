@@ -201,3 +201,91 @@ Ideas and structure only:
 
 Changes: merged into one entry skill with routes; removed agent and command
 names specific to ECC; adapted to the plan/spec/build/review/finish stages.
+
+
+humanizer
+---------
+Source:   https://github.com/blader/humanizer (commit a32f244)
+License:  MIT License (licenses/humanizer-LICENSE)
+Notice:   Modified from humanizer (MIT)
+
+Adapted text (each file carries the Notice line):
+  - skills/nexus/references/writing/en.md
+        the pattern categories of SKILL.md (chatbot residue, knowledge-limit
+        disclaimers, AI vocabulary, significance claims, staged openers,
+        hype, the "not just" frame, filler transitions, em dashes, forced
+        triads, "serves as" for "is"), and the word and phrase lists drawn
+        from its "Watch for" lines: the chat-residue and disclaimer
+        phrases, the vocabulary list, the significance phrases, the
+        staged-opener phrases, the hype words, the verbs of "serves as"
+        and the lead-ins Additionally, Moreover and Furthermore. The
+        grouping into hard, count and judgment rules, the thresholds, the
+        regular expressions, the wording, the example sentences and the
+        rewrites are ours.
+
+Changes: selected categories and short word and phrase lists; some of
+those phrases (for example "I hope this helps" and "Great question!")
+also appear as example text. No example sentence or before/after pair of
+the source is copied, and the rewrite procedure and the persona text are
+not used.
+
+
+MoAI-Cowork
+-----------
+Source:   https://github.com/modu-ai/moai-cowork (commit 3cd6368);
+          the skill plugins/moai-writer/skills/korean-humanize
+License:  Apache License 2.0 (licenses/moai-cowork-LICENSE)
+Notice:   Modified from MoAI-Cowork (Apache-2.0)
+
+Adapted text (each file carries the Notice line):
+  - skills/nexus/references/writing/ko.md
+        Korean pattern categories, pattern forms and two thresholds taken
+        from the taxonomy of korean-humanize (references/ai-tell-taxonomy.md
+        and references/quick-rules.md): the double passive (the stems
+        되어, 보여, 쓰여, 잊혀 followed by 지다), "~에 있어서" in the sense
+        "in terms of", "~를 통해" (and the rule to keep one or two),
+        "~에 대해", "~할 수 있다", "~라고 할 수 있다", the stacked
+        particles (에서의, 에로의, 으로의, 로부터의, 에의) with the limit
+        of more than 3, the sentence-opening connectors, the summary
+        openers, the importance phrases (시사하는 바가 크다, 주목할 만하다),
+        본질적으로 and 핵심적으로, the hype adjectives with 적, the
+        pronouns 그/그녀/그들, "~것이다" and "A가 아니라 B". The
+        grouping into hard, count and judgment rules, the other
+        thresholds, the regular expressions, the example sentences and the
+        rewrites are ours, written in English; the Korean chat-closing,
+        praise and invitation patterns are ours and follow no Korean
+        source. The categories also draw on im-not-ai (below)
+
+Attribution notices carried from the NOTICE file of the source, as Apache
+License 2.0 section 4(d) asks:
+  The NOTICE reads "MoAI-Cowork (모두의 코워크)", "Copyright (c) 2026 modu-ai
+  (모두의 AI)" and "This product is licensed under the Apache License,
+  Version 2.0."
+  Its section 1.8 says the Korean humanize skill starts from the AI-style
+  taxonomy of epoko77-ai/im-not-ai and extends it; that project has its own
+  entry below.
+  The trademark rules of the source (TRADEMARKS.md) cover its names "MoAI"
+  and "모두의 코워크". Nexus is not affiliated with that project.
+
+Changes: kept the pattern categories, forms and two thresholds listed
+above; no source text, example sentence, script or data file is copied.
+
+
+im-not-ai
+---------
+Source:   https://github.com/epoko77-ai/im-not-ai (reached through the
+          MoAI-Cowork NOTICE, section 1.8; there is no local clone, so the
+          license text below is the MIT permission text of that NOTICE with
+          the copyright line "Copyright (c) 2026 epoko77-ai")
+License:  MIT License (licenses/im-not-ai-LICENSE)
+Notice:   Modified from im-not-ai (MIT)
+
+Adapted text (each file carries the Notice line):
+  - skills/nexus/references/writing/ko.md
+        the Korean AI-style pattern categories that korean-humanize took
+        from this project, as they reach us through the MoAI-Cowork entry
+        above (the same categories and forms listed there); the grouping,
+        wording and examples are ours
+
+Changes: kept the pattern categories only; none of its files were read
+directly or copied.
