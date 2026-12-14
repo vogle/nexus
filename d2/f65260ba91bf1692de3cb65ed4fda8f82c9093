@@ -1,0 +1,19 @@
+docs/specs/SPEC-20261213-eval-suite.md
+  s_4d5978c4794109::t_3f19e973fa0185 119-120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d2f65260ba91bf1692de3cb65ed4fda8f82c9093",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "unknown"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
