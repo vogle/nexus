@@ -25,7 +25,7 @@
 | E | 안전·정확성 규칙 6개 | standard | 완료 (e539406) |
 | F | 품질 규칙 8개 | standard | 완료 (cb04b8a; E 리뷰의 R5와 자동 보안 리뷰 지적인 binary·textconv·NUL·locale 처리도 함께) |
 | G5 | 반복 지적을 `review_blocks`로 제안 | small | 완료 (54c99ab) |
-| G3 | build 체크포인트와 재개 | standard | 완료 (f8e8cc4; 남은 🟡: 리뷰 뒤 고치는 단계에서 재개하면 문서 파일 때문에 한 번 더 묻는다) |
+| G3 | build 체크포인트와 재개 | standard | 완료 (f8e8cc4; 리뷰 뒤 고치는 단계에서 재개할 때 문서 파일 때문에 한 번 더 묻던 🟡는 후속 커밋에서 고침) |
 | G1 | 플러그인 hook으로 위험한 쓰기 막기 | large (SPEC) | 완료 (`SPEC-20261213-plugin-guard`; 리뷰 5회) |
 | G2 | 다른 호스트 리뷰어 | large (SPEC) | 완료 (`SPEC-20261213-other-host-review`; 리뷰 3회, REQ-2 좁혀 재승인) |
 | G4 | 리뷰어·스킬 eval 세트 | large (SPEC) | 완료 (`SPEC-20261213-eval-suite`; 리뷰 2회, 실행 2회 0.87→0.90, 후속 과제는 SPEC Result) |
