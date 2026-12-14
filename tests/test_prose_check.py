@@ -1029,26 +1029,34 @@ class WiringTest(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertIn("prose_check", read(path))
 
-    # S11 (REQ-9): the finisher runs the check on its drafts.
+    # S11 (REQ-9): the finisher only drafts; the parent checks its drafts (the finisher cannot write files).
 
-    def test_s11_finisher_checks_its_drafts_by_stdin_in_the_commit_language(self) -> None:
+    def test_s11_finisher_stays_read_only_and_does_not_run_the_check(self) -> None:
         text = read(AGENT_SOURCES / "finisher.md")
-        self.assert_all_in(text, "prose_check", "prose-check", "stdin", "--lang", "language", "exit code",
-                           "`hard`", "commit message", "PR")
+        self.assertRegex(text, r"(?m)^readonly: true$")
+        for needle in ("prose_check", "prose-check", "mktemp"):
+            with self.subTest(needle=needle):
+                self.assertNotIn(needle, text)
+        self.assertIn("Write nothing. Run only read-only git commands", text)
 
-    def test_s11_finisher_takes_a_quoted_check_path_and_names_the_hard_findings_it_leaves(self) -> None:
-        text = read(AGENT_SOURCES / "finisher.md")
-        self.assert_all_in(text, 'prose_check: node "<path', "template's fixed text", "left:")
+    def test_s11_no_text_is_passed_through_a_here_document(self) -> None:
+        """A draft line equal to the delimiter would end the here-document and run the rest as commands."""
+        paths = (AGENT_SOURCES / "finisher.md", WORKFLOWS / "finish.md", WORKFLOWS / "build.md",
+                 AGENT_SOURCES / "documenter.md", AGENT_SOURCES / "claude" / "dev-finisher.md",
+                 AGENT_SOURCES / "codex" / "dev-finisher.toml", REPO / "agents" / "dev-finisher.md")
+        for path in paths:
+            with self.subTest(path=path.name):
+                text = read(path)
+                self.assertNotRegex(text, r"<<-?\s*['\"]?\w+")
+                self.assertNotRegex(text, r"(?i)here-?document|heredoc")
 
-    def test_s11_finisher_reports_not_run_when_the_check_cannot_run(self) -> None:
-        text = read(AGENT_SOURCES / "finisher.md")
-        self.assert_all_in(text, "prose_check: none", "prose-check: not_run (", "node")
-
-    def test_s11_generated_finisher_files_carry_the_check(self) -> None:
+    def test_s11_generated_finisher_files_do_not_carry_the_check(self) -> None:
         for path in (AGENT_SOURCES / "claude" / "dev-finisher.md", AGENT_SOURCES / "codex" / "dev-finisher.toml",
                      REPO / "agents" / "dev-finisher.md"):
             with self.subTest(path=path.name):
-                self.assertIn("prose_check", read(path))
+                text = read(path)
+                self.assertNotIn("prose_check", text)
+                self.assertNotIn("mktemp", text)
 
     # S12 (REQ-9): the build and finish workflows hand the check on, or run it.
 
@@ -1074,17 +1082,29 @@ class WiringTest(unittest.TestCase):
         self.assertIn("`language.docs` and `language.comments`", build)
 
     def test_s12_finish_shows_findings_by_class_and_checks_them_before_an_auto_commit(self) -> None:
-        # N2 and B2 for the finisher.
-        finish = read(WORKFLOWS / "finish.md")
-        steps = section(finish, "Steps")
-        self.assert_all_in(steps, 'prose_check: node "<', "template's fixed text", "advice")
+        # N2 and B2 for the drafts.
+        steps = section(read(WORKFLOWS / "finish.md"), "Steps")
+        self.assert_all_in(steps, "template's fixed text", "advice")
         auto = steps[steps.index("**`git.commit: auto`.**"):]
         self.assertRegex(auto, r"(?is)no `hard` prose-check finding is left")
         self.assertRegex(auto, r"(?is)report.{0,200}prose-check line")
 
-    def test_s12_finish_passes_the_check_and_runs_it_on_its_own_drafts(self) -> None:
+    def test_s12_finish_checks_each_draft_in_its_own_file_written_with_a_file_tool(self) -> None:
         steps = section(read(WORKFLOWS / "finish.md"), "Steps")
-        self.assert_all_in(steps, "prose_check", "prose-check.mjs", "stdin", "language.commits", "not_run")
+        self.assert_all_in(steps, "mktemp -d", "file-writing tool", "never through the shell",
+                           'node "<the nexus skill folder>/scripts/prose-check.mjs"', "--lang", "language.commits",
+                           "exit code", "not_run")
+        self.assertRegex(steps, r"(?is)its own file")
+        self.assertRegex(steps, r"(?is)exit 2")
+        self.assertRegex(steps, r"(?is)finisher.{0,200}(only drafts|returns)")
+
+    def test_s12_finish_commits_and_opens_the_pull_request_from_files(self) -> None:
+        steps = section(read(WORKFLOWS / "finish.md"), "Steps")
+        self.assert_all_in(steps, "git commit -F <file>", "--body-file", '--title "$(cat <title file>)"')
+        self.assertNotIn("git commit -F -", steps)
+        self.assertNotIn('--title "<title>"', steps, "a title in double quotes still runs backticks and $(...)")
+        self.assertRegex(steps, r"(?is)title.{0,200}newline")
+        self.assertRegex(steps, r"(?is)delete the folder")
 
     # S13 (REQ-10): setup offers the aislop lint line only when aislop is there.
 
