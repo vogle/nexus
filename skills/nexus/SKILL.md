@@ -42,7 +42,7 @@ Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CO
 
 ## Session state
 
-Packs record what they are doing in this session with `scripts/state.mjs` (`references/state.md`); the Nexus status line and `status` read it. In this skill's workflows, `<state> <command>` means `node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}"`, followed by `--data "${CLAUDE_PLUGIN_DATA}"` for `install-statusline`, and this session's id is `${CLAUDE_SESSION_ID}`. Codex leaves these unfilled: skip the state parts there.
+Packs record what they are doing in this session with `scripts/state.mjs` (`references/state.md`); the Nexus status line and `status` read it. In this skill's workflows, `<state> <command>` means `node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}"`, followed by `--data "${CLAUDE_PLUGIN_DATA}"` for `install-statusline`, and this session's id is `${CLAUDE_SESSION_ID}`, which can be stale after a resume or fork: `state.mjs` then uses the live id itself, and `list` marks that session's row `this_session: true` (`references/state.md`). Codex leaves these unfilled: skip the state parts there.
 
 ## How Nexus is installed
 

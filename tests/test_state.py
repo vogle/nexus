@@ -16,6 +16,7 @@ SCRIPTS = REPO / "skills" / "nexus" / "scripts"
 STATE = SCRIPTS / "state.mjs"
 STATUSLINE = SCRIPTS / "statusline.sh"
 SESSION = "11111111-2222-3333-4444-555555555555"
+LIVE_SESSION = "99999999-8888-7777-6666-555555555555"  # what CLAUDE_CODE_SESSION_ID holds in these tests
 NODE = shutil.which("node")
 NERD_LEAD, NERD_PASS = "\U000F018C", "\U000F012C"  # Nerd Font md-compass_outline, md-check
 RESET = "\x1b[0m"
@@ -35,6 +36,8 @@ class StateTestCase(unittest.TestCase):
         self.root.mkdir()
         self.env = {**os.environ, "HOME": str(self.home), "CLAUDE_PROJECT_DIR": "/somewhere/else"}
         self.env.pop("CLAUDE_CONFIG_DIR", None)
+        # The test run inherits the live session id from Claude Code; the tests that need it set it themselves.
+        self.env.pop("CLAUDE_CODE_SESSION_ID", None)
         self.git("init", "-q", "-b", "main")
 
     def tearDown(self) -> None:
@@ -270,6 +273,124 @@ class SetTest(StateTestCase):
         self.set_state("--pack", "blog", "--stage", "draft")
         rows = [json.loads(line) for line in self.run_state("list").stdout.splitlines()]
         self.assertEqual([row["session"] for row in rows], [SESSION, "older"])
+
+
+class LiveSessionTest(StateTestCase):
+    """CLAUDE_CODE_SESSION_ID, when set and valid, wins over --session (a stale id after resume or fork)."""
+
+    def with_live(self, value: str = LIVE_SESSION) -> None:
+        self.env["CLAUDE_CODE_SESSION_ID"] = value
+
+    def test_list_marks_the_row_of_the_live_session(self) -> None:
+        self.run_state("set", "--session", SESSION, "--pack", "dev", "--stage", "plan")
+        self.with_live()
+        self.set_state("--pack", "dev", "--stage", "build")
+        rows = [json.loads(line) for line in self.run_state("list").stdout.splitlines()]
+        marks = {row["session"]: row.get("this_session", False) for row in rows}
+        self.assertEqual(marks, {LIVE_SESSION: True, SESSION: False})
+
+    def test_list_marks_nothing_without_a_valid_live_id(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "plan")
+        for value in (None, "../escape"):
+            with self.subTest(value=value):
+                if value is None:
+                    self.env.pop("CLAUDE_CODE_SESSION_ID", None)
+                else:
+                    self.with_live(value)
+                rows = [json.loads(line) for line in self.run_state("list").stdout.splitlines()]
+                self.assertTrue(rows)
+                self.assertFalse(any(row.get("this_session") for row in rows))
+
+    def test_live_id_wins_over_a_stale_session_argument(self) -> None:
+        self.with_live()
+        result = self.set_state("--pack", "dev", "--stage", "plan")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.state_file(session=LIVE_SESSION).exists())
+        self.assertTrue(self.state_file("line", session=LIVE_SESSION).exists())
+        self.assertFalse(self.state_file().exists())
+        self.assertEqual(result.stdout, "")
+
+    def test_live_id_alone_works_without_the_session_argument(self) -> None:
+        self.with_live()
+        result = self.run_state("set", "--pack", "dev", "--stage", "plan")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.state_file(session=LIVE_SESSION).exists())
+
+    def test_live_id_wins_over_an_unfilled_placeholder(self) -> None:
+        self.with_live()
+        result = self.run_state("set", "--session", "${CLAUDE_SESSION_ID}", "--pack", "dev", "--stage", "plan")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.state_file(session=LIVE_SESSION).exists())
+
+    def test_invalid_live_id_falls_back_to_the_session_argument(self) -> None:
+        for bad in ("../escape", "has space", "x" * 129):
+            with self.subTest(live=bad):
+                self.with_live(bad)
+                result = self.set_state("--pack", "dev", "--stage", "plan")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue(self.state_file().exists())
+                self.state_file().unlink()
+                self.state_file("line").unlink()
+
+    def test_invalid_live_id_without_the_argument_is_a_usage_error(self) -> None:
+        self.with_live("../escape")
+        self.assertEqual(self.run_state("set", "--pack", "dev", "--stage", "plan").returncode, 2)
+
+    def test_no_live_id_and_no_argument_is_a_usage_error(self) -> None:
+        for command in (("set", "--pack", "dev", "--stage", "plan"), ("clear",), ("show",)):
+            with self.subTest(command=command):
+                result = self.run_state(*command)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("needs --session", result.stderr)
+
+    def test_live_id_is_not_a_substitute_for_the_other_required_flags(self) -> None:
+        self.with_live()
+        result = self.run_state("set", "--pack", "dev")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("needs --stage", result.stderr)
+
+    def test_clear_uses_the_live_id(self) -> None:
+        self.with_live()
+        self.set_state("--pack", "dev", "--stage", "plan")
+        self.assertTrue(self.state_file(session=LIVE_SESSION).exists())
+        result = self.run_state("clear", "--session", SESSION, "--pack", "dev")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.state_file(session=LIVE_SESSION).exists())
+        self.assertFalse(self.state_file("line", session=LIVE_SESSION).exists())
+
+    def test_clear_without_the_argument_uses_the_live_id(self) -> None:
+        self.with_live()
+        self.run_state("set", "--pack", "dev", "--stage", "plan")
+        self.assertEqual(self.run_state("clear").returncode, 0)
+        self.assertFalse(self.state_file(session=LIVE_SESSION).exists())
+
+    def test_show_uses_the_live_id_and_says_where_it_came_from(self) -> None:
+        self.with_live()
+        self.set_state("--pack", "dev", "--stage", "plan", "--title", "T")
+        shown = json.loads(self.run_state("show", "--session", SESSION).stdout)
+        self.assertEqual((shown["pack"], shown["title"]), ("dev", "T"))
+        self.assertEqual((shown["session_from"], shown["session_given"]), ("env", SESSION))
+
+    def test_show_does_not_flag_a_matching_or_absent_argument(self) -> None:
+        self.with_live()
+        self.run_state("set", "--pack", "dev", "--stage", "plan")
+        for args in (("--session", LIVE_SESSION), ()):
+            with self.subTest(args=args):
+                shown = json.loads(self.run_state("show", *args).stdout)
+                self.assertNotIn("session_from", shown)
+                self.assertNotIn("session_given", shown)
+
+    def test_show_with_the_argument_alone_is_unchanged(self) -> None:
+        self.set_state("--pack", "dev", "--stage", "plan")
+        shown = json.loads(self.run_state("show", "--session", SESSION).stdout)
+        self.assertEqual(shown["pack"], "dev")
+        self.assertNotIn("session_from", shown)
+
+    def test_status_line_finds_the_state_written_under_the_live_id(self) -> None:
+        self.with_live()
+        self.set_state("--pack", "dev", "--stage", "build", "--title", "Live")
+        self.assertIn("Live", self.statusline(session=LIVE_SESSION))
+        self.assertEqual(self.statusline(session=SESSION), "")
 
 
 class StatuslineTest(StateTestCase):

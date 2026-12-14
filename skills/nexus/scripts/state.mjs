@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 // Nexus session state: what a pack is doing in one Claude Code session.
 //
-//   state.mjs set --session ID --pack dev --stage build [--title TEXT]
+//   state.mjs set [--session ID] --pack dev --stage build [--title TEXT]
 //                 [--done N --total M --unit WORD] [--checks pass|fail|running|none]
 //                 [--note TEXT] [--data DIR] [--project DIR]
-//   state.mjs clear --session ID [--pack dev] [--data DIR] [--project DIR]
-//   state.mjs show --session ID [--project DIR]
+//   state.mjs clear [--session ID] [--pack dev] [--data DIR] [--project DIR]
+//   state.mjs show [--session ID] [--project DIR]
 //   state.mjs list [--project DIR]
 //   state.mjs install-statusline [--icons emoji|nerd] [--data DIR] [--dry-run] [--allow-outside]
 //                 [--project DIR]
 //   state.mjs uninstall-statusline [--dry-run] [--allow-outside] [--project DIR]
 //   state.mjs attribution [--mode off|custom|default] [--commit TEXT] [--pr TEXT] [--scope local|project]
 //                         [--dry-run] [--allow-outside] [--project DIR]
+//
+// The session is the CLAUDE_CODE_SESSION_ID environment variable when it is set
+// and valid, else --session (required then). The id a skill embeds as
+// ${CLAUDE_SESSION_ID} is fixed when the skill loads, so it is stale once the
+// conversation continues in a new session; the variable is the live id.
 //
 // The project is --project, else the current folder. Skills pass the folder Claude
 // Code fills in for ${CLAUDE_PROJECT_DIR}; the environment variable of that name is
@@ -195,6 +200,23 @@ function checkSession(session) {
   return session;
 }
 
+// The session a command works on: the live id from the environment when it is
+// set and valid (Claude Code sets it in the Bash tool's environment), else the
+// --session value. `from` is "env" only when the environment id was used;
+// `given` is the --session value it replaced, when that differs.
+function liveSession() {
+  const live = process.env.CLAUDE_CODE_SESSION_ID;
+  return live && SESSION_RE.test(live) ? live : null;
+}
+
+function resolveSession(options) {
+  const live = liveSession();
+  if (live === null) return { session: checkSession(options.session), from: "option" };
+  const resolved = { session: live, from: "env" };
+  if (options.session !== undefined && options.session !== live) resolved.given = options.session;
+  return resolved;
+}
+
 function checkWord(name, value) {
   if (typeof value !== "string" || !WORD_RE.test(value)) {
     throw new UsageError(`invalid ${name}: ${JSON.stringify(value)} (lowercase letters, digits and '-')`);
@@ -316,7 +338,7 @@ function refreshCopy(options) {
 }
 
 function cmdSet(options) {
-  const session = checkSession(options.session);
+  const { session } = resolveSession(options);
   if (session === null) {
     console.log("nexus state: no session id (not Claude Code); nothing recorded");
     return 0;
@@ -333,7 +355,7 @@ function cmdSet(options) {
 }
 
 function cmdClear(options) {
-  const session = checkSession(options.session);
+  const { session } = resolveSession(options);
   if (session === null) return 0;
   const root = projectDir(options);
   if (!stateDir(root)) return 0;
@@ -347,12 +369,15 @@ function cmdClear(options) {
 }
 
 function cmdShow(options) {
-  const session = checkSession(options.session);
+  const { session, from, given } = resolveSession(options);
   if (session === null) return 0;
   const root = projectDir(options);
   if (!stateDir(root)) return 0;
   const state = loadState(statePaths(root, session).json);
-  if (state) console.log(JSON.stringify(state));
+  if (state) {
+    const note = given === undefined ? {} : { session_from: from, session_given: given };
+    console.log(JSON.stringify({ ...state, ...note }));
+  }
   return 0;
 }
 
@@ -361,11 +386,14 @@ function cmdList(options) {
   if (!folder) return 0;
   const names = fs.readdirSync(folder).filter((name) => STATE_FILE_RE.test(name) && name.endsWith(".json"));
   const rows = [];
+  const live = liveSession();
   for (const name of names) {
     const state = loadState(path.join(folder, name));
     const updated = state ? Date.parse(state.updated_at) : NaN;
     if (!Number.isNaN(updated)) {
-      rows.push({ ...state, session: name.slice(0, -5), age_minutes: Math.floor((Date.now() - updated) / 60000) });
+      const session = name.slice(0, -5);
+      const row = { ...state, session, age_minutes: Math.floor((Date.now() - updated) / 60000) };
+      rows.push(live === session ? { ...row, this_session: true } : row);
     }
   }
   rows.sort((a, b) => a.age_minutes - b.age_minutes);
@@ -676,6 +704,7 @@ export function parseArgs(argv) {
     if (!ALLOWED[command].includes(name)) throw new UsageError(`${command} does not take --${name}`);
   }
   for (const name of REQUIRED[command] || []) {
+    if (name === "session" && liveSession() !== null) continue;
     if (options[name] === undefined) throw new UsageError(`${command} needs --${name}`);
   }
   options.dryRun = Boolean(options.dryRun);

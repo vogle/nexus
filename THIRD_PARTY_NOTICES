@@ -289,3 +289,32 @@ Adapted text (each file carries the Notice line):
 
 Changes: kept the pattern categories only; none of its files were read
 directly or copied.
+
+
+textlint presets
+----------------
+Source:   https://github.com/textlint-ja/textlint-rule-preset-ai-writing
+          https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing
+          https://github.com/textlint-ja/textlint-rule-preset-ja-spacing
+          (no local clone; read through the public rule lists and
+          documentation of the presets)
+License:  MIT License (licenses/textlint-LICENSE)
+          The three presets carry the same MIT text and differ only in the
+          copyright line (2025, 2016 and 2024, all "azu"); the file lists
+          the three lines above that text.
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus/references/writing/ja.md
+        which Japanese forms to flag as wordy or machine-written, from the
+        rule ideas of the ai-writing preset; the redundant が in
+        することができる, from the ja-technical-writing preset; no space
+        between Japanese and half-width characters as the default, from
+        the ja-spacing preset. The grouping into hard, count and judgment
+        rules, the thresholds, the regular expressions, the wording and
+        the examples are ours.
+
+Changes: no rule text, regular expression, message, example sentence or
+code of the presets is copied or adapted, and Nexus does not install or run
+them; ja.md only names them as an optional check that a project sets up on
+its own.

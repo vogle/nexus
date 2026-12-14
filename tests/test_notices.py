@@ -75,7 +75,8 @@ class NoticesTest(unittest.TestCase):
         self.sections = sections(read(NOTICES))
 
     def test_every_source_has_a_notice_and_files(self):
-        expected = {"MoAI-ADK", "Everything Claude Code (ECC)", "humanizer", "MoAI-Cowork", "im-not-ai"}
+        expected = {"MoAI-ADK", "Everything Claude Code (ECC)", "humanizer", "MoAI-Cowork", "im-not-ai",
+                    "textlint presets"}
         self.assertEqual(set(self.sections), expected)
         for name, section in self.sections.items():
             with self.subTest(source=name):
@@ -113,6 +114,25 @@ class NoticesTest(unittest.TestCase):
             for path in paths:
                 with self.subTest(source=name, path=path):
                     self.assertIn(path, self.sections[name]["adapted"])
+
+    def test_the_japanese_rule_file_credits_the_textlint_presets_as_ideas_only(self):
+        section = self.sections["textlint presets"]
+        self.assertEqual(section["ideas"], ["skills/nexus/references/writing/ja.md"])
+        self.assertEqual(section["adapted"], [])
+        self.assertEqual(section["license"], ["licenses/textlint-LICENSE"])
+        notices = read(NOTICES)
+        for preset in ("textlint-rule-preset-ai-writing", "textlint-rule-preset-ja-technical-writing",
+                       "textlint-rule-preset-ja-spacing"):
+            with self.subTest(preset=preset):
+                self.assertIn(preset, notices)
+                self.assertIn(f"https://github.com/textlint-ja/{preset}", notices)
+
+    def test_the_textlint_license_text_names_each_preset_copyright(self):
+        text = read(REPO / "licenses" / "textlint-LICENSE")
+        self.assertIn("Permission is hereby granted, free of charge", text)
+        for year in ("2025", "2016", "2024"):
+            with self.subTest(year=year):
+                self.assertIn(f"Copyright (c) {year} azu", text)
 
     def test_every_file_with_adapted_text_carries_the_notice(self):
         for name, section in self.sections.items():

@@ -15,7 +15,6 @@ import re
 import shutil
 import subprocess
 import tempfile
-import time
 import unittest
 from pathlib import Path
 
@@ -523,20 +522,50 @@ class SkipTest(ProseCase):
     def test_a_quote_on_one_line_still_hides_its_content_with_a_later_stray_mark(self) -> None:
         self.assert_found('He said "no delve" and then "yes.\nThen we delve.\n', line=2)
 
+    # A preload for the next test: it counts the characters every String.prototype.indexOf call passes over and
+    # prints the total on stderr when the script exits, so the test counts work, not seconds.
+    SCAN_COUNTER = (
+        "const indexOf = String.prototype.indexOf;\n"
+        "let work = 0;\n"
+        "String.prototype.indexOf = function (search, from = 0) {\n"
+        "  const found = indexOf.call(this, search, from);\n"
+        "  work += (found === -1 ? this.length : found) - Math.min(Math.max(from, 0), this.length);\n"
+        "  return found;\n"
+        "};\n"
+        "process.on('exit', () => process.stderr.write(`SCAN-WORK ${work}\\n`));\n"
+    )
+
+    def scan_work(self, text: str) -> int:
+        """Characters the script's indexOf calls pass over while it checks `text`."""
+        counter = self.root / "scan-counter.cjs"
+        counter.write_text(self.SCAN_COUNTER, encoding="utf-8")
+        result = subprocess.run(
+            [NODE, "-r", str(counter), str(self.script), "--lang", "en"], input=text, capture_output=True,
+            text=True, encoding="utf-8", cwd=self.work, check=False, timeout=120,  # the timeout only stops a hang
+        )
+        self.assertEqual(result.stdout.splitlines()[-1].split()[1:3], ["en-delve", "hard"], result.stderr)
+        report = [line for line in result.stderr.splitlines() if line.startswith("SCAN-WORK ")]
+        self.assertEqual(len(report), 1, result.stderr)
+        return int(report[0].split()[1])
+
     def test_a_long_run_of_unclosed_quotes_is_scanned_in_linear_time(self) -> None:
-        """Review 1 N4: 60,000 unclosed marks in a 300 KB paragraph. A scan that looks for a closing mark from
-        every opening mark does about 10^10 steps and takes minutes; a linear one finishes in a fraction of a
-        second. The bound is generous on purpose; it only has to tell the two apart."""
-        one_line = "\u2018abcd " * 50000
-        wrapped = ("\u2018abcd " * 12 + "\n") * 4167
-        for name, text in (("one line", one_line), ("wrapped", wrapped), ("ascii", '"abcd ' * 50000)):
+        """Review 1 N4: tens of thousands of unclosed marks in one paragraph. A scan that looks for a closing
+        mark from every opening mark passes over about n^2 / 2 characters (75 million for 30 KB, four times that
+        for 60 KB); a linear one passes over a few times the text, in proportion to its length. The test counts
+        the characters passed over, so it does not depend on how fast the machine is."""
+        shapes = {
+            "one line": lambda n: "\u2018abcd " * n,
+            "wrapped": lambda n: ("\u2018abcd " * 12 + "\n") * (n // 12),
+            "ascii": lambda n: '"abcd ' * n,
+        }
+        marks = 25000
+        for name, make in shapes.items():
             with self.subTest(shape=name):
-                self.assertGreater(len(text.encode("utf-8")), 290000)
-                started = time.monotonic()
-                result = self.run_check("--lang", "en", stdin=text + "\nThen we delve.\n")
-                elapsed = time.monotonic() - started
-                self.assertLess(elapsed, 3.0, f"{name}: {elapsed:.1f}s")
-                self.assertEqual(result.stdout.splitlines()[-1].split()[1:3], ["en-delve", "hard"])
+                small, large = make(marks) + "\nThen we delve.\n", make(2 * marks) + "\nThen we delve.\n"
+                work_small, work_large = self.scan_work(small), self.scan_work(large)
+                self.assertGreater(len(large.encode("utf-8")), 150000)
+                self.assertLessEqual(work_large, 20 * len(large), f"{name}: {work_large} for {len(large)} chars")
+                self.assertLess(work_large, 2.5 * work_small, f"{name}: doubling took {work_small} -> {work_large}")
 
     def test_text_beside_a_quotation_is_checked(self) -> None:
         self.assert_found('He said "no" and we delve.\n')
@@ -996,6 +1025,38 @@ class WiringTest(unittest.TestCase):
     def test_s9_core_skill_points_to_the_rules_and_the_check(self) -> None:
         self.assert_all_in(read(CORE_SKILL), "references/writing/", "scripts/prose-check.mjs")
 
+    # The dev skill may run the check without asking: its allowed-tools holds the same prefix its text tells
+    # the parent to write (a rule with `..` matches as written).
+
+    PROSE_PREFIX = 'node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs"'
+
+    def allowed_tools(self) -> list[str]:
+        match = re.search(r"(?m)^allowed-tools: (.*)$", read(DEV / "SKILL.md"))
+        self.assertIsNotNone(match, "the dev skill has no allowed-tools line")
+        return re.findall(r"Bash\((.*?)\)(?:, |$)", match.group(1))
+
+    def test_dev_skill_allows_the_prose_check_prefix(self) -> None:
+        self.assertIn(f"{self.PROSE_PREFIX} *", self.allowed_tools())
+
+    def test_dev_skill_keeps_its_other_allowed_prefixes(self) -> None:
+        tools = self.allowed_tools()
+        self.assertIn('node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *', tools)
+        self.assertIn('sh "${CLAUDE_SKILL_DIR}/scripts/key-scan"', tools)
+
+    def test_dev_skill_allowed_prose_check_path_is_the_real_script(self) -> None:
+        # `${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs` from skills/nexus-dev is SCRIPT.
+        self.assertTrue((DEV / ".." / "nexus" / "scripts" / "prose-check.mjs").resolve().samefile(SCRIPT))
+
+    def test_dev_skill_tells_the_parent_to_write_the_allowed_form(self) -> None:
+        core = section(read(DEV / "SKILL.md"), "The core skill")
+        self.assertIn(self.PROSE_PREFIX, core)
+        self.assertIn("allowed-tools", core)
+
+    def test_finish_workflow_points_the_parent_to_the_allowed_form(self) -> None:
+        text = read(WORKFLOWS / "finish.md")
+        self.assertIn("scripts/prose-check.mjs", text)
+        self.assertRegex(text, r"(?is)Claude Code.{0,200}\$\{CLAUDE_SKILL_DIR\}/\.\./nexus/scripts/prose-check\.mjs")
+
     # S10 (REQ-9): the documenter runs the check on what it wrote.
 
     def test_s10_documenter_runs_the_check_and_rewrites_only_hard_findings_on_its_own_lines(self) -> None:
@@ -1105,6 +1166,15 @@ class WiringTest(unittest.TestCase):
         self.assertNotIn('--title "<title>"', steps, "a title in double quotes still runs backticks and $(...)")
         self.assertRegex(steps, r"(?is)title.{0,200}newline")
         self.assertRegex(steps, r"(?is)delete the folder")
+
+    def test_s12_build_hands_the_documenter_the_path_the_allow_rule_matches(self) -> None:
+        rule_path = "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs` with the folder filled in"
+        self.assertIn(rule_path, read(WORKFLOWS / "build.md"))
+
+    def test_core_skill_takes_this_session_from_the_live_id_first(self) -> None:
+        text = read(REPO / "skills" / "nexus" / "SKILL.md")
+        self.assertIn("`list` marks that session's row `this_session: true`", text)
+        self.assertIn("this_session: true", read(REPO / "skills" / "nexus" / "workflows" / "status.md"))
 
     # S13 (REQ-10): setup offers the aislop lint line only when aislop is there.
 

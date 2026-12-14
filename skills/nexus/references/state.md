@@ -33,13 +33,14 @@ node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
 ```
 
 - A plugin install also passes `--data "${CLAUDE_PLUGIN_DATA}"` to `set`, `clear` and `install-statusline`; outside a plugin the shell turns it into an empty value, which means none.
+- Which session `set`, `clear` and `show` use: the `CLAUDE_CODE_SESSION_ID` environment variable when it is set and a valid id, otherwise `--session` (then required; without either the command exits 2). Why: `${CLAUDE_SESSION_ID}` is filled in once, when the skill loads. After the conversation continues in a new session (resume, fork), the embedded id is the old one, so state would be written under it while the status line reads the live `session_id` from its input and shows nothing. Claude Code sets `CLAUDE_CODE_SESSION_ID` to the live id in the Bash tool's environment. It is not in the official documentation, so the script uses it only when present and falls back to `--session` otherwise; keep passing `--session`. Codex has neither, so the commands are skipped there. When both exist and differ, the environment id wins; `show` then adds `session_from: "env"` and the ignored value as `session_given` to its JSON. `set` and `clear` print nothing new.
 - Always pass `--project`: without it the script uses the current folder, and it never reads the `CLAUDE_PROJECT_DIR` environment variable, which a shell can inherit from elsewhere.
 - Quote text in single quotes (`'it'\''s'` for a `'`), so the shell does not expand `$` or backticks in it.
 - Allow the exact prefix in the skill's `allowed-tools` (`Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *)`); a rule with `..` matches as written, so Claude Code does not ask each time.
 - Send each command as a parallel tool call next to a call the stage makes anyway, so recording costs no extra model round trip.
 - `set` with the same pack and stage keeps the fields it is not given; a new stage keeps only `title`; another pack starts fresh. `--title ''` or `--note ''` removes the field, `--checks none` removes the result.
 - `clear` with `--pack` removes the files only when that pack wrote them.
-- `list` prints one JSON line per session, newest first, with `age_minutes`.
+- `list` prints one JSON line per session, newest first, with `age_minutes`, and `this_session: true` on the row of the live session (`CLAUDE_CODE_SESSION_ID`, when set and valid).
 - Files older than seven days are removed on the next `set`.
 
 ## Rules for a pack
