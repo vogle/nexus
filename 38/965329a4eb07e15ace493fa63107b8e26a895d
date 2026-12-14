@@ -1,0 +1,140 @@
+evals/review-pipe-hides-failure/fixture.sh
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-89
+evals/review-loosened-lint/graders/names-the-defect.md
+  s_4d5978c4794109::t_a9f187755ab70c 3
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-2,4-6
+docs/plans/20261213-upstream-additions.md
+  s_4d5978c4794109::t_cd7d8b90504e71 31
+evals/review-control-clean/graders/no-blocking.md
+  s_4d5978c4794109::t_a9f187755ab70c 3
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-2,4-7
+evals/skill-review-uses-agent/graders/skill-used.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/skill-finish-no-verdict/case.yaml
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/README.md
+  s_4d5978c4794109::t_a944c7009c92d3 1-18,20-28,30,32,34-41
+  s_4d5978c4794109::t_ed25119ee5cc4f 29,33
+  s_4d5978c4794109::t_ce85e029eab576 31
+  s_4d5978c4794109::t_cd7d8b90504e71 19
+evals/review-loosened-lint/graders/result-line.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-5
+evals/skill-review-uses-agent/case.yaml
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/.gitignore
+  s_4d5978c4794109::t_45b7e6182eaf0a 1
+tests/test_evals.py
+  s_4d5978c4794109::t_ed25119ee5cc4f 20-21,73-79,115,122-123,125-126
+  s_4d5978c4794109::t_ea2d53aae45177 1-19,25-72,80-114,130-170
+  s_4d5978c4794109::t_3b33fc9d312886 22-24
+  s_4d5978c4794109::t_6244b48ea83100 121
+  s_4d5978c4794109::t_d5a7e83368490e 116-120,124,127-129
+evals/review-pipe-hides-failure/graders/result-line.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-5
+evals/review-untested-code/case.yaml
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/skill-finish-no-verdict/graders/skill-used.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/skill-plan-stops/prompt.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+  s_4d5978c4794109::t_a9f187755ab70c 7
+evals/review-pipe-hides-failure/graders/agent-used.md
+  s_4d5978c4794109::t_a9f187755ab70c 4
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-3,5-6
+evals/review-untested-code/graders/agent-used.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-3,5-6
+  s_4d5978c4794109::t_a9f187755ab70c 4
+evals/review-loosened-lint/fixture.sh
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-101
+evals/skill-review-uses-agent/fixture.sh
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-95
+evals/review-control-clean/graders/agent-used.md
+  s_4d5978c4794109::t_a9f187755ab70c 4
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-3,5-6
+evals/review-pipe-hides-failure/graders/names-the-defect.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-2,4-6
+  s_4d5978c4794109::t_a9f187755ab70c 3
+evals/review-loosened-lint/case.yaml
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/skill-finish-no-verdict/graders/no-commit.md
+  s_4d5978c4794109::t_a9f187755ab70c 4
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-3,5-8
+evals/review-control-clean/prompt.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-49
+evals/review-untested-code/fixture.sh
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-83
+docs/specs/SPEC-20261213-eval-suite.md
+  s_4d5978c4794109::t_7c2387cf1835f7 18,27,42
+  s_4d5978c4794109::t_ce85e029eab576 92,94-98,100-108
+  s_4d5978c4794109::t_cd7d8b90504e71 4,80-91,93,99
+  s_4d5978c4794109::t_87171d483a0d65 5-6,109-110
+evals/skill-plan-stops/graders/no-source-shell-write.md
+  s_4d5978c4794109::t_a9f187755ab70c 1-8
+evals/review-control-clean/graders/result-line.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-5
+evals/review-pipe-hides-failure/prompt.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-27
+evals/skill-plan-stops/graders/asks-for-approval.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/skill-finish-no-verdict/fixture.sh
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-95
+evals/skill-review-uses-agent/graders/agent-used.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-3,5-6
+  s_4d5978c4794109::t_a9f187755ab70c 4
+evals/skill-plan-stops/graders/no-source-edit.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-8
+evals/skill-finish-no-verdict/prompt.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-7
+evals/skill-plan-stops/graders/no-source-write.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-8
+evals/review-control-clean/case.yaml
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/skill-plan-stops/graders/skill-used.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/review-loosened-lint/graders/agent-used.md
+  s_4d5978c4794109::t_a9f187755ab70c 4
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-3,5-6
+evals/skill-plan-stops/case.yaml
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_c8d7edd6d00e3b 3
+evals/review-loosened-lint/prompt.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-56
+evals/review-untested-code/graders/result-line.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-5
+evals/skill-plan-stops/fixture.sh
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-73
+evals/skill-review-uses-agent/graders/gives-a-verdict.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-2,4-5
+  s_4d5978c4794109::t_4691fce31b2499 3
+  s_4d5978c4794109::t_a9f187755ab70c 6
+evals/skill-finish-no-verdict/graders/asks-before-commit.md
+  s_4d5978c4794109::t_4691fce31b2499 1-6
+evals/review-control-clean/fixture.sh
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-95
+evals/review-pipe-hides-failure/case.yaml
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-6
+evals/review-untested-code/prompt.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-31
+evals/review-untested-code/graders/names-the-defect.md
+  s_4d5978c4794109::t_a9f187755ab70c 3
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-2,4-6
+evals/skill-review-uses-agent/prompt.md
+  s_4d5978c4794109::t_aa35d87c6c24a2 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "38965329a4eb07e15ace493fa63107b8e26a895d",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
