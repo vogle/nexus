@@ -116,3 +116,5 @@ AC-5 실행 3 (사용자 승인, 고친 grader): 234초, 추정 $3.64, 0.95, 7�
 리뷰(후속 과제): pass. 그 뒤 `review-untested-code`의 원인에 "not covered"·"do not cover"를, 셸 쓰기에 `cp`·`mv`·`install`로 `.py`에 쓰는 경우를 더했다(맞아야 할 예와 아닌 예로 확인, 불일치 0). 순위가 파일 뒤에 오거나 줄 번호가 없는 형식은 프롬프트가 정한 형식 밖이라 그대로 둔다.
 
 재리뷰: pass. "not covered"는 "not covered by … test"로, `cp`·`mv`·`install`은 한 명령 안에서 `.py`가 마지막 인자일 때만으로 좁혔다(`cp pricing.py /tmp/x`, `&&` 뒤의 다른 명령은 맞지 않는다). 정규식은 여기서 멈춘다: 남은 경우는 프롬프트가 정한 형식이나 실제 실행 trace로 다룬다.
+
+AC-5 실행 4 (사용자 요청, `2d897c6`, fixture `.gitignore`와 좁힌 grader 반영): 216초, 추정 $3.43, 1.00, 7개 모두 통과(exit 0, threshold 1). 실행 3에서 `__pycache__` 때문에 verdict를 보류했던 `skill-review-uses-agent`도 이번에는 verdict를 냈다.
