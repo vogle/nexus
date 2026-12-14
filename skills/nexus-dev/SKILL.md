@@ -61,7 +61,7 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 | `language.conversation` | every reply to the user |
 | `language.docs`, `plans_dir`, `specs_dir` | plan, spec |
 | `commands.*`, `method`, `protected` | build |
-| `review_blocks`, `protected` | review |
+| `review_blocks`, `review.other_host`, `protected` | review |
 | `language.commits`, `commits.*`, `git.*`, `versioning`, `templates.*` | finish |
 | `agents.<role>.<host>` (install state, model, effort) | every stage that hands work to an agent |
 
@@ -102,7 +102,7 @@ Some steps go to an agent; the stage keeps the order, the approvals and the verd
 | `reviewer` | review | nothing |
 | `finisher` | finish (commit and PR drafts) | nothing |
 
-A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` installs them as `dev-<role>`. An agent that is not installed is replaced by a general subagent given its source file, or by this session (never for review: `workflows/review.md`); the result says which ran. Agent files from an older Nexus (`nexus-<role>`) are never used: recommend `setup`, which replaces them. `setup` installs the agent files after approval. Trivial changes use no agent.
+A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` installs them as `dev-<role>`. An agent that is not installed is replaced by a general subagent given its source file, or by this session; review never runs in this session and goes instead to the other host or a new session (`workflows/review.md`). The result says which ran. Agent files from an older Nexus (`nexus-<role>`) are never used: recommend `setup`, which replaces them. `setup` installs the agent files after approval. Trivial changes use no agent.
 
 ## Rules for every stage
 

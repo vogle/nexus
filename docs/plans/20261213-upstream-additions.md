@@ -27,7 +27,7 @@
 | G5 | 반복 지적을 `review_blocks`로 제안 | small | 완료 (54c99ab) |
 | G3 | build 체크포인트와 재개 | standard | 완료 (f8e8cc4; 남은 🟡: 리뷰 뒤 고치는 단계에서 재개하면 문서 파일 때문에 한 번 더 묻는다) |
 | G1 | 플러그인 hook으로 위험한 쓰기 막기 | large (SPEC) | 완료 (`SPEC-20261213-plugin-guard`; 리뷰 5회) |
-| G2 | 다른 호스트 리뷰어 | large (SPEC) | SPEC 승인 대기 (`SPEC-20261213-other-host-review`) |
+| G2 | 다른 호스트 리뷰어 | large (SPEC) | 완료 (`SPEC-20261213-other-host-review`; 리뷰 3회, REQ-2 좁혀 재승인) |
 | G4 | 리뷰어·스킬 eval 세트 | large (SPEC) | SPEC 승인 대기 (`SPEC-20261213-eval-suite`) |
 
 ### E. 안전·정확성 규칙

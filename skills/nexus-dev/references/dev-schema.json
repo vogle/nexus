@@ -94,6 +94,18 @@
         "pr": { "$ref": "#/$defs/relpath" }
       }
     },
+    "review": {
+      "description": "How review runs when no reviewer agent or subagent can.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "other_host": {
+          "description": "true: when neither an installed reviewer agent nor a subagent can run, the parent runs the other host's CLI read-only (Claude Code: codex exec; Codex: claude -p) instead of asking for a new session. The review package and every file the reviewer reads, protected files included, go to that host's service. Default false.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
     "review_blocks": {
       "description": "Problems that make review fail. Known ids: secret-in-code, change-without-test, out-of-scope, failing-check. Free text is allowed.",
       "type": "array",

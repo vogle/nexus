@@ -4,8 +4,17 @@ An independent, read-only check of the change before it is committed.
 
 ## Who reviews
 
-Not the context that wrote the change. Read `references/agent-contract.md` and hand the review to `reviewer` in its order: the installed `dev-reviewer`, then a general subagent given `references/agents/reviewer.md`, then a new session with no part in the change. Pass the model from `agents.reviewer`.
+Not the context that wrote the change. Read `references/agent-contract.md` and hand the review to `reviewer` in its order: the installed `dev-reviewer`, then a general subagent given `references/agents/reviewer.md`, then the other host when `review.other_host` is `true`, then a new session with no part in the change. Pass the model from `agents.reviewer`.
 
+- **Other host** (`review.other_host: true`, off by default). The review package and every file the reviewer reads, protected files included, go to the other host's service, so:
+  - When the change touches a `protected` path, ask before sending it, even with the setting on.
+  - Before each run, say in one line which service gets the package and which command runs.
+  - Make a temporary folder with `mktemp -d` (outside the checkout, readable only by the user). Write the prompt there: the body of `references/agents/reviewer.md`, then the files its `reads` list names (the reviewer may not reach the skill folder), then the review package as one handoff block. Run from the checkout:
+    - Claude Code, when `codex` is on the PATH: `codex exec -s read-only --ephemeral -C <checkout> -o <result file> - < <prompt file>`, adding `-m <model>` from `agents.reviewer.codex` when set.
+    - Codex, when `claude` is on the PATH: `claude -p --restricted --strict-mcp-config --tools Read,Grep,Glob < <prompt file> > <result file>`, adding `--model <model>` from `agents.reviewer.claude` when set. It gets no shell, which keeps it read-only and away from git, so add the output of `git status --porcelain=v1 -uall` and `git diff <base> --binary` to the package, and tell it to read the untracked files the status lists from the checkout; it reports the checks and the fingerprint as `not_run`.
+  - Read the result's `RESULT` line and findings as from any reviewer, and check the fingerprint before and after.
+  - Delete the temporary folder after the run, whatever its outcome.
+  - When the setting is `false`, the command is missing, it exits non-zero, or it returns no `RESULT` line, say why and go on to the new session below.
 - **New session.** Write the review package below as one handoff block. Codex: run `codex exec -s read-only` with the body of `references/agents/reviewer.md` and that block as the prompt. Claude Code: ask the user to open a new session in this checkout and paste the block after `/nexus:dev review`; that session reviews by `references/agents/reviewer.md` and ends with the verdict block, which the user pastes back here. Check its fingerprint as for any reviewer.
 - **Never this session.** The session that wrote the change never reviews it, not even as a last resort. When no reviewer can run, the verdict is `blocked`: say which were tried, and do not go on to `finish`.
 
@@ -49,7 +58,7 @@ The parent writes the verdict from the reviewer's findings, after checking that 
 
 ```
 verdict: pass | fail | blocked
-independence: agent | subagent | new session | none (blocked)
+independence: agent | subagent | other host | new session | none (blocked)
 fingerprint: <change fingerprint>
 findings:
 - [blocking] path/to/file.ts:42 — <problem> — evidence: <quoted line or command output>

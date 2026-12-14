@@ -160,6 +160,8 @@ Ideas and structure only:
         skills/tdd-workflow/SKILL.md; verification phases, from
         skills/verification-loop/SKILL.md
   - skills/nexus-dev/workflows/review.md
+        a read-only review by the other host's CLI, opt-in because the
+        change leaves for that service, from commands/astra-review.md
   - skills/nexus-dev/references/agents/reviewer.md
         test and silent-failure dimensions and verifying before reporting,
         from agents/pr-test-analyzer.md, agents/silent-failure-hunter.md

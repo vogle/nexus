@@ -51,6 +51,11 @@ versioning:
 #   commit: .nexus/templates/commit.md
 #   pr: .nexus/templates/pr.md
 
+review:
+  other_host: false              # true: when no reviewer agent or subagent can run, review runs the
+                                 # other host's CLI read-only (codex exec / claude -p). The package and
+                                 # every file it reads, protected ones included, go to that service.
+
 review_blocks:                   # Review fails when one of these is found.
   - secret-in-code
   - change-without-test
