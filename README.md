@@ -86,7 +86,7 @@ Agent sources live in `skills/*/references/agents/*.md`. After changing one, run
 ```bash
 scripts/render-agents --check          # generated agent files are current
 scripts/check-names                    # skill naming rule and packs.json
-python3 -m unittest discover -s tests  # tests for the scripts
+scripts/run-tests                      # tests for the scripts, in parallel
 claude plugin validate .               # plugin and marketplace manifests
 ```
 

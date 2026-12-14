@@ -8,10 +8,10 @@
 schema_version: 1
 
 commands:                        # null = the project has none.
-  test: "python3 -m unittest discover -s tests"
+  test: "scripts/run-tests"
   test_one: "python3 -m unittest {file}" # One test file; {file} is replaced by the path.
   build: null
-  lint: "uvx ruff check --select E,F,W,B --line-length 120 scripts/render-agents scripts/check-names scripts/check-private-names tests/ && node --check skills/nexus/scripts/state.mjs && node --check skills/nexus/scripts/guard.mjs && sh -n skills/nexus/scripts/statusline.sh && for f in evals/*/fixture.sh; do sh -n \"$f\" || exit 1; done"
+  lint: "uvx ruff check --select E,F,W,B --line-length 120 scripts/render-agents scripts/check-names scripts/check-private-names scripts/run-tests tests/ && node --check skills/nexus/scripts/state.mjs && node --check skills/nexus/scripts/guard.mjs && sh -n skills/nexus/scripts/statusline.sh && for f in evals/*/fixture.sh; do sh -n \"$f\" || exit 1; done"
   typecheck: null
   format: null                   # Check only; must not change files.
   integration: "scripts/render-agents --check && scripts/check-names"
@@ -69,9 +69,9 @@ review_blocks:                   # Review fails when one of these is found.
   - failing-check
 
 decisions:                       # Source of each value: detected | user | default.
-  commands.test:        { source: detected, from: AGENTS.md "Checks before a commit", at: "2026-12-11" }
+  commands.test:        { source: user, from: "scripts/run-tests, the parallel runner, at the user's request", at: "2026-12-13" }
   commands.test_one:    { source: detected, from: tests/ (unittest), at: "2026-12-11" }
-  commands.lint:        { source: user, from: "detected 2026-12-11; guard.mjs and the eval fixtures added at the user's request", at: "2026-12-13" }
+  commands.lint:        { source: user, from: "detected 2026-12-11; guard.mjs, the eval fixtures and scripts/run-tests added at the user's request", at: "2026-12-13" }
   commands.integration: { source: detected, from: AGENTS.md "Checks before a commit", at: "2026-12-11" }
   method:               { source: default, at: "2026-12-11" }
   git:                  { source: detected, from: "git branch (main), no tags; PR off", at: "2026-12-11" }

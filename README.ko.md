@@ -86,7 +86,7 @@ standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰
 ```bash
 scripts/render-agents --check          # 생성된 에이전트 파일이 최신인지
 scripts/check-names                    # 스킬 이름 규칙과 packs.json
-python3 -m unittest discover -s tests  # 스크립트 테스트
+scripts/run-tests                      # 스크립트 테스트 (병렬 실행)
 claude plugin validate .               # 플러그인과 마켓플레이스 매니페스트
 ```
 

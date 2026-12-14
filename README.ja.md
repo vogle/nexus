@@ -86,7 +86,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 ```bash
 scripts/render-agents --check          # 生成されたエージェントファイルが最新か
 scripts/check-names                    # スキル名のルールと packs.json
-python3 -m unittest discover -s tests  # スクリプトのテスト
+scripts/run-tests                      # スクリプトのテスト(並列実行)
 claude plugin validate .               # プラグインとマーケットプレイスのマニフェスト
 ```
 

@@ -19,7 +19,7 @@ This repository may become public. Text that ships or that others read must not 
 ```bash
 scripts/render-agents --check          # generated agent files and contract tables are current
 scripts/check-names                    # skill naming rule (nexus, nexus:<pack>), packs.json, core catalog
-python3 -m unittest discover -s tests  # tests for the scripts
+scripts/run-tests                      # tests for the scripts, in parallel (python3 -m unittest discover -s tests runs them one by one)
 claude plugin validate .               # the plugin and marketplace manifests (.claude-plugin/)
 ```
 
