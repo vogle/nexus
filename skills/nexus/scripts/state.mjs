@@ -10,6 +10,8 @@
 //   state.mjs install-statusline [--icons emoji|nerd] [--data DIR] [--dry-run] [--allow-outside]
 //                 [--project DIR]
 //   state.mjs uninstall-statusline [--dry-run] [--allow-outside] [--project DIR]
+//   state.mjs attribution [--mode off|custom|default] [--commit TEXT] [--pr TEXT] [--scope local|project]
+//                         [--dry-run] [--allow-outside] [--project DIR]
 //
 // The project is --project, else the current folder. Skills pass the folder Claude
 // Code fills in for ${CLAUDE_PROJECT_DIR}; the environment variable of that name is
@@ -579,10 +581,67 @@ function cmdUninstall(options) {
   return 0;
 }
 
+// attribution reads or writes only the `attribution` key of a project settings
+// file: the text Claude Code adds to commits and pull requests. Without --mode it
+// reports the key in each settings file, and the deprecated `includeCoAuthoredBy`
+// that older settings hide the text with. `off` writes the object form with empty
+// texts, which older Claude Code versions also read (they skip a whole file that
+// holds `attribution: false`).
+const ATTRIBUTION_MODES = ["off", "custom", "default"];
+const ATTRIBUTION_SCOPES = { local: 0, project: 1 };
+
+function attributionValue(options) {
+  const texts = { commit: options.commit, pr: options.pr };
+  const given = Object.fromEntries(Object.entries(texts).filter(([, text]) => text !== undefined));
+  if (options.mode !== "custom" && Object.keys(given).length) throw new UsageError("--commit and --pr go with --mode custom");
+  if (options.mode === "off") return { commit: "", pr: "", sessionUrl: false };
+  if (options.mode === "custom") {
+    if (!Object.keys(given).length) throw new UsageError("--mode custom needs --commit, --pr or both");
+    return given;
+  }
+  return undefined;
+}
+
+function cmdAttribution(options) {
+  const root = projectDir(options);
+  if (options.mode !== undefined && !ATTRIBUTION_MODES.includes(options.mode)) {
+    throw new UsageError("--mode is off, custom or default");
+  }
+  const scope = options.scope ?? "local";
+  if (!(scope in ATTRIBUTION_SCOPES)) throw new UsageError("--scope is local or project");
+  if (options.mode === undefined && (options.commit !== undefined || options.pr !== undefined)) {
+    throw new UsageError("--commit and --pr go with --mode custom");
+  }
+  const files = settingsFiles(root);
+  const read = files.map(([source, file]) => [source, readJson(file) || {}]);
+  const current = Object.fromEntries(read.map(([source, data]) => [source, data.attribution ?? null]));
+  const legacy = Object.fromEntries(read.map(([source, data]) => [source, data.includeCoAuthoredBy ?? null]));
+  if (options.mode === undefined) {
+    console.log(JSON.stringify({ action: "show", current, legacy }, null, 2));
+    return 0;
+  }
+  const value = attributionValue(options);
+  const file = files[ATTRIBUTION_SCOPES[scope]][1];
+  const data = readJson(file) || {};
+  const had = Object.hasOwn(data, "attribution");
+  const was = had ? data.attribution : null;
+  const next = { ...data };
+  if (value === undefined) delete next.attribution;
+  else next.attribution = value;
+  const action = value !== undefined ? "set" : had ? "remove" : "unchanged";
+  if (!options.dryRun && action !== "unchanged") {
+    checkSettingsWrite(file, root, options);
+    writeJson(file, next, indentOf(file), { follow: true });
+  }
+  report(action, { settings: file, attribution: value ?? null, was, current, legacy }, options.dryRun, root);
+  return 0;
+}
+
 // ------------------------------------------------------------------ main
 
 const VALUE_FLAGS = new Set([
   "session", "pack", "stage", "title", "done", "total", "unit", "checks", "note", "project", "icons", "data",
+  "mode", "commit", "pr", "scope",
 ]);
 const ALLOWED = {
   set: ["session", "pack", "stage", "title", "done", "total", "unit", "checks", "note", "project", "data"],
@@ -591,11 +650,12 @@ const ALLOWED = {
   list: ["project"],
   "install-statusline": ["project", "dryRun", "icons", "allowOutside", "data"],
   "uninstall-statusline": ["project", "dryRun", "allowOutside"],
+  attribution: ["project", "dryRun", "allowOutside", "mode", "commit", "pr", "scope"],
 };
 const REQUIRED = { set: ["session", "pack", "stage"], clear: ["session"], show: ["session"] };
 const COMMANDS = {
   set: cmdSet, clear: cmdClear, show: cmdShow, list: cmdList,
-  "install-statusline": cmdInstall, "uninstall-statusline": cmdUninstall,
+  "install-statusline": cmdInstall, "uninstall-statusline": cmdUninstall, attribution: cmdAttribution,
 };
 
 export function parseArgs(argv) {

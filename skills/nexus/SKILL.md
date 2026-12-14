@@ -34,6 +34,7 @@ Read only the workflow file of the chosen route, plus the references it names.
 | `language.conversation`, `.docs`, `.commits`, `.comments` | the language of replies, documents, commit and PR text, code comments |
 | `protected` | paths no Nexus skill changes or commits without asking; in the Claude Code plugin, the guard hook also asks before an edit to them (`references/guard.md`) |
 | `output_style` | whether the Nexus output style is installed in Claude Code (skill folders only; the Claude Code plugin applies it itself) |
+| `attribution` | whether setup set Claude Code's commit and pull request attribution (`set`), or the user kept the default (`declined`); Claude Code only |
 
 Only `/nexus setup` writes this file, with one exception: `/nexus:dev setup` moves dev keys out of it once when it finds the layout of an older Nexus. Each pack keeps its own settings in `.nexus/<pack>.yaml` and writes only that file, apart from local files under `.nexus/.local/` (session state, run records) that are never committed. The packs and their files are listed in `references/packs.md`.
 

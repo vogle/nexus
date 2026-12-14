@@ -520,5 +520,130 @@ class InstallTest(StateTestCase):
         self.assertEqual(self.settings("settings.local.json").read_text(), "{ broken")
 
 
+class AttributionTest(StateTestCase):
+    """The `attribution` command: reads and writes only the `attribution` key of a project settings file."""
+
+    def settings(self, name: str = "settings.local.json") -> Path:
+        return self.root / ".claude" / name
+
+    def write(self, path: Path, data: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=4) + "\n", encoding="utf-8")
+
+    def read(self, name: str = "settings.local.json") -> dict:
+        return json.loads(self.settings(name).read_text(encoding="utf-8"))
+
+    def attribution(self, *args: str) -> subprocess.CompletedProcess:
+        return self.run_state("attribution", *args)
+
+    def attribution_json(self, *args: str) -> dict:
+        result = self.attribution(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_without_a_mode_it_reports_each_file(self) -> None:
+        self.write(self.home / ".claude" / "settings.json", {"attribution": False, "theme": "dark"})
+        self.write(self.settings("settings.json"), {"attribution": {"pr": "Drafted with help"}})
+        result = self.attribution()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        shown = json.loads(result.stdout)
+        self.assertEqual(shown["action"], "show")
+        self.assertEqual(shown["current"], {"local": None, "project": {"pr": "Drafted with help"}, "user": False})
+        self.assertEqual(shown["legacy"], {"local": None, "project": None, "user": None})
+        self.assertFalse(self.settings().exists())
+
+    def test_the_deprecated_setting_is_reported_too(self) -> None:
+        self.write(self.settings(), {"includeCoAuthoredBy": False})
+        shown = self.attribution_json()
+        self.assertEqual(shown["current"]["local"], None)
+        self.assertEqual(shown["legacy"]["local"], False)
+
+    def test_off_writes_empty_texts_and_keeps_other_keys(self) -> None:
+        self.write(self.settings(), {"permissions": {"allow": []}})
+        result = self.attribution("--mode", "off")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.read(), {"permissions": {"allow": []},
+                                       "attribution": {"commit": "", "pr": "", "sessionUrl": False}})
+        self.assertIn('    "permissions"', self.settings().read_text())
+        self.assertEqual(json.loads(result.stdout)["action"], "set")
+
+    def test_custom_writes_only_the_texts_given(self) -> None:
+        result = self.attribution("--mode", "custom", "--pr", "Drafted with AI help", "--scope", "project")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.read("settings.json"), {"attribution": {"pr": "Drafted with AI help"}})
+        self.assertFalse(self.settings().exists())
+
+    def test_custom_needs_a_text_and_texts_need_custom(self) -> None:
+        self.assertEqual(self.attribution("--mode", "custom").returncode, 2)
+        self.assertEqual(self.attribution("--mode", "off", "--commit", "x").returncode, 2)
+        self.assertEqual(self.attribution("--mode", "loud").returncode, 2)
+        self.assertEqual(self.attribution("--mode", "off", "--scope", "user").returncode, 2)
+        self.assertEqual(self.attribution("--commit", "x").returncode, 2)
+        self.assertFalse(self.settings().exists())
+
+    def test_an_empty_custom_text_is_written_as_given(self) -> None:
+        self.attribution_json("--mode", "custom", "--commit", "")
+        self.assertEqual(self.read(), {"attribution": {"commit": ""}})
+
+    def test_default_removes_the_key(self) -> None:
+        self.write(self.settings(), {"attribution": False, "theme": "dark"})
+        self.assertEqual(self.attribution_json("--mode", "default")["action"], "remove")
+        self.assertEqual(self.read(), {"theme": "dark"})
+        self.assertEqual(self.attribution_json("--mode", "default")["action"], "unchanged")
+
+    def test_default_removes_a_null_key(self) -> None:
+        self.write(self.settings(), {"attribution": None, "theme": "dark"})
+        self.assertEqual(self.attribution_json("--mode", "default")["action"], "remove")
+        self.assertEqual(self.read(), {"theme": "dark"})
+
+    def test_dry_run_writes_nothing(self) -> None:
+        self.write(self.settings(), {"theme": "dark"})
+        dry = self.attribution_json("--mode", "off", "--dry-run")
+        self.assertTrue(dry["dry_run"])
+        self.assertEqual(dry["attribution"], {"commit": "", "pr": "", "sessionUrl": False})
+        self.assertEqual(self.read(), {"theme": "dark"})
+
+    def test_a_settings_file_that_is_not_json_is_left_alone(self) -> None:
+        self.settings().parent.mkdir(parents=True)
+        self.settings().write_text("{ not json", encoding="utf-8")
+        result = self.attribution("--mode", "off")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(self.settings().read_text(), "{ not json")
+
+    def test_an_invalid_user_settings_file_stops_every_write(self) -> None:
+        user = self.home / ".claude" / "settings.json"
+        user.parent.mkdir(parents=True)
+        user.write_text("{ not json", encoding="utf-8")
+        result = self.attribution("--mode", "off")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("not valid JSON", result.stderr)
+        self.assertFalse(self.settings().exists())
+
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_a_symlinked_claude_folder_inside_the_project_is_written_through(self) -> None:
+        real = self.root / "dot"
+        real.mkdir()
+        (self.root / ".claude").symlink_to(real, target_is_directory=True)
+        result = self.attribution_json("--mode", "off")
+        self.assertEqual(result["settings_target"], str((real / "settings.local.json").resolve()))
+        self.assertFalse(result["outside_project"])
+        self.assertIn("attribution", json.loads((real / "settings.local.json").read_text()))
+
+    @unittest.skipIf(os.name == "nt", "symlinks need extra rights on Windows")
+    def test_settings_outside_the_project_need_allow_outside(self) -> None:
+        outside = Path(self.temp.name) / "outside"
+        outside.mkdir()
+        (outside / "settings.json").write_text('{"theme": "dark"}\n', encoding="utf-8")
+        self.settings().parent.mkdir(parents=True)
+        self.settings().symlink_to(outside / "settings.json")
+        refused = self.attribution("--mode", "off")
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("--allow-outside", refused.stderr)
+        self.assertEqual((outside / "settings.json").read_text(), '{"theme": "dark"}\n')
+        self.assertEqual(self.attribution("--mode", "off", "--allow-outside").returncode, 0)
+        self.assertTrue(self.settings().is_symlink())
+        self.assertIn("attribution", json.loads((outside / "settings.json").read_text()))
+
+
 if __name__ == "__main__":
     unittest.main()

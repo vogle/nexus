@@ -28,6 +28,10 @@
       "description": "Claude Code with skill folders only; the Claude Code plugin applies the style itself. installed: /nexus setup copied references/output-style.md to .claude/output-styles/Nexus.md. declined: do not offer it again.",
       "enum": ["installed", "declined"]
     },
+    "attribution": {
+      "description": "Claude Code only. set: /nexus setup wrote the attribution key of a project settings file. declined: the user kept Claude Code's default text; do not offer it again.",
+      "enum": ["set", "declined"]
+    },
     "protected": {
       "description": "Glob patterns of paths no Nexus skill changes or commits without asking first.",
       "type": "array",

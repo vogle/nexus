@@ -16,6 +16,7 @@ language:
   comments: en                   # Code comments.
 
 # output_style: installed        # Claude Code with skill folders only: installed | declined (set by setup step 8).
+# attribution: set               # Claude Code only: set | declined (set by setup step 10).
 
 protected:                       # Never changed or committed without asking.
   - ".env"

@@ -70,3 +70,20 @@ node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
 - When the script (or its copy) is gone, the command runs the wrapped status line alone.
 - When `.claude/settings.local.json` or the `.claude` folder is a symlink, the script writes the file it leads to and reports it as `settings_target`. If that file is outside the project, it refuses unless given `--allow-outside`, so a cloned repository cannot make it write to another settings file.
 - `/nexus setup` step 9 installs and removes it.
+
+## Commit attribution (Claude Code)
+
+`attribution` reads or writes the `attribution` key of a project settings file, the text Claude Code adds to commits and pull requests ([settings reference](https://code.claude.com/docs/en/settings-reference.md)). It touches no other key.
+
+```
+node ".../state.mjs" attribution --project "${CLAUDE_PROJECT_DIR}"
+node ".../state.mjs" attribution --project "${CLAUDE_PROJECT_DIR}" --mode off|custom|default [--commit '<text>'] [--pr '<text>'] [--scope local|project] [--dry-run] [--allow-outside]
+```
+
+- Without `--mode` it prints `current`, the key's value in the local, project and user settings (`null` where unset), and `legacy`, the deprecated `includeCoAuthoredBy` in the same files, which still hides the text when `false`. It writes nothing.
+- `--mode off` writes `{"commit": "", "pr": "", "sessionUrl": false}`, the form older Claude Code versions also read (they skip a whole settings file that holds `attribution: false`).
+- `--mode custom` writes only the texts given (`--commit`, `--pr`, or both); a text left out keeps Claude Code's default, and an empty one hides that text.
+- `--mode default` removes the key from that file, so the remaining settings files, or Claude Code's default, apply again.
+- `--scope local` (the default) writes `.claude/settings.local.json`; `--scope project` writes `.claude/settings.json`, which the team shares. The user settings are never written.
+- A symlinked file or `.claude` folder is handled as for the status line: `settings_target`, and `--allow-outside` for a file outside the project. When any of the three settings files is not a JSON object, it writes nothing and exits 1, even when that file is not the one it would write.
+- `/nexus setup` step 10 runs it.
