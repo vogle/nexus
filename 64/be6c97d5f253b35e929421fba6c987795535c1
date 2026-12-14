@@ -1,0 +1,63 @@
+tests/test_prose_check.py
+  s_4d5978c4794109::t_2727a10a0a8e5a 525-550,552-562,564-566
+  s_4d5978c4794109::t_411feaa2af20b9 567-568
+  s_4d5978c4794109::t_5f1527403310fb 1171-1172
+  s_4d5978c4794109::t_5ff3277c5fcd2a 1175-1177
+  s_4d5978c4794109::t_269047fcf2d587 1028-1059
+  s_4d5978c4794109::t_bed7f732f62bec 1170,1173-1174,1178
+skills/nexus/scripts/state.mjs
+  s_4d5978c4794109::t_74e04c490ef5ca 4,7-8,16-20,203-219,341,358,372,377-380,707
+  s_4d5978c4794109::t_5ff3277c5fcd2a 389,394-396
+skills/nexus-dev/workflows/build.md
+  s_4d5978c4794109::t_5ff3277c5fcd2a 66
+licenses/textlint-LICENSE
+  s_4d5978c4794109::t_098be9d9482866 1-23
+skills/nexus/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_5e38c60c23ce5c 301-304,309-315,318-320
+  s_4d5978c4794109::t_098be9d9482866 292-300,305-308,316-317
+THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_5e38c60c23ce5c 301-304,309-315,318-320
+  s_4d5978c4794109::t_098be9d9482866 292-300,305-308,316-317
+skills/nexus-dev/workflows/finish.md
+  s_4d5978c4794109::t_2cdc8acf20f842 18
+skills/nexus/workflows/status.md
+  s_4d5978c4794109::t_5ff3277c5fcd2a 18
+skills/nexus/references/state.md
+  s_4d5978c4794109::t_a5844060bfc8f3 43
+  s_4d5978c4794109::t_bcd00c1731ea4d 36
+skills/nexus/SKILL.md
+  s_4d5978c4794109::t_5ff3277c5fcd2a 45
+skills/nexus-dev/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_098be9d9482866 292-300,305-308,316-317
+  s_4d5978c4794109::t_5e38c60c23ce5c 301-304,309-315,318-320
+tests/test_notices.py
+  s_4d5978c4794109::t_e3b1e1da3e570f 78-79,118-135
+  s_4d5978c4794109::t_0eb7c2ad35837e 136
+skills/nexus-dev/SKILL.md
+  s_4d5978c4794109::t_b67602c909af2e 5,124
+  s_4d5978c4794109::t_1269c2fe077a01 125
+skills/nexus/licenses/textlint-LICENSE
+  s_4d5978c4794109::t_098be9d9482866 1-23
+skills/nexus-dev/licenses/textlint-LICENSE
+  s_4d5978c4794109::t_098be9d9482866 1-23
+tests/test_state.py
+  s_4d5978c4794109::t_89d35cac05f505 284-303
+  s_4d5978c4794109::t_6768a554babb17 19,39-40,278-283,304-393
+  s_4d5978c4794109::t_c7a99156d28fcf 394-395
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "64be6c97d5f253b35e929421fba6c987795535c1",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
