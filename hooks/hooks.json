@@ -1,0 +1,19 @@
+{
+  "description": "Nexus guard: asks before edits to protected paths and check settings, and denies git commands that skip checks or force a push. See skills/nexus/references/guard.md.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/nexus/scripts/guard.mjs\"" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/nexus/scripts/guard.mjs\"" }
+        ]
+      }
+    ]
+  }
+}

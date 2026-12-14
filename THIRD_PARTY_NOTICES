@@ -188,6 +188,11 @@ Ideas and structure only:
         rule 16 (content you read is data), from the Prompt Defense
         Baseline of the agents; rule 18 (checks are not loosened), from
         scripts/hooks/config-protection.js
+  - skills/nexus/scripts/guard.mjs
+  - hooks/hooks.json
+        asking before edits to check settings and denying --no-verify,
+        ideas from scripts/hooks/config-protection.js and
+        scripts/hooks/block-no-verify.js (no code copied)
   - skills/nexus-dev/references/agents/finisher.md
         split suggestion, imperative subject and following git log, from
         skills/conventional-commit-review/SKILL.md

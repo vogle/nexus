@@ -87,7 +87,7 @@ Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CO
 
 - A change that touches security (authentication, authorization, user input, queries, file paths, external calls, cryptography, secrets) or a public API is at least **standard**.
 - A change that deletes data, changes permissions, deploy settings or payment is **large**. So is a change to code that writes to the user's home folder or to app state outside the project, to the project's install or release scripts, or to the files that configure or run the project's own gates (CI workflows, git hooks, `REVIEW.md`, and `review_blocks` or `commands` in `.nexus/dev.yaml`).
-- A change that touches a `protected` path is at least **standard**, and the path is named in the plan.
+- A change that touches a `protected` path is at least **standard**, and the path is named in the plan. In the Claude Code plugin, a guard hook asks before edits to `protected` paths and check settings, and denies git commands that skip checks or force a push (`guard.md` in the `nexus` skill folder).
 
 ## Agents
 
