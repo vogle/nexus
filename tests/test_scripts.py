@@ -357,6 +357,26 @@ class CheckPrivateNamesTest(Sandbox):
         self.assertEqual(result.returncode, 1)
         self.assertIn(".claude-plugin/plugin.json:2: Acme Pilot", result.stderr)
 
+    def test_staged_lines_anywhere_that_ships_are_checked(self):
+        # The marketplace installs the whole repository, so every path but the design notes ships.
+        for path in ("evals/case/prompt.md", "hooks/hooks.json", "README.md", "THIRD_PARTY_NOTICES", "new/file.txt"):
+            with self.subTest(path=path):
+                self.stage(path, "Used by Acme Pilot.\n")
+                result = self.run_script("check-private-names", "--staged")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(f"{path}:1: Acme Pilot", result.stderr)
+                subprocess.run(("git", "rm", "-q", "--cached", path), cwd=self.tmp, check=True)
+
+    def test_a_path_with_a_space_is_named_plainly(self):
+        self.stage("with space.md", "Used by Acme Pilot.\n")
+        result = self.run_script("check-private-names", "--staged")
+        self.assertIn("with space.md:1: Acme Pilot", result.stderr)
+
+    def test_the_design_notes_are_not_checked(self):
+        self.stage("Nexus_Design.md", "Used by Acme Pilot.\n")
+        result = self.run_script("check-private-names", "--staged")
+        self.assertEqual(result.returncode, 0)
+
     def test_staged_lines_under_docs_are_not_checked(self):
         self.stage("docs/note.md", "Used by Acme Pilot.\n")
         result = self.run_script("check-private-names", "--staged")

@@ -8,8 +8,7 @@ ignores case. Keeping the list there means the list itself is never
 committed.
 
 Usage:
-  check-private-names --staged          added lines staged under skills/, scripts/, tests/, agents/, .claude-plugin/
-                                        and in packs.json
+  check-private-names --staged          added lines staged anywhere but docs/ and Nexus_Design.md
   check-private-names --message FILE    a commit message (lines starting with # skipped)
   check-private-names --text [FILE]     any text, such as a PR body; stdin without FILE
 
@@ -20,7 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-STAGED_PATHS = ("skills", "scripts", "tests", "agents", ".claude-plugin", "packs.json")
+# The marketplace installs the whole repository, so every staged path is checked but the design notes.
+EXEMPT_PATHS = ("docs", "Nexus_Design.md")
 
 
 class UsageError(Exception):
@@ -52,11 +52,13 @@ def find(names: tuple[str, ...], lines: list[tuple[str, str]]) -> list[str]:
 
 
 def staged_lines() -> list[tuple[str, str]]:
-    diff = git("diff", "--cached", "-U0", "--no-color", "--", *STAGED_PATHS)
+    exclude = (f":(top,exclude){path}" for path in EXEMPT_PATHS)
+    diff = git("diff", "--cached", "-U0", "--no-color", "--", ":/", *exclude)
     lines, current, number = [], "?", 0
     for line in diff.splitlines():
         if line.startswith("+++ "):
-            current = line[6:] if line.startswith("+++ b/") else line[4:]
+            # git ends the name with a tab when the path holds a space.
+            current = (line[6:] if line.startswith("+++ b/") else line[4:]).rstrip("\t")
         elif line.startswith("@@"):
             number = int(line.split("+", 1)[1].split(" ", 1)[0].split(",", 1)[0])
         elif line.startswith("+"):
