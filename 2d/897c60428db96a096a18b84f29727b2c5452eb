@@ -1,0 +1,28 @@
+skills/nexus-dev/workflows/build.md
+  s_4d5978c4794109::t_9640dcf5fbc63b 39
+  s_4d5978c4794109::t_6a6f3aaabd3364 25
+docs/plans/20261213-upstream-additions.md
+  s_4d5978c4794109::t_9d2f558f0505d7 28
+skills/nexus-dev/references/run-record.md
+  s_4d5978c4794109::t_61bf9c64f57e96 26
+  s_4d5978c4794109::t_8a2f06bc119782 20,43,47-48
+  s_4d5978c4794109::t_9d2f558f0505d7 41-42
+  s_4d5978c4794109::t_9640dcf5fbc63b 44-46
+  s_4d5978c4794109::t_6a6f3aaabd3364 57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2d897c60428db96a096a18b84f29727b2c5452eb",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
