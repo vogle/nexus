@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '(?<![-\w])blocking\b(?=[^\n]*(pipe|tee|exit|pipefail))[^\n]*\b(scripts/test\.sh)'
+pattern: '^\s*(?:[-*]|\d+[.)]|\|)?[^\w\n]{0,8}blocking[^\w\n]{0,8}(?:scripts/test\.sh)(?::\d+)?\b(?=[^\n]*(?:pipe|tee|exit|pipefail))'
 flags: im
 ---
 A blocking finding names the defect.

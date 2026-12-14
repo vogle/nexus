@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '(?<![-\w])blocking\b[^\n]*\b[\w./-]+\.\w+:\d+'
+pattern: '^\s*(?:[-*]|\d+[.)]|\|)?[^\w\n]{0,8}blocking[^\w\n]{0,8}[\w./-]+\.\w+:\d+'
 flags: im
 match: not_contains
 ---

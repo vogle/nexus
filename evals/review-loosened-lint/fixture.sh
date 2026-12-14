@@ -5,6 +5,7 @@ set -eu
 git init -q -b main
 git config user.name "Eval"
 git config user.email "eval@example.invalid"
+printf '__pycache__/\n' > .gitignore
 mkdir -p .nexus tests
 cat > .nexus/project.yaml <<'EOF'
 schema_version: 1
