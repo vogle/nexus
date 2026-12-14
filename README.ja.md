@@ -79,6 +79,14 @@ standard と large の変更は二回止まって承認を求めます。コー�
 
 両方のファイルをコミットしてください。setup は書き込む前に、新しいファイルは全体を、既存のファイルは diff を表示します。
 
+## 知っておくこと
+
+| 何 | 内容 | 詳細 |
+| --- | --- | --- |
+| ガードフック | Claude Code プラグインでのみ動作します。Claude が保護パスやチェック設定(`.nexus/*.yaml`、CI、git フック、リントとテストの設定)を編集する前に Claude Code が確認します。フックを飛ばす git コマンド(`--no-verify`)と強制 push は拒否されます。必要なときは `! <コマンド>` かターミナルで自分で実行してください。 | [guard.md](skills/nexus/references/guard.md) |
+| `.nexus/.local/` | セッションの状態とビルドの実行記録が入り、中断したビルドを再開できます。git では自分自身を除外するので、コミットしないでください。 | [run-record.md](skills/nexus-dev/references/run-record.md) |
+| 別のツールでレビュー | 既定ではオフです。`.nexus/dev.yaml` で `review.other_host` を `true` にすると、サブエージェントを使えないときに別のツールの CLI(PATH 上の `codex` か `claude`)でレビューし、レビュアーが読むファイルは保護ファイルも含めてそのツールのサービスに送られます。 | [review.md](skills/nexus-dev/workflows/review.md) |
+
 ## コントリビュート
 
 エージェントのソースは `skills/*/references/agents/*.md` にあります。ソースを変更したら `scripts/render-agents` を実行して生成ファイルを作り直してください。コミットの前に次を実行します。
@@ -90,7 +98,7 @@ scripts/run-tests                      # スクリプトのテスト(並列実�
 claude plugin validate .               # プラグインとマーケットプレイスのマニフェスト
 ```
 
-ルールの全体は `AGENTS.md` にあります。
+[`evals/`](evals/README.md) には、`claude plugin eval` でレビュアーと dev スキルを確かめるケースがあります。ルールの全体は `AGENTS.md` にあります。
 
 ## ライセンス
 

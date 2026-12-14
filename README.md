@@ -79,6 +79,14 @@ Agents do the narrow parts; the session running `/nexus:dev` keeps the order, th
 
 Commit both files. Setup shows a new file in full, and an existing one as a diff, before it writes.
 
+## Good to know
+
+| What | What it does | Details |
+| --- | --- | --- |
+| A guard hook | Claude Code plugin only. Before Claude edits a protected path or a check config (`.nexus/*.yaml`, CI, git hooks, lint and test settings), Claude Code asks you. Git commands that skip hooks (`--no-verify`) or force-push are refused; run them yourself with `! <command>` or in a terminal. | [guard.md](skills/nexus/references/guard.md) |
+| `.nexus/.local/` | Session state and build run records, so an interrupted build can resume. It ignores itself in git; never commit it. | [run-record.md](skills/nexus-dev/references/run-record.md) |
+| Review on the other host | Off by default. When you set `review.other_host` to `true` in `.nexus/dev.yaml`, a review that cannot use a subagent runs on the other tool's CLI (`codex` or `claude` on the PATH), and the files it reads, protected ones included, go to that tool's service. | [review.md](skills/nexus-dev/workflows/review.md) |
+
 ## Contributing
 
 Agent sources live in `skills/*/references/agents/*.md`. After changing one, run `scripts/render-agents` to regenerate its outputs. Before a commit:
@@ -90,7 +98,7 @@ scripts/run-tests                      # tests for the scripts, in parallel
 claude plugin validate .               # plugin and marketplace manifests
 ```
 
-`AGENTS.md` has the full rules.
+[`evals/`](evals/README.md) holds cases that check the reviewer and the dev skill with `claude plugin eval`. `AGENTS.md` has the full rules.
 
 ## License
 
