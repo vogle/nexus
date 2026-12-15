@@ -9,7 +9,7 @@ Nexus 팩을 프로젝트에 설치하는 방법으로 무엇을 쓸지 정하�
 | ECC | 2.2.3 (`4adeee6`, 2026-11-19) | 저장소 README, `.claude-plugin/`, `.codex-plugin/README.md`, `manifests/` |
 | MoAI-ADK | `v4` 브랜치 `f497bd1` (2026-12-07), 패키지 버전 `2026.11.0-rc.1` | `install/README.md`, `Cargo.toml`, `src/`의 설치 경로 문자열 |
 | `npx skills` (vercel-labs/skills) | 1.10.1 | README, `docs/commands.md`, `docs/agents.md` (main 브랜치) |
-| Nexus CLI | 설계 단계 | `Nexus_Design.md` v0.4 |
+| Nexus CLI | 설계 단계(이후 만들지 않기로 함, `docs/design.md`) | git 이력의 `Nexus_Design.md` v0.4 |
 
 ## 비교
 

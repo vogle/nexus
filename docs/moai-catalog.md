@@ -108,6 +108,6 @@ MoAI의 핵심이다. 순서는 **PLAN**(SPEC 작성·승인) → **RUN**(테스
 ## 결정 (2026-12-09)
 
 - **워크플로**: 1번의 ⭐ 항목(plan, spec, run, sync, audit)과 2번의 ⭐ 품질 규칙 5개를 가져온다. ECC `orch-pipeline`과 합쳐 `dev` 팩의 진입 스킬 하나로 만든다(v0.8부터 이름 `dev`). 단계 이름은 plan · spec · build · review · finish다. MoAI의 run과 sync는 `build`에, audit은 `review`에 들어간다. 구성은 `docs/pack-plan.md`의 `dev` 절에 있다.
-- **MoAI CLI**: 가져오지 않는다. SPEC 형식 검사는 점검 목록으로 대신하고, 필요해지면 `nexus tool spec check`로 검사 부분만 옮긴다(설계 문서 로드맵 11).
+- **MoAI CLI**: 가져오지 않는다. SPEC 형식 검사는 점검 목록으로 대신하고, 필요해지면 `nexus tool spec check`로 검사 부분만 옮긴다(`docs/design.md` 로드맵 「이후」).
 - **설치 방식**: MoAI처럼 진입 스킬 하나에 단계 문서를 나눠 두는 구조를 쓴다. 플러그인은 쓰지 않는다.
 - **3번(언어별 검증 명령)과 4번(번들 팩 스킬)**: 아직 고르지 않았다. 해당 팩을 옮길 때 정한다.

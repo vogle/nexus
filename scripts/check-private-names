@@ -8,7 +8,7 @@ ignores case. Keeping the list there means the list itself is never
 committed.
 
 Usage:
-  check-private-names --staged          added lines staged anywhere but docs/ and Nexus_Design.md
+  check-private-names --staged          added lines staged anywhere but docs/
   check-private-names --message FILE    a commit message (lines starting with # skipped)
   check-private-names --text [FILE]     any text, such as a PR body; stdin without FILE
 
@@ -19,8 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-# The marketplace installs the whole repository, so every staged path is checked but the design notes.
-EXEMPT_PATHS = ("docs", "Nexus_Design.md")
+# The marketplace installs the whole repository, so every staged path is checked but the design notes in docs/.
+EXEMPT_PATHS = ("docs",)
 
 
 class UsageError(Exception):

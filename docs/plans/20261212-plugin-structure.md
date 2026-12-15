@@ -1,6 +1,6 @@
 # 플러그인 구조로 옮기기 — 진행 계획
 
-2026-12-12 · 설계: `Nexus_Design.md` 「Claude Code 플러그인 구조 (v0.11 안)」
+2026-12-12 · 설계: `docs/design.md`의 「설치 방법을 정한 이유」(처음 설계는 git 이력의 `Nexus_Design.md` 「Claude Code 플러그인 구조 (v0.11 안)」)
 
 ## 목표
 

@@ -1,0 +1,220 @@
+# Nexus 설계
+
+2026-12-14. `Nexus_Design.md`(v0.11)를 줄여 이 문서로 바꿨다. 다른 곳에 없는 설계 결정과 그 이유만 남겼고, 구현이 바뀌면 이 문서를 고친다. 변경 이력은 git log와 `docs/specs/`에 있다.
+
+## 제품 정의
+
+Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 프로젝트마다 필요한 것만 설치하게 하는 개인용 에이전트 킷이다. 웹 앱 프로젝트에는 개발 팩을, 콘텐츠 프로젝트에는 블로그·영상 팩을 설치하는 식으로 쓴다.
+
+- 선택 설치가 핵심이다. 모든 규칙과 스킬을 한꺼번에 깔면 컨텍스트가 낭비되고 규칙이 부딪힌다.
+- 실제 작업에서 반복이 확인된 워크플로부터 팩으로 만든다. Nexus 개발이 실제 프로젝트보다 시간을 더 쓰면 안 되므로, 확장은 필요가 확인된 뒤에 한다.
+- 설치는 `npx skills`와 Claude Code·Codex 플러그인 마켓플레이스가 맡는다. 직접 만든 설치 CLI는 없다.
+- 기존 도구와의 관계: MoAI-ADK와 ECC에서는 글만 고쳐서 가져오고 설치기는 쓰지 않는다(`docs/moai-catalog.md`, `docs/ecc-engineering-catalog.md`). 설치기는 둘 다 자기 콘텐츠만 설치하고 전역 설정을 고치기 때문이다(`docs/install-comparison.md`).
+
+## 용어
+
+- **팩(pack)**: 함께 배포되는 스킬 묶음. 예: `core`, `dev`, `blog`. 목록과 설정 파일, 의존(`requires`)은 `packs.json`에 있다.
+- **팩 ID**: 슬래시 없는 단순한 이름(`dev`, `arch`). 한 번 정하면 바꾸지 않는다.
+- **도메인(domain)**: 팩을 묶어 보는 분류(`core`, `engineering`, `product`, `content`, `creative`, `marketing`). 팩 ID에 넣지 않고 `packs.json`의 `domain`에만 적는다. 분류가 바뀌어도 팩 ID와 설치된 파일은 그대로다.
+- **스킬(skill)**: `SKILL.md`와 그 스킬이 쓰는 템플릿·참고 파일을 담은 폴더 하나. 팩 안에서 골라 설치하는 최소 단위다.
+- **어댑터(adapter)**: 팩 원본을 도구별 설치 경로와 형식에 맞추는 부분. 지금은 Claude Code(`.claude/skills/`)와 Codex(`.agents/skills/`)만 있고, 스킬만 경로를 옮겨 설치한다. 에이전트·훅·권한 설정은 도구마다 형식이 달라 단순 복사로 되지 않는다.
+
+## 팩 구성
+
+| 팩 | 도메인 | 진입 스킬 | 하는 일 | 상태 |
+| --- | --- | --- | --- | --- |
+| `core` | `core` | `nexus` | 공통 설정, 설치된 팩 안내, 글쓰기 규칙, 다음에 할 일 | 있음 |
+| `dev` | `engineering` | `nexus:dev` | 개발 워크플로: setup → plan → spec → build → review → finish | 있음 |
+| `blog` | `content` | `nexus:blog` | 콘텐츠 브리프, 초안, 발행 전 검토 | `packs.json`에만 있고 스킬은 아직 없음 |
+| `arch` | `engineering` | `nexus:arch` | RFP·원시 자료를 설계서로 | 다음 |
+| `qa` | `engineering` | `nexus:qa` | 만들어진 결과물을 테스트한다(`docs/pack-plan.md`의 `web-qa`를 합친다) | 그다음 |
+| `idea` | `product` | `nexus:idea` | 아이디어 검토와 리서치: 전제를 따지고 반박하는 `review`, 질문마다 출처를 찾는 `research`. 결과는 아이디어 브리프(문제, 대상, 근거와 출처, 반대 근거, 열린 질문)이고 `arch`로 넘긴다. 세부 범위는 SPEC을 쓸 때 정한다 | 그다음 |
+| `video`, `game`, `picturebook`, `marketing` | `creative`, `marketing` | 팩 ID와 같음 | 쇼츠·롱폼 대본과 편집 브리프, 게임 기획, 동화책, 채널별 캠페인 문안 | 반복이 확인되면 |
+
+이름을 정한 이유:
+
+- 설계(RFP → 설계서)와 디자인(화면)이 영어로 둘 다 design이라 팩 이름에 `design`을 쓰지 않는다. 설계서를 만드는 팩은 `arch`다.
+- `storybook`은 UI 개발 도구 이름과 겹쳐 쓰지 않는다. 동화책 팩은 `picturebook`이다.
+- 웹디자인은 공개된 도구를 쓴다. 반복되는 작업이 확인되면 팩을 검토한다.
+- `qa`는 만들어진 결과물을 시험하는 일이라 개발 중에 돌리는 테스트(`dev`)와 나눈다.
+
+`arch`와 `qa`가 `dev`와 다른 팩인 이유는 「저장소를 나누는 기준」에 있다. 엔지니어링 팩 16개의 구성과 옮기는 순서는 `docs/pack-plan.md`에 있다.
+
+영상 팩은 편집자가 바로 쓸 수 있는 작업 지시서까지만 만든다. 컷 편집과 렌더링 자동화는 반복되는 편집 패턴이 확인된 뒤에 검토한다. 템플릿은 쓰는 스킬 폴더 안에 두어 스킬과 함께 설치·업데이트·제거되게 한다.
+
+## 구현 원칙
+
+1. **팩에는 컴파일된 바이너리를 넣지 않는다.** 텍스트 파일(`SKILL.md`, 템플릿, 참고 문서)과 플랫폼에 상관없이 도는 스크립트(Node, POSIX `sh`, Python 표준 라이브러리)만 둔다.
+2. **팩 원본과 어댑터를 분리한다.** 원본은 도구와 무관하게 쓰고, 도구별 경로와 형식은 설치 쪽이 맞춘다.
+3. **Nexus는 자기가 만든 파일만 쓴다.** `AGENTS.md`, `CLAUDE.md`, MCP 설정처럼 여러 주체가 함께 고치는 공유 파일에는 쓰지 않는다. 넣을 내용이 있으면 붙여 넣을 문장만 보여 준다.
+4. **소스 주석, 설명 문자열, 스킬 본문은 영어로 쓴다.** 설계 문서 같은 내부 문서는 한국어로 쓸 수 있다.
+5. **스킬은 Claude Code와 Codex에서 함께 쓸 수 있게 쓴다.**
+   - `SKILL.md` frontmatter는 공통 항목 `name`, `description`을 기본으로 쓴다. 인자를 받는 스킬은 `argument-hint`를, 스크립트 명령을 권한 질문 없이 돌려야 하는 스킬은 `allowed-tools`를 더한다(Codex는 이 두 키를 무시한다). 그 밖의 Claude Code 전용 키는 쓰지 않는다.
+   - 본문에 특정 도구의 기능 이름을 쓰지 않는다. "Bash 도구로 실행한다" 대신 "다음 명령을 실행한다"라고 쓴다.
+6. **브라우저 확인은 세 도구의 역할을 나눈다.**
+   - Playwright는 CI에서 에이전트 없이 도는 E2E 코드다. 핵심 흐름만 고정하고, 결과가 일정하고 WebKit까지 시험할 수 있다.
+   - agent-browser는 기본 도구다. 화면 확인, 콘솔·네트워크 조사, 새 흐름 탐색에 쓴다. CLI라 두 도구에서 똑같이 돈다.
+   - Chrome DevTools MCP는 Lighthouse, 성능 트레이스, 메모리 누수 분석에만 쓴다.
+   - 조사 순서는 CI 실패 → Playwright trace → 로컬에서 agent-browser로 재현이고, 성능·메모리 문제일 때만 DevTools MCP로 간다. 도구가 함께 내는 공식 스킬은 도구 버전에 맞춰 바뀌므로 복사하지 않는다.
+7. **팩이 필요로 하는 외부 도구는 선언만 하고 설치하지 않는다.** 스킬마다 필요한 도구가 달라서 `requires_mcp`·`requires_cli`를 스킬 단위로 선언하기로 했다(아직 구현하지 않았다). 팩 사이 의존은 `npx skills`가 처리하지 못하므로 `packs.json`의 `requires`와 setup의 안내로 대신한다.
+
+## 이름 규칙 (v0.11)
+
+| 종류 | 형식 | 예 |
+| --- | --- | --- |
+| 허브 스킬 | `nexus` | `/nexus setup` |
+| 팩 입구 스킬 | `nexus:<팩>` | `/nexus:dev`, 짧게 `/dev` |
+| 그 밖의 스킬 | `nexus:<팩>-<스킬>` | `nexus:blog-draft` |
+| 에이전트 | `<팩>-<역할>` (플러그인에서는 `nexus:<팩>-<역할>`) | `dev-builder` |
+| 팩 설정 파일 | `.nexus/<팩>.yaml` | `.nexus/dev.yaml` |
+
+- 이름이 짧도록 브랜드 접두어를 반복하지 않는다(`/nexus-dev plan` 대신 `/dev plan`). 팩 이름이 네임스페이스 역할을 한다. 같은 말을 되풀이하는 이름(`dev-dev`)은 쓰지 않는다.
+- 이름은 저장소 전체에서 겹치지 않아야 한다. 설치하면 모든 스킬이 도구별 폴더 하나에 모이기 때문이다. 폴더 이름은 스킬 이름의 `:`를 `-`로 바꾼 것이다(`nexus:dev` → `skills/nexus-dev`). `scripts/check-names`가 이름 규칙, 폴더와 `name`의 일치, 중복, `packs.json`을 검사하고, `scripts/render-agents`가 에이전트 이름을 검사한다.
+- 짧은 이름의 위험: Claude Code는 이름이 같으면 개인 전역 스킬(`~/.claude/skills/`)을 프로젝트 스킬보다 먼저 실행한다. 그래서 `/nexus status`와 `/dev setup`이 같은 이름의 개인 스킬을 찾아 알린다.
+- 이름을 경로에서 자동으로 만들면 `tech-writer-tech-writer`처럼 반복되는 사례가 있다(BMAD #1422). Nexus는 이름을 frontmatter에 직접 쓰고 검사만 한다. 콜론은 Agent Skills 표준의 이름 규칙에서 벗어나지만 Claude Code, Codex, `npx skills`가 받아 준다. 못 받는 도구에서는 하이픈으로 바꾼다.
+
+## 공통 팩 `core`
+
+- 스킬 `nexus`가 모든 팩이 함께 쓰는 것을 맡는다: 공통 설정 `.nexus/project.yaml`(`/nexus setup`), 설치된 팩·설정 파일·이름 충돌·다음에 할 일(`/nexus status`), 출력 스타일, 글쓰기 규칙과 문장 검사(`skills/nexus/references/writing/`, `skills/nexus/scripts/prose-check.mjs`).
+- 다른 팩은 core가 함께 설치돼 있다고 본다(`requires: ["core"]`). 없으면 각 팩의 setup이 `/nexus setup`을 권하고 기본값으로 진행한다.
+- 출력 스타일 원본은 core에 하나만 둔다. 다른 팩은 그 파일을 읽는다.
+- 새 팩이 생겨도 core를 고치지 않게 하는 것이 원칙이다. 세션 상태가 그 예다(아래 포인터).
+
+## 설정, 상태, 구조 (다른 문서에 있음)
+
+이 절의 내용은 구현 쪽 문서가 기준이다. 여기서는 어디를 보면 되는지만 적는다.
+
+| 주제 | 기준 문서 |
+| --- | --- |
+| 세션 상태 파일과 상태줄 | `skills/nexus/references/state.md` |
+| 공통 설정 `.nexus/project.yaml` | `skills/nexus/references/project-schema.json` |
+| 개발 설정 `.nexus/dev.yaml` | `skills/nexus-dev/references/dev-schema.json` |
+| 플러그인 구조, 저장소 구조, 배포와 설치 | `README.md`, `docs/specs/SPEC-20261212-plugin-*.md`, `docs/plans/20261212-plugin-structure.md` |
+| 도구 어댑터와 Codex 지원 범위 | 현재 스킬과 `README.md`. 범위의 원칙은 아래 「Codex 지원 범위」 |
+| 참고 프로젝트와 라이선스 | `THIRD_PARTY_NOTICES`, `licenses/` |
+
+설정을 정할 때 지킨 원칙은 남긴다.
+
+- 설정 파일은 팩마다 하나이고, 각 setup은 자기 파일만 쓴다. 우선순위는 이번 요청 > `CLAUDE.md`·`AGENTS.md` > `.nexus` 파일 > 스킬 기본값이다.
+- 파일이 없을 때 각 단계는 한 번 알리고 setup을 권한 뒤 기본값으로 진행한다.
+- 세션 상태는 표시용이다. 어떤 단계도 상태 파일을 읽어 판단하지 않는다. 상태줄은 기존 상태줄을 그대로 실행한 뒤 한 줄만 덧붙이고, 데이터가 오래됐거나 없으면 그 줄을 숨긴다.
+- 상태줄은 갱신할 때마다 돌기 때문에 `sh`만 쓰고 새 프로세스를 거의 띄우지 않는다. 기록은 변경당 몇 번뿐이라 Node로 한다. 비용이 큰 쪽은 기록 명령이 늘리는 모델 왕복이어서, 스킬은 기록 명령을 다른 도구 호출과 한 메시지에 묶어 보낸다.
+- 플러그인은 `statusLine` 설정 키를 넣을 수 없어 `install-statusline`이 개인 설정에 넣는다. 저장소가 심어 둔 파일이 매번 실행되지 않도록 복사본은 작업 트리 밖(플러그인 데이터 폴더)에 둔다.
+- 커밋·PR 설정(`git`, `commits`)은 dev에 둔다. 두 번째 팩도 커밋을 하게 되면 공통으로 옮긴다.
+
+## 저장소를 나누는 기준
+
+- **지금은 저장소 하나에 모든 팩을 둔다.** `npx skills`가 스킬·폴더 단위로 설치하고 잠금 파일에 스킬별 내용 해시를 기록하므로, 한 팩을 고쳐도 다른 팩을 쓰는 프로젝트의 파일은 바뀌지 않는다. `render-agents`, 이름 규칙, 팩 사이 문서 형식을 한곳에서 관리할 수 있다. BMAD, Anthropic knowledge-work-plugins, wshobson/agents도 저장소 하나에 여러 영역을 둔다.
+- **나누는 경우**: 팩에 실행 코드나 도구가 많아질 때(영상 렌더링, 게임 엔진 연동), 공개 범위가 다를 때(범용 팩만 공개), 릴리스 주기나 관리하는 사람이 다를 때.
+- **개발팀 포지션은 팩으로 나눈다.** 다른 사람이 다른 시점에 하고 결과를 문서로 넘기는 일(설계자 → `arch`, QA → `qa`)은 팩으로 둔다. 한 흐름 안에서 부르는 일꾼(slicer, builder, reviewer)은 에이전트로 둔다. 팩끼리는 문서 형식(설계서 → SPEC)으로 잇는다. 팩 의존을 `npx skills`가 처리하지 못하므로 공통 문서 형식은 원본 한 곳에 두고 스크립트로 각 팩에 복사한다.
+- **공개**: 지금은 비공개다. 공개할 때는 다듬은 범용 팩만 새 공개 저장소로 옮긴다. 이 저장소의 설계 문서(`docs/`)와 이력에는 내부 프로젝트 이름이 있으므로 공개 전에 정리한다. 공개될 수 있는 글(주석, 스킬·에이전트 본문, 커밋, PR)에는 내부 이름을 쓰지 않는다(`AGENTS.md`, `scripts/check-private-names`).
+
+## 에이전트 (dev 팩)
+
+단계 순서, 승인, 판정 기록은 dev 스킬의 `workflows/*.md`가 정한다. 에이전트는 단계 안의 일 하나를 맡는 일꾼이다. 부모(메인) 세션이 차례로 띄우고, 돌려받은 결과를 직접 확인한 뒤 다음으로 넘어간다. 계약은 `skills/nexus-dev/references/agent-contract.md`, 원본은 `skills/nexus-dev/references/agents/*.md`다.
+
+### 구성과 나눈 이유
+
+| 에이전트 | 단계 | 하는 일 | 쓰기 |
+| --- | --- | --- | --- |
+| `dev-researcher` | plan | 질문 하나를 코드나 공식 문서로 조사해 인용·출처·읽은 시각과 함께 돌려준다. 질문마다 하나씩 병렬로 띄운다 | 읽기 전용 |
+| `dev-slicer` | 승인 ① 뒤, build 전 | 승인된 계획·SPEC을 조각, 조각별 쓰기 범위, AC별 확인 명령으로 나눈다 | 읽기 전용 |
+| `dev-builder` | build | 조각 하나를 테스트 먼저 구현한다. 한 번에 하나만 띄운다 | `scope` 안 |
+| `dev-documenter` | build 끝, review 전 | SPEC `## Result`, 문서, CHANGELOG, 지정한 주석 줄을 이미 한 변경에 맞춘다 | 문서와 주석 줄만 |
+| `dev-reviewer` | review | 독립 리뷰. 발견 사항만 돌려주고 판정은 부모가 적는다 | 읽기 전용 |
+| `dev-finisher` | finish | 커밋 메시지와 PR 본문 초안을 템플릿대로 쓴다 | 읽기 전용 |
+
+- **SPEC과 계획은 메인이 쓴다.** 사용자가 대화에서 고른 선택과 승인이 들어가서 대화 맥락이 없는 에이전트는 쓸 수 없다. slicer는 승인된 내용을 builder 단위로 쪼개는 일만 하고, 열린 질문이 나오면 메인이 사용자에게 묻는다.
+- **문서 작업은 review 앞에 둔다.** 문서도 리뷰를 거쳐 커밋되게 하기 위해서다.
+- **승인 ②, 커밋, push·PR 확인은 메인이 한다.** 에이전트는 사용자에게 물을 수 없고 바깥으로 나가는 일은 별도 확인이 필요하기 때문이다. `git.commit`·`git.push`를 `auto`로 고른 경우만 예외이고, 조건은 `dev-schema.json`과 finish 워크플로에 있다. 기본값은 둘 다 `ask`다. PR·merge·배포·force push는 항상 별도 확인이다.
+- **trivial 변경은 에이전트를 거치지 않는다.** 넘기는 비용이 일보다 크다.
+- **worktree를 만들지 않는다.** 모든 단계와 에이전트는 사용자가 세션을 시작한 checkout에서 일한다. 이미 worktree 안에서 시작했으면 그 안에서만 한다. `isolation: worktree`는 새 worktree가 지금 HEAD가 아니라 기본 브랜치에서 갈라지고 절대 경로로 원래 checkout에 쓰는 문제가 보고되어(anthropics/claude-code#56137) 쓰지 않는다.
+- **MoAI의 카드 장부와 lane은 가져오지 않는다.** 여러 세션이 한 저장소에서 동시에 일할 때 충돌을 막는 장치인데, Nexus는 한 세션이 한 변경을 처리한다. 장부가 하던 일은 slicer의 쓰기 범위, builder의 `blocked`, 변경별 브랜치가 맡는다. 동시 세션이 잦아지면 Vibe Kanban 같은 기존 도구부터 검토한다.
+
+### 계약의 핵심
+
+- 부모는 `task`, `scope`(쓰기 / 읽기만 / 금지 경로), `base`(현재 HEAD), `refs`만 넘긴다. 대화 맥락은 넘기지 않는다.
+- 에이전트의 첫 줄은 `RESULT <role> <ok|blocked|not_run> <target>`로 고정한다. 에이전트의 `ok`는 증거가 아니라서 부모가 `git status`, 범위, 테스트를 다시 확인한다.
+- 깊이는 한 단계다. 에이전트는 다른 에이전트를 띄우거나 사용자에게 묻지 않는다. 결정이 필요하면 `blocked`와 질문을 돌려준다.
+- 쓰기 전에 HEAD가 `base`와 같은지 확인하고, 커밋·push·의존성 설치·설정 파일 수정은 하지 않는다.
+- 설치된 에이전트가 없으면 원본 지시문을 채운 일반 서브에이전트, 그다음 (review만) 새 세션이나 다른 호스트의 CLI, 마지막으로 같은 세션을 쓴다. review는 독립 리뷰어가 없으면 `blocked`이고 finish로 가지 않는다. 대체 경로를 쓰면 결과에 밝힌다.
+
+### 원본과 설치
+
+- 원본(`references/agents/<역할>.md`)이 기준이고, `scripts/render-agents`가 Claude Code용 `.claude/agents/*.md`와 Codex용 `.codex/agents/*.toml`을 만든다. 플러그인으로 설치하면 루트 `agents/`의 파일이 `nexus:dev-<역할>`로 뜨고, `npx skills`는 에이전트 파일을 설치하지 않으므로 setup이 승인 후 복사한다. `--check`는 생성물이 최신인지 확인한다.
+- `<스킬>/agents/`에는 두지 않는다. Codex가 스킬 설정 파일 `agents/openai.yaml`을 읽는 폴더라 헷갈린다.
+- Codex 에이전트는 부모의 sandbox와 승인 설정을 물려받아 파일로 읽기 전용을 강제할 수 없다. 읽기 전용 역할은 지시로만 막는다.
+
+### 모델 지정
+
+역할마다 도구별 기본 모델과 effort를 정해 두고, 값은 원본 frontmatter(`claude`, `codex`, `why`, `order`, builder의 `ladder`) 한 곳에만 둔다. `render-agents`가 이 값을 검사해 생성 파일과 계약 문서의 표에 넣는다. **현재 값의 기준은 원본 frontmatter와 `agent-contract.md`의 표다.** 아래는 2026-12-14에 두 곳과 맞춰 본 값이다.
+
+| 역할 | Claude Code | Codex | 이유 |
+| --- | --- | --- | --- |
+| researcher | sonnet · medium | gpt-6.2-sol · medium | 넓게 읽고 출처를 정확히 보고해야 함 |
+| slicer | opus · high | gpt-6.2-sol · high | 나누기가 build 전체를 좌우함. sol의 큰 컨텍스트가 많이 읽기에 유리 |
+| builder | sonnet · high | gpt-6.2-sol · medium | 작은 단위를 여러 번 하고 부모가 매번 확인함. 어려운 단위는 사다리로 올림 |
+| documenter | sonnet · low | gpt-6.2-sol · low | 이미 정해진 내용을 문서에 옮김 |
+| reviewer | opus · high | gpt-6.2-astra · high | builder와 다른 모델의 강한 읽는 쪽 |
+| finisher | haiku · low | gpt-6-luna · low | 주어진 사실로 템플릿만 채움 |
+
+- Claude는 haiku·sonnet·opus·fable 네 단계이고 Codex 코딩 모델은 sol(일상)과 astra(최강) 두 단계다. 그래서 Codex는 sol · high가 opus 자리를 맡고, astra는 reviewer와 builder 사다리 꼭대기에만 쓴다.
+- 우선순위는 ① `.nexus/dev.yaml`의 `agents.<역할>.<호스트>.model`·`effort`(값 하나씩 덮어씀) → ② 에이전트 파일의 기본값 → ③ 파일 없이 일반 서브에이전트로 돌 때는 부모가 원본 값을 넘긴다.
+- Claude Code는 호출 때 별칭만 받고 전체 모델 ID는 에이전트 파일에서만 쓸 수 있다. Codex는 `gpt-6.2-sol`처럼 버전이 붙은 이름만 받아서 이름이 낡을 수 있다. `render-agents`는 이 컴퓨터의 Codex 모델 목록과 비교해 낡은 이름을 경고만 한다.
+- effort는 두 도구가 함께 받는 `low`~`max`만 쓴다. Codex `ultra`는 스스로 작업을 나눠 맡겨서 "에이전트는 에이전트를 띄우지 않는다"와 맞지 않아 뺐다.
+
+### builder 사다리
+
+builder 단위는 세 단 중 하나에서 돈다: default(sonnet · high / gpt-6.2-sol · medium), hard(opus · high / gpt-6.2-sol · high), escalate(fable · high / gpt-6.2-astra · high). 값은 `agent-contract.md`의 사다리 표가 기준이다.
+
+- `hard`는 slicer(작은 변경은 메인)가 코드를 읽고 확인한 이유가 있을 때만 붙인다: `concurrency`, `persisted-data`, `security`, `public-contract`, `untested-code`, `hard-to-test`. 크기, 파일 수, 낯선 언어는 이유가 아니다. 크면 나눈다.
+- `Blocked by: check`(확인이 세 번 고쳐도 실패)로 막히면 한 단 위에서 한 번 다시 맡긴다. 범위·기준 커밋·결정으로 막힌 것은 올리지 않는다. 사용자가 풀 일이고 더 센 모델이 풀 일이 아니기 때문이다. 꼭대기에서도 막히면 멈추고 사용자에게 묻는다.
+
+### 커밋·PR 템플릿
+
+템플릿은 사용자가 만든다. Nexus는 예시(`references/templates/*.example.md`)만 주고, 복사한 뒤로는 사용자 파일이라 덮어쓰지 않는다. 찾는 순서는 설정에 적은 경로 → `.nexus/templates/` → 저장소 기본 템플릿 → `commits.style`이다. 언어는 `language.commits`를 따르고, 형식은 템플릿이 `commits.style`보다 우선한다.
+
+## Codex 지원 범위
+
+Claude Code가 주 도구이고 Codex는 비용이 거의 들지 않는 범위에서만 지원한다.
+
+1. 설계는 Claude Code 기준이다. Codex에 없는 기능(플러그인으로 에이전트 배포, hook, 출력 스타일)은 Claude Code에서만 쓰고 Codex에서는 "지원 안 함"으로 둔다. Codex 때문에 Claude Code 기능을 포기하지 않는다.
+2. Codex 전용 작업은 만들지 않는다. 같은 원본에서 자동으로 나오는 것(스킬, `render-agents`가 만드는 `.toml`)만 지원한다.
+3. 스킬 글의 Codex 분기는 `$<팩>` 호출 표기, 읽기 전용이 강제되지 않는다는 경고, 프로젝트 신뢰 안내 정도로 둔다.
+
+확인한 것(2026-12-11, Codex CLI 0.175): `nexus`와 `dev` 스킬이 인식되고, `dev-researcher`가 하위 에이전트로 실행돼 계약 형식대로 답했다. 프로젝트를 신뢰해야 `.codex/agents/`를 읽는다. Codex는 플러그인 스킬을 `nexus:nexus:dev`처럼 보여 주지만 `$nexus:dev`로 실행된다. Codex 플러그인은 서브에이전트를 담지 못해서 에이전트는 `$nexus:dev setup`이 `.codex/agents/`로 복사하게 했다. 이 경로는 아직 실제로 돌려 보지 않았다.
+
+## 설치 방법을 정한 이유
+
+- Claude Code는 플러그인 하나 `nexus`(마켓플레이스 `vogle`, 설치 이름 `nexus@vogle`)에 모든 팩을 담는다. 팩마다 플러그인을 만들면 명령이 `/nexus-dev:…`처럼 되어 원하는 이름이 나오지 않는다. 팩마다 입구 스킬이 하나라서 쓰지 않는 팩의 설명이 컨텍스트에 올라가는 부담도 작다.
+- 이름 규칙 조사(BMAD `bmad-`, Spec Kit `/speckit.plan`, superpowers·vercel의 `소속:이름`, ECC의 접두어 없는 `/plan`)에서 Claude Code 사용자에게 `소속:이름`이 가장 익숙했다. 플러그인 이름이 그 소속이 된다.
+- 플러그인은 에이전트·출력 스타일·hook을 함께 배포하고 `/plugin update` 한 번으로 올라가서, 에이전트 설치와 업데이트를 따로 관리할 필요가 없다. 그래서 Claude Code의 기본 설치로 정했다.
+- Codex도 같은 마켓플레이스를 받는다(`codex plugin marketplace add`, `codex plugin add nexus@vogle`). 팩을 골라 설치하거나 스킬 파일을 커밋해 두고 싶으면 `npx skills --skill`을 쓴다.
+- 한 도구에는 한 방법만 쓴다. 같은 도구에서 두 방법이 겹치면 같은 스킬이 두 번 뜬다. `/nexus status`가 설치 방법을 보여 주고 겹치면 경고한다.
+- `npx skills`는 원본을 `.agents/skills/<이름>/`에 두고 `.claude/skills/<이름>`을 그 링크로 만든다.
+
+## 로드맵
+
+MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에서 쓰고 있다. 훅 중 보호 경로 강제와 검사 우회 차단은 플러그인 guard로 들어갔다(`SPEC-20261213-plugin-guard`).
+
+2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch` → `qa` → `idea`**.
+
+| 순서 | 범위 | 비고 |
+| --- | --- | --- |
+| 1 | `arch` | 입력은 PDF·DOCX·Excel, 출력은 Markdown이고 DOCX·Excel로 내보낸다. HWP는 지원하지 않는다. 설계서는 `dev`의 SPEC으로 이어지는 문서 형식을 쓴다 |
+| 2 | `qa` | 만들어진 결과물 테스트. `web-qa` 스킬을 `qa-` 이름으로 옮긴다 |
+| 3 | `idea` | 아이디어 검토·리서치, 결과는 아이디어 브리프. 그전까지는 gstack `/office-hours`로 대신한다 |
+| 이후 | `blog`, `video`, `marketing`, SPEC 형식 검사 도구(`nexus tool spec check`, 지금은 점검 목록으로 대신함), 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
+
+모든 새 팩은 core의 글쓰기 규칙과 `prose-check`를 그대로 쓴다.
+
+## 열린 질문
+
+1. **이름**: Nexus는 Sonatype Nexus, GraphQL Nexus 등과 겹치고, OpenAI 플러그인 목록에도 이름에 nexus가 든 플러그인이 여러 개 있다(2026-12-12). 비공개로 쓰는 동안은 그대로 두고, 범용 팩을 공개하기로 할 때 저장소명과 패키지명을 확인해 정한다.
+2. **builder 조각 크기**: 계획의 작업 하나를 builder 한 번으로 볼지 더 잘게 나눌지는 실제로 써 보며 정한다.
+3. **Codex 에이전트 모델 지정**: `.toml`의 기본 모델·effort가 실제로 적용되는지, 띄울 때 넘긴 값이 덮어쓰는지 확인하지 않았다.
+4. **플러그인으로 내보낼 범위**: 플러그인 루트가 저장소 루트라서 `docs/`와 테스트까지 설치본에 들어간다. 공개 전에 플러그인 폴더를 나눌지 정한다.
+5. **Codex 플러그인을 프로젝트에서만 켜기**: `codex plugin add`는 사용자 범위라 모든 프로젝트에서 켜진다. 프로젝트 설정으로 끄는 것은 시험했지만, 사용자 설정에서 끄고 프로젝트에서만 켜는 방식은 시험하지 않았다. Codex 플러그인에서 `$nexus:dev setup`을 돌려 보는 일도 남았다.
+6. **`idea` 팩의 세부 범위**: 2026-12-14에 검토·리서치와 아이디어 브리프로 정했다. 단계와 브리프 형식은 SPEC에서 정한다.
+
+이전 판의 질문 중 `allowed-tools`의 `..` 경로(`docs/specs/SPEC-20261212-plugin-files.md`)와 Codex에서 플러그인 스킬을 부르는 이름(`$nexus:dev`)은 시험으로 풀렸다. Claude Code는 `.agents/skills/`도 읽을 수 있어서 한 도구에 설치 방법을 겹치지 않는다(README). Codex `.toml` 설치 기본값은 에이전트가 실제로 실행되는 것을 확인해 설치를 기본으로 유지한다.

@@ -6,7 +6,7 @@
 
 1. **팩은 설치 단위다.** 프로젝트가 쓰는 기술 스택별로 팩을 나눈다. 같은 팩 안에서는 `--only`로 필요한 스킬만 고른다.
 2. **한 가지 일은 스킬 하나로 합친다.** ECC에서 같은 일을 하는 스킬(S)·에이전트(A)·명령(C)은 하나의 스킬로 합친다. 예: `code-review` 명령 + `code-reviewer` 에이전트 → `dev`의 `review` 단계.
-3. **규칙 폴더는 해당 언어의 `standards` 스킬에 넣는다.** MVP는 공유 파일(`CLAUDE.md`, `AGENTS.md`)에 쓰지 않고 스킬만 설치하기 때문이다(설계 문서 원칙 5).
+3. **규칙 폴더는 해당 언어의 `standards` 스킬에 넣는다.** MVP는 공유 파일(`CLAUDE.md`, `AGENTS.md`)에 쓰지 않고 스킬만 설치하기 때문이다(`docs/design.md` 구현 원칙 3).
 4. **DB는 팩 하나로 묶는다.** DB마다 스킬이 한두 개뿐이라 `database` 팩 하나에 두고 `--only`로 고른다.
 5. **외부 도구 의존은 스킬 단위로 선언한다.** 같은 팩이라도 스킬마다 필요한 도구가 다르다. 예: `web-qa/browser-qa`는 agent-browser만, `web-qa/perf`는 Chrome DevTools MCP도 필요하다.
 6. **스킬 하나는 200줄 안쪽으로 줄인다.** 영어로 쓰고, frontmatter는 `name`과 `description`만 남기며(인자를 받는 스킬은 `argument-hint` 허용), Claude Code 전용 표현은 뺀다.
@@ -48,7 +48,7 @@ plan ──▶ spec ──▶ build ──▶ review ──▶ finish
 - 보안·공개 API를 건드리면 최소 standard, 삭제·권한·배포 설정·결제를 건드리면 large다.
 - SPEC 파일 위치는 `docs/specs/SPEC-YYYYMMDD-<slug>.md`다.
 - `references/`에 둘 MoAI 품질 규칙: core-rules, test-design, check-completeness, self-check, change-claims.
-- MoAI CLI는 가져오지 않는다. SPEC 형식 검사는 점검 목록으로 대신하고, 필요해지면 `nexus tool spec check`를 추가한다(설계 문서 로드맵 11).
+- MoAI CLI는 가져오지 않는다. SPEC 형식 검사는 점검 목록으로 대신하고, 필요해지면 `nexus tool spec check`를 추가한다(`docs/design.md` 로드맵 「이후」).
 - 외부 도구: `gh`(PR 모드, 선택).
 - 에이전트(설계 v0.7, 이름은 v0.8): `dev-researcher`(plan, 질문 하나씩 조사), `dev-slicer`(build 시작, 조각 나누기), `dev-builder`(조각마다 구현), `dev-documenter`(build 끝, 문서·SPEC Result 맞추기), `dev-reviewer`(review), `dev-finisher`(finish의 커밋·PR 초안, 사용자 템플릿 적용). 원본은 `references/agents/`, 도구별 파일은 `scripts/render-agents`가 만들고 setup이 승인 후 설치한다.
 

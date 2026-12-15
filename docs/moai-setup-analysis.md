@@ -2,7 +2,7 @@
 
 MoAI의 `moai init`과 `/moai project`가 프로젝트 설정을 어떻게 만들고 쓰는지 분석하고, Nexus에 가져올 방법을 정리한다. 2026-12-10에 확인했다.
 
-> v0.8: 아래에서 정한 설정 파일 하나는 두 파일로 나뉘었다. 공통 값(목적, 언어, 보호 경로, 출력 스타일)은 `/nexus setup`이 `.nexus/project.yaml`에, 개발 값은 `/dev setup`이 `.nexus/dev.yaml`에 쓴다. 파일 위치는 `packs/core/skills/nexus/`와 `packs/dev/skills/dev/`로 바뀌었다. 설계 문서 「프로젝트 설정」 절이 최신이다.
+> v0.8: 아래에서 정한 설정 파일 하나는 두 파일로 나뉘었다. 공통 값(목적, 언어, 보호 경로, 출력 스타일)은 `/nexus setup`이 `.nexus/project.yaml`에, 개발 값은 `/dev setup`이 `.nexus/dev.yaml`에 쓴다. 파일 위치는 `packs/core/skills/nexus/`와 `packs/dev/skills/dev/`로 바뀌었다. 최신 내용은 `docs/design.md` 「설정, 상태, 구조」와 두 schema 파일에 있다.
 
 ## 확인한 대상
 

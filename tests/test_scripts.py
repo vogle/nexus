@@ -372,10 +372,11 @@ class CheckPrivateNamesTest(Sandbox):
         result = self.run_script("check-private-names", "--staged")
         self.assertIn("with space.md:1: Acme Pilot", result.stderr)
 
-    def test_the_design_notes_are_not_checked(self):
+    def test_a_root_design_file_is_checked_now_that_the_notes_live_in_docs(self):
         self.stage("Nexus_Design.md", "Used by Acme Pilot.\n")
         result = self.run_script("check-private-names", "--staged")
-        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Nexus_Design.md:1: Acme Pilot", result.stderr)
 
     def test_staged_lines_under_docs_are_not_checked(self):
         self.stage("docs/note.md", "Used by Acme Pilot.\n")
