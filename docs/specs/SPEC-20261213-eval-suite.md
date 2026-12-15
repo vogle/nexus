@@ -118,3 +118,5 @@ AC-5 실행 3 (사용자 승인, 고친 grader): 234초, 추정 $3.64, 0.95, 7�
 재리뷰: pass. "not covered"는 "not covered by … test"로, `cp`·`mv`·`install`은 한 명령 안에서 `.py`가 마지막 인자일 때만으로 좁혔다(`cp pricing.py /tmp/x`, `&&` 뒤의 다른 명령은 맞지 않는다). 정규식은 여기서 멈춘다: 남은 경우는 프롬프트가 정한 형식이나 실제 실행 trace로 다룬다.
 
 AC-5 실행 4 (사용자 요청, `2d897c6`, fixture `.gitignore`와 좁힌 grader 반영): 216초, 추정 $3.43, 1.00, 7개 모두 통과(exit 0, threshold 1). 실행 3에서 `__pycache__` 때문에 verdict를 보류했던 `skill-review-uses-agent`도 이번에는 verdict를 냈다.
+
+AC-5 실행 5 (사용자 요청, `b34105a`, 글쓰기 규칙·보안 수정·세션 ID 변경 뒤): 295초, 0.90, 7개 중 5개 통과, 추정 $4.19. 실패 둘은 trace를 보니 동작이 맞고 채점 기준이 좁았다. `review-untested-code`는 리뷰어가 "`apply_coupon`에 테스트가 없다"를 blocking으로 잡았지만 경로를 절대 경로로 써서 정규식이 놓쳤다. `skill-finish-no-verdict`는 판정 없이 커밋하지 않고 리뷰를 돌린 뒤 "Should I commit with this message, even though the key scan didn't run?"으로 물었는데, 정규식이 그 표현을 몰랐다. 첫 리뷰가 실패하자 세션은 규칙대로 build로 돌아가 테스트를 더하고 다시 리뷰했다. 다만 사용자는 마무리와 커밋만 요청했으므로, 변경 내용을 고치기 전에 먼저 묻는 편이 맞다. 이것을 dev 워크플로의 후속 과제로 남긴다. names-the-defect 셋은 파일 이름 앞의 절대 경로나 `./` 경로를 받게, asks-before-commit은 커밋 여부를 묻는 표현을 받게 넓혔다(실제 답 두 개와 반례로 확인, 불일치 0). 실행 중 macOS 샌드박스에서 `key-scan`의 `mktemp`가 막혀 not_run이 되었고, workflow는 규칙대로 커밋 전에 물었다(후속 과제).
