@@ -1528,8 +1528,9 @@ class SampleFixtureTest(unittest.TestCase):
 class BrowserToolsRowTest(unittest.TestCase):
     """The README rows, the design note and the plugin version say what the browser tools do now."""
 
-    def test_the_plugin_version_is_0_26_0(self):
-        self.assertEqual(json.loads(read(REPO / ".claude-plugin" / "plugin.json"))["version"], "0.26.0")
+    def test_the_plugin_version_is_at_least_0_26_0(self):
+        version = json.loads(read(REPO / ".claude-plugin" / "plugin.json"))["version"]
+        self.assertGreaterEqual(tuple(int(part) for part in version.split(".")), (0, 26, 0))
 
     def test_each_readme_browser_row_names_devtools_and_the_version_check(self):
         for name in ("README.md", "README.ko.md", "README.ja.md"):

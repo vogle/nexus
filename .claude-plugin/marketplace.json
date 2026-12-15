@@ -8,7 +8,7 @@
     {
       "name": "nexus",
       "source": "./",
-      "description": "Nexus agent kit: the /nexus hub and workflow packs such as /nexus:dev, /nexus:arch and /nexus:qa, with their agents."
+      "description": "Nexus agent kit: the /nexus hub and workflow packs such as /nexus:dev, /nexus:arch, /nexus:qa and /nexus:idea, with their agents."
     }
   ]
 }

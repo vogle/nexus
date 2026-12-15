@@ -94,6 +94,26 @@ Adapted text (each file carries the Notice line):
   - skills/nexus-qa/references/agents/claude/*.md
   - skills/nexus-qa/references/agents/codex/*.toml
         generated from the qa reviewer above by scripts/render-agents
+  - skills/nexus-idea/references/core-rules.md
+        byte copy of skills/nexus-dev/references/core-rules.md, kept equal
+        by tests/test_idea.py
+  - skills/nexus-idea/references/agents/reviewer.md
+        from skills/nexus-dev/references/agents/reviewer.md (same input
+        block, boundaries, ranks, output and handoff; the dimensions are
+        the evidence table against its sources and the brief against the
+        evidence, and the designer check; it opens only the cited URLs)
+  - skills/nexus-idea/references/agents/researcher.md
+        from skills/nexus-dev/references/agents/researcher.md (same input
+        block, boundaries, output and handoff; one open question of an
+        idea brief per run, answered from the web as evidence rows)
+  - skills/nexus-idea/references/agent-contract.md
+        from skills/nexus-dev/references/agent-contract.md (a researcher
+        and a reviewer role; no ladder, no other host; handoff blocks with
+        the question, the allowed tools and the budget, or the brief, the
+        evidence table and the check results)
+  - skills/nexus-idea/references/agents/claude/*.md
+  - skills/nexus-idea/references/agents/codex/*.toml
+        generated from the idea agents above by scripts/render-agents
   - agents/*.md
         generated from the agent files above by scripts/render-agents
   - skills/nexus-dev/workflows/setup.md
@@ -398,3 +418,196 @@ Changes: no text, diagram or notation of the C4 model is copied. The
 template uses the words "context", "container" and "component" for the
 zoom levels, which are the common words of that idea, and draws with
 Mermaid flowcharts, not the C4 notation.
+
+
+gstack office-hours
+-------------------
+Source:   https://github.com/garrytan/gstack (the office-hours skill by Garry
+          Tan; read on 2026-12-15; no local copy)
+License:  MIT (licenses/gstack-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/workflows/review.md
+        a ladder of evidence from prepaid and signed down to praise, stating a
+        position and what would change it, naming the current workaround as the
+        real competitor, and numbered premises the user confirms
+  - skills/nexus-idea/workflows/research.md
+        searching with general category terms and asking before the first
+        search
+  - skills/nexus-idea/references/brief-template.md
+        a bottom line that ends in Kill, Continue or Pivot
+
+Changes: no text of the skill is copied. The ladder, the questions, the
+wording and the checks are written anew for this pack.
+
+superpowers brainstorming
+-------------------------
+Source:   https://github.com/obra/superpowers (the brainstorming skill by
+          Jesse Vincent; read on 2026-12-15, plugin version 7.0.2)
+License:  MIT (licenses/superpowers-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/workflows/review.md
+        keeping what the user said apart from what the agent filled in
+  - skills/nexus-idea/references/agents/reviewer.md
+        the designer check: the questions a designer would still have to ask
+
+Changes: no text of the skill is copied. The premise labels and the
+designer check are written anew.
+
+pm-skills
+---------
+Source:   https://github.com/phuryn/pm-skills (the strategy-red-team and
+          assumption skills by Pawel Huryn; read on 2026-12-15)
+License:  MIT (licenses/pm-skills-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/workflows/review.md
+        a red team that picks only the load-bearing claims, states the
+        strongest case for each before attacking it, writes each attack as
+        "fails if ...", and reports what held up and what could not be judged
+
+Changes: no text of the skills is copied. The steps and the wording are
+written anew.
+
+startup-skill
+-------------
+Source:   https://github.com/ferdinandobons/startup-skill (by Ferdinando
+          Bons; read on 2026-12-15)
+License:  MIT (licenses/startup-skill-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/references/brief-template.md
+        source tiers, two or three independent sources for a strong claim,
+        marking data older than 18 months, and the DATA GAP line
+  - skills/nexus-idea/scripts/brief-check.mjs
+        counting distinct sites behind one finding and flagging stale data
+  - skills/nexus-idea/references/agents/reviewer.md
+        a verification agent that checks labels, confidence against the
+        evidence, and one source counted twice
+  - skills/nexus-idea/references/agents/researcher.md
+        one question per run, with a source and a tier on every finding
+
+Changes: no text, prompt or file of the project is copied. The tiers, the
+thresholds, the format and the checks are written anew.
+
+claude-skills-founder
+---------------------
+Source:   https://github.com/emotixco/claude-skills-founder (the
+          validate-idea skill by Emotix; read on 2026-12-15)
+License:  MIT (licenses/emotix-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/workflows/review.md
+        asking the few questions that would end the idea
+  - skills/nexus-idea/references/brief-template.md
+        an outside claim has a link, an "Estimate:" with its arithmetic, or
+        "not found"; what the user said is kept apart from an estimate
+
+Changes: no text of the skill is copied. The questions and the evidence
+format are written anew.
+
+deep-research (robertnowell)
+----------------------------
+Source:   https://github.com/robertnowell/deep-research (by Robert Nowell;
+          read on 2026-12-15)
+License:  MIT (licenses/deep-research-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/references/brief-template.md
+        the five confidence labels: established, likely, emerging,
+        contested, speculative
+  - skills/nexus-idea/scripts/brief-check.mjs
+        the rule that one weak source cannot carry a strong label
+
+Changes: no text or code of the project is copied. The meaning of each
+label and the rules that check them are written anew.
+
+sleuth
+------
+Source:   https://github.com/povvo/sleuth (read on 2026-12-15)
+License:  MIT (licenses/sleuth-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/references/brief-template.md
+        writing facts, assumptions and judgements in separate places, and
+        judgements in a fixed set of probability words
+
+Changes: no text of the project is copied. The sections and the checks are
+written anew.
+
+Anthropic knowledge-work-plugins
+--------------------------------
+Source:   https://github.com/anthropics/knowledge-work-plugins (the
+          product-management plugin; read on 2026-12-15)
+License:  Apache License 2.0 (licenses/knowledge-work-plugins-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/workflows/review.md
+        naming the riskiest assumption and the cheapest test of it
+  - skills/nexus-idea/references/brief-template.md
+        the section that holds the riskiest assumption and its test
+
+Changes: no text of the plugin is copied. The section and the wording are
+written anew.
+
+Anthropic deep-research skill
+-----------------------------
+Source:   the deep-research skill that ships with Claude (read on 2026-12-15;
+          no local copy)
+License:  none (no licence file came with what was read, so no licence text
+          is reused and no text is copied)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/workflows/research.md
+        one agent per open question, and a source-less fact goes to a gaps
+        list instead of the answer
+  - skills/nexus-idea/references/agents/researcher.md
+        the same one-question-per-run shape
+
+Changes: the idea only. The steps and the wording are written anew.
+
+Anthropic claude-cookbooks
+--------------------------
+Source:   https://github.com/anthropics/claude-cookbooks (the research agent
+          prompts under patterns/agents/prompts: research_lead_agent,
+          research_subagent and citations_agent; read on 2026-12-15; no
+          local copy)
+License:  MIT (licenses/claude-cookbooks-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/workflows/research.md
+        a lead that splits the work into one question per agent, gives
+        each a tool budget, and joins the answers
+  - skills/nexus-idea/references/agents/researcher.md
+        a subagent that answers one question and keeps a source with every
+        claim
+
+Changes: no prompt text is copied. The steps, the budget and the wording are
+written anew.
+
+
+ICD 203
+-------
+Source:   Intelligence Community Directive 203, Analytic Standards (a US
+          government public document; read on 2026-12-15)
+License:  none (a US government public document; no licence text is reused
+          and no text is copied)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-idea/references/brief-template.md
+        the seven probability words from "almost no chance" to "almost
+        certain", used for judgements
+
+Changes: only the seven terms are used, as the pack's own fixed list.

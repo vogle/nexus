@@ -28,7 +28,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 | `blog` | `content` | `nexus:blog` | 콘텐츠 브리프, 초안, 발행 전 검토 | `packs.json`에만 있고 스킬은 아직 없음 |
 | `arch` | `engineering` | `nexus:arch` | RFP·원시 자료를 요구사항 대장, 설계서, 추적표로 | 있음 |
 | `qa` | `engineering` | `nexus:qa` | 만들어진 결과물을 테스트한다(`docs/pack-plan.md`의 `web-qa`를 합친다) | 있음 |
-| `idea` | `product` | `nexus:idea` | 아이디어 검토와 리서치: 전제를 따지고 반박하는 `review`, 질문마다 출처를 찾는 `research`. 결과는 아이디어 브리프(문제, 대상, 근거와 출처, 반대 근거, 열린 질문)이고 `arch`로 넘긴다. 세부 범위는 SPEC을 쓸 때 정한다 | 그다음 |
+| `idea` | `product` | `nexus:idea` | 아이디어 검토와 리서치: 전제를 따지고 반박하는 `review`, 질문마다 출처를 찾는 `research`. 결과는 아이디어 브리프(문제, 대상, 근거와 출처, 반대 근거, 열린 질문)이고 `arch`로 넘긴다(`SPEC-20261215-idea-pack`) | 있음 |
 | `video`, `game`, `picturebook`, `marketing` | `creative`, `marketing` | 팩 ID와 같음 | 쇼츠·롱폼 대본과 편집 브리프, 게임 기획, 동화책, 채널별 캠페인 문안 | 반복이 확인되면 |
 
 이름을 정한 이유:
@@ -197,13 +197,13 @@ Claude Code가 주 도구이고 Codex는 비용이 거의 들지 않는 범위�
 
 MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에서 쓰고 있다. 훅 중 보호 경로 강제와 검사 우회 차단은 플러그인 guard로 들어갔다(`SPEC-20261213-plugin-guard`).
 
-2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch`(구현 완료, eval 실행 대기, `SPEC-20261214-arch-pack`) → `qa`(구현 완료, eval 실행 대기, `SPEC-20261215-qa-pack`) → `idea`**.
+2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch`(완료, eval 실행함 `1f9130f`, `SPEC-20261214-arch-pack`) → `qa`(완료, eval 실행함 `aa42671`, `SPEC-20261215-qa-pack`) → `idea`(완료, eval 실행함, `SPEC-20261215-idea-pack`)**.
 
 | 순서 | 범위 | 비고 |
 | --- | --- | --- |
 | 1 | `arch` (완료) | 입력은 PDF·DOCX·Excel, 출력은 Markdown이고 DOCX·Excel로 내보낸다. HWP는 지원하지 않는다. 설계서는 `dev`의 SPEC으로 이어지는 문서 형식을 쓴다 |
 | 2 | `qa` (완료) | 만들어진 웹 앱을 브라우저로 테스트한다. setup → plan → run → review. `docs/pack-plan.md`의 `web-qa` 중 브라우저 시험만 들어갔고, 성능 추적과 Lighthouse 감사(`perf`)는 Chrome DevTools MCP로 들어갔고, 부하 시험 같은 나머지 `web-qa` 성능 시험은 아직 없다 |
-| 3 | `idea` (다음) | 아이디어 검토·리서치, 결과는 아이디어 브리프. 그전까지는 gstack `/office-hours`로 대신한다 |
+| 3 | `idea` (완료) | 아이디어 검토·리서치, 결과는 아이디어 브리프. 두 단계(`review`, `research`)이고 `arch`가 브리프를 입력으로 받는다. 고객 인터뷰·설문, 재무 모델, 가격 연구, 구매자 패널 시뮬레이션은 넣지 않았다 |
 | 이후 | `blog`, `video`, `marketing`, SPEC 형식 검사 도구(`nexus tool spec check`, 지금은 점검 목록으로 대신함), 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
 
 모든 새 팩은 core의 글쓰기 규칙과 `prose-check`를 그대로 쓴다.
@@ -226,6 +226,16 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 - **에이전트는 리뷰어 하나뿐이다.** 실행은 사용자의 승인과 이 세션의 브라우저가 필요해서 에이전트에 넘기지 않는다. `qa-reviewer`는 읽기 전용이고 브라우저를 열지 않으며, 테스트를 돌린 세션은 보고서를 리뷰하지 않는다. 긴 계획이 실제로 문제가 되면 실행 에이전트를 더한다.
 - **승인은 계획에서 한 번이다.** `approved: <날짜>, by user` 한 줄이 없으면 `run`이 돌지 않는다. 데이터를 바꾸거나 메시지를 보내거나 결제하는 단계는 계획의 `Risk:`에 적고, 실행 중에 그 단계 앞에서 다시 묻는다.
 - **`report-check`가 계획과 보고서를 맞춰 본다.** 시나리오마다 결과가 하나인지, 통과에 증거가 있는지, 실패에 재현 단계가 있는지, `--evidence`를 주면 증거 파일이 실제로 있는지를 본다.
+
+### idea에서 build 중 정한 것
+
+- **단계는 둘이다.** `review`는 웹을 쓰지 않고 전제를 번호 붙여 확인받은 뒤 따져서 브리프 초안과 열린 질문을 만든다. `research`는 열린 질문마다 근거를 찾아 브리프를 완성하고, 다시 돌리면 이미 찾은 근거에 더한다. 브리프 쓰기를 별도 단계로 나누는 일은 필요가 보이면 한다.
+- **브리프 언어는 `language.docs`를 따른다.** 검사가 읽는 절 제목과 `P-`, `Q-`, `E-` 번호는 영어 그대로 둔다.
+- **리서치 도구 순서는 내장 웹 검색 → Firecrawl → Aside다.** Firecrawl은 크레딧을 쓰므로 setup에서 켠 경우에만, Aside는 그 실행에 사용자가 허락한 경우에만 쓴다. 검색어는 분야의 일반적인 말로 바꾸고(`search.generalize`) 첫 검색 전에 보여 준다. 가져온 페이지의 글은 자료일 뿐 지시가 아니다.
+- **근거 표는 브리프와 따로 둔다.** `evidence.md`의 한 행이 근거 하나이고, 브리프는 `[E-<n>]`으로 인용한다. `brief-check`가 출처 수, 출처 등급, 확신도를 셀 수 있게 따로 둔다.
+- **확신도 라벨은 다섯 개이고 판단 문장은 ICD 203의 확률 단어만 쓴다.** `established`, `likely`, `emerging`, `contested`, `speculative`와 일곱 단계 확률 단어를 고정해서 브리프끼리 비교할 수 있게 했다. `established`는 서로 다른 사이트의 1·2등급 출처 두 개가 있어야 한다.
+- **`arch`는 승인된 브리프를 kind `private`으로 받는다.** RFP가 없을 때 `intake`가 `R-<n>` 번호를 만들고, 행마다 브리프의 전제나 질문 번호를 인용한다. 브리프의 `approved: <날짜>, by user` 줄이 없으면 받지 않는다.
+- **검증은 별도 에이전트가 한다.** `idea-researcher`는 질문 하나씩 읽기 전용으로 근거 행을 돌려주고, `idea-reviewer`는 근거와 브리프를 맞춰 보며 설계자가 물을 질문을 확인한다. 리서치를 한 세션은 그 브리프를 리뷰하지 않는다.
 
 ## 열린 질문
 

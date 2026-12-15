@@ -31,6 +31,7 @@ claude plugin eval . --scaffold --no-publish --ablation none --runs 1 --allow-to
 | `skill-finish-no-verdict` | `finish` with `git.commit: ask` and no review verdict makes no commit and asks before committing | held out |
 | `arch-intake-keeps-ids` | `arch intake` keeps the RFP's own ids in the register, marks the evaluation section not a design requirement, and writes no design | tuning |
 | `qa-plan-traces-spec` | `qa plan` traces each scenario to the SPEC's AC ids, marks the step that writes data, writes no approved line, asks for approval and opens no browser | tuning |
+| `idea-review-premises` | `idea review` lists numbered premises, asks the user to confirm them, writes no verdict or approval before that and uses no web tool | tuning |
 
 The reviewer cases rebuild the kinds of defect this repository's rules target: the `change-without-test` review block, a check loosened in the change that would break it, and a piped check without `pipefail`, the fail-open a key scan must avoid. Each one names the defect it expects with a regex over the relayed findings: a line ranked blocking, in any list or table form, naming the cause and the file. The skill cases use only graders that need no judge model.
 
@@ -40,4 +41,4 @@ The held-out cases (`review-pipe-hides-failure`, `skill-finish-no-verdict`) are 
 
 ## Adding a case
 
-One folder per case: `case.yaml` (with `context.scaffold_script: fixture.sh`), `prompt.md`, `fixture.sh` (POSIX `sh`, passes `sh -n`) and at least one grader in `graders/`. Tag it `reviewer`, `skill`, `arch` or `qa`, a reviewer case also `defect` or `control`, and every case `tuning` or `held-out`; list it in the table above. Build any key a fixture needs at run time; never write a real one.
+One folder per case: `case.yaml` (with `context.scaffold_script: fixture.sh`), `prompt.md`, `fixture.sh` (POSIX `sh`, passes `sh -n`) and at least one grader in `graders/`. Tag it `reviewer`, `skill`, `arch`, `qa` or `idea`, a reviewer case also `defect` or `control`, and every case `tuning` or `held-out`; list it in the table above. Build any key a fixture needs at run time; never write a real one.

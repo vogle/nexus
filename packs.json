@@ -44,6 +44,17 @@
         "flow": { "name": "nexus:qa", "path": "skills/nexus-qa" }
       }
     },
+    "idea": {
+      "description": "Idea review: judge an idea, research the open questions and write an idea brief for the design",
+      "domain": "product",
+      "version": "0.1.0",
+      "targets": ["claude-code", "codex"],
+      "settings": ".nexus/idea.yaml",
+      "requires": ["core"],
+      "skills": {
+        "flow": { "name": "nexus:idea", "path": "skills/nexus-idea" }
+      }
+    },
     "blog": {
       "description": "Blog content: brief, draft and pre-publish review",
       "domain": "content",

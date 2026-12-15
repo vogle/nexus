@@ -12,8 +12,9 @@ Claude Code と Codex で使うハブスキルとワークフローパックで�
 | `dev` | `/nexus:dev` | コード変更：setup、plan、spec、build、review、finish |
 | `arch` | `/nexus:arch` | RFP から要件一覧、設計書、トレーサビリティ表を作り、DOCX と Excel に書き出す |
 | `qa` | `/nexus:qa` | 作成済みの Web アプリのブラウザーテスト：SPEC やトレーサビリティ表から計画を作り、実際のブラウザーで実行してスクリーンショットを証拠に残し、報告書をレビューする |
+| `idea` | `/nexus:idea` | 作る前のアイデアの検討とリサーチ：ユーザーが確認した前提、レッドチーム、未解決の質問ごとの出典付きの根拠を経て、`arch` が入力にできるアイデアブリーフで終わる |
 
-Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa` と入力します。
+Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:idea` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa`、`$nexus:idea` と入力します。
 
 ## インストール
 
@@ -23,11 +24,11 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa` の代わり�
 | --- | --- |
 | Claude Code（プラグイン） | `/plugin marketplace add vogle/nexus` の後に `/plugin install nexus@vogle`。シェルからは `claude plugin install nexus@vogle --scope project` |
 | Codex（プラグイン） | `codex plugin marketplace add vogle/nexus` の後に `codex plugin add nexus@vogle` |
-| どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa -a claude-code -a codex` |
+| どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea -a claude-code -a codex` |
 
 - リポジトリが非公開の場合、インストールするマシンごとにこのリポジトリへの GitHub アクセス権が必要です。
 - Claude Code プラグインが有効な間は、すべての応答に Nexus 出力スタイル（`nexus:Nexus`）が適用され、ユーザーが選んだスタイルより優先されます。インストールまたは更新した後は Claude Code を再起動してください。特定のプロジェクトで自分のスタイルを使いたい場合は、そのプロジェクトで自分だけプラグインを無効にします：`claude plugin disable nexus@vogle --scope local`（`--scope project` にするとリポジトリを使う全員に対して無効になります）。
-- Claude Code プラグインにはすべてのパックのエージェント（dev エージェント、`arch-reviewer`、`qa-reviewer`）が含まれています。スキルフォルダーでインストールした場合は、各パックの setup（`/nexus:dev setup`、`/nexus:arch setup`、`/nexus:qa setup`）が承認を得てからエージェントをプロジェクトにコピーします。Codex は信頼済みのプロジェクトでのみ `.codex/agents/` を読みます。Codex プラグインでも setup が同じ処理をする想定ですが、その経路はまだ試していません。
+- Claude Code プラグインにはすべてのパックのエージェント（dev エージェント、`arch-reviewer`、`qa-reviewer`、`idea-researcher`、`idea-reviewer`）が含まれています。スキルフォルダーでインストールした場合は、各パックの setup（`/nexus:dev setup`、`/nexus:arch setup`、`/nexus:qa setup`、`/nexus:idea setup`）が承認を得てからエージェントをプロジェクトにコピーします。Codex は信頼済みのプロジェクトでのみ `.codex/agents/` を読みます。Codex プラグインでも setup が同じ処理をする想定ですが、その経路はまだ試していません。
 - Codex はプラグインのスキル名にプラグイン名をもう一度付けて表示します（`nexus:nexus:dev`）。実行するときは `$nexus:dev` と入力してください。
 - `codex plugin add` はすべてのプロジェクトを対象にインストールします。信頼済みのプロジェクト一つだけで無効にするには、そのプロジェクトの `.codex/config.toml` に次を追加します。
 
@@ -45,6 +46,9 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa` の代わり�
 /nexus:arch intake                   # RFP を要件一覧にまとめる
 /nexus:qa setup                      # qa の設定とブラウザーツール：.nexus/qa.yaml
 /nexus:qa plan checkout-smoke        # 作成済みの Web アプリのブラウザーテスト計画
+/nexus:idea setup                    # idea の設定とリサーチツール：.nexus/idea.yaml
+/nexus:idea review <idea>            # アイデアを検討する。先に前提を確認してもらう
+/nexus:idea research <id>            # ブリーフの未解決の質問ごとに出典を探す
 ```
 
 `/nexus:dev` を何も付けずに実行すると、次のステージを選べます。
@@ -94,6 +98,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | 文章ルール | `skills/nexus/references/writing/` に韓国語・日本語・英語の文章ルールがあります。文書とコミット文を書くエージェントは `prose-check` を実行し、`hard` の指摘を直します。 | [writing/](skills/nexus/references/writing/) |
 | RFP ファイル | `arch` は RFP ファイルをお使いのマシン上で読みます。ファイルのテキストはセッションがすでに使っているモデルサービスにだけ送られ、それ以外は何もアップロードしません。Excel への書き出しには `uv` が必要で、なければ `export` は CSV を書きます。 | [export.md](skills/nexus-arch/workflows/export.md) |
 | ブラウザーツール | `qa` は Aside、agent-browser、Playwright のうち、インストール済みで動く最初のツールで計画を実行します。どれも任意で、足りないツールのインストール方法は `/nexus:qa setup` が案内し、各ツールのバージョンを表示して、古いものは確認のうえでアップグレードします。`perf` チェックは Chrome DevTools MCP サーバーでパフォーマンストレースと Lighthouse 監査（アクセシビリティ、SEO、ベストプラクティスを見るもので、パフォーマンスは見ません）を行い、読み取り専用で、シナリオは実行せず、ツールの順序にも入りません。サインイン済みのブラウザーには個人情報が映ることがあるため、スクリーンショットとログは git の外の `.nexus/.local/qa` に保存されます。 | [browsers.md](skills/nexus-qa/references/browsers.md) |
+| リサーチツール | `idea research` は、まずホストの組み込みウェブ検索を使い、setup でオンにした場合だけ Firecrawl（Firecrawl のクレジットを使います）、その実行でユーザーが許可したときだけ Aside を使います。検索語は既定（`search.generalize`）では分野の一般的な言葉だけで、アイデアや自分の製品の名前は入れず、最初の検索の前に検索語を見せます。 | [research.md](skills/nexus-idea/workflows/research.md) |
 | aislop | `/nexus:dev setup` は aislop がすでに入っているときだけ提案し、利用統計と履歴ファイルはオフにして実行します。 | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## コントリビュート

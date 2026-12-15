@@ -2,6 +2,7 @@
 
 The notices file has one section per source. In a section, `Notice:` gives the text every file under
 `Adapted text` must carry near its top, and the files under `Ideas and structure only` must exist.
+A `License:` line names a file under licenses/, or starts with `none` for a source that came with no licence text.
 A file that carries a Notice must be listed under that source's `Adapted text`, so a list that loses
 entries fails too.
 Run: python3 -m unittest discover -s tests
@@ -13,7 +14,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 NOTICES = REPO / "THIRD_PARTY_NOTICES"
-SKILL_FOLDERS = ("skills/nexus", "skills/nexus-dev", "skills/nexus-arch", "skills/nexus-qa")
+SKILL_FOLDERS = ("skills/nexus", "skills/nexus-dev", "skills/nexus-arch", "skills/nexus-qa", "skills/nexus-idea")
 SEARCHED = ("skills", "agents")
 HEAD_LINES = 20
 ENTRY = re.compile(r"^  - (\S+)$")
@@ -39,7 +40,8 @@ def sections(text):
     for number, line in enumerate(lines, 1):
         following = lines[number] if number < len(lines) else ""
         if line and set(following) == {"-"} and len(following) == len(line):
-            current = result.setdefault(line, {"notice": None, "license": [], "adapted": [], "ideas": []})
+            current = result.setdefault(line, {"notice": None, "license": [], "license_text": "",
+                                                                "adapted": [], "ideas": []})
             group = None
         elif current is None or set(line) == {"-"}:
             continue
@@ -47,6 +49,7 @@ def sections(text):
             current["notice"] = line.split(":", 1)[1].strip()
         elif line.startswith("License:"):
             current["license"] = LICENSE_PATH.findall(line)
+            current["license_text"] = line.split(":", 1)[1].strip()
         elif line.split(" (")[0].rstrip(":") in GROUPS:
             group = GROUPS[line.split(" (")[0].rstrip(":")]
         elif not line.strip():
@@ -76,7 +79,10 @@ class NoticesTest(unittest.TestCase):
 
     def test_every_source_has_a_notice_and_files(self):
         expected = {"MoAI-ADK", "Everything Claude Code (ECC)", "humanizer", "MoAI-Cowork", "im-not-ai",
-                    "textlint presets", "arc42", "C4 model"}
+                    "textlint presets", "arc42", "C4 model", "gstack office-hours", "superpowers brainstorming",
+                    "pm-skills", "startup-skill", "claude-skills-founder", "deep-research (robertnowell)",
+                    "sleuth", "Anthropic knowledge-work-plugins", "Anthropic deep-research skill",
+                    "Anthropic claude-cookbooks", "ICD 203"}
         self.assertEqual(set(self.sections), expected)
         for name, section in self.sections.items():
             with self.subTest(source=name):
@@ -93,6 +99,9 @@ class NoticesTest(unittest.TestCase):
     def test_every_license_path_exists(self):
         for name, section in self.sections.items():
             with self.subTest(source=name):
+                if section["license_text"].startswith("none"):
+                    self.assertEqual(section["license"], [], "License: none names a file")
+                    continue
                 self.assertTrue(section["license"], "no License: line naming a licenses/ path")
                 for pattern in section["license"]:
                     self.assertTrue((REPO / pattern).is_file(), f"{pattern} does not exist")
@@ -148,6 +157,21 @@ class NoticesTest(unittest.TestCase):
                 self.assertTrue(section["notice"].startswith("none"), "ideas only: no file carries a notice line")
                 self.assertIn(sources[name], notices)
                 self.assertNotIn(section["notice"], head(REPO / path))
+
+    def test_the_idea_pack_sources_are_credited_as_ideas_only(self):
+        names = ["gstack office-hours", "superpowers brainstorming", "pm-skills", "startup-skill",
+                 "claude-skills-founder", "deep-research (robertnowell)", "sleuth",
+                 "Anthropic knowledge-work-plugins", "Anthropic deep-research skill",
+                 "Anthropic claude-cookbooks", "ICD 203"]
+        for name in names:
+            section = self.sections[name]
+            with self.subTest(source=name):
+                self.assertEqual(section["adapted"], [])
+                self.assertTrue(section["ideas"], "no file listed")
+                self.assertTrue(all(path.startswith("skills/nexus-idea/") for path in section["ideas"]))
+                self.assertTrue(section["notice"].startswith("none"), "ideas only: no file carries a notice line")
+        self.assertEqual(self.sections["Anthropic deep-research skill"]["license"], [])
+        self.assertEqual(self.sections["ICD 203"]["license"], [])
 
     def test_madr_is_not_listed_because_the_template_does_not_use_its_headings(self):
         self.assertNotIn("MADR", self.sections)

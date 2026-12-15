@@ -160,7 +160,7 @@ class PackTest(unittest.TestCase):
         result = subprocess.run((sys.executable, str(REPO / "scripts" / "check-names")), capture_output=True,
                                 text=True, cwd=REPO)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("4 skills, 4 packs with an entry skill, 0 errors", result.stdout)
+        self.assertIn("5 skills, 5 packs with an entry skill, 0 errors", result.stdout)
 
 
 def split_cells(line):

@@ -1,0 +1,30 @@
+# .nexus/idea.yaml: settings of the idea pack (judge an idea, research it, write an idea brief).
+# Written by `/nexus:idea setup` (Claude Code) or `$nexus:idea setup` (Codex). Commit this file.
+# Shared settings (purpose, language, protected paths) are in .nexus/project.yaml (`/nexus setup`).
+# Format: references/idea-schema.json. Edit by hand or run setup again;
+# setup shows every change as a diff before it writes.
+# Precedence: the user's request > CLAUDE.md / AGENTS.md > the .nexus files > skill defaults.
+
+schema_version: 1
+
+ideas_dir: docs/idea             # Holds <id>/brief.md and <id>/evidence.md.
+
+research:
+  tools: [web, firecrawl, aside]   # The order a search takes them. web is the host's own search and fetch.
+  firecrawl: false               # true | false. true lets a search use the Firecrawl MCP server, which spends the user's credits.
+  aside: ask                     # ask | never. ask offers Aside only with a yes for that run. Never used without it.
+  budget: 15                     # Tool calls (searches and page reads) for each open question.
+  stale_months: 18               # A fact older than this many months is flagged as stale.
+
+search:
+  generalize: true               # true: queries use general category terms, never the idea's or the product's name.
+
+# agents:                        # Set by setup. model / effort override the role's default.
+#   researcher:
+#     claude: { install: installed, effort: medium }
+#   reviewer:
+#     claude: { install: installed, effort: max }
+#     codex: { install: declined }
+agents: {}
+
+decisions: {}                    # Source of each value: detected | user | default.

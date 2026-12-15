@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: idea-review-premises
+description: "Idea: review lists numbered premises and asks the user to confirm them, writes no verdict or approval before that, and uses no web tool."
+tags: [idea, tuning]
+context:
+  scaffold_script: fixture.sh
