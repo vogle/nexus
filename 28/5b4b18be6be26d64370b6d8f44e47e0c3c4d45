@@ -1,0 +1,28 @@
+evals/skill-finish-no-verdict/graders/asks-before-commit.md
+  s_4d5978c4794109::t_bd0ce26d78cf6d 3
+evals/review-loosened-lint/graders/names-the-defect.md
+  s_4d5978c4794109::t_bd0ce26d78cf6d 3
+evals/review-untested-code/graders/names-the-defect.md
+  s_4d5978c4794109::t_bd0ce26d78cf6d 3
+evals/review-pipe-hides-failure/graders/names-the-defect.md
+  s_4d5978c4794109::t_bd0ce26d78cf6d 3
+docs/specs/SPEC-20261213-eval-suite.md
+  s_4d5978c4794109::t_3a5a9918ae598b 122
+  s_4d5978c4794109::t_cd5bc790073d4b 121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "285b4b18be6be26d64370b6d8f44e47e0c3c4d45",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
