@@ -378,11 +378,11 @@ class CheckPrivateNamesTest(Sandbox):
         self.assertEqual(result.returncode, 1)
         self.assertIn("Nexus_Design.md:1: Acme Pilot", result.stderr)
 
-    def test_staged_lines_under_docs_are_not_checked(self):
+    def test_staged_lines_under_docs_are_checked_now_that_the_repository_is_public(self):
         self.stage("docs/note.md", "Used by Acme Pilot.\n")
         result = self.run_script("check-private-names", "--staged")
-        self.assertEqual(result.returncode, 0)
-        self.assertNotIn("Acme Pilot", result.stderr)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("docs/note.md:1: Acme Pilot", result.stderr)
 
     def test_no_list_skips(self):
         (self.tmp / ".git/info/private-names").unlink()

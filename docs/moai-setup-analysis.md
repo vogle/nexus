@@ -8,18 +8,18 @@ MoAI의 `moai init`과 `/moai project`가 프로젝트 설정을 어떻게 만�
 
 | 대상 | 버전 | 확인한 곳 |
 | --- | --- | --- |
-| MoAI v3 | `moai-adk 3.1.2` (Go) | 이 컴퓨터의 `~/.local/bin/moai`, saju 프로젝트의 `.moai/`, `CLAUDE.md`, `.claude/skills/` |
+| MoAI v3 | `moai-adk 3.1.2` (Go) | 이 컴퓨터의 `~/.local/bin/moai`, 첫 파일럿 프로젝트의 `.moai/`, `CLAUDE.md`, `.claude/skills/` |
 | MoAI v4 | `v4` 브랜치 `f497bd1` (Rust, `2026.11.0-rc.1`) | `skills/moai/workflows/project.md`, `skills/moai/references/internal/interview.md` |
 
 ## MoAI v3: `moai init`
 
 - 터미널 마법사로 질문하거나 플래그로 값을 받는다. 주요 플래그: `--mode tdd|ddd`, `--git-mode manual|personal|team`, `--git-provider`, `--language`, `--framework`, `--model-policy`, `--autonomy-tier`, `--worktree-auto-*`, `--enforce-quality`, `--enable-lsp`, `--all`.
 - 만드는 것:
-  - 설정 파일 30개: `.moai/config/sections/*.yaml`, saju 기준 약 2,400줄
+  - 설정 파일 30개: `.moai/config/sections/*.yaml`, 첫 파일럿 프로젝트 기준 약 2,400줄
   - `CLAUDE.md`: `@.moai/config/sections/user.yaml`, `@.moai/config/sections/language.yaml` 가져오기 줄 포함
   - `.claude/` 아래 규칙, 훅, 에이전트, 출력 스타일, 상태줄 스크립트
   - `.moai/` 작업 폴더(`specs/`, `project/`, `decisions/`, `reports/`, `state/` 등)
-- 스킬은 실행할 때 설정 파일을 직접 읽는다. saju의 `.claude/`와 `CLAUDE.md`에서 설정 파일을 가리키는 횟수:
+- 스킬은 실행할 때 설정 파일을 직접 읽는다. 첫 파일럿 프로젝트의 `.claude/`와 `CLAUDE.md`에서 설정 파일을 가리키는 횟수:
 
   | 파일 | 횟수 | 내용 |
   | --- | --- | --- |

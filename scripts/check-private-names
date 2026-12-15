@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Block internal project names from text that may become public.
+"""Block internal project names from public text.
 
 The names live outside the repository, one per line, in the file that
 `git rev-parse --git-path info/private-names` prints (normally
@@ -8,7 +8,7 @@ ignores case. Keeping the list there means the list itself is never
 committed.
 
 Usage:
-  check-private-names --staged          added lines staged anywhere but docs/
+  check-private-names --staged          added lines staged anywhere in the repository
   check-private-names --message FILE    a commit message (lines starting with # skipped)
   check-private-names --text [FILE]     any text, such as a PR body; stdin without FILE
 
@@ -19,8 +19,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-# The marketplace installs the whole repository, so every staged path is checked but the design notes in docs/.
-EXEMPT_PATHS = ("docs",)
 
 
 class UsageError(Exception):
@@ -52,8 +50,8 @@ def find(names: tuple[str, ...], lines: list[tuple[str, str]]) -> list[str]:
 
 
 def staged_lines() -> list[tuple[str, str]]:
-    exclude = (f":(top,exclude){path}" for path in EXEMPT_PATHS)
-    diff = git("diff", "--cached", "-U0", "--no-color", "--", ":/", *exclude)
+    # The repository is public and the marketplace installs all of it, so every staged path is checked.
+    diff = git("diff", "--cached", "-U0", "--no-color", "--", ":/")
     lines, current, number = [], "?", 0
     for line in diff.splitlines():
         if line.startswith("+++ "):

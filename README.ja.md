@@ -26,7 +26,6 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 | Codex（プラグイン） | `codex plugin marketplace add vogle/nexus` の後に `codex plugin add nexus@vogle` |
 | どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea -a claude-code -a codex` |
 
-- リポジトリが非公開の場合、インストールするマシンごとにこのリポジトリへの GitHub アクセス権が必要です。
 - Claude Code プラグインが有効な間は、すべての応答に Nexus 出力スタイル（`nexus:Nexus`）が適用され、ユーザーが選んだスタイルより優先されます。インストールまたは更新した後は Claude Code を再起動してください。特定のプロジェクトで自分のスタイルを使いたい場合は、そのプロジェクトで自分だけプラグインを無効にします：`claude plugin disable nexus@vogle --scope local`（`--scope project` にするとリポジトリを使う全員に対して無効になります）。
 - Claude Code プラグインにはすべてのパックのエージェント（dev エージェント、`arch-reviewer`、`qa-reviewer`、`idea-researcher`、`idea-reviewer`）が含まれています。スキルフォルダーでインストールした場合は、各パックの setup（`/nexus:dev setup`、`/nexus:arch setup`、`/nexus:qa setup`、`/nexus:idea setup`）が承認を得てからエージェントをプロジェクトにコピーします。Codex は信頼済みのプロジェクトでのみ `.codex/agents/` を読みます。Codex プラグインでも setup が同じ処理をする想定ですが、その経路はまだ試していません。
 - Codex はプラグインのスキル名にプラグイン名をもう一度付けて表示します（`nexus:nexus:dev`）。実行するときは `$nexus:dev` と入力してください。

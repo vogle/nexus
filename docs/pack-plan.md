@@ -204,10 +204,10 @@ ECC에는 Swift 언어 전반을 다루는 패턴 스킬이 없다. `standards`�
 
 | 프로젝트 | 팩 |
 | --- | --- |
-| SajuCards | `dev`, `web`, `web-qa`, `typescript`, `react`, `database --only <쓰는 DB>` |
+| 첫 파일럿 프로젝트(웹 앱) | `dev`, `web`, `web-qa`, `typescript`, `react`, `database --only <쓰는 DB>` |
 | Nexus | `dev`, `rust` |
 | Java 엔터프라이즈 | `dev`, `web --only api-design,contract-first,backend,error-handling,security`, `java`, `spring`, `database --only migrations,oracle` |
-| Vogle Studio | `blog` (콘텐츠), 필요하면 `dev` |
+| 콘텐츠 프로젝트 | `blog` (콘텐츠), 필요하면 `dev` |
 
 ## 옮기는 순서
 
@@ -215,7 +215,7 @@ ECC에는 Swift 언어 전반을 다루는 패턴 스킬이 없다. `standards`�
 | --- | --- | --- |
 | 1 | `dev` (진입 스킬 `dev`, 공통 팩 `core`와 함께) | 1단계 수동 검증 대상(설계 문서). 모든 프로젝트에서 쓰는 워크플로 |
 | 2 | `rust` | Nexus CLI를 Rust로 구현하기 전에 필요 |
-| 3 | `typescript`, `react`, `web`, `web-qa` | SajuCards 실사용 |
+| 3 | `typescript`, `react`, `web`, `web-qa` | 첫 파일럿 프로젝트(웹 앱) 실사용 |
 | 4 | `java`, `spring`, `database` | 엔터프라이즈 프로젝트 실사용 |
 | 5 | `python`, `go`, `vue`, `kotlin`, `android`, `swift`, `ios` | 해당 프로젝트를 시작할 때 |
 

@@ -19,8 +19,8 @@
 | 2 | **플러그인 파일**: `.claude-plugin/plugin.json`, `marketplace.json`, `render-agents`가 Claude 에이전트를 루트 `agents/`에도 쓰기, 상태 스크립트 경로를 `${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs`로(없으면 기록을 건너뛰는 예외는 유지), 에이전트 고르는 순서에 `nexus:dev-<역할>` 추가 | `claude plugin validate`, `claude --plugin-dir`로 `/nexus:dev`·`/dev`·`/nexus`와 에이전트 실행, `allowed-tools` 규칙이 권한 질문 없이 맞는지(열린 질문 7) | 완료 (SPEC-20261212-plugin-files) |
 | 3 | **setup**: 플러그인 설치면 상태줄 스크립트를 `${CLAUDE_PLUGIN_DATA}`에 복사해 그 경로를 쓰고, `state.mjs set`이 복사본을 자기 판으로 맞추기(`--data`), 플러그인 설치면 `/dev setup`이 Claude 에이전트 복사를 건너뛰기, `/nexus status`가 설치 방법(플러그인 / `npx skills` / 링크)과 이중 설치를 표시 | 상태 테스트, 임시 프로젝트에서 두 설치 방법 각각 시험 | 완료 (SPEC-20261212-plugin-setup) |
 | 4 | **Codex**: `codex plugin add`로 설치한 스킬의 호출 이름(`$nexus:dev`인지, 열린 질문 6), `.codex/config.toml` 프로젝트별 켜기, Codex 설치 방법 결정 | 임시 `CODEX_HOME`과 실제 인증으로 `codex exec` 시험 | 완료: Codex 플러그인을 기본으로 결정. 신뢰한 프로젝트의 `.codex/config.toml`로 끄기는 시험함, 프로젝트에서만 켜기는 미확인 |
-| 5 | **옮기기**: vogle-nexus는 1단계에서 바꾼 링크를 그대로 쓰거나 `--plugin-dir`로 바꿈. saju는 `npx skills`로 설치한 `nexus`·`dev`와 `.claude/agents/dev-*`를 정리하고 플러그인(`--scope project`)을 설치, Codex 에이전트는 유지. `.nexus/` 설정은 그대로 | 두 저장소에서 `/nexus status`, `/dev plan` 한 번 | 완료: saju는 Claude Code 플러그인(프로젝트 범위)과 Codex 플러그인(사용자 범위)으로 옮김(saju 1356314). vogle-nexus는 원본 링크 유지 |
-| 6 | **나중**: hook(보호 경로 강제, 단계 시작 자동 기록), mod 띠, 공개 전 플러그인 폴더 분리(열린 질문 5) | — | 보류 |
+| 5 | **옮기기**: vogle-nexus는 1단계에서 바꾼 링크를 그대로 쓰거나 `--plugin-dir`로 바꿈. 첫 파일럿 프로젝트는 `npx skills`로 설치한 `nexus`·`dev`와 `.claude/agents/dev-*`를 정리하고 플러그인(`--scope project`)을 설치, Codex 에이전트는 유지. `.nexus/` 설정은 그대로 | 두 저장소에서 `/nexus status`, `/dev plan` 한 번 | 완료: 첫 파일럿 프로젝트는 Claude Code 플러그인(프로젝트 범위)과 Codex 플러그인(사용자 범위)으로 옮김(그 저장소의 커밋 1356314). vogle-nexus는 원본 링크 유지 |
+| 6 | **나중**: hook(보호 경로 강제, 단계 시작 자동 기록), mod 띠, 플러그인 폴더 분리(열린 질문 5, 2026-12-15 공개 때는 나누지 않음) | — | 보류 |
 
 ## 계획 밖 작업 (2026-12-12 ~ 13)
 
@@ -55,9 +55,9 @@
 - **두 설치 방법이 한 프로젝트에 겹침**: 같은 스킬이 두 번 뜬다. 3단계의 `/nexus status` 경고와 5단계의 정리 순서(옛 설치 제거 → 플러그인 설치)로 막는다.
 - **콜론 이름을 못 받는 도구**: 지금 쓰는 세 도구는 확인했다. 다른 도구를 붙일 때 다시 확인하고, 안 되면 그 도구에는 하이픈 이름을 쓴다.
 - **플러그인 경로가 업데이트마다 바뀜**: 상태줄은 고정 경로 복사로 피한다(3단계). 스킬 안의 경로는 `${CLAUDE_SKILL_DIR}` 치환이라 영향이 없다.
-- **설치본에 설계 문서가 들어감**: 비공개 동안은 감수하고, 공개 전에 나눈다.
+- **설치본에 설계 문서가 들어감**: 2026-12-15 공개 때도 감수하기로 했다. 문제가 되면 나눈다.
 - **이 저장소에서 직접 써 보기**: Claude Code는 로컬 경로로 추가한 마켓플레이스의 플러그인을 제자리에서 읽어서 고친 내용이 다시 시작하면 반영된다(5단계에서 확인). Codex는 `~/.codex/plugins/cache/`로 복사하므로 `plugin.json`의 버전을 올리고 `codex plugin add nexus@vogle`로 다시 설치해야 반영된다. 이 저장소는 원본 링크를 쓰고, 두 플러그인을 이 저장소에서는 끈다(Claude Code는 프로젝트 범위 disabled, Codex는 무시되는 `.codex/config.toml`).
 
 ## 되돌리기
 
-1·2단계는 저장소 안의 이동과 파일 추가라서 커밋을 되돌리면 된다(이 저장소의 원본 링크도 함께 되돌린다). 5단계 전까지 saju는 기존 `npx skills` 설치가 그대로 동작한다. 5단계에서 saju를 옮긴 뒤 문제가 생기면 플러그인을 지우고 `npx skills`로 다시 설치한다.
+1·2단계는 저장소 안의 이동과 파일 추가라서 커밋을 되돌리면 된다(이 저장소의 원본 링크도 함께 되돌린다). 5단계 전까지 첫 파일럿 프로젝트는 기존 `npx skills` 설치가 그대로 동작한다. 5단계에서 첫 파일럿 프로젝트를 옮긴 뒤 문제가 생기면 플러그인을 지우고 `npx skills`로 다시 설치한다.

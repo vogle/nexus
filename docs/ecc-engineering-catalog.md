@@ -184,7 +184,7 @@ ECC에서 Nexus로 옮길 엔지니어링 항목을 고르기 위한 목록이�
 
 ---
 
-## 3. TypeScript·JavaScript·Node (SajuCards)
+## 3. TypeScript·JavaScript·Node (첫 파일럿 프로젝트, 웹 앱)
 
 | 선택 | 이름 | 종류 | 줄 | 설명 | 비고 |
 | --- | --- | --- | --- | --- | --- |
@@ -197,7 +197,7 @@ ECC에서 Nexus로 옮길 엔지니어링 항목을 고르기 위한 목록이�
 | [ ] | prisma-patterns | S | 401 | Prisma 스키마, 쿼리 최적화, 트랜잭션 | |
 | [ ] | mcp-server-patterns | S | 70 | Node/TS SDK로 MCP 서버 만들기 | |
 
-## 4. React·Next.js·프론트엔드 (SajuCards)
+## 4. React·Next.js·프론트엔드 (첫 파일럿 프로젝트, 웹 앱)
 
 | 선택 | 이름 | 종류 | 줄 | 설명 | 비고 |
 | --- | --- | --- | --- | --- | --- |
