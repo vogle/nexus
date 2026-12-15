@@ -1,0 +1,24 @@
+# .nexus/arch.yaml: settings of the arch pack (RFP to design document).
+# Written by `/nexus:arch setup` (Claude Code) or `$nexus:arch setup` (Codex). Commit this file.
+# Shared settings (purpose, language, protected paths) are in .nexus/project.yaml (`/nexus setup`).
+# Format: references/arch-schema.json. Edit by hand or run setup again;
+# setup shows every change as a diff before it writes.
+# Precedence: the user's request > CLAUDE.md / AGENTS.md > the .nexus files > skill defaults.
+
+schema_version: 1
+
+docs_dir: docs/arch              # Holds <id>/requirements.md, design.md and trace.md.
+reference_docx: null             # A DOCX whose styles design.docx takes (pandoc --reference-doc), or null.
+
+tools:                           # Found by setup with `command -v`; path null = not found.
+  pandoc: { path: null, checked: null }      # DOCX in and out
+  uv: { path: null, checked: null }          # XLSX in and out (openpyxl, fetched by uv when it runs)
+  pdftotext: { path: null, checked: null }   # PDF text, when Claude cannot read a PDF
+  textutil: { path: null, checked: null }    # DOCX text, macOS only
+
+# agents:                        # Set by setup. model / effort override the role's default.
+#   reviewer:
+#     claude: { install: installed, effort: max }
+#     codex: { install: declined }
+
+decisions: {}                    # Source of each value: detected | user | default.

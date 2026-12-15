@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 NOTICES = REPO / "THIRD_PARTY_NOTICES"
-SKILL_FOLDERS = ("skills/nexus", "skills/nexus-dev")
+SKILL_FOLDERS = ("skills/nexus", "skills/nexus-dev", "skills/nexus-arch")
 SEARCHED = ("skills", "agents")
 HEAD_LINES = 20
 ENTRY = re.compile(r"^  - (\S+)$")
@@ -76,7 +76,7 @@ class NoticesTest(unittest.TestCase):
 
     def test_every_source_has_a_notice_and_files(self):
         expected = {"MoAI-ADK", "Everything Claude Code (ECC)", "humanizer", "MoAI-Cowork", "im-not-ai",
-                    "textlint presets"}
+                    "textlint presets", "arc42", "C4 model"}
         self.assertEqual(set(self.sections), expected)
         for name, section in self.sections.items():
             with self.subTest(source=name):
@@ -133,6 +133,43 @@ class NoticesTest(unittest.TestCase):
         for year in ("2025", "2016", "2024"):
             with self.subTest(year=year):
                 self.assertIn(f"Copyright (c) {year} azu", text)
+
+    def test_the_design_template_credits_arc42_and_the_c4_model_as_ideas_only(self):
+        path = "skills/nexus-arch/references/design-template.md"
+        licenses = {"arc42": "licenses/arc42-LICENSE", "C4 model": "licenses/c4-LICENSE"}
+        sources = {"arc42": "https://arc42.org", "C4 model": "https://c4model.com"}
+        notices = read(NOTICES)
+        for name, license_path in licenses.items():
+            section = self.sections[name]
+            with self.subTest(source=name):
+                self.assertEqual(section["ideas"], [path])
+                self.assertEqual(section["adapted"], [])
+                self.assertEqual(section["license"], [license_path])
+                self.assertTrue(section["notice"].startswith("none"), "ideas only: no file carries a notice line")
+                self.assertIn(sources[name], notices)
+                self.assertNotIn(section["notice"], head(REPO / path))
+
+    def test_madr_is_not_listed_because_the_template_does_not_use_its_headings(self):
+        self.assertNotIn("MADR", self.sections)
+        self.assertFalse((REPO / "licenses" / "madr-LICENSE").exists())
+        for folder in SKILL_FOLDERS:
+            self.assertFalse((REPO / folder / "licenses" / "madr-LICENSE").exists())
+
+    def test_the_creative_commons_license_files_are_the_official_texts(self):
+        official = {
+            "arc42-LICENSE": ("Attribution-ShareAlike 4.0 International", "Section 1 -- Definitions.",
+                              "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt"),
+            "c4-LICENSE": ("Attribution 4.0 International", "Section 1 -- Definitions.",
+                           "https://creativecommons.org/licenses/by/4.0/legalcode.txt"),
+        }
+        notices = read(NOTICES)
+        for name, (title, clause, url) in official.items():
+            text = read(REPO / "licenses" / name)
+            with self.subTest(license=name):
+                self.assertTrue(text.startswith(title), "starts with the license title")
+                self.assertIn(clause, text)
+                self.assertIn("Creative Commons may be contacted at creativecommons.org.", text)
+                self.assertIn(url, notices, "the notice records where the text came from")
 
     def test_every_file_with_adapted_text_carries_the_notice(self):
         for name, section in self.sections.items():

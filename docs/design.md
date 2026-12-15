@@ -26,8 +26,8 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 | `core` | `core` | `nexus` | 공통 설정, 설치된 팩 안내, 글쓰기 규칙, 다음에 할 일 | 있음 |
 | `dev` | `engineering` | `nexus:dev` | 개발 워크플로: setup → plan → spec → build → review → finish | 있음 |
 | `blog` | `content` | `nexus:blog` | 콘텐츠 브리프, 초안, 발행 전 검토 | `packs.json`에만 있고 스킬은 아직 없음 |
-| `arch` | `engineering` | `nexus:arch` | RFP·원시 자료를 설계서로 | 다음 |
-| `qa` | `engineering` | `nexus:qa` | 만들어진 결과물을 테스트한다(`docs/pack-plan.md`의 `web-qa`를 합친다) | 그다음 |
+| `arch` | `engineering` | `nexus:arch` | RFP·원시 자료를 요구사항 대장, 설계서, 추적표로 | 있음 |
+| `qa` | `engineering` | `nexus:qa` | 만들어진 결과물을 테스트한다(`docs/pack-plan.md`의 `web-qa`를 합친다) | 다음 |
 | `idea` | `product` | `nexus:idea` | 아이디어 검토와 리서치: 전제를 따지고 반박하는 `review`, 질문마다 출처를 찾는 `research`. 결과는 아이디어 브리프(문제, 대상, 근거와 출처, 반대 근거, 열린 질문)이고 `arch`로 넘긴다. 세부 범위는 SPEC을 쓸 때 정한다 | 그다음 |
 | `video`, `game`, `picturebook`, `marketing` | `creative`, `marketing` | 팩 ID와 같음 | 쇼츠·롱폼 대본과 편집 브리프, 게임 기획, 동화책, 채널별 캠페인 문안 | 반복이 확인되면 |
 
@@ -197,16 +197,25 @@ Claude Code가 주 도구이고 Codex는 비용이 거의 들지 않는 범위�
 
 MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에서 쓰고 있다. 훅 중 보호 경로 강제와 검사 우회 차단은 플러그인 guard로 들어갔다(`SPEC-20261213-plugin-guard`).
 
-2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch` → `qa` → `idea`**.
+2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch`(구현 완료, eval 실행 대기, `SPEC-20261214-arch-pack`) → `qa` → `idea`**.
 
 | 순서 | 범위 | 비고 |
 | --- | --- | --- |
-| 1 | `arch` | 입력은 PDF·DOCX·Excel, 출력은 Markdown이고 DOCX·Excel로 내보낸다. HWP는 지원하지 않는다. 설계서는 `dev`의 SPEC으로 이어지는 문서 형식을 쓴다 |
-| 2 | `qa` | 만들어진 결과물 테스트. `web-qa` 스킬을 `qa-` 이름으로 옮긴다 |
+| 1 | `arch` (완료) | 입력은 PDF·DOCX·Excel, 출력은 Markdown이고 DOCX·Excel로 내보낸다. HWP는 지원하지 않는다. 설계서는 `dev`의 SPEC으로 이어지는 문서 형식을 쓴다 |
+| 2 | `qa` (다음) | 만들어진 결과물 테스트. `web-qa` 스킬을 `qa-` 이름으로 옮긴다 |
 | 3 | `idea` | 아이디어 검토·리서치, 결과는 아이디어 브리프. 그전까지는 gstack `/office-hours`로 대신한다 |
 | 이후 | `blog`, `video`, `marketing`, SPEC 형식 검사 도구(`nexus tool spec check`, 지금은 점검 목록으로 대신함), 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
 
 모든 새 팩은 core의 글쓰기 규칙과 `prose-check`를 그대로 쓴다.
+
+### arch에서 build 중 정한 것
+
+- **설계서 양식은 우리 구조다.** arc42의 아이디어(절 구성)만 쓰고 문장은 새로 썼다. 절 순서는 7개까지만 arc42와 같고 테스트로 고정했다. 사용자가 이 방식을 골랐다. MADR(결정 기록 양식)은 쓰지 않는다.
+- **RFP 번호를 그대로 둔다.** 번호가 없을 때만 `R-<n>`을 만들고 생성했다고 표시한다. 고객이 자기 번호로 추적할 수 있어야 한다.
+- **확인 방법은 넷으로 고정한다.** Analysis, Demonstration, Inspection, Test. 자동화할 수 없는 확인은 추적표에 남고, `dev` SPEC의 `verify:`는 명령으로만 쓴다.
+- **대장 승인은 front matter에 둔다.** `approved: <날짜>, by user` 한 줄이 없으면 `design`이 돌지 않고, 대장을 고치면 그 줄을 지우고 다시 승인받는다.
+- **`xlsx.py`의 CSV 수식 주입을 막는다.** `=`, `+`, `-`, `@`로 시작하는 칸을 문자열로 바꾸고, 지나치게 큰 zip은 읽지 않는다. `uv`가 없으면 CSV로 쓴다.
+- **trace-check는 틈 종류가 더 많다.** 요구사항 누락, 알 수 없는 설계 항목, 설계 항목의 근거 없음, 중복 번호 외에 대장과 추적표의 불일치(mismatch), 잘못된 확인 방법(bad-method) 등을 잡는다.
 
 ## 열린 질문
 

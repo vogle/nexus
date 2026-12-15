@@ -6,6 +6,7 @@ The packs `/nexus` knows about. Under the Claude Code plugin or the Codex plugin
 | --- | --- | --- | --- |
 | `core` | `nexus` | `.nexus/project.yaml` | Shared settings, installed packs, what to run next |
 | `dev` | `nexus:dev` | `.nexus/dev.yaml` | Code changes: setup, plan, spec, build, review, finish |
+| `arch` | `nexus:arch` | `.nexus/arch.yaml` | RFP to design: setup, intake, design, review, export |
 
 Every pack records what it is doing in the session with this skill's `scripts/state.mjs` (`references/state.md`), so the status line and `/nexus status` show it without changes here.
 

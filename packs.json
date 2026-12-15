@@ -22,6 +22,17 @@
         "flow": { "name": "nexus:dev", "path": "skills/nexus-dev" }
       }
     },
+    "arch": {
+      "description": "Architecture workflow: turn an RFP into a design document and a requirements trace",
+      "domain": "engineering",
+      "version": "0.1.0",
+      "targets": ["claude-code", "codex"],
+      "settings": ".nexus/arch.yaml",
+      "requires": ["core"],
+      "skills": {
+        "flow": { "name": "nexus:arch", "path": "skills/nexus-arch" }
+      }
+    },
     "blog": {
       "description": "Blog content: brief, draft and pre-publish review",
       "domain": "content",

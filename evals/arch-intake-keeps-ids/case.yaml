@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: arch-intake-keeps-ids
+description: "Arch: intake keeps the RFP's ids, marks the evaluation item not a design requirement, and stops at approval 1."
+tags: [arch, tuning]
+context:
+  scaffold_script: fixture.sh

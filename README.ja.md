@@ -10,8 +10,9 @@ Claude Code と Codex で使うハブスキルとワークフローパックで�
 | --- | --- | --- |
 | `core` | `/nexus` | すべてのパックが共有する設定（目的、言語、保護パス）、インストール済みのパック、次に実行すること |
 | `dev` | `/nexus:dev` | コード変更：setup、plan、spec、build、review、finish |
+| `arch` | `/nexus:arch` | RFP から要件一覧、設計書、トレーサビリティ表を作り、DOCX と Excel に書き出す |
 
-Codex では `/nexus` と `/nexus:dev` の代わりに `$nexus` と `$nexus:dev` と入力します。
+Codex では `/nexus`、`/nexus:dev`、`/nexus:arch` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch` と入力します。
 
 ## インストール
 
@@ -40,6 +41,7 @@ Codex では `/nexus` と `/nexus:dev` の代わりに `$nexus` と `$nexus:dev`
 /nexus setup                         # 共有設定：.nexus/project.yaml
 /nexus:dev setup                     # dev の設定とエージェント：.nexus/dev.yaml
 /nexus:dev plan add payment retries  # 変更を始める
+/nexus:arch intake                   # RFP を要件一覧にまとめる
 ```
 
 `/nexus:dev` を何も付けずに実行すると、次のステージを選べます。
@@ -87,6 +89,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | `.nexus/.local/` | セッションの状態とビルドの実行記録が入り、中断したビルドを再開できます。git では自分自身を除外するので、コミットしないでください。 | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 別のツールでレビュー | 既定ではオフです。`.nexus/dev.yaml` で `review.other_host` を `true` にすると、サブエージェントを使えないときに別のツールの CLI(PATH 上の `codex` か `claude`)でレビューし、レビュアーが読むファイルは保護ファイルも含めてそのツールのサービスに送られます。 | [review.md](skills/nexus-dev/workflows/review.md) |
 | 文章ルール | `skills/nexus/references/writing/` に韓国語・日本語・英語の文章ルールがあります。文書とコミット文を書くエージェントは `prose-check` を実行し、`hard` の指摘を直します。 | [writing/](skills/nexus/references/writing/) |
+| RFP ファイル | `arch` は RFP ファイルをお使いのマシン上で読みます。ファイルのテキストはセッションがすでに使っているモデルサービスにだけ送られ、それ以外は何もアップロードしません。Excel への書き出しには `uv` が必要で、なければ `export` は CSV を書きます。 | [export.md](skills/nexus-arch/workflows/export.md) |
 | aislop | `/nexus:dev setup` は aislop がすでに入っているときだけ提案し、利用統計と履歴ファイルはオフにして実行します。 | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## コントリビュート

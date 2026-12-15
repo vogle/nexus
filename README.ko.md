@@ -10,8 +10,9 @@ Claude Code와 Codex에서 쓰는 허브 스킬과 워크플로 팩입니다. �
 | --- | --- | --- |
 | `core` | `/nexus` | 모든 팩이 함께 쓰는 설정(목적, 언어, 보호 경로), 설치된 팩, 다음에 실행할 것 |
 | `dev` | `/nexus:dev` | 코드 변경: setup, plan, spec, build, review, finish |
+| `arch` | `/nexus:arch` | RFP를 요구사항 대장, 설계서, 추적표로 만들고 DOCX·Excel로 내보냄 |
 
-Codex에서는 `/nexus`와 `/nexus:dev` 대신 `$nexus`와 `$nexus:dev`를 입력합니다.
+Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch` 대신 `$nexus`, `$nexus:dev`, `$nexus:arch`를 입력합니다.
 
 ## 설치
 
@@ -40,6 +41,7 @@ Codex에서는 `/nexus`와 `/nexus:dev` 대신 `$nexus`와 `$nexus:dev`를 입�
 /nexus setup                         # 공유 설정: .nexus/project.yaml
 /nexus:dev setup                     # dev 설정과 에이전트: .nexus/dev.yaml
 /nexus:dev plan add payment retries  # 변경 시작
+/nexus:arch intake                   # RFP를 요구사항 대장으로 정리
 ```
 
 `/nexus:dev`를 아무것도 붙이지 않고 실행하면 다음 단계를 고를 수 있습니다.
@@ -87,6 +89,7 @@ standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰
 | `.nexus/.local/` | 세션 상태와 빌드 실행 기록이 들어 있어, 중간에 끊긴 빌드를 이어 갈 수 있습니다. git에서 스스로 제외되니 커밋하지 마세요. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 다른 도구로 리뷰 | 기본은 꺼져 있습니다. `.nexus/dev.yaml`에서 `review.other_host`를 `true`로 설정하면, 서브에이전트를 쓸 수 없을 때 다른 도구의 CLI(PATH의 `codex`나 `claude`)로 리뷰하고, 리뷰어가 읽는 파일은 보호 파일까지 그 도구의 서비스로 전송됩니다. | [review.md](skills/nexus-dev/workflows/review.md) |
 | 글쓰기 규칙 | `skills/nexus/references/writing/`에 한국어·일본어·영어 글쓰기 규칙이 있습니다. 문서와 커밋 글을 쓰는 에이전트는 `prose-check`를 돌려 `hard` 항목을 고칩니다. | [writing/](skills/nexus/references/writing/) |
+| RFP 파일 | `arch`는 RFP 파일을 내 컴퓨터에서 읽습니다. 파일의 텍스트는 세션이 이미 쓰고 있는 모델 서비스로만 가고, 그 밖에는 아무것도 업로드하지 않습니다. Excel 내보내기에는 `uv`가 필요하며, 없으면 `export`가 CSV로 씁니다. | [export.md](skills/nexus-arch/workflows/export.md) |
 | aislop | `/nexus:dev setup`은 aislop이 이미 설치된 경우에만 제안하고, 사용 통계와 기록 파일은 끈 채로 실행합니다. | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## 기여

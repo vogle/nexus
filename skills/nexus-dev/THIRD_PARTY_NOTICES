@@ -24,6 +24,9 @@ Adapted text (each file carries the Notice line):
         skills/moai/references/internal/shell-guards.md and quality.md,
         and the process-kill rule of src/hook_bash_boundary.rs
         (commit a163e8b31; all at ca7aea3)
+  - skills/nexus-arch/references/core-rules.md
+        byte copy of skills/nexus-dev/references/core-rules.md, kept equal
+        by tests/test_arch.py
   - skills/nexus-dev/references/test-design.md
         from skills/moai/references/internal/test-design.md; test run
         labels from skills/moai/references/internal/tdd-results.md, and
@@ -65,6 +68,17 @@ Adapted text (each file carries the Notice line):
         agents/audit.md
   - skills/nexus-dev/references/agents/claude/*.md
   - skills/nexus-dev/references/agents/codex/*.toml
+  - skills/nexus-arch/references/agents/reviewer.md
+        from skills/nexus-dev/references/agents/reviewer.md (same input
+        block, boundaries, ranks, output and handoff; the dimensions are
+        the register against the RFP files, the design and the matrix)
+  - skills/nexus-arch/references/agent-contract.md
+        from skills/nexus-dev/references/agent-contract.md (one reviewer
+        role; no ladder, no other host; handoff block with the register,
+        the RFP files and the check results)
+  - skills/nexus-arch/references/agents/claude/*.md
+  - skills/nexus-arch/references/agents/codex/*.toml
+        generated from the arch reviewer above by scripts/render-agents
   - agents/*.md
         generated from the agent files above by scripts/render-agents
   - skills/nexus-dev/workflows/setup.md
@@ -318,3 +332,54 @@ Changes: no rule text, regular expression, message, example sentence or
 code of the presets is copied or adapted, and Nexus does not install or run
 them; ja.md only names them as an optional check that a project sets up on
 its own.
+
+
+arc42
+-----
+Source:   https://arc42.org (the arc42 template by Gernot Starke and Peter
+          Hruschka; no local copy; read through the public site and its
+          license page https://arc42.org/license)
+License:  CC BY-SA 4.0 (licenses/arc42-LICENSE)
+          Creative Commons Attribution-ShareAlike 4.0 International; the
+          file is the official legal code, from
+          https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-arch/references/design-template.md
+        the idea of a fixed set of sections that every architecture
+        description answers. The pack's template asks its own questions
+        in its own order, which follows the RFP, the design, the
+        verification and the hand-off to a SPEC. The section names, the
+        wording, the diagrams and the examples are ours. The order is
+        restructured so that at most 7 of the mapped topics keep arc42's
+        relative order (tested); the test fails if it drifts back.
+
+Changes: no heading, sentence, diagram or example of the template is
+copied, and the template is not redistributed or adapted. The design
+template only follows the idea above, written anew for the arch pack's
+design document.
+
+
+C4 model
+--------
+Source:   https://c4model.com (the C4 model for visualising software
+          architecture, by Simon Brown; no local copy; read through the
+          public site)
+License:  CC BY 4.0 (licenses/c4-LICENSE)
+          Creative Commons Attribution 4.0 International; the file is the
+          official legal code, from
+          https://creativecommons.org/licenses/by/4.0/legalcode.txt
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-arch/references/design-template.md
+        showing the architecture as diagrams at a few zoom levels, from
+        the system among its users and neighbouring systems down to its
+        containers and components. The diagrams are written in Mermaid
+        flowchart syntax, and the wording and examples are ours.
+
+Changes: no text, diagram or notation of the C4 model is copied. The
+template uses the words "context", "container" and "component" for the
+zoom levels, which are the common words of that idea, and draws with
+Mermaid flowcharts, not the C4 notation.

@@ -28,6 +28,16 @@ Tier large, or when the user asks for a SPEC. For other tiers the plan is the de
    - more than 12 requirements or 400 lines: propose splitting the SPEC.
 10. **Approval ①.** Show the SPEC. When the user approves, set the frontmatter `status: approved` and `approved: <YYYY-MM-DD>, by user`.
 
+## Input from an arch design
+
+When the task names a `nexus:arch` design (`<docs_dir>/<id>/design.md`, `docs_dir` from `.nexus/arch.yaml`, default `docs/arch`) or one candidate of its `SPEC candidates` section, read that candidate and write the SPEC from it. When the task names only the design, ask which candidate. The steps above still apply; these points change:
+
+- **Intent** cites the design document and the candidate (`design.md`, `S2`).
+- **Requirements** take the candidate's requirement ids and design elements. Each REQ line ends with the source requirement ids in brackets, for example `[SFR-001, SFR-002]`, so the trace continues from the register to the SPEC. Read each id's statement in the register (`<docs_dir>/<id>/requirements.md`); `trace.md` only holds a summary of it. Never invent an id.
+- **Acceptance** carries the verification method of the arch matrix (`trace.md`): `Analysis`, `Demonstration`, `Inspection` or `Test`. Only an automatable check becomes an AC with a `verify:` command, and a `verify:` line is still a command. The other methods stay in the arch matrix: list each as `- Matrix: REQ-<n> [<ids>] — <method>, checked in the arch matrix` after the ACs. It is not an AC, so it has no `verify:` line.
+- **Scope** comes from the files the candidate's design elements name. When the design names none, Scope is decided in the SPEC as usual.
+- Approvals are unchanged: this SPEC needs approval ① like any other.
+
 ## Output
 
 An approved SPEC file. Next stage: `build`.

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vogle.local/nexus/arch.schema.json",
+  "title": "Nexus arch pack settings (.nexus/arch.yaml)",
+  "description": "Settings of the arch pack. Written only by /nexus:arch setup. Settings every pack shares (purpose, language, protected, output_style) are in .nexus/project.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "docs_dir": {
+      "description": "Folder under the project root that holds <id>/requirements.md, design.md and trace.md. Default docs/arch.",
+      "$ref": "#/$defs/relpath"
+    },
+    "reference_docx": {
+      "description": "A DOCX whose styles pandoc applies to design.docx (pandoc --reference-doc). null or missing: pandoc's own styles.",
+      "type": ["string", "null"],
+      "pattern": "^(?!/)(?!.*\\.\\.)[^\\s].*$"
+    },
+    "tools": {
+      "description": "What setup found for each file format tool. Intake and export read it to choose a way to read or write a format.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pandoc": { "$ref": "#/$defs/tool", "description": "DOCX in and out." },
+        "uv": { "$ref": "#/$defs/tool", "description": "XLSX in and out, through openpyxl." },
+        "pdftotext": { "$ref": "#/$defs/tool", "description": "PDF text, when Claude cannot read a PDF." },
+        "textutil": { "$ref": "#/$defs/tool", "description": "DOCX text on macOS." }
+      }
+    },
+    "agents": {
+      "description": "Per-role agent settings, per host. Models are optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "claude": { "$ref": "#/$defs/agent_host" },
+            "codex": { "$ref": "#/$defs/agent_host" }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "description": "Where each value came from, keyed by the setting path (for example tools.pandoc).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source"],
+        "properties": {
+          "source": { "enum": ["detected", "user", "default"] },
+          "from": { "type": "string", "description": "File or command the value was read from." },
+          "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "relpath": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[^\\s].*$" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Where command -v found the tool, with the home folder written as ~. null: not found.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "checked": {
+          "description": "The day setup looked for the tool. null: setup has not run.",
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "agent_host": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "install": {
+          "description": "installed: setup copied the agent file. declined: do not offer it again. Missing: not offered yet.",
+          "enum": ["installed", "declined"]
+        },
+        "model": {
+          "description": "Overrides the role's default model when the agent starts. Claude Code: sonnet, opus, haiku or fable. Codex: a model name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "effort": {
+          "description": "Overrides the role's default effort.",
+          "enum": ["low", "medium", "high", "xhigh", "max"]
+        }
+      }
+    }
+  }
+}
