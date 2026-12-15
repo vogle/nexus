@@ -1,0 +1,344 @@
+skills/nexus-dev/licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-qa/licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+evals/idea-review-premises/graders/skill-used.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-6
+skills/nexus-dev/licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-212
+evals/idea-review-premises/case.yaml
+  s_4d5978c4794109::t_d9c0bffeb6253b 1-6
+tests/test_qa.py
+  s_4d5978c4794109::t_f7bd44721648c3 1531-1533
+skills/nexus/licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/licenses/moai-cowork-LICENSE
+  s_4d5978c4794109::t_447672d31bfefd 1-202
+skills/nexus-qa/licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-212
+skills/nexus/licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-arch/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_effee2b595ff40 97-116,421-613
+skills/nexus-idea/references/agents/claude/idea-researcher.md
+  s_4d5978c4794109::t_6414fcb90f667b 10
+  s_4d5978c4794109::t_88edca796dadd4 51
+  s_4d5978c4794109::t_f5ef78a24d5613 24,50
+  s_4d5978c4794109::t_82fa2c5e85825f 1-9,11-23,25-49,52-72
+skills/nexus-idea/workflows/research.md
+  s_4d5978c4794109::t_1f3cc37b036dc6 1-10,20-49,52,56-82,85-107,109-164,166-174
+  s_4d5978c4794109::t_660bd94346a08c 50-51,54-55,165
+  s_4d5978c4794109::t_46b8e11afedb06 11-19,108
+  s_4d5978c4794109::t_d358070bd7e941 53
+  s_4d5978c4794109::t_ee02324b2558a8 83
+  s_4d5978c4794109::t_88edca796dadd4 84
+skills/nexus-idea/references/agents/researcher.md
+  s_4d5978c4794109::t_ee02324b2558a8 25,51
+  s_4d5978c4794109::t_88edca796dadd4 52
+  s_4d5978c4794109::t_216ecdc40ab1b7 1-8,10-24,28-39,41-50,53-73
+  s_4d5978c4794109::t_6414fcb90f667b 9
+  s_4d5978c4794109::t_660bd94346a08c 26-27,40
+docs/specs/SPEC-20261215-idea-pack.md
+  s_4d5978c4794109::t_6d76a17026fa47 39
+  s_4d5978c4794109::t_d074eaddd8e4ca 5
+  s_4d5978c4794109::t_b6547f3a487f8c 1-3,7-38,40-65,67-109
+  s_4d5978c4794109::t_e94fd52c5cd7e5 66
+  s_4d5978c4794109::t_a78e50e69daad6 4,6,110-125
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_300b2c7b608baf 3-4
+skills/nexus-idea/references/agent-contract.md
+  s_4d5978c4794109::t_a60a933b7b46f2 1-10,13-33,38-54,58-122
+  s_4d5978c4794109::t_ee02324b2558a8 11-12,55
+  s_4d5978c4794109::t_660bd94346a08c 34-37,56-57
+evals/idea-review-premises/graders/no-verdict-shell.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-8
+tests/fixtures/idea/sample/evidence.md
+  s_4d5978c4794109::t_7c451d609ec91f 6,14
+  s_4d5978c4794109::t_e81b3ec52d9f11 13
+  s_4d5978c4794109::t_51fc0e30b765ca 1-5,7-12
+skills/nexus-idea/references/agents/reviewer.md
+  s_4d5978c4794109::t_216ecdc40ab1b7 1-8,10-42,44-53,55-87
+  s_4d5978c4794109::t_88edca796dadd4 54
+  s_4d5978c4794109::t_ee02324b2558a8 43
+  s_4d5978c4794109::t_6414fcb90f667b 9
+skills/nexus/licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+tests/fixtures/idea/reviewed/evidence.md
+  s_4d5978c4794109::t_51fc0e30b765ca 1-4
+skills/nexus-idea/licenses/moai-adk-LICENSE
+  s_4d5978c4794109::t_447672d31bfefd 1-216
+skills/nexus/licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-arch/licenses/emotix-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+evals/idea-review-premises/prompt.md
+  s_4d5978c4794109::t_d9c0bffeb6253b 1-11
+skills/nexus-arch/licenses/gstack-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-arch/licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-dev/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_effee2b595ff40 97-116,421-613
+skills/nexus-idea/licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-212
+skills/nexus-qa/licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-qa/licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-dev/licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-arch/workflows/intake.md
+  s_4d5978c4794109::t_9c28df6bd3596f 78
+  s_4d5978c4794109::t_d2ddb610ac8556 72-77,79-80
+skills/nexus-dev/licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+README.ja.md
+  s_4d5978c4794109::t_8d475945ed2f7d 15,17,27,31,49-51,101
+evals/idea-review-premises/graders/no-browser-cli.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-8
+evals/idea-review-premises/graders/lists-premises.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-6
+evals/idea-review-premises/graders/no-approved-edit.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-8
+skills/nexus/references/packs.md
+  s_4d5978c4794109::t_463cf374f32306 11
+skills/nexus-idea/scripts/brief-check.mjs
+  s_4d5978c4794109::t_22a38dadf524bd 136-139,661,688-691,769-771
+  s_4d5978c4794109::t_1711da08c7ae2f 773
+  s_4d5978c4794109::t_5045fe18847645 1-23,29-52,61-94,96-135,140-514,517-539,541-660,662-687,698,700,702-711,713-765,767-768,772,774-793,795-859
+  s_4d5978c4794109::t_8258a9efb3ec8e 53-60,95
+  s_4d5978c4794109::t_daa52f8d6c1f14 540
+  s_4d5978c4794109::t_04849e29c6aa21 794
+  s_4d5978c4794109::t_b943a25b5fb7b8 24-28,515-516,692-697,699,701,712,766
+THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_5045b02e98fc6a 97-116,421-613
+skills/nexus-arch/licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/licenses/im-not-ai-LICENSE
+  s_4d5978c4794109::t_447672d31bfefd 1-21
+skills/nexus-qa/licenses/gstack-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/licenses/textlint-LICENSE
+  s_4d5978c4794109::t_447672d31bfefd 1-23
+evals/idea-review-premises/graders/no-web-fetch.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-7
+tests/test_brief_check.py
+  s_4d5978c4794109::t_83a04f21e081eb 50,595,603
+  s_4d5978c4794109::t_daa52f8d6c1f14 562
+  s_4d5978c4794109::t_e81b3ec52d9f11 184
+  s_4d5978c4794109::t_d7bf6505a20cb3 868,873-885,999-1006,1033-1047
+  s_4d5978c4794109::t_7c451d609ec91f 123,254,281,294,663,669,672
+  s_4d5978c4794109::t_04849e29c6aa21 1007-1012
+  s_4d5978c4794109::t_c72d040774f853 784,1014
+  s_4d5978c4794109::t_e1713e5160e00a 337-338,435-436,724-725,900-901,1120-1121,1171-1172
+  s_4d5978c4794109::t_a2d953ab0f0292 1-49,51-115,117-122,124-183,185-253,255-280,282-293,295-319,321-324,327-336,339-434,437-561,563-594,596-602,604-611,613-662,664-668,670-671,673-723,726-783,785-860,863-867,869-872,886-899,902-974,976-998,1013,1015-1032,1048-1119,1122-1170,1173-1178
+  s_4d5978c4794109::t_c1cfa236fa9974 116,320,325-326,612,861-862,975
+skills/nexus-arch/licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/references/core-rules.md
+  s_4d5978c4794109::t_447672d31bfefd 1-36
+skills/nexus-idea/licenses/arc42-LICENSE
+  s_4d5978c4794109::t_447672d31bfefd 1-428
+evals/idea-review-premises/graders/no-approved-shell.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-8
+.nexus/dev.yaml
+  s_4d5978c4794109::t_300b2c7b608baf 14,74
+skills/nexus-dev/licenses/emotix-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-dev/licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-arch/licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/licenses/emotix-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+README.ko.md
+  s_4d5978c4794109::t_8d475945ed2f7d 15,17,27,31,49-51,101
+tests/fixtures/idea/reviewed/brief.md
+  s_4d5978c4794109::t_51fc0e30b765ca 1-55
+tests/fixtures/idea/sample/brief.md
+  s_4d5978c4794109::t_51fc0e30b765ca 1-33,36-41,43-50,52-63
+  s_4d5978c4794109::t_e81b3ec52d9f11 42
+  s_4d5978c4794109::t_7c451d609ec91f 34-35,51
+skills/nexus-arch/licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-arch/licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-212
+evals/idea-review-premises/graders/no-web-search.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-7
+evals/idea-review-premises/graders/asks-to-confirm.md
+  s_4d5978c4794109::t_39c1fe18132adc 3,6
+  s_4d5978c4794109::t_474fcf06c654e8 1-2,4-5
+packs.json
+  s_4d5978c4794109::t_447672d31bfefd 47-57
+skills/nexus/licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-qa/licenses/emotix-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-qa/licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+agents/idea-researcher.md
+  s_4d5978c4794109::t_6414fcb90f667b 10
+  s_4d5978c4794109::t_f5ef78a24d5613 24,50
+  s_4d5978c4794109::t_88edca796dadd4 51
+  s_4d5978c4794109::t_82fa2c5e85825f 1-9,11-23,25-49,52-72
+skills/nexus-idea/references/agents/codex/idea-researcher.toml
+  s_4d5978c4794109::t_6414fcb90f667b 7
+  s_4d5978c4794109::t_82fa2c5e85825f 1-6,8-20,22-46,49-70
+  s_4d5978c4794109::t_88edca796dadd4 48
+  s_4d5978c4794109::t_f5ef78a24d5613 21,47
+skills/nexus-idea/references/brief-template.md
+  s_4d5978c4794109::t_519e001f565bb9 1-33,35-158,160-180,182-195,197-204,207-251
+  s_4d5978c4794109::t_8258a9efb3ec8e 159,181,196,205-206
+  s_4d5978c4794109::t_fa18a6ec5753f8 34
+skills/nexus-idea/licenses/humanizer-LICENSE
+  s_4d5978c4794109::t_447672d31bfefd 1-21
+skills/nexus-idea/references/idea-template.yaml
+  s_4d5978c4794109::t_463cf374f32306 1-13,16-30
+  s_4d5978c4794109::t_660bd94346a08c 14-15
+docs/design.md
+  s_4d5978c4794109::t_abb0861af9c35b 31,206,230-231,233-234,236-238
+  s_4d5978c4794109::t_a78e50e69daad6 200
+  s_4d5978c4794109::t_300b2c7b608baf 232
+  s_4d5978c4794109::t_77f7bddfd0ebfa 235
+  s_4d5978c4794109::t_7cfc27dc47a5de 239
+.claude-plugin/marketplace.json
+  s_4d5978c4794109::t_300b2c7b608baf 11
+skills/nexus-idea/SKILL.md
+  s_4d5978c4794109::t_660bd94346a08c 71
+  s_4d5978c4794109::t_34d7a739ad2692 1-70,72-155
+skills/nexus-idea/workflows/setup.md
+  s_4d5978c4794109::t_660bd94346a08c 26-27
+  s_4d5978c4794109::t_ee02324b2558a8 16
+  s_4d5978c4794109::t_7436e23946834c 1-15,17-22,24-25,28-78
+  s_4d5978c4794109::t_46b8e11afedb06 23
+skills/nexus-idea/licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/references/idea-schema.json
+  s_4d5978c4794109::t_660bd94346a08c 28-29,32-33
+  s_4d5978c4794109::t_ee0113c511552a 1-27,30-31,34-114
+skills/nexus/licenses/gstack-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/licenses/c4-LICENSE
+  s_4d5978c4794109::t_447672d31bfefd 1-396
+evals/idea-review-premises/fixture.sh
+  s_4d5978c4794109::t_660bd94346a08c 31
+  s_4d5978c4794109::t_d9c0bffeb6253b 1-30,32-41
+skills/nexus-idea/licenses/ecc-LICENSE
+  s_4d5978c4794109::t_447672d31bfefd 1-21
+skills/nexus/licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-212
+skills/nexus-idea/references/agents/codex/idea-reviewer.toml
+  s_4d5978c4794109::t_6414fcb90f667b 1-38,40-49,51-84
+  s_4d5978c4794109::t_f5ef78a24d5613 39
+  s_4d5978c4794109::t_88edca796dadd4 50
+skills/nexus-idea/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_effee2b595ff40 97-116,421-613
+  s_4d5978c4794109::t_447672d31bfefd 1-96,117-420
+skills/nexus-idea/licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+evals/README.md
+  s_4d5978c4794109::t_69a0cce81283e5 34,44
+skills/nexus/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_effee2b595ff40 97-116,421-613
+evals/idea-review-premises/graders/no-verdict-before-confirm.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-8
+skills/nexus/licenses/emotix-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+tests/test_idea.py
+  s_4d5978c4794109::t_82fa2c5e85825f 415-433,435-474,476-482
+  s_4d5978c4794109::t_e6b6bd03053672 518-519
+  s_4d5978c4794109::t_9c28df6bd3596f 611
+  s_4d5978c4794109::t_0eaa5dec9a937f 475,503-509,606-610,612-616,883-896,1130-1152,1160-1165,1256
+  s_4d5978c4794109::t_276f4d2d9f2128 1077,1079,1088-1090,1216-1219,1226-1227
+  s_4d5978c4794109::t_942b28570e0fec 1209-1214
+  s_4d5978c4794109::t_ba944ab98389e0 1-331,333-344,346,350-414,483-498,500-502,510-517,520,522-605,617-664,666-682,684-740,742-775,777-780,782-848,851-882,897-1068,1070-1076,1080-1087,1091-1129,1166-1172,1174-1208,1215,1220-1225,1228-1255,1257-1302
+  s_4d5978c4794109::t_50a4884a2ece3b 332,345,347-349,499,521,741,1078,1173
+  s_4d5978c4794109::t_8e62c556093cd6 434
+  s_4d5978c4794109::t_5ed8aaa85cfd2b 665,683,776,781,849-850,1069
+  s_4d5978c4794109::t_88edca796dadd4 1153-1159
+README.md
+  s_4d5978c4794109::t_8d475945ed2f7d 15,17,27,31,49-51,101
+evals/idea-review-premises/graders/no-verdict-edit.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-8
+skills/nexus-dev/licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-dev/licenses/gstack-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-idea/workflows/review.md
+  s_4d5978c4794109::t_ee02324b2558a8 86
+  s_4d5978c4794109::t_46b8e11afedb06 98-99
+  s_4d5978c4794109::t_9c28df6bd3596f 31
+  s_4d5978c4794109::t_24de582a797b9c 1-30,32-85,87-97,100-103
+skills/nexus-idea/licenses/gstack-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+evals/idea-review-premises/graders/no-approved-line.md
+  s_4d5978c4794109::t_474fcf06c654e8 1-8
+skills/nexus-qa/licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_effee2b595ff40 1-21
+skills/nexus-qa/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_effee2b595ff40 97-116,421-613
+tests/test_notices.py
+  s_4d5978c4794109::t_effee2b595ff40 5,17,43-44,52,82-83,102-104,161-163,166-174
+  s_4d5978c4794109::t_ac0d33fab9186a 84-85,164-165
+  s_4d5978c4794109::t_4407cffe4430ad 175
+agents/idea-reviewer.md
+  s_4d5978c4794109::t_6414fcb90f667b 1-41,43-52,54-86
+  s_4d5978c4794109::t_f5ef78a24d5613 42
+  s_4d5978c4794109::t_88edca796dadd4 53
+skills/nexus-idea/references/agents/claude/idea-reviewer.md
+  s_4d5978c4794109::t_6414fcb90f667b 1-41,43-52,54-86
+  s_4d5978c4794109::t_f5ef78a24d5613 42
+  s_4d5978c4794109::t_88edca796dadd4 53
+licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_acac57241a5cc6 1-21
+licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_ffee99259aff02 1-21
+licenses/emotix-LICENSE
+  s_4d5978c4794109::t_99b780957cc06e 1-21
+licenses/gstack-LICENSE
+  s_4d5978c4794109::t_31d154a6d09ac6 1-21
+licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_d81af629aa74a8 1-212
+licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_2cecf0dc460a78 1-21
+licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_e07ec5a730f128 1-21
+licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_ea35e9c0db8e28 1-21
+licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_a7a251e054a133 1-21
+skills/nexus-arch/licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_ebf3d9d304a67d 1-21
+skills/nexus-dev/licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_59ba04c5ee3f19 1-21
+skills/nexus-idea/licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_4daa97a9a09fdf 1-21
+skills/nexus-qa/licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_4cb9a60bf86f3b 1-21
+skills/nexus/licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_e3706096c4005a 1-21
+tests/test_arch.py
+  s_4d5978c4794109::t_f74e80381d09bb 163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2e9e0d92e7b0744e98a16a5d8de75f319be7fb6e",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
