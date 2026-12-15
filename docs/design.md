@@ -27,7 +27,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 | `dev` | `engineering` | `nexus:dev` | 개발 워크플로: setup → plan → spec → build → review → finish | 있음 |
 | `blog` | `content` | `nexus:blog` | 콘텐츠 브리프, 초안, 발행 전 검토 | `packs.json`에만 있고 스킬은 아직 없음 |
 | `arch` | `engineering` | `nexus:arch` | RFP·원시 자료를 요구사항 대장, 설계서, 추적표로 | 있음 |
-| `qa` | `engineering` | `nexus:qa` | 만들어진 결과물을 테스트한다(`docs/pack-plan.md`의 `web-qa`를 합친다) | 다음 |
+| `qa` | `engineering` | `nexus:qa` | 만들어진 결과물을 테스트한다(`docs/pack-plan.md`의 `web-qa`를 합친다) | 있음 |
 | `idea` | `product` | `nexus:idea` | 아이디어 검토와 리서치: 전제를 따지고 반박하는 `review`, 질문마다 출처를 찾는 `research`. 결과는 아이디어 브리프(문제, 대상, 근거와 출처, 반대 근거, 열린 질문)이고 `arch`로 넘긴다. 세부 범위는 SPEC을 쓸 때 정한다 | 그다음 |
 | `video`, `game`, `picturebook`, `marketing` | `creative`, `marketing` | 팩 ID와 같음 | 쇼츠·롱폼 대본과 편집 브리프, 게임 기획, 동화책, 채널별 캠페인 문안 | 반복이 확인되면 |
 
@@ -197,13 +197,13 @@ Claude Code가 주 도구이고 Codex는 비용이 거의 들지 않는 범위�
 
 MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에서 쓰고 있다. 훅 중 보호 경로 강제와 검사 우회 차단은 플러그인 guard로 들어갔다(`SPEC-20261213-plugin-guard`).
 
-2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch`(구현 완료, eval 실행 대기, `SPEC-20261214-arch-pack`) → `qa` → `idea`**.
+2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch`(구현 완료, eval 실행 대기, `SPEC-20261214-arch-pack`) → `qa`(구현 완료, eval 실행 대기, `SPEC-20261215-qa-pack`) → `idea`**.
 
 | 순서 | 범위 | 비고 |
 | --- | --- | --- |
 | 1 | `arch` (완료) | 입력은 PDF·DOCX·Excel, 출력은 Markdown이고 DOCX·Excel로 내보낸다. HWP는 지원하지 않는다. 설계서는 `dev`의 SPEC으로 이어지는 문서 형식을 쓴다 |
-| 2 | `qa` (다음) | 만들어진 결과물 테스트. `web-qa` 스킬을 `qa-` 이름으로 옮긴다 |
-| 3 | `idea` | 아이디어 검토·리서치, 결과는 아이디어 브리프. 그전까지는 gstack `/office-hours`로 대신한다 |
+| 2 | `qa` (완료) | 만들어진 웹 앱을 브라우저로 테스트한다. setup → plan → run → review. `docs/pack-plan.md`의 `web-qa` 중 브라우저 시험만 들어갔고, 성능(`perf`)과 Chrome DevTools 연동은 아직 없다 |
+| 3 | `idea` (다음) | 아이디어 검토·리서치, 결과는 아이디어 브리프. 그전까지는 gstack `/office-hours`로 대신한다 |
 | 이후 | `blog`, `video`, `marketing`, SPEC 형식 검사 도구(`nexus tool spec check`, 지금은 점검 목록으로 대신함), 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
 
 모든 새 팩은 core의 글쓰기 규칙과 `prose-check`를 그대로 쓴다.
@@ -216,6 +216,15 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 - **대장 승인은 front matter에 둔다.** `approved: <날짜>, by user` 한 줄이 없으면 `design`이 돌지 않고, 대장을 고치면 그 줄을 지우고 다시 승인받는다.
 - **`xlsx.py`의 CSV 수식 주입을 막는다.** `=`, `+`, `-`, `@`로 시작하는 칸을 문자열로 바꾸고, 지나치게 큰 zip은 읽지 않는다. `uv`가 없으면 CSV로 쓴다.
 - **trace-check는 틈 종류가 더 많다.** 요구사항 누락, 알 수 없는 설계 항목, 설계 항목의 근거 없음, 중복 번호 외에 대장과 추적표의 불일치(mismatch), 잘못된 확인 방법(bad-method) 등을 잡는다.
+
+### qa에서 build 중 정한 것
+
+- **브라우저 도구는 Aside → agent-browser → Playwright 순서다.** 사용자의 브라우저 규칙을 따르고, 앞 도구가 없거나 실패할 때만 다음으로 간다. 순서는 `.nexus/qa.yaml`의 `browser.order`로 바꾼다.
+- **Aside 증거는 출력으로 받는다.** `aside repl`은 자기 세션 폴더 밖에 파일을 쓰지 못하고, 한 번 실행한 세션 폴더는 끝나면 지워진다. 그래서 스크립트가 스크린샷을 base64 줄로 출력하고, `aside-evidence.mjs`가 그 출력(`--json`)을 읽어 증거 폴더에 파일로 쓴다.
+- **증거는 git 밖에 둔다.** 기본 위치는 `.nexus/.local/qa`다. Aside는 로그인된 브라우저를 쓰므로 스크린샷에 개인 정보가 찍힐 위험이 있다. 보고서에는 증거 파일 이름만 적는다.
+- **에이전트는 리뷰어 하나뿐이다.** 실행은 사용자의 승인과 이 세션의 브라우저가 필요해서 에이전트에 넘기지 않는다. `qa-reviewer`는 읽기 전용이고 브라우저를 열지 않으며, 테스트를 돌린 세션은 보고서를 리뷰하지 않는다. 긴 계획이 실제로 문제가 되면 실행 에이전트를 더한다.
+- **승인은 계획에서 한 번이다.** `approved: <날짜>, by user` 한 줄이 없으면 `run`이 돌지 않는다. 데이터를 바꾸거나 메시지를 보내거나 결제하는 단계는 계획의 `Risk:`에 적고, 실행 중에 그 단계 앞에서 다시 묻는다.
+- **`report-check`가 계획과 보고서를 맞춰 본다.** 시나리오마다 결과가 하나인지, 통과에 증거가 있는지, 실패에 재현 단계가 있는지, `--evidence`를 주면 증거 파일이 실제로 있는지를 본다.
 
 ## 열린 질문
 

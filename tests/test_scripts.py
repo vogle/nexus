@@ -300,11 +300,11 @@ class CheckNamesTest(Sandbox):
         text = catalog.read_text(encoding="utf-8")
         row = "| `dev` | `nexus:dev` |"
         self.assertIn(row, text)
-        extra = f"{row}\n| `qa` | `nexus:qa` | x | x |\n{row}"
+        extra = f"{row}\n| `zz` | `nexus:zz` | x | x |\n{row}"
         catalog.write_text(text.replace(row, extra, 1), encoding="utf-8")
         result = self.run_script("check-names")
         self.assertEqual(result.returncode, 1)
-        self.assertIn("row for pack qa, which has no entry skill", result.stderr)
+        self.assertIn("row for pack zz, which has no entry skill", result.stderr)
         self.assertIn("pack dev has more than one row", result.stderr)
 
     def test_catalog_missing_a_pack(self):

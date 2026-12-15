@@ -156,11 +156,11 @@ class PackTest(unittest.TestCase):
     def test_the_core_catalog_has_a_row_for_the_pack(self):
         self.assertIn("| `arch` | `nexus:arch` | `.nexus/arch.yaml` |", read(CATALOG))
 
-    def test_check_names_lists_three_skills(self):
+    def test_check_names_lists_every_pack(self):
         result = subprocess.run((sys.executable, str(REPO / "scripts" / "check-names")), capture_output=True,
                                 text=True, cwd=REPO)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("3 skills, 3 packs with an entry skill, 0 errors", result.stdout)
+        self.assertIn("4 skills, 4 packs with an entry skill, 0 errors", result.stdout)
 
 
 def split_cells(line):

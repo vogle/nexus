@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 NOTICES = REPO / "THIRD_PARTY_NOTICES"
-SKILL_FOLDERS = ("skills/nexus", "skills/nexus-dev", "skills/nexus-arch")
+SKILL_FOLDERS = ("skills/nexus", "skills/nexus-dev", "skills/nexus-arch", "skills/nexus-qa")
 SEARCHED = ("skills", "agents")
 HEAD_LINES = 20
 ENTRY = re.compile(r"^  - (\S+)$")

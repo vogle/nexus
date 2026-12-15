@@ -21,6 +21,14 @@ The task as the user wrote it, the repository, `.nexus/project.yaml` (`purpose`,
    - large: stop here and go to `spec` instead of writing a full plan; the SPEC is the plan.
 6. **Approval ①** (standard). Show the tier, the plan and the open questions. Do not write implementation code until the user approves. For small, show the plan and continue unless the user objects.
 
+## Input from a QA report
+
+When the task names a bug candidate of a `nexus:qa` report (`<qa_dir>/<id>/report.md`, `qa_dir` from `.nexus/qa.yaml`, default `docs/qa`), a line such as `- Q-<n> [<ids>] <what is wrong>` under `## Bug candidates`, that bug is the task. When the task names only the report, ask which candidate. The steps above still apply; these points change:
+
+- Keep the scenario id and its trace ids (`Q-2 [AC-3]`) in the restated task, the plan and the SPEC, so the trace continues from the requirement to the fix.
+- Read the failure's section in the report (steps to reproduce, expected, actual) and the evidence files it names (`evidence_dir` from `.nexus/qa.yaml`, default `.nexus/.local/qa`). Evidence can show personal data: never copy it into a plan, a test or a commit.
+- The done-condition is the scenario's `Expected:` from the QA plan. Name the QA rerun, `/nexus:qa run <id> Q-<n>`, as the fix's check next to the slice's test. It needs a browser and the user's yes, so build reports it as `not_run` until the user runs it.
+
 ## Output
 
 - The tier and the next stage: `build` (trivial, small, standard) or `spec` (large). For standard and large, build starts by handing the approved plan or SPEC to the slicer agent, which splits the slices to builder size and gives each its test, write and read sets, check and `hard` mark; keep the plan at the level of slices and decisions.

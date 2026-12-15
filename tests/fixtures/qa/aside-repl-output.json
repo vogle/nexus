@@ -1,0 +1,12 @@
+{
+  "run": {
+    "content": [
+      {
+        "type": "text",
+        "text": "✔︎ Opened a new tab and set it active: tabs[0], page → Product 1 (http://localhost:3000/products/1)\nEVIDENCE Q-1-expected.png iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPQWBAAAAIMARmqXlAPAAAAAElFTkSuQmCC\nEVIDENCE Q-2-console.txt W2Vycm9yXSBQT1NUIC9hcGkvb3JkZXJzIDUwMCAoSW50ZXJuYWwgU2VydmVyIEVycm9yKQo=\n[system] last tab closed. `page` is now null. call openTab(url) to open a new one.\n[system] no current open tabs in this session."
+      }
+    ],
+    "error": null,
+    "elapsedMs": 5219
+  }
+}

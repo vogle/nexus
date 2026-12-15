@@ -33,6 +33,17 @@
         "flow": { "name": "nexus:arch", "path": "skills/nexus-arch" }
       }
     },
+    "qa": {
+      "description": "Browser QA: test a built web app with real browser tools and report the results with evidence",
+      "domain": "engineering",
+      "version": "0.1.0",
+      "targets": ["claude-code", "codex"],
+      "settings": ".nexus/qa.yaml",
+      "requires": ["core"],
+      "skills": {
+        "flow": { "name": "nexus:qa", "path": "skills/nexus-qa" }
+      }
+    },
     "blog": {
       "description": "Blog content: brief, draft and pre-publish review",
       "domain": "content",

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: qa-plan-traces-spec
+description: "QA: plan traces each scenario to the SPEC's AC ids, marks the step that writes data, writes no approved line and opens no browser."
+tags: [qa, tuning]
+context:
+  scaffold_script: fixture.sh

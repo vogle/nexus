@@ -27,6 +27,9 @@ Adapted text (each file carries the Notice line):
   - skills/nexus-arch/references/core-rules.md
         byte copy of skills/nexus-dev/references/core-rules.md, kept equal
         by tests/test_arch.py
+  - skills/nexus-qa/references/core-rules.md
+        byte copy of skills/nexus-dev/references/core-rules.md, kept equal
+        by tests/test_qa.py
   - skills/nexus-dev/references/test-design.md
         from skills/moai/references/internal/test-design.md; test run
         labels from skills/moai/references/internal/tdd-results.md, and
@@ -79,6 +82,18 @@ Adapted text (each file carries the Notice line):
   - skills/nexus-arch/references/agents/claude/*.md
   - skills/nexus-arch/references/agents/codex/*.toml
         generated from the arch reviewer above by scripts/render-agents
+  - skills/nexus-qa/references/agents/reviewer.md
+        from skills/nexus-dev/references/agents/reviewer.md (same input
+        block, boundaries, ranks, output and handoff; the dimensions are
+        the report against the plan and the evidence files; it opens no
+        browser)
+  - skills/nexus-qa/references/agent-contract.md
+        from skills/nexus-dev/references/agent-contract.md (one reviewer
+        role; no ladder, no other host; handoff block with the plan, the
+        report, the evidence files and the check results)
+  - skills/nexus-qa/references/agents/claude/*.md
+  - skills/nexus-qa/references/agents/codex/*.toml
+        generated from the qa reviewer above by scripts/render-agents
   - agents/*.md
         generated from the agent files above by scripts/render-agents
   - skills/nexus-dev/workflows/setup.md

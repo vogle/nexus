@@ -1,0 +1,34 @@
+# .nexus/qa.yaml: settings of the qa pack (browser tests of a built web app).
+# Written by `/nexus:qa setup` (Claude Code) or `$nexus:qa setup` (Codex). Commit this file.
+# Shared settings (purpose, language, protected paths) are in .nexus/project.yaml (`/nexus setup`).
+# Format: references/qa-schema.json. Edit by hand or run setup again;
+# setup shows every change as a diff before it writes.
+# Precedence: the user's request > CLAUDE.md / AGENTS.md > the .nexus files > skill defaults.
+
+schema_version: 1
+
+qa_dir: docs/qa                  # Holds <id>/plan.md and <id>/report.md.
+evidence_dir: .nexus/.local/qa   # Holds <id>/ with screenshots and logs. Keep it out of git: a signed-in browser can show personal data.
+
+browser:
+  order: [aside, agent-browser, playwright]   # A run takes the first that is installed and works.
+
+targets:                         # What a scenario's Target: line names.
+  local:
+    url: http://localhost:3000
+    production: false            # true: a run asks before every step on this target.
+    hosts: [localhost, 127.0.0.1]   # The only hosts a run may visit for this target.
+    start: ""                    # Optional command that starts the app. Empty: it is already running.
+
+viewports:                       # What a scenario's Viewport: line names.
+  desktop: 1280x800
+  mobile: 390x844
+
+checks: [console, network]       # Evidence kept for each scenario. a11y and vitals also work, with agent-browser only.
+
+# agents:                        # Set by setup. model / effort override the role's default.
+#   reviewer:
+#     claude: { install: installed, effort: max }
+#     codex: { install: declined }
+
+decisions: {}                    # Source of each value: detected | user | default.

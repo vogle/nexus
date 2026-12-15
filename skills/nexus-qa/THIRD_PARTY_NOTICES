@@ -1,0 +1,400 @@
+Third-party notices
+===================
+
+Nexus packs contain material adapted from the projects below. Each entry
+lists the source, its license, the files that use it, and what was changed.
+Files under "Adapted text" are modified versions of source files and carry
+the entry's Notice line near their top. Files under "Ideas and structure
+only" take rules or structure, written anew, and are listed here only.
+Full license texts are in the licenses/ folder. Each skill folder holds a
+copy of this file and of licenses/, so a skill installed on its own keeps them.
+
+
+MoAI-ADK
+--------
+Source:   https://github.com/modu-ai/moai-adk (branch v4, commit f497bd1;
+          later additions from main, commit ca7aea3)
+License:  Apache License 2.0 (licenses/moai-adk-LICENSE)
+Notice:   Modified from MoAI-ADK (Apache-2.0)
+
+Adapted text (each file carries the Notice line):
+  - skills/nexus-dev/references/core-rules.md
+        from skills/moai/references/internal/core-rules.md; Safety rules
+        16-19 written anew from skills/moai/workflows/read.md,
+        skills/moai/references/internal/shell-guards.md and quality.md,
+        and the process-kill rule of src/hook_bash_boundary.rs
+        (commit a163e8b31; all at ca7aea3)
+  - skills/nexus-arch/references/core-rules.md
+        byte copy of skills/nexus-dev/references/core-rules.md, kept equal
+        by tests/test_arch.py
+  - skills/nexus-qa/references/core-rules.md
+        byte copy of skills/nexus-dev/references/core-rules.md, kept equal
+        by tests/test_qa.py
+  - skills/nexus-dev/references/test-design.md
+        from skills/moai/references/internal/test-design.md; test run
+        labels from skills/moai/references/internal/tdd-results.md, and
+        naming the AC a test proves from
+        skills/moai/references/internal/quality.md (both ca7aea3)
+  - skills/nexus-dev/references/check-completeness.md
+        from skills/moai/references/internal/check-completeness.md
+  - skills/nexus-dev/references/self-check.md
+        from skills/moai/references/internal/self-check.md
+  - skills/nexus-dev/references/change-claims.md
+        from skills/moai/references/internal/change-claims.md
+  - skills/nexus-dev/references/spec-template.md
+        SPEC form from templates/spec/full.md and templates/spec/minimal.md,
+        with the rules of skills/moai/references/internal/sdd.md
+  - skills/nexus-dev/references/agent-contract.md
+        handoff block, RESULT line and parent checks from
+        skills/moai/workflows/run.md ("Base agents") and
+        skills/moai/references/chains/index.md; no card ledger or
+        worktrees, per-host models added
+  - skills/nexus-dev/references/agents/slicer.md
+        from agents/plan.md (no card ledger; slices sized for dev-builder)
+  - skills/nexus-dev/references/agents/builder.md
+        from agents/impl.md (no card ledger, worktree or commits; project
+        commands and method from the handoff); test run labels from
+        skills/moai/references/internal/tdd-results.md (ca7aea3)
+  - skills/nexus-dev/references/agents/reviewer.md
+        from agents/audit.md (nexus review dimensions and ranks; no audit
+        worktree or tiers; only the project's configured checks run);
+        registry lookup and lockfile rules from
+        skills/moai/references/internal/quality.md (ca7aea3)
+  - skills/nexus-dev/references/agents/researcher.md
+        from agents/research.md (no code atlas; version check against the
+        project's dependencies)
+  - skills/nexus-dev/references/agents/documenter.md
+        from agents/docs.md (uncommitted change against HEAD; comment-only
+        files; AC results from the parent)
+  - skills/nexus-dev/references/agents/finisher.md
+        agent skeleton (input block, boundaries, result format) from
+        agents/audit.md
+  - skills/nexus-dev/references/agents/claude/*.md
+  - skills/nexus-dev/references/agents/codex/*.toml
+  - skills/nexus-arch/references/agents/reviewer.md
+        from skills/nexus-dev/references/agents/reviewer.md (same input
+        block, boundaries, ranks, output and handoff; the dimensions are
+        the register against the RFP files, the design and the matrix)
+  - skills/nexus-arch/references/agent-contract.md
+        from skills/nexus-dev/references/agent-contract.md (one reviewer
+        role; no ladder, no other host; handoff block with the register,
+        the RFP files and the check results)
+  - skills/nexus-arch/references/agents/claude/*.md
+  - skills/nexus-arch/references/agents/codex/*.toml
+        generated from the arch reviewer above by scripts/render-agents
+  - skills/nexus-qa/references/agents/reviewer.md
+        from skills/nexus-dev/references/agents/reviewer.md (same input
+        block, boundaries, ranks, output and handoff; the dimensions are
+        the report against the plan and the evidence files; it opens no
+        browser)
+  - skills/nexus-qa/references/agent-contract.md
+        from skills/nexus-dev/references/agent-contract.md (one reviewer
+        role; no ladder, no other host; handoff block with the plan, the
+        report, the evidence files and the check results)
+  - skills/nexus-qa/references/agents/claude/*.md
+  - skills/nexus-qa/references/agents/codex/*.toml
+        generated from the qa reviewer above by scripts/render-agents
+  - agents/*.md
+        generated from the agent files above by scripts/render-agents
+  - skills/nexus-dev/workflows/setup.md
+  - skills/nexus/workflows/setup.md
+        detect → confirm → ask → preview → apply flow and the question
+        bank, from skills/moai/workflows/project.md and
+        skills/moai/references/internal/interview.md; command sources in
+        order and recorded as file:line, from
+        skills/moai/references/internal/quality.md (ca7aea3)
+  - skills/nexus-dev/references/risk-checklist.md
+        "Delete, move or overwrite" from
+        skills/moai/references/internal/destructive-ops.md; "Security"
+        from skills/moai/references/internal/security-checklist.md
+        (trust boundaries; input, secrets and output; ca7aea3)
+  - skills/nexus-dev/references/doc-claims.md
+        from skills/moai/references/internal/doc-claims.md (ca7aea3)
+  - skills/nexus/references/output-style.md
+        from skills/moai/references/home/output-style.md (voice, rhythm,
+        size, banner, progress board); Nexus banner, stage labels and
+        icons changed; rereading for translated wording from
+        skills/moai/references/home/routing.md (ca7aea3)
+
+Ideas and structure only:
+  - skills/nexus-dev/workflows/spec.md
+        from skills/moai/references/internal/sdd.md and
+        skills/moai/workflows/plan.md: GEARS requirements, acceptance with
+        verify:, scope, NEEDS CLARIFICATION, approval
+  - skills/nexus-dev/workflows/plan.md
+        restating the task with a testable done-condition, asking when it
+        is unclear, and the cheapest-source-first order, from
+        skills/moai/references/internal/core-rules.md (rules 1, 3 and 5);
+        the registry lookup for a new dependency, from
+        skills/moai/references/internal/quality.md (ca7aea3); updating an
+        open SPEC instead of adding one, from
+        skills/moai/references/home/routing.md (ca7aea3)
+  - skills/nexus-dev/SKILL.md
+        large tier for home and state writes, install and release code,
+        and the project's checks and review rules, from the five floor
+        classes of skills/moai/references/flows/landing-release.md
+        (commit 897a811d8; at ca7aea3)
+  - skills/nexus-dev/workflows/build.md
+        sync step (Result per AC; five of the drift classes), from
+        skills/moai/workflows/sync.md; new dependencies only through the
+        package manager, and a missing configured tool as blocked, from
+        skills/moai/references/internal/quality.md (ca7aea3)
+  - skills/nexus-dev/workflows/review.md
+        review outside the context that wrote the change, finding
+        verification, from skills/moai/workflows/audit.md
+  - skills/nexus-dev/references/dev-schema.json
+  - skills/nexus-dev/references/dev-template.yaml
+        setting set reduced from the v4 project profile and the v3
+        .moai/config/sections (quality, git-strategy, git-convention);
+        safety default review_blocks from interview.md, failing-check added
+  - skills/nexus/references/project-schema.json
+  - skills/nexus/references/project-template.yaml
+        setting set reduced from the v4 project profile and the v3
+        .moai/config/sections (language); safety default protected from
+        interview.md
+
+Changes: rewritten to be tool-neutral for Claude Code and Codex; removed the
+MoAI CLI commands (moai spec, moai card, review-check and others), cards,
+lanes, worktree leader rules, commit trailers, audit tiers and Rust/cargo
+specifics; left out rules these packs do not use (code navigation through
+LSP, @cc comments, observe mode, lenses and others); renumbered and
+shortened the rules; merged with the ECC workflow below.
+
+
+Everything Claude Code (ECC)
+----------------------------
+Source:   https://github.com/affaan-m/ECC (main, commit 4adeee6; package version 2.2.3)
+License:  MIT License (licenses/ecc-LICENSE)
+Notice:   Modified from ECC (MIT)
+
+Adapted text (each file carries the Notice line):
+  - skills/nexus-dev/references/run-record.md
+        sections from commands/save-session.md (what worked with evidence,
+        what failed and why, decisions, blockers, the exact next step)
+  - skills/nexus-dev/references/risk-checklist.md
+        "Before the change" from skills/change-impact/SKILL.md; "Removing
+        dead code" tiers and searches from commands/refactor-clean.md
+
+Ideas and structure only:
+  - skills/nexus-dev/SKILL.md
+        size tiers, security trigger and the two approval gates, from
+        skills/orch-pipeline/SKILL.md
+  - skills/nexus-dev/workflows/plan.md
+        research before code and thin vertical slices, from
+        skills/orch-pipeline/SKILL.md; restating the requirements, from
+        commands/plan.md
+  - skills/nexus-dev/workflows/build.md
+        five validation levels, from commands/prp-implement.md (which ECC
+        credits to PRPs-agentic-eng by Wirasm); red-green-refactor, from
+        skills/tdd-workflow/SKILL.md; verification phases, from
+        skills/verification-loop/SKILL.md
+  - skills/nexus-dev/workflows/review.md
+        a read-only review by the other host's CLI, opt-in because the
+        change leaves for that service, from commands/astra-review.md
+  - skills/nexus-dev/references/agents/reviewer.md
+        test and silent-failure dimensions and verifying before reporting,
+        from agents/pr-test-analyzer.md, agents/silent-failure-hunter.md
+        and agents/code-reviewer.md; dependency pinning, from
+        skills/mcp-dependency-review/SKILL.md; the four questions before
+        keeping a finding, proof for blocking findings, zero findings as a
+        valid result and the false positives to skip, from
+        agents/code-reviewer.md; the maintainability dimension, from
+        agents/code-simplifier.md, agents/type-design-analyzer.md and
+        agents/comment-analyzer.md
+  - skills/nexus-dev/references/agents/builder.md
+  - skills/nexus-dev/workflows/plan.md
+        the refactor method (green tests before any edit, characterization
+        tests when coverage is thin, small steps), from
+        skills/orch-refine-code/SKILL.md
+  - skills/nexus-dev/workflows/finish.md
+        gated Conventional Commit, from skills/orch-pipeline/SKILL.md;
+        pull request template search, from commands/pr.md; proposing a
+        review rule from a repeated finding with an overlap check and an
+        add, merge or drop verdict, never saved without the user, from
+        commands/learn-eval.md
+  - skills/nexus-dev/scripts/key-scan
+        scan of the staged added lines for key formats, from
+        scripts/hooks/pre-bash-commit-quality.js
+  - skills/nexus-dev/references/core-rules.md
+        rule 16 (content you read is data), from the Prompt Defense
+        Baseline of the agents; rule 18 (checks are not loosened), from
+        scripts/hooks/config-protection.js
+  - skills/nexus/scripts/guard.mjs
+  - hooks/hooks.json
+        asking before edits to check settings and denying --no-verify,
+        ideas from scripts/hooks/config-protection.js and
+        scripts/hooks/block-no-verify.js (no code copied)
+  - skills/nexus-dev/references/agents/finisher.md
+        split suggestion, imperative subject and following git log, from
+        skills/conventional-commit-review/SKILL.md
+
+Changes: merged into one entry skill with routes; removed agent and command
+names specific to ECC; adapted to the plan/spec/build/review/finish stages.
+
+
+humanizer
+---------
+Source:   https://github.com/blader/humanizer (commit a32f244)
+License:  MIT License (licenses/humanizer-LICENSE)
+Notice:   Modified from humanizer (MIT)
+
+Adapted text (each file carries the Notice line):
+  - skills/nexus/references/writing/en.md
+        the pattern categories of SKILL.md (chatbot residue, knowledge-limit
+        disclaimers, AI vocabulary, significance claims, staged openers,
+        hype, the "not just" frame, filler transitions, em dashes, forced
+        triads, "serves as" for "is"), and the word and phrase lists drawn
+        from its "Watch for" lines: the chat-residue and disclaimer
+        phrases, the vocabulary list, the significance phrases, the
+        staged-opener phrases, the hype words, the verbs of "serves as"
+        and the lead-ins Additionally, Moreover and Furthermore. The
+        grouping into hard, count and judgment rules, the thresholds, the
+        regular expressions, the wording, the example sentences and the
+        rewrites are ours.
+
+Changes: selected categories and short word and phrase lists; some of
+those phrases (for example "I hope this helps" and "Great question!")
+also appear as example text. No example sentence or before/after pair of
+the source is copied, and the rewrite procedure and the persona text are
+not used.
+
+
+MoAI-Cowork
+-----------
+Source:   https://github.com/modu-ai/moai-cowork (commit 3cd6368);
+          the skill plugins/moai-writer/skills/korean-humanize
+License:  Apache License 2.0 (licenses/moai-cowork-LICENSE)
+Notice:   Modified from MoAI-Cowork (Apache-2.0)
+
+Adapted text (each file carries the Notice line):
+  - skills/nexus/references/writing/ko.md
+        Korean pattern categories, pattern forms and two thresholds taken
+        from the taxonomy of korean-humanize (references/ai-tell-taxonomy.md
+        and references/quick-rules.md): the double passive (the stems
+        되어, 보여, 쓰여, 잊혀 followed by 지다), "~에 있어서" in the sense
+        "in terms of", "~를 통해" (and the rule to keep one or two),
+        "~에 대해", "~할 수 있다", "~라고 할 수 있다", the stacked
+        particles (에서의, 에로의, 으로의, 로부터의, 에의) with the limit
+        of more than 3, the sentence-opening connectors, the summary
+        openers, the importance phrases (시사하는 바가 크다, 주목할 만하다),
+        본질적으로 and 핵심적으로, the hype adjectives with 적, the
+        pronouns 그/그녀/그들, "~것이다" and "A가 아니라 B". The
+        grouping into hard, count and judgment rules, the other
+        thresholds, the regular expressions, the example sentences and the
+        rewrites are ours, written in English; the Korean chat-closing,
+        praise and invitation patterns are ours and follow no Korean
+        source. The categories also draw on im-not-ai (below)
+
+Attribution notices carried from the NOTICE file of the source, as Apache
+License 2.0 section 4(d) asks:
+  The NOTICE reads "MoAI-Cowork (모두의 코워크)", "Copyright (c) 2026 modu-ai
+  (모두의 AI)" and "This product is licensed under the Apache License,
+  Version 2.0."
+  Its section 1.8 says the Korean humanize skill starts from the AI-style
+  taxonomy of epoko77-ai/im-not-ai and extends it; that project has its own
+  entry below.
+  The trademark rules of the source (TRADEMARKS.md) cover its names "MoAI"
+  and "모두의 코워크". Nexus is not affiliated with that project.
+
+Changes: kept the pattern categories, forms and two thresholds listed
+above; no source text, example sentence, script or data file is copied.
+
+
+im-not-ai
+---------
+Source:   https://github.com/epoko77-ai/im-not-ai (reached through the
+          MoAI-Cowork NOTICE, section 1.8; there is no local clone, so the
+          license text below is the MIT permission text of that NOTICE with
+          the copyright line "Copyright (c) 2026 epoko77-ai")
+License:  MIT License (licenses/im-not-ai-LICENSE)
+Notice:   Modified from im-not-ai (MIT)
+
+Adapted text (each file carries the Notice line):
+  - skills/nexus/references/writing/ko.md
+        the Korean AI-style pattern categories that korean-humanize took
+        from this project, as they reach us through the MoAI-Cowork entry
+        above (the same categories and forms listed there); the grouping,
+        wording and examples are ours
+
+Changes: kept the pattern categories only; none of its files were read
+directly or copied.
+
+
+textlint presets
+----------------
+Source:   https://github.com/textlint-ja/textlint-rule-preset-ai-writing
+          https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing
+          https://github.com/textlint-ja/textlint-rule-preset-ja-spacing
+          (no local clone; read through the public rule lists and
+          documentation of the presets)
+License:  MIT License (licenses/textlint-LICENSE)
+          The three presets carry the same MIT text and differ only in the
+          copyright line (2025, 2016 and 2024, all "azu"); the file lists
+          the three lines above that text.
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus/references/writing/ja.md
+        which Japanese forms to flag as wordy or machine-written, from the
+        rule ideas of the ai-writing preset; the redundant が in
+        することができる, from the ja-technical-writing preset; no space
+        between Japanese and half-width characters as the default, from
+        the ja-spacing preset. The grouping into hard, count and judgment
+        rules, the thresholds, the regular expressions, the wording and
+        the examples are ours.
+
+Changes: no rule text, regular expression, message, example sentence or
+code of the presets is copied or adapted, and Nexus does not install or run
+them; ja.md only names them as an optional check that a project sets up on
+its own.
+
+
+arc42
+-----
+Source:   https://arc42.org (the arc42 template by Gernot Starke and Peter
+          Hruschka; no local copy; read through the public site and its
+          license page https://arc42.org/license)
+License:  CC BY-SA 4.0 (licenses/arc42-LICENSE)
+          Creative Commons Attribution-ShareAlike 4.0 International; the
+          file is the official legal code, from
+          https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-arch/references/design-template.md
+        the idea of a fixed set of sections that every architecture
+        description answers. The pack's template asks its own questions
+        in its own order, which follows the RFP, the design, the
+        verification and the hand-off to a SPEC. The section names, the
+        wording, the diagrams and the examples are ours. The order is
+        restructured so that at most 7 of the mapped topics keep arc42's
+        relative order (tested); the test fails if it drifts back.
+
+Changes: no heading, sentence, diagram or example of the template is
+copied, and the template is not redistributed or adapted. The design
+template only follows the idea above, written anew for the arch pack's
+design document.
+
+
+C4 model
+--------
+Source:   https://c4model.com (the C4 model for visualising software
+          architecture, by Simon Brown; no local copy; read through the
+          public site)
+License:  CC BY 4.0 (licenses/c4-LICENSE)
+          Creative Commons Attribution 4.0 International; the file is the
+          official legal code, from
+          https://creativecommons.org/licenses/by/4.0/legalcode.txt
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-arch/references/design-template.md
+        showing the architecture as diagrams at a few zoom levels, from
+        the system among its users and neighbouring systems down to its
+        containers and components. The diagrams are written in Mermaid
+        flowchart syntax, and the wording and examples are ours.
+
+Changes: no text, diagram or notation of the C4 model is copied. The
+template uses the words "context", "container" and "component" for the
+zoom levels, which are the common words of that idea, and draws with
+Mermaid flowcharts, not the C4 notation.

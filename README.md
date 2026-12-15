@@ -11,8 +11,9 @@ A hub skill and workflow packs for Claude Code and Codex. Each pack turns one ki
 | `core` | `/nexus` | Settings every pack shares (purpose, languages, protected paths), the installed packs, and what to run next |
 | `dev` | `/nexus:dev` | Code changes: setup, plan, spec, build, review and finish |
 | `arch` | `/nexus:arch` | RFP to a requirements register, a design document and a traceability matrix, exported to DOCX and Excel |
+| `qa` | `/nexus:qa` | Browser tests of a built web app: a plan from a SPEC or a trace matrix, a run in a real browser with screenshots as evidence, and a reviewed report |
 
-In Codex, write `$nexus`, `$nexus:dev` and `$nexus:arch` instead of `/nexus`, `/nexus:dev` and `/nexus:arch`.
+In Codex, write `$nexus`, `$nexus:dev`, `$nexus:arch` and `$nexus:qa` instead of `/nexus`, `/nexus:dev`, `/nexus:arch` and `/nexus:qa`.
 
 ## Install
 
@@ -22,11 +23,11 @@ Use one method per tool. Two methods in the same tool load every skill twice; `/
 | --- | --- |
 | Claude Code (plugin) | `/plugin marketplace add vogle/nexus`, then `/plugin install nexus@vogle`. From a shell: `claude plugin install nexus@vogle --scope project` |
 | Codex (plugin) | `codex plugin marketplace add vogle/nexus`, then `codex plugin add nexus@vogle` |
-| Either (skill folders) | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch -a claude-code -a codex` |
+| Either (skill folders) | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa -a claude-code -a codex` |
 
 - If the repository is private, each machine needs GitHub access to it.
 - The Claude Code plugin applies the Nexus output style (`nexus:Nexus`) to every reply while it is enabled, in place of the style you selected. Restart Claude Code after installing or updating it. To keep your own style in one project, turn the plugin off there for yourself: `claude plugin disable nexus@vogle --scope local` (`--scope project` turns it off for everyone in the repository).
-- The Claude Code plugin ships the agents of every pack (the dev agents and `arch-reviewer`). With skill folders, each pack's setup (`/nexus:dev setup`, `/nexus:arch setup`) copies them into the project after you approve; Codex reads them from `.codex/agents/` only in a trusted project. Setup is meant to do the same under the Codex plugin, but that path has not been tried yet.
+- The Claude Code plugin ships the agents of every pack (the dev agents, `arch-reviewer` and `qa-reviewer`). With skill folders, each pack's setup (`/nexus:dev setup`, `/nexus:arch setup`, `/nexus:qa setup`) copies them into the project after you approve; Codex reads them from `.codex/agents/` only in a trusted project. Setup is meant to do the same under the Codex plugin, but that path has not been tried yet.
 - Codex lists plugin skills with the plugin name added again (`nexus:nexus:dev`); type `$nexus:dev` to run it.
 - `codex plugin add` installs for every project. To turn it off in one trusted project, add this to that project's `.codex/config.toml`:
 
@@ -42,6 +43,8 @@ Use one method per tool. Two methods in the same tool load every skill twice; `/
 /nexus:dev setup                     # dev settings and agents: .nexus/dev.yaml
 /nexus:dev plan add payment retries  # start a change
 /nexus:arch intake                   # read an RFP into a requirements register
+/nexus:qa setup                      # qa settings and browser tools: .nexus/qa.yaml
+/nexus:qa plan checkout-smoke        # plan a browser test of a built web app
 ```
 
 Run `/nexus:dev` with nothing after it to pick the next stage.
@@ -90,6 +93,7 @@ Commit both files. Setup shows a new file in full, and an existing one as a diff
 | Review on the other host | Off by default. When you set `review.other_host` to `true` in `.nexus/dev.yaml`, a review that cannot use a subagent runs on the other tool's CLI (`codex` or `claude` on the PATH), and the files it reads, protected ones included, go to that tool's service. | [review.md](skills/nexus-dev/workflows/review.md) |
 | Writing rules | `skills/nexus/references/writing/` holds writing rules for Korean, Japanese and English. Agents that write documents and commit messages run `prose-check` and fix its `hard` findings. | [writing/](skills/nexus/references/writing/) |
 | RFP files | `arch` reads RFP files on your machine. Their text goes only to the model service your session already uses, and nothing else is uploaded. Excel export needs `uv`; without it `export` writes CSV. | [export.md](skills/nexus-arch/workflows/export.md) |
+| Browser tools | `qa` runs a plan in the first of Aside, agent-browser and Playwright that is installed and works. Each is optional; `/nexus:qa setup` says how to install a missing one. Screenshots and logs go to `.nexus/.local/qa`, outside git, because a signed-in browser can show personal data. | [browsers.md](skills/nexus-qa/references/browsers.md) |
 | aislop | `/nexus:dev setup` offers it only when aislop is already installed, with usage stats and the history file turned off. | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## Contributing
