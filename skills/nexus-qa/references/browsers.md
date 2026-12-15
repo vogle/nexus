@@ -1,6 +1,14 @@
 # Browser tools
 
-How `run` drives each browser tool, and what to do when one fails. The facts were checked on 2026-12-15 against Aside CLI 2.26 and agent-browser 0.34; both change often, so a command that fails is a reason to read the tool's own help (the last column of the table), not to guess.
+How `run` drives each browser tool, and what to do when one fails. The facts were checked on 2026-12-15 against the versions in Checked with below; the tools change often, so a command that fails is a reason to read the tool's own help (the last column of the table), not to guess.
+
+## Checked with
+
+- Aside CLI 2.26.1208.708 (2026-12-15, run on example.com).
+- agent-browser 0.45.1 (2026-12-15): `--allowed-domains` now also limits non-HTTP document navigation and must list at least one domain; `--session` names allow letters, numbers, hyphens and underscores only; `upgrade` exists; a host outside the list is refused; page loads were not checked because the shell had no network.
+- chrome-devtools-mcp 1.16.0 (from its docs, not run here).
+
+The lowest version this pack was checked with is the one listed here for each tool (Aside 2.26.1208.708, agent-browser 0.45.1). Compare version numbers field by field, as numbers. `run` looks at versions only when a command fails or when the installed version is below that lowest one (`workflows/run.md`, Which tool runs).
 
 ## Order and fallback
 
@@ -103,6 +111,22 @@ Run `agent-browser skills get core --full` and read it once per session, before 
 - **A step the user must do** (sign in, a secret, a one-time code). Give every command of that scenario the same session name with `AGENT_BROWSER_SESSION="<id>-Q-<n>"` in front of it (with the `AGENT_BROWSER_ALLOWED_DOMAINS` setting), so the browser and its state last between commands, and start it in a visible window with `--headed` on the `open` command (an option goes after the command; read `agent-browser --help` for the exact form). Stop at the step, tell the user which step it is, and wait: the user does it in the window and says when done. Never type it, and never ask for the secret in the chat. Close the session with `agent-browser close` when the scenario ends.
 - **Limits.** It starts its own browser, which has no login and, without `--headed`, no window. When the user's step cannot be done (no window, or the user does not do it), the scenario is `blocked` with the step the user has to do (`workflows/run.md`).
 
+### chrome-devtools
+
+Chrome DevTools MCP is an occasional tool: it is not in `browser.order` and never runs a scenario. A run uses it for two things only, both read only.
+
+- **Found by** tools named `mcp__chrome-devtools__*` among the tools of the session, and by the server's entry in a config file (Server flags). Do not run `claude mcp list` or `claude mcp get` for this: they health-check and start every approved server. Setup shows the install command and never runs it (`workflows/setup.md`, Chrome DevTools MCP). The flags in it are `--isolated` (a temporary browser profile), `--no-usage-statistics` (the server's usage statistics go to Google by default) and `--no-performance-crux` (a trace sends its URLs to the CrUX API by default).
+- **Server flags.** Before the tool is used, read the flags of the server's entry, and never write to any of these files. Look in the order Claude Code itself uses to pick the server (local scope, project scope, user scope, then plugins; its MCP docs, "Scope hierarchy and precedence") and stop at the first entry named `chrome-devtools`: `projects.<this path>.mcpServers` in `~/.claude.json`; the project `.mcp.json`; `mcpServers` at the top level of `~/.claude.json`; an installed plugin's `.mcp.json`, where the match is any server whose command runs `chrome-devtools-mcp`, whatever its name; for Codex `~/.codex/config.toml`, `[mcp_servers.chrome-devtools]`. Read only the `args` of the entry (with `jq`, or by reading just that table), never the whole file: `~/.claude.json` holds other servers' tokens. Then:
+  - `--no-performance-crux` missing: do not record a trace. The row's note says `perf: not collected (the DevTools server sends trace URLs to CrUX)`, unless the user says yes for this run after being told that the target's URLs go to Google's CrUX API.
+  - `--no-usage-statistics` missing: tell the user once before first use, record `DevTools usage statistics on` in the note, and ask before going on.
+  - The entry cannot be found or read: treat both flags as missing.
+- **Performance** when `checks` has `perf`: after a scenario's expected result, on a target that is not production or with the user's yes on production, open the scenario's final allowed address with `new_page` or `navigate_page`, then `performance_start_trace` with a reload, `performance_stop_trace` and `performance_analyze_insight`, and `lighthouse_audit`. The trace insights are the performance evidence. Lighthouse covers accessibility, SEO and best practices, not performance, so its summary is described that way. The page loads fresh in the tool's own profile, so it has none of the scenario's state (a cart, a signed-in user): say `perf: fresh load` in the row's note when the page depends on state.
+- **Debugging** a `fail` whose cause is unclear: open the same allowed address and read `list_console_messages`, `list_network_requests` and `get_network_request`.
+- **Read only.** Use only `new_page` or `navigate_page` to an address whose host is in the target's `hosts`, and the read, trace and audit tools above. Never click, fill, upload, run a script or handle a dialog with it. It has no host allowlist of its own (none is in its documentation, 1.16.0), so read the page address after every navigation and apply the host check of `workflows/run.md`.
+- **Nothing is written into the repository by the tool.** Leave out `filePath` of `performance_start_trace` and `performance_stop_trace` and `outputDirPath` of `lighthouse_audit`, or point them into the run's `mktemp -d` work folder. Only the text summaries go to the evidence folder.
+- **Evidence** is text: the insight summary as `Q-<n>-perf.txt` and the Lighthouse summary (accessibility, SEO and best practices) as `Q-<n>-lighthouse.txt`, written with the file-writing tool, never over an existing file (`-r<k>` when the name is taken), and named in the row's evidence cell. What a debugging read shows goes into the usual `Q-<n>-console.txt` and `Q-<n>-network.txt` under the same rule, with this redaction: drop the `Cookie`, `Set-Cookie`, `Authorization` and `Proxy-Authorization` headers, and replace any other header or query value that looks like a token or key with `<redacted>`. Keep a request or response body only when it is needed to show the defect, shortened and redacted like quoted page text (`workflows/run.md`, The report).
+- **Limits.** It drives a Chrome of its own, so nothing here is from the browser the scenario ran in. A `perf` result is evidence and never changes a result.
+
 ### playwright
 
 - **A host Playwright MCP tool** (`browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_resize`, `browser_take_screenshot`, `browser_console_messages`, `browser_network_requests`) runs a scenario step by step. Hosts: when the host's Playwright server offers an allowed-hosts option, use it; otherwise read the page address after every step that navigates and apply the host check of `workflows/run.md`. A screenshot tool may write only inside its own output folder: read where the tool says it wrote the file, and copy it into the evidence folder with `cp -n`, quoting both paths, to a name that is free (`-r<k>` when it is not). Console and network lines are written to their evidence files with the file-writing tool.
@@ -117,6 +141,7 @@ Run `agent-browser skills get core --full` and read it once per session, before 
 | `console` | when the REPL lists the listener | yes | yes |
 | `network` (failed requests) | when the REPL lists the listener | yes | yes |
 | `a11y`, `vitals` | no | yes | no |
+| `perf` | no | no | no (Chrome DevTools MCP only, below) |
 
 A check the tool cannot do is not run, and the row's note names it (`a11y: not collected (aside)`). It is never reported as clean.
 
@@ -124,5 +149,5 @@ A check the tool cannot do is not run, and the row's note names it (`a11y: not c
 
 1. Read the error. A timeout on a step is retried once and noted (`workflows/run.md`); a second failure is a `fail`.
 2. A command that is unknown or rejected, or an error that points at the tool and not at the page: run the repair command in the table above once, then try again.
-3. Still failing: the tool is failed. Say so with the error, and take the next tool in the order.
+3. Before you give up on a tool, look at its version once (`workflows/run.md`, Which tool runs): an old install is a likely cause, and the upgrade step there fixes it. Still failing: the tool is failed. Say so with the error, and take the next tool in the order.
 4. When no tool is left, the scenarios not run are `blocked`, each with the reason, and the report says which tools were tried.

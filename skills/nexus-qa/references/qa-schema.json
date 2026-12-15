@@ -27,6 +27,16 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "enum": ["aside", "agent-browser", "playwright"] }
+        },
+        "versions": {
+          "description": "The version each browser tool printed when setup looked (aside --version, agent-browser --version), by tool name. Setup writes it; a run reads it to tell an old install from a new one.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "update": {
+          "description": "ask: setup offers to upgrade a tool that is older than the latest, and asks first. off: setup only reports the versions. There is no automatic mode.",
+          "enum": ["ask", "off"]
         }
       }
     },
@@ -43,10 +53,10 @@
       "additionalProperties": { "type": "string", "pattern": "^[0-9]{2,5}x[0-9]{2,5}$" }
     },
     "checks": {
-      "description": "Extra evidence a run collects. console and network are on by default; a11y and vitals need agent-browser.",
+      "description": "Extra evidence a run collects. console and network are on by default; a11y and vitals need agent-browser; perf (a performance trace and a Lighthouse audit) needs the Chrome DevTools MCP server.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["console", "network", "a11y", "vitals"] }
+      "items": { "enum": ["console", "network", "a11y", "vitals", "perf"] }
     },
     "agents": {
       "description": "Per-role agent settings, per host. Models are optional.",

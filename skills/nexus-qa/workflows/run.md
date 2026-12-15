@@ -47,6 +47,7 @@ Follow `references/browsers.md` (Order and fallback). The tools are tried in the
 - Go to the next tool only when the one before is missing or fails. Never skip a working tool because another is faster, and never use two tools for one scenario.
 - Say it in one line before the first scenario, in `language.conversation`: which tool runs, and for each tool before it why it was skipped with the error or the missing command (`aside skipped: not running`). The report's `tools:` line says the same.
 - A tool that fails in the middle: say so with its error, keep the finished results, and take the next tool for the rest; the `tool` column of each row names the tool that ran it.
+- **Versions.** Do not check versions on every run. The installed version comes from `browser.versions`, which setup wrote; one `--version` call per tool per run (`aside --version`, `agent-browser --version`) is allowed to confirm it. Look at the versions only when a browser command fails, or when the installed version is below the lowest version in `references/browsers.md` (Checked with). Then offer once the same upgrade-or-instructions step as `workflows/setup.md` (Versions): ask first, run `agent-browser upgrade` or `aside update -y` only after the user's yes, or show the command for the user to run when it cannot run. With `browser.update` set to `off`, only report the versions. Whatever the answer, continue with the installed version, and say which version ran in the `tools:` line.
 - When no tool is left, every scenario not run is `blocked` with that reason, and the report is still written.
 
 ## Running a scenario
@@ -69,6 +70,7 @@ For each scenario, in order. A scenario's target decides which hosts and which r
    - when `checks` has `console`: the console errors and warnings seen during the scenario, as `Q-<n>-console.txt`;
    - when `checks` has `network`: the failed requests (an error status or no response), as `Q-<n>-network.txt`;
    - when `checks` has `a11y` or `vitals` and the tool is `agent-browser`: `Q-<n>-a11y.json` and `Q-<n>-vitals.json` taken on the page of the expected result; with another tool say in the note that the check was not collected;
+   - when `checks` has `perf`: see Chrome DevTools MCP below;
    - write a console or network file only when it holds something; a clean scenario has none, and the note says nothing about it.
    A scenario that passes with console errors or failed requests on the screen stays `pass`, and its note says `console errors seen` or `failed requests seen` with the evidence names. Evidence goes into the folder through the tool's own file writing, `aside-evidence.mjs` or the file-writing tool; never through a command that carries page text.
 10. **An exploratory scenario** (`Traces: exploratory`) is a guide, not a script: look around the area it names, within the hosts, changing nothing unless a step is marked in `Risk:`. A problem found is a `fail` with the screenshot; an area with no problem is a `pass` with the note `no evidence: exploratory pass, nothing looked wrong` unless a screenshot was taken. With Aside, `aside exec` may run it, and only it: never a scenario on a target with `production: true`, and never one that has a step in `Risk:`. Its task names the target's hosts and says to stop before any step of the five risk kinds (`references/browsers.md`). Its answer is the evidence, and the row's `tool` column says `aside exec`.
@@ -88,6 +90,21 @@ For a scripted scenario, write the script with the file-writing tool into the wo
 - When the host refuses the chained form, run it as two plain steps: `aside repl --agent claude-code --title "<id> Q-<n>" --json --file "<work>/Q-<n>.js" > "<work>/Q-<n>.json"`, then `node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mjs" "<evidence_dir>/<id>" "<work>/Q-<n>.json"` (core rule 17).
 - A script may run 120 seconds at most. A scenario that cannot finish in that time does not run on Aside: use the next tool for it, and say why.
 - `aside repl` is incognito and signed in to nothing; `aside exec` runs in the user's own browser profile, which may hold a session. The `Risk:` and production rules apply in full to both, and a screenshot or an answer may show personal data (`SKILL.md`, Privacy).
+
+### Chrome DevTools MCP
+
+It is not in `browser.order` and never runs a scenario (`references/browsers.md`, chrome-devtools). Use it for two things, both read only:
+
+- **Performance**, when `checks` has `perf`: after the scenario's expected result, on a non-production target, or with the user's yes on production, open the scenario's final allowed address with `new_page` or `navigate_page`, run `performance_start_trace` with reload, `performance_stop_trace` and `performance_analyze_insight`, and run `lighthouse_audit`. Save the insight summary as `Q-<n>-perf.txt` and the Lighthouse summary as `Q-<n>-lighthouse.txt`, and name both in the row's evidence cell. Lighthouse covers accessibility, SEO and best practices, not performance: the trace insights are the performance evidence, and the note says what the Lighthouse file holds.
+- **Debugging a `fail` whose cause is unclear**: open the same allowed address and read `list_console_messages`, `list_network_requests` and `get_network_request`; what they show goes into the scenario's console and network evidence.
+
+The rules:
+
+- Before the first use in a run, read the server's flags (`references/browsers.md`, chrome-devtools, Server flags). Without `--no-performance-crux`, do not record a trace: the note says `perf: not collected (the DevTools server sends trace URLs to CrUX)`, unless the user says yes for this run after being told that the target's URLs go to Google's CrUX API. Without `--no-usage-statistics`, tell the user once before first use, record it in the note, and ask before going on. When the entry cannot be found, treat both flags as missing.
+- Use only `new_page` or `navigate_page` to an address whose host is in the target's `hosts`, and never click, fill, upload, run a script or handle a dialog with it. It has no host list of its own, so read the page address after every navigation and apply the host check (step 3 above); a page on another host ends its use.
+- Never pass `filePath` to `performance_start_trace` or `performance_stop_trace`, or `outputDirPath` to `lighthouse_audit`, into the repository: leave them out, or use the run's `mktemp -d` work folder. Only the text summaries go to the evidence folder.
+- Network evidence drops the `Cookie`, `Set-Cookie`, `Authorization` and `Proxy-Authorization` headers and replaces any header or query value that looks like a token or key with `<redacted>`; a body is kept only when it is needed to show the defect, shortened and redacted by the rule for quoted page text (The report).
+- Write each evidence file with the file-writing tool, never over an existing file (`-r<k>`). A `perf` result is evidence and never changes a result. When the tool is not there, say `perf: not collected (no DevTools MCP)` in the note; never report it as clean.
 
 ## The report
 

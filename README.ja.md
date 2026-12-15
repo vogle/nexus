@@ -93,7 +93,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | 別のツールでレビュー | 既定ではオフです。`.nexus/dev.yaml` で `review.other_host` を `true` にすると、サブエージェントを使えないときに別のツールの CLI(PATH 上の `codex` か `claude`)でレビューし、レビュアーが読むファイルは保護ファイルも含めてそのツールのサービスに送られます。 | [review.md](skills/nexus-dev/workflows/review.md) |
 | 文章ルール | `skills/nexus/references/writing/` に韓国語・日本語・英語の文章ルールがあります。文書とコミット文を書くエージェントは `prose-check` を実行し、`hard` の指摘を直します。 | [writing/](skills/nexus/references/writing/) |
 | RFP ファイル | `arch` は RFP ファイルをお使いのマシン上で読みます。ファイルのテキストはセッションがすでに使っているモデルサービスにだけ送られ、それ以外は何もアップロードしません。Excel への書き出しには `uv` が必要で、なければ `export` は CSV を書きます。 | [export.md](skills/nexus-arch/workflows/export.md) |
-| ブラウザーツール | `qa` は Aside、agent-browser、Playwright のうち、インストール済みで動く最初のツールで計画を実行します。どれも任意で、足りないツールのインストール方法は `/nexus:qa setup` が案内します。サインイン済みのブラウザーには個人情報が映ることがあるため、スクリーンショットとログは git の外の `.nexus/.local/qa` に保存されます。 | [browsers.md](skills/nexus-qa/references/browsers.md) |
+| ブラウザーツール | `qa` は Aside、agent-browser、Playwright のうち、インストール済みで動く最初のツールで計画を実行します。どれも任意で、足りないツールのインストール方法は `/nexus:qa setup` が案内し、各ツールのバージョンを表示して、古いものは確認のうえでアップグレードします。`perf` チェックは Chrome DevTools MCP サーバーでパフォーマンストレースと Lighthouse 監査（アクセシビリティ、SEO、ベストプラクティスを見るもので、パフォーマンスは見ません）を行い、読み取り専用で、シナリオは実行せず、ツールの順序にも入りません。サインイン済みのブラウザーには個人情報が映ることがあるため、スクリーンショットとログは git の外の `.nexus/.local/qa` に保存されます。 | [browsers.md](skills/nexus-qa/references/browsers.md) |
 | aislop | `/nexus:dev setup` は aislop がすでに入っているときだけ提案し、利用統計と履歴ファイルはオフにして実行します。 | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## コントリビュート

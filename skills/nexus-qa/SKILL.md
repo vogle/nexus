@@ -70,9 +70,10 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 | `qa_dir` (default `docs/qa`) | plan, run, review |
 | `evidence_dir` (default `.nexus/.local/qa`) | run, review |
 | `browser.order` (default `aside`, `agent-browser`, `playwright`) | run |
+| `browser.update`, `browser.versions` (`ask` or `off`; the versions setup found) | setup, run |
 | `targets.*` (url, production, hosts, start) | plan, run |
 | `viewports.*` | plan, run |
-| `checks` (`console`, `network`, `a11y`, `vitals`) | run |
+| `checks` (`console`, `network`, `a11y`, `vitals`, `perf`) | run |
 | `agents.reviewer.<host>` (install state, model, effort) | review |
 
 `language.*` and `protected` come from `.nexus/project.yaml`; everything else from `.nexus/qa.yaml`.

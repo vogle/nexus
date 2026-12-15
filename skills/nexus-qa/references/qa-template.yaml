@@ -12,6 +12,8 @@ evidence_dir: .nexus/.local/qa   # Holds <id>/ with screenshots and logs. Keep i
 
 browser:
   order: [aside, agent-browser, playwright]   # A run takes the first that is installed and works.
+  update: ask                    # ask: setup offers to upgrade an older tool, after asking. off: it only reports versions.
+  versions: {}                   # Set by setup: the version each tool printed, such as {aside: "2.26.1208.708"}.
 
 targets:                         # What a scenario's Target: line names.
   local:
@@ -24,7 +26,7 @@ viewports:                       # What a scenario's Viewport: line names.
   desktop: 1280x800
   mobile: 390x844
 
-checks: [console, network]       # Evidence kept for each scenario. a11y and vitals also work, with agent-browser only.
+checks: [console, network]       # Evidence kept for each scenario. a11y and vitals also work, with agent-browser only; perf needs the Chrome DevTools MCP server.
 
 # agents:                        # Set by setup. model / effort override the role's default.
 #   reviewer:

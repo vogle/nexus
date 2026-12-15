@@ -145,6 +145,8 @@ class PackTest(unittest.TestCase):
                 self.assertRegex(table, rf"(?m)^\| `{re.escape(setting)}`[^|]* \|")
         self.assertRegex(table, r"(?m)^\| `evidence_dir`[^|]* \| run, review \|$")
         self.assertRegex(table, r"(?m)^\| `browser\.order`[^|]* \| run \|$")
+        self.assertRegex(table, r"(?m)^\| `browser\.update`, `browser\.versions`[^|]* \| setup, run \|$")
+        self.assertRegex(table, r"(?m)^\| `checks` \([^|]*`perf`[^|]*\) \| run \|$")
 
     def test_the_settings_files_and_the_core_skill_are_named(self):
         for text in (".nexus/project.yaml", ".nexus/qa.yaml", "references/qa-schema.json", "qa_dir",
@@ -258,7 +260,8 @@ def schema_errors(value, schema, root):
         return schema_errors(value, target, root)
     errors = []
     kinds = schema.get("type")
-    names = {dict: "object", list: "array", str: "string", int: "integer", bool: "boolean", type(None): "null"}
+    names = {dict: "object", list: "array", str: "string", int: "integer", float: "number", bool: "boolean",
+             type(None): "null"}
     if kinds is not None and names[type(value)] not in (kinds if isinstance(kinds, list) else [kinds]):
         return [f"type {names[type(value)]} is not {kinds}"]
     if "const" in schema and value != schema["const"]:
@@ -315,7 +318,8 @@ class QaSettingsTest(unittest.TestCase):
         self.assertEqual(self.template["schema_version"], 1)
         self.assertEqual(self.template["qa_dir"], "docs/qa")
         self.assertEqual(self.template["evidence_dir"], ".nexus/.local/qa")
-        self.assertEqual(self.template["browser"], {"order": ["aside", "agent-browser", "playwright"]})
+        self.assertEqual(self.template["browser"], {"order": ["aside", "agent-browser", "playwright"], "update": "ask",
+                                                    "versions": {}})
         self.assertEqual(self.template["targets"]["local"], {"url": "http://localhost:3000", "production": False,
                                                               "hosts": ["localhost", "127.0.0.1"], "start": ""})
         self.assertEqual(self.template["viewports"], {"desktop": "1280x800", "mobile": "390x844"})
@@ -370,6 +374,26 @@ class QaSettingsTest(unittest.TestCase):
     def test_checks_are_the_four_the_workflow_knows(self):
         self.assertEqual(self.check({"schema_version": 1, "checks": ["console", "network", "a11y", "vitals"]}), [])
         self.assertTrue(self.check({"schema_version": 1, "checks": ["console", "speed"]}))
+
+    def test_checks_may_include_perf(self):
+        self.assertEqual(self.check({"schema_version": 1, "checks": ["console", "perf"]}), [])
+        self.assertIn("perf", self.schema["properties"]["checks"]["items"]["enum"])
+
+    def test_browser_versions_are_strings_and_update_is_ask_or_off(self):
+        versions = {"aside": "2.26.1208.708", "agent-browser": "0.45.1"}
+        self.assertEqual(self.check({"schema_version": 1, "browser": {"versions": versions, "update": "ask"}}), [])
+        self.assertEqual(self.check({"schema_version": 1, "browser": {"update": "off"}}), [])
+        for browser in ({"versions": {"aside": 2.26}}, {"versions": {"aside": ""}},
+                        {"versions": {"Agent Browser": "1"}},
+                        {"versions": ["aside"]}, {"update": "auto"}, {"auto": True}):
+            with self.subTest(browser=browser):
+                self.assertTrue(self.check({"schema_version": 1, "browser": browser}))
+
+    def test_the_template_asks_before_upgrading_and_starts_with_no_versions(self):
+        self.assertEqual(self.template["browser"]["update"], "ask")
+        self.assertEqual(self.template["browser"]["versions"], {})
+        self.assertNotIn("perf", self.template["checks"])
+        self.assertIn("perf", read(TEMPLATE))
 
     def test_paths_are_relative(self):
         for key in ("qa_dir", "evidence_dir"):
@@ -434,6 +458,8 @@ class SetupWorkflowTest(unittest.TestCase):
                 self.assertIn(part, table)
         self.assertIn("`command -v aside`", self.text)
         self.assertIn("`command -v agent-browser`", self.text)
+        self.assertIn("Chrome DevTools MCP", table)
+        self.assertIn("not in `browser.order`", table)
 
     def test_the_targets_are_asked_for_with_their_four_parts(self):
         for part in ("a name", "the base URL", "whether it is a production site", "the hosts a run may visit",
@@ -446,6 +472,43 @@ class SetupWorkflowTest(unittest.TestCase):
                      "blocks every other network request"):
             with self.subTest(part=part):
                 self.assertIn(part, self.text)
+
+    def test_the_versions_step_reads_checks_and_asks_before_it_upgrades(self):
+        step = self.text.split("3. **Versions.**", 1)[1].split("\n4. **", 1)[0]
+        for part in ("`aside --version`", "`agent-browser --version`", "`npm view agent-browser version`",
+                     "latest not checked", "`aside update`", "`aside update -y`", "`agent-browser upgrade`",
+                     "only after the user's yes", "`browser.update`", "`off`", "`ask`", "@latest", "pinned",
+                     "never edits it", "! agent-browser upgrade",
+                     "npm install -g --allow-scripts=agent-browser agent-browser@latest",
+                     "continue with the installed version", "`browser.versions`"):
+            with self.subTest(part=part):
+                self.assertIn(part, step)
+        self.assertRegex(step, r"(?i)upgrade now \(recommended\)")
+
+    def test_chrome_devtools_mcp_is_detected_and_its_install_command_is_shown_never_run(self):
+        for part in ("chrome-devtools", "`mcp__chrome-devtools__*`", "`perf`",
+                     "claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@latest --isolated "
+                     "--no-usage-statistics --no-performance-crux", "`--isolated`", "`--no-usage-statistics`",
+                     "`--no-performance-crux`", "temporary browser profile", "CrUX"):
+            with self.subTest(part=part):
+                self.assertIn(part, self.text)
+        self.assertRegex(self.text, r"(?i)never run it, never edit")
+
+    def test_devtools_detection_reads_config_entries_and_never_runs_claude_mcp(self):
+        self.assertIn("Never run `claude mcp list` or `claude mcp get` for this", self.text)
+        self.assertEqual(self.text.count("claude mcp list"), 1)
+        self.assertEqual(self.text.count("claude mcp get"), 1)
+        self.assertIn("health-check and start every approved server", self.text)
+        for part in ("the server's entry", "`references/browsers.md` (chrome-devtools, Server flags)",
+                     "`--no-performance-crux`", "`--no-usage-statistics`"):
+            with self.subTest(part=part):
+                self.assertIn(part, self.text)
+
+    def test_an_upgrade_is_the_only_command_that_changes_the_machine_and_needs_a_yes(self):
+        never = section(self.text, "Never")
+        self.assertIn("`agent-browser upgrade` or `aside update -y`", never)
+        self.assertIn("after the user's yes", never)
+        self.assertIn("MCP config", never)
 
     def test_the_settings_are_shown_as_a_diff_and_written_only_after_approval(self):
         self.assertRegex(self.text, r"(?i)only the changed lines as a diff")
@@ -483,7 +546,7 @@ class SetupWorkflowTest(unittest.TestCase):
 
     def test_detection_never_installs_or_opens_anything(self):
         never = section(self.text, "Never")
-        for part in ("Run an install, update or start command", "open a page", "start a browser", ".gitignore",
+        for part in ("Run an install or start command", "open a page", "start a browser", ".gitignore",
                      "`.nexus/project.yaml`", "absolute home paths"):
             with self.subTest(part=part):
                 self.assertIn(part, never)
@@ -672,6 +735,58 @@ class RunWorkflowTest(unittest.TestCase):
         self.assertIn("With an Aside script the questions all come before the script", scenario)
         self.assertIn("a script cannot stop and ask", scenario)
 
+    def test_versions_are_checked_only_on_a_failure_or_below_the_checked_floor(self):
+        tools = section(self.text, "Which tool runs")
+        for part in ("Do not check versions on every run", "comes from `browser.versions`",
+                     "one `--version` call per tool per run", "when a browser command fails",
+                     "below the lowest version in `references/browsers.md` (Checked with)",
+                     "the same upgrade-or-instructions step as `workflows/setup.md` (Versions)", "once",
+                     "`browser.update`", "continue with the installed version"):
+            with self.subTest(part=part):
+                self.assertIn(part, tools)
+
+    def test_chrome_devtools_mcp_is_read_only_and_only_for_perf_and_unclear_failures(self):
+        devtools = section(self.text, "Running a scenario").split("### Chrome DevTools MCP", 1)[1].split("\n### ", 1)[0]
+        for part in ("not in `browser.order`", "`checks` has `perf`", "non-production target",
+                     "the user's yes on production", "`performance_start_trace` with reload",
+                     "`performance_stop_trace`",
+                     "`performance_analyze_insight`", "`lighthouse_audit`", "a `fail` whose cause is unclear",
+                     "`list_console_messages`", "`list_network_requests`", "`get_network_request`",
+                     "`new_page` or `navigate_page`", "never click, fill, upload, run a script or handle a dialog",
+                     "no host list of its own", "page address after every navigation", "`Q-<n>-perf.txt`",
+                     "`Q-<n>-lighthouse.txt`", "never over an existing file", "never changes a result",
+                     "`perf: not collected"):
+            with self.subTest(part=part):
+                self.assertIn(part, devtools)
+
+    def test_devtools_flags_are_read_before_use_and_a_missing_flag_stops_a_trace(self):
+        scenario = section(self.text, "Running a scenario")
+        devtools = scenario.split("### Chrome DevTools MCP", 1)[1].split("\n### ", 1)[0]
+        for part in ("Before the first use in a run, read the server's flags "
+                     "(`references/browsers.md`, chrome-devtools, Server flags)",
+                     "`--no-performance-crux`", "`--no-usage-statistics`",
+                     "do not record a trace",
+                     "`perf: not collected (the DevTools server sends trace URLs to CrUX)`",
+                     "unless the user says yes for this run after being told that the target's URLs go to Google's "
+                     "CrUX API", "before first use", "ask before going on",
+                     "cannot be found, treat both flags as missing"):
+            with self.subTest(part=part):
+                self.assertIn(part, devtools)
+
+    def test_devtools_never_writes_into_the_repository_and_redacts_network_evidence(self):
+        devtools = section(self.text, "Running a scenario").split("### Chrome DevTools MCP", 1)[1].split("\n### ", 1)[0]
+        for part in ("`filePath`", "`outputDirPath`", "leave them out", "`mktemp -d` work folder",
+                     "`Cookie`", "`Set-Cookie`", "`Authorization`", "`Proxy-Authorization`", "token or key",
+                     "`<redacted>`", "a body is kept only when", "rule for quoted page text"):
+            with self.subTest(part=part):
+                self.assertIn(part, devtools)
+
+    def test_lighthouse_is_described_as_accessibility_seo_and_best_practices(self):
+        devtools = section(self.text, "Running a scenario").split("### Chrome DevTools MCP", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("accessibility, SEO and best practices", devtools)
+        self.assertIn("not performance", devtools)
+        self.assertIn("the trace insights are the performance evidence", devtools)
+
     def test_agent_browser_gets_the_allowed_domains(self):
         scenario = section(self.text, "Running a scenario")
         self.assertIn("every `agent-browser` command gets `AGENT_BROWSER_ALLOWED_DOMAINS`", scenario)
@@ -684,7 +799,7 @@ class RunWorkflowTest(unittest.TestCase):
             with self.subTest(part=part):
                 self.assertIn(part, report)
         self.assertIn("follows the rule for quoted page text in The report", section(self.text, "Running a scenario"))
-        self.assertEqual(self.text.count("`<redacted>`"), 1)
+        self.assertEqual(self.text.count("**Quoted page text.**"), 1)
 
     def test_it_never_types_a_secret_and_asks_the_user_to_do_the_step(self):
         scenario = section(self.text, "Running a scenario")
@@ -914,6 +1029,63 @@ class BrowsersDocTest(unittest.TestCase):
     def test_the_hosts_list_must_hold_the_apps_own_api_cdn_font_and_auth_hosts(self):
         self.assertIn("API, CDN, font and sign-in hosts too", self.text)
         self.assertIn("`blocked request: <host>`", self.text)
+
+    def test_each_tool_has_a_checked_with_line(self):
+        checked = section(self.text, "Checked with")
+        for part in ("Aside CLI 2.26.1208.708", "agent-browser 0.45.1", "chrome-devtools-mcp 1.16.0", "2026-12-15",
+                     "example.com", "`--allowed-domains` now also limits non-HTTP document navigation",
+                     "at least one domain", "letters, numbers, hyphens and underscores", "`upgrade` exists",
+                     "refused", "page loads were not checked", "from its docs, not run here",
+                     "lowest version"):
+            with self.subTest(part=part):
+                self.assertIn(part, checked)
+
+    def test_chrome_devtools_mcp_has_a_section_with_its_limits_and_flags(self):
+        body = self.text.split("### chrome-devtools", 1)[1].split("\n## ", 1)[0]
+        for part in ("not in `browser.order`", "`mcp__chrome-devtools__*`", "`performance_start_trace`",
+                     "`lighthouse_audit`", "`list_console_messages`", "`get_network_request`", "`new_page`",
+                     "`navigate_page`", "read only", "no host allowlist of its own", "`--isolated`",
+                     "`--no-usage-statistics`", "`--no-performance-crux`", "`Q-<n>-perf.txt`",
+                     "`Q-<n>-lighthouse.txt`", "-r<k>", "The page loads fresh"):
+            with self.subTest(part=part):
+                self.assertIn(part, body)
+
+    def test_the_devtools_server_flags_follow_claude_codes_scope_order(self):
+        body = self.text.split("### chrome-devtools", 1)[1].split("\n### ", 1)[0]
+        order = ["`projects.<this path>.mcpServers`", "the project `.mcp.json`",
+                 "`mcpServers` at the top level of `~/.claude.json`", "an installed plugin's `.mcp.json`"]
+        places = [body.index(part) for part in order]
+        self.assertEqual(places, sorted(places))
+        self.assertIn("whose command runs `chrome-devtools-mcp`, whatever its name", body)
+
+    def test_the_devtools_server_flags_are_read_from_the_configs_without_running_claude(self):
+        body = self.text.split("### chrome-devtools", 1)[1].split("\n### ", 1)[0]
+        for part in ("**Server flags.**", "project `.mcp.json`", "`~/.claude.json`", "`mcpServers`",
+                     "`projects.<this path>.mcpServers`", "an installed plugin's `.mcp.json`",
+                     "`~/.codex/config.toml`", "`[mcp_servers.chrome-devtools]`", "only the `args`",
+                     "never the whole file", "other servers' tokens", "never write", "do not record a trace",
+                     "`perf: not collected (the DevTools server sends trace URLs to CrUX)`",
+                     "Google's CrUX API", "once before first use", "ask before going on",
+                     "treat both flags as missing", "`claude mcp list`", "start every approved server"):
+            with self.subTest(part=part):
+                self.assertIn(part, body)
+
+    def test_devtools_evidence_stays_out_of_the_repository_and_headers_are_redacted(self):
+        body = self.text.split("### chrome-devtools", 1)[1].split("\n### ", 1)[0]
+        for part in ("`filePath`", "`outputDirPath`", "`Cookie`", "`Set-Cookie`", "`Authorization`",
+                     "`Proxy-Authorization`", "`<redacted>`"):
+            with self.subTest(part=part):
+                self.assertIn(part, body)
+
+    def test_lighthouse_is_not_performance_evidence(self):
+        body = self.text.split("### chrome-devtools", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("accessibility, SEO and best practices", body)
+        self.assertIn("The trace insights are the performance evidence", body)
+
+    def test_the_perf_evidence_names_follow_the_name_rule(self):
+        rule = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+        for name in ("Q-1-perf.txt", "Q-1-lighthouse.txt", "Q-1-perf-r2.txt"):
+            self.assertRegex(name, rule)
 
     def test_aside_exec_is_limited_to_exploratory_non_production_passes(self):
         for part in ("only for an exploratory pass (`Traces: exploratory`) on a target that is not production",
@@ -1351,6 +1523,29 @@ class SampleFixtureTest(unittest.TestCase):
                 for label in ("Steps to reproduce:", "Expected:", "Actual:", "Evidence:", "Severity:"):
                     self.assertIn(label, failures)
                 self.assertRegex(candidates, rf"(?m)^- {sid} ")
+
+
+class BrowserToolsRowTest(unittest.TestCase):
+    """The README rows, the design note and the plugin version say what the browser tools do now."""
+
+    def test_the_plugin_version_is_0_26_0(self):
+        self.assertEqual(json.loads(read(REPO / ".claude-plugin" / "plugin.json"))["version"], "0.26.0")
+
+    def test_each_readme_browser_row_names_devtools_and_the_version_check(self):
+        for name in ("README.md", "README.ko.md", "README.ja.md"):
+            row = next(line for line in read(REPO / name).splitlines()
+                       if "skills/nexus-qa/references/browsers.md" in line)
+            with self.subTest(readme=name):
+                self.assertIn("Chrome DevTools MCP", row)
+                self.assertIn("`perf`", row)
+                self.assertIn("Lighthouse", row)
+
+    def test_the_design_note_records_the_devtools_and_version_decisions(self):
+        text = read(REPO / "docs" / "design.md")
+        note = text.split("### qa에서 build 중 정한 것", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
+        for part in ("Chrome DevTools MCP", "`perf`", "`browser.update`"):
+            with self.subTest(part=part):
+                self.assertIn(part, note)
 
 
 if __name__ == "__main__":

@@ -202,7 +202,7 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 | 순서 | 범위 | 비고 |
 | --- | --- | --- |
 | 1 | `arch` (완료) | 입력은 PDF·DOCX·Excel, 출력은 Markdown이고 DOCX·Excel로 내보낸다. HWP는 지원하지 않는다. 설계서는 `dev`의 SPEC으로 이어지는 문서 형식을 쓴다 |
-| 2 | `qa` (완료) | 만들어진 웹 앱을 브라우저로 테스트한다. setup → plan → run → review. `docs/pack-plan.md`의 `web-qa` 중 브라우저 시험만 들어갔고, 성능(`perf`)과 Chrome DevTools 연동은 아직 없다 |
+| 2 | `qa` (완료) | 만들어진 웹 앱을 브라우저로 테스트한다. setup → plan → run → review. `docs/pack-plan.md`의 `web-qa` 중 브라우저 시험만 들어갔고, 성능 추적과 Lighthouse 감사(`perf`)는 Chrome DevTools MCP로 들어갔고, 부하 시험 같은 나머지 `web-qa` 성능 시험은 아직 없다 |
 | 3 | `idea` (다음) | 아이디어 검토·리서치, 결과는 아이디어 브리프. 그전까지는 gstack `/office-hours`로 대신한다 |
 | 이후 | `blog`, `video`, `marketing`, SPEC 형식 검사 도구(`nexus tool spec check`, 지금은 점검 목록으로 대신함), 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
 
@@ -222,6 +222,7 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 - **브라우저 도구는 Aside → agent-browser → Playwright 순서다.** 사용자의 브라우저 규칙을 따르고, 앞 도구가 없거나 실패할 때만 다음으로 간다. 순서는 `.nexus/qa.yaml`의 `browser.order`로 바꾼다.
 - **Aside 증거는 출력으로 받는다.** `aside repl`은 자기 세션 폴더 밖에 파일을 쓰지 못하고, 한 번 실행한 세션 폴더는 끝나면 지워진다. 그래서 스크립트가 스크린샷을 base64 줄로 출력하고, `aside-evidence.mjs`가 그 출력(`--json`)을 읽어 증거 폴더에 파일로 쓴다.
 - **증거는 git 밖에 둔다.** 기본 위치는 `.nexus/.local/qa`다. Aside는 로그인된 브라우저를 쓰므로 스크린샷에 개인 정보가 찍힐 위험이 있다. 보고서에는 증거 파일 이름만 적는다.
+- **Chrome DevTools MCP는 가끔 쓰는 도구이고 `browser.order`에 넣지 않는다.** 기능 시험은 Aside → agent-browser → Playwright가 그대로 맡고, DevTools MCP는 `checks`에 `perf`가 있을 때 성능 추적과 Lighthouse 감사에만, 그리고 원인이 불분명한 실패를 읽을 때만 쓴다. 읽기 전용이고 호스트 허용 목록이 없어서 이동 뒤 주소를 확인한다. 설정 단계는 도구 버전을 읽어 보여 주고 `browser.update`(`ask` 또는 `off`, 자동 모드 없음)에 따라 사용자에게 물어본 뒤에만 업그레이드하며, `run`은 명령이 실패하거나 확인한 최저 버전보다 낮을 때만 버전을 본다.
 - **에이전트는 리뷰어 하나뿐이다.** 실행은 사용자의 승인과 이 세션의 브라우저가 필요해서 에이전트에 넘기지 않는다. `qa-reviewer`는 읽기 전용이고 브라우저를 열지 않으며, 테스트를 돌린 세션은 보고서를 리뷰하지 않는다. 긴 계획이 실제로 문제가 되면 실행 에이전트를 더한다.
 - **승인은 계획에서 한 번이다.** `approved: <날짜>, by user` 한 줄이 없으면 `run`이 돌지 않는다. 데이터를 바꾸거나 메시지를 보내거나 결제하는 단계는 계획의 `Risk:`에 적고, 실행 중에 그 단계 앞에서 다시 묻는다.
 - **`report-check`가 계획과 보고서를 맞춰 본다.** 시나리오마다 결과가 하나인지, 통과에 증거가 있는지, 실패에 재현 단계가 있는지, `--evidence`를 주면 증거 파일이 실제로 있는지를 본다.

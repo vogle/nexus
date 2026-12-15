@@ -93,7 +93,7 @@ standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰
 | 다른 도구로 리뷰 | 기본은 꺼져 있습니다. `.nexus/dev.yaml`에서 `review.other_host`를 `true`로 설정하면, 서브에이전트를 쓸 수 없을 때 다른 도구의 CLI(PATH의 `codex`나 `claude`)로 리뷰하고, 리뷰어가 읽는 파일은 보호 파일까지 그 도구의 서비스로 전송됩니다. | [review.md](skills/nexus-dev/workflows/review.md) |
 | 글쓰기 규칙 | `skills/nexus/references/writing/`에 한국어·일본어·영어 글쓰기 규칙이 있습니다. 문서와 커밋 글을 쓰는 에이전트는 `prose-check`를 돌려 `hard` 항목을 고칩니다. | [writing/](skills/nexus/references/writing/) |
 | RFP 파일 | `arch`는 RFP 파일을 내 컴퓨터에서 읽습니다. 파일의 텍스트는 세션이 이미 쓰고 있는 모델 서비스로만 가고, 그 밖에는 아무것도 업로드하지 않습니다. Excel 내보내기에는 `uv`가 필요하며, 없으면 `export`가 CSV로 씁니다. | [export.md](skills/nexus-arch/workflows/export.md) |
-| 브라우저 도구 | `qa`는 Aside, agent-browser, Playwright 중 설치되어 있고 동작하는 첫 번째 도구로 계획을 실행합니다. 셋 다 선택 사항이며, 없는 도구는 `/nexus:qa setup`이 설치 방법을 알려 줍니다. 로그인된 브라우저에는 개인 정보가 보일 수 있어서, 스크린샷과 로그는 git 밖의 `.nexus/.local/qa`에 저장됩니다. | [browsers.md](skills/nexus-qa/references/browsers.md) |
+| 브라우저 도구 | `qa`는 Aside, agent-browser, Playwright 중 설치되어 있고 동작하는 첫 번째 도구로 계획을 실행합니다. 셋 다 선택 사항이며, 없는 도구는 `/nexus:qa setup`이 설치 방법을 알려 주고, 도구마다 버전을 보여 주며 오래된 도구는 물어본 뒤 업그레이드합니다. `perf` 검사는 Chrome DevTools MCP 서버로 성능 추적과 Lighthouse 감사(접근성, SEO, 모범 사례를 보며 성능은 보지 않습니다)를 하며, 읽기만 하고 시나리오를 실행하지 않으며 도구 순서에 들어 있지 않습니다. 로그인된 브라우저에는 개인 정보가 보일 수 있어서, 스크린샷과 로그는 git 밖의 `.nexus/.local/qa`에 저장됩니다. | [browsers.md](skills/nexus-qa/references/browsers.md) |
 | aislop | `/nexus:dev setup`은 aislop이 이미 설치된 경우에만 제안하고, 사용 통계와 기록 파일은 끈 채로 실행합니다. | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
 ## 기여
