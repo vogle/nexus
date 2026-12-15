@@ -1,0 +1,23 @@
+.nexus/dev.yaml
+  s_4d5978c4794109::t_47d2000c53aee3 14,74
+.claude-plugin/marketplace.json
+  s_4d5978c4794109::t_47d2000c53aee3 11
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_47d2000c53aee3 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d8fc245508566adfe6684893d27d9a94853141e9",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
