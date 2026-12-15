@@ -1,0 +1,42 @@
+tests/test_scripts.py
+  s_4d5978c4794109::t_781762c97afdb9 381,384-385
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_f4b0454060b31f 3
+docs/ecc-engineering-catalog.md
+  s_4d5978c4794109::t_bd96e70525b909 187,200
+docs/moai-setup-analysis.md
+  s_4d5978c4794109::t_6d8b3faf1eecb7 11,18,22
+AGENTS.md
+  s_4d5978c4794109::t_350d5cd8f9bd74 5,7,11
+docs/design.md
+  s_4d5978c4794109::t_bd96e70525b909 110,242,245
+docs/plans/20261212-plugin-structure.md
+  s_4d5978c4794109::t_bd96e70525b909 23,58
+  s_4d5978c4794109::t_fe1c9ccd81ceee 22
+  s_4d5978c4794109::t_6d8b3faf1eecb7 63
+docs/pack-plan.md
+  s_4d5978c4794109::t_bd96e70525b909 207,218
+  s_4d5978c4794109::t_6d8b3faf1eecb7 210
+scripts/check-private-names
+  s_4d5978c4794109::t_bd96e70525b909 2,53
+  s_4d5978c4794109::t_350d5cd8f9bd74 11,54
+CHANGELOG.md
+  s_4d5978c4794109::t_eb3ef73eaf4e31 1-29,31-32
+  s_4d5978c4794109::t_5b147f5e7b9e5f 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "80b295ebc7b4a761355c10cde1abc119e97fa2de",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
