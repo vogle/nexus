@@ -1,7 +1,7 @@
 {
   "name": "nexus",
-  "version": "0.23.0",
-  "description": "Nexus agent kit: a shared hub skill (/nexus) and workflow packs such as the dev pack (/nexus:dev) for code changes, with their agents.",
+  "version": "0.24.0",
+  "description": "Nexus agent kit: a shared hub skill (/nexus) and workflow packs such as dev (/nexus:dev) for code changes and arch (/nexus:arch) for RFP-to-design documents, with their agents.",
   "author": {
     "name": "vogle"
   },
