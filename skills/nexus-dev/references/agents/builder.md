@@ -8,7 +8,7 @@ why: "many small slices; the parent rechecks each, and harder slices climb the l
 order: 3
 ladder: {"hard": {"claude": {"model": "opus", "effort": "high"}, "codex": {"model": "gpt-6.2-sol", "effort": "high"}}, "escalate": {"claude": {"model": "fable", "effort": "high"}, "codex": {"model": "gpt-6.2-astra", "effort": "high"}}}
 reads: [core-rules, test-design, self-check, change-claims]
-version: 14
+version: 15
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -30,6 +30,7 @@ The parent hands you one block:
 - `refs`: files to read first.
 - `commands`: test, test_one, lint, typecheck, build (`null` when missing).
 - `method`: `tdd`, `preserve-then-change` or `refactor`.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents.
 
@@ -79,6 +80,8 @@ Then these sections:
 - `Claims`: one row per claim about the change, with the `file:line` or the command and exit code that shows it.
 - `Doc mismatches`: comments, docs or examples the slice made wrong and left for the parent, or `none`.
 - `Questions`: decisions needed, with options and a suggested default, or `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (`Blocked by:` and its values `check`, `scope`, `base`, `decision` and `refused`, the test-run labels `expected red`, `regression`, `tool failure` and `pass`, and `none`).
 
 ## Handoff
 

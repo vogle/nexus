@@ -64,7 +64,7 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 
 | Setting | Used by |
 | --- | --- |
-| `language.conversation` | every reply to the user |
+| `language.conversation` | every reply to the user, and the `language` field of every agent handoff |
 | `language.docs` | intake (the register's own text stays in the RFP's language), design, export |
 | `protected` | every stage that writes a file |
 | `docs_dir` (default `docs/arch`) | intake, design, review, export |

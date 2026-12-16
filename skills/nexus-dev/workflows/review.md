@@ -28,7 +28,8 @@ Give the reviewer the contract's handoff block with only:
 - the plan or SPEC, and the scope;
 - the build check log and the claims list;
 - the project's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md` when it exists) and the `.nexus` settings files as they were before the change (`git show <base>:<path>`), so a change cannot weaken its own review;
-- `commands` from `.nexus/dev.yaml` as they were at `base`: the checks the reviewer may run.
+- `commands` from `.nexus/dev.yaml` as they were at `base`: the checks the reviewer may run;
+- `language` = `language.conversation`, the language of the reviewer's report.
 
 ## Steps
 

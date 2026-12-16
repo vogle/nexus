@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: sonnet
 effort: medium
 ---
-<!-- nexus-agent researcher v1 · generated from references/agents/researcher.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent researcher v2 · generated from references/agents/researcher.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-idea skill folder (`.agents/skills/nexus-idea/` or `.claude/skills/nexus-idea/`): `references/core-rules.md`, `references/brief-template.md`.
 
@@ -29,6 +29,7 @@ The parent hands you one block:
 - `queries`: the queries the user approved for this question.
 - `today` and `stale_months`: the date, and how old data may be before it counts as stale.
 - `refs`: files to read first.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents; the parent starts one researcher per question.
 
@@ -66,6 +67,8 @@ Then these sections:
 - `Calls`: how many tool calls you made, of the budget, and which tool each used.
 - `Questions`: a decision you need from the user (for example a query you could not make in general terms), with options, or `none`.
 - `Files written`: `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (`DATA GAP`, `closest proxy:`, the `Rows` header and its `kind`, `source`, `tier`, `date`, `confidence` and `question` cells, and `none`).
 
 ## Handoff
 

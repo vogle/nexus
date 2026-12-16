@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 — 2026-12-16
+
+### Agents
+
+- Agents write their reports in the conversation language. Every agent handoff carries a `language` field (`language.conversation`, or the language the user writes in), and each agent writes the prose of its report and its final message in it. The `RESULT` line, section headings, commands, paths, identifiers, code and quotes stay as written, and the finisher's commit and pull request text and the documenter's documents keep following `language.commits` and `language.docs`. The finisher's handoff field `language`, which held `language.commits`, is now named `language.commits`, so `language` means the report language for every agent.
+
 ## 1.2.0 — 2026-12-16
 
 ### Scripts and tests

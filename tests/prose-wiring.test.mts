@@ -123,7 +123,8 @@ describe('wiring of the writing rules', () => {
   test('S10: the documenter takes the quoted check path and both languages from the handoff', () => {
     const text = read(join(AGENT_SOURCES, 'documenter.md'));
     assertAllIn(text, 'prose_check: node "<path', 'language.docs', 'language.comments');
-    assert.ok(!text.includes('- `language`:'));
+    // The bare `language` field is the report language; it never stands for the documents or the comments.
+    assert.ok(!/^- `language`:.*(docs|comments)/m.test(text));
   });
 
   test('S10: the documenter reports not_run when the check cannot run', () => {

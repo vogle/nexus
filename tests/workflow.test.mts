@@ -171,14 +171,16 @@ describe('REQ-9: the dev build runs the slice tests, then the suite once', () =>
 describe('REQ-10: the docs and the plugin version', () => {
   const version = (JSON.parse(read(join(REPO, '.claude-plugin/plugin.json'))) as { version: string }).version;
 
-  test('the plugin version is 1.2.0', () => {
-    assert.equal(version, '1.2.0');
+  test('the plugin version is 1.2.1', () => {
+    assert.equal(version, '1.2.1');
   });
 
-  test('the changelog has a dated 1.2.0 entry above 1.1.0', () => {
+  test('the changelog has dated 1.2.1 and 1.2.0 entries above 1.1.0', () => {
     const changelog = read(join(REPO, 'CHANGELOG.md'));
+    const at121 = changelog.indexOf('## 1.2.1 — 2026-12-16');
     const at120 = changelog.indexOf('## 1.2.0 — 2026-12-16');
     const at110 = changelog.indexOf('## 1.1.0');
+    assert.ok(at121 !== -1 && at121 < at120, 'no 1.2.1 heading with its date above 1.2.0');
     assert.ok(at120 !== -1, 'no 1.2.0 heading with its date');
     assert.ok(at110 !== -1 && at120 < at110, '1.2.0 is not above 1.1.0');
     const entry = changelog.slice(at120, at110);

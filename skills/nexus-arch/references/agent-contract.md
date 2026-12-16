@@ -64,7 +64,10 @@ language_docs: <language.docs>
 protected: [<protected paths>]
 fingerprint: <the change fingerprint, below>
 refs: [<files to read first, relative to the skill folder>]
+language: <language.conversation from .nexus/project.yaml, or the language the user writes in when it is unset>
 ```
+
+The parent always fills `language`, so an agent never has to guess it.
 
 The RFP files, the register and the design stay on this machine: the handoff names paths and never pastes their text.
 
@@ -77,6 +80,8 @@ RESULT <role> <ok|blocked|not_run> <target>
 ```
 
 Then the sections its source file names. `blocked` comes with the reason and, when a decision is needed, a `Questions` section with options and a suggested default.
+
+The prose of the result (its explanatory text), and any short final message the agent leaves when it stops, is written in `language`. The `RESULT <role> <ok|blocked|not_run> <target>` line, the section headings the source file names, commands, exit codes, paths, identifiers, code and quotes stay as written.
 
 ## Parent checks
 

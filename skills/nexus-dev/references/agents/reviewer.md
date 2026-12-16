@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-astra", "effort": "high"}
 why: "a strong reader on another model than the builder's"
 order: 5
 reads: [core-rules, test-design, check-completeness, change-claims]
-version: 10
+version: 11
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -30,6 +30,7 @@ The parent hands you one block:
 - `check_log`: the build checks with their results, and the claims list.
 - `instructions_at_base`: paths of `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md` (when it exists), `.nexus/project.yaml` and `.nexus/dev.yaml` to read as they were at `base` (`git show <base>:<path>`), so the change cannot weaken its own review.
 - `review_blocks` and `commands` (from `.nexus/dev.yaml`) and `protected` (from `.nexus/project.yaml`), all as they were at `base`.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents.
 
@@ -87,6 +88,8 @@ Then these sections:
 - `Claims`: one row per claim: where it was made, the change or command that matches it, and `matched`, `no-change`, `not-run` or `out-of-scope`.
 - `Findings`: blocking first, then non-blocking, then pre-existing. Each: `[rank] path:line — problem — evidence: <quoted line or command output>`.
 - `Files written`: `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (ranks such as `blocking`, `non-blocking` and `pre-existing`, the claim labels `matched`, `no-change`, `not-run` and `out-of-scope`, and `none`).
 
 ## Handoff
 

@@ -58,7 +58,7 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 
 | Setting | Used by |
 | --- | --- |
-| `language.conversation` | every reply to the user |
+| `language.conversation` | every reply to the user, and the `language` field of every agent handoff |
 | `language.docs`, `plans_dir`, `specs_dir` | plan, spec |
 | `commands.*`, `method`, `protected` | build |
 | `review_blocks`, `review.other_host`, `protected` | review |

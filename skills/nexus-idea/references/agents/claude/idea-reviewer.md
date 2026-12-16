@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
 ---
-<!-- nexus-agent reviewer v1 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent reviewer v2 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-idea skill folder (`.agents/skills/nexus-idea/` or `.claude/skills/nexus-idea/`): `references/core-rules.md`, `references/brief-template.md`.
 
@@ -31,6 +31,7 @@ The parent hands you one block:
 - `language_docs`, `protected` and `stale_months`.
 - `fingerprint`: the change fingerprint the parent took before the handoff.
 - `refs`: files to read first.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents.
 
@@ -80,6 +81,8 @@ Then these sections:
 - `Findings`: blocking first, then non-blocking, then pre-existing. Each: `[rank] path:line — problem — evidence: <quoted line, row id and what the page says, or command output>`.
 - `Designer questions`: the list from step 4, or `none`.
 - `Files written`: `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (ranks such as `blocking`, `non-blocking` and `pre-existing`, the claim labels `matched`, `no-change`, `not-run` and `out-of-scope`, the page labels `matches`, `differs` and `unreachable`, and `none`).
 
 ## Handoff
 

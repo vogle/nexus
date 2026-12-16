@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-sol", "effort": "medium"}
 why: "reads widely and must report sources accurately"
 order: 1
 reads: [core-rules]
-version: 5
+version: 6
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -27,6 +27,7 @@ The parent hands you one block:
 - `base`: the commit the question is about.
 - `refs`: files to read first.
 - `web`: `allowed` or `none`.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents; the parent starts one researcher per question.
 
@@ -58,6 +59,8 @@ Then these sections:
 - `Conflicts`: sources that disagree, side by side, or `none`.
 - `Unconfirmed`: what no source settled, or `none`.
 - `Files written`: `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (`none`).
 
 ## Handoff
 

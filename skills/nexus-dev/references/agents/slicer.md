@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-sol", "effort": "high"}
 why: "slicing decides the whole build; sol's larger context fits reading many files"
 order: 2
 reads: [core-rules, test-design]
-version: 8
+version: 9
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -27,6 +27,7 @@ The parent hands you one block:
 - `base`: the commit to plan against.
 - `refs`: files to read first.
 - `commands`: the project's test, test_one, lint, typecheck and build commands (`null` when missing).
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents.
 
@@ -72,6 +73,8 @@ Then these sections:
 - `Acceptance criteria`: AC id → slice → command, or `unknown` with the reason.
 - `Open questions`: each with its options and the default you suggest.
 - `Files written`: `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (the labels `test first:`, `write:`, `read:`, `check:` and `hard:`, the values `no` and `unknown`, and `none`).
 
 ## Handoff
 

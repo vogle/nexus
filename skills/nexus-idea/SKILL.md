@@ -63,7 +63,7 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 
 | Setting | Used by |
 | --- | --- |
-| `language.conversation` | every reply to the user |
+| `language.conversation` | every reply to the user, and the `language` field of every agent handoff |
 | `language.docs` | review, research (the brief's and the evidence table's own text) |
 | `protected` | every stage that writes a file |
 | `ideas_dir` (default `docs/idea`) | review, research |

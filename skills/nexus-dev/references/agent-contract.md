@@ -83,8 +83,11 @@ scope:
   forbidden: [<paths it must not touch, protected included>]
 base: <git rev-parse HEAD>
 refs: [<files to read first, relative to the skill folder>]
+language: <language.conversation from .nexus/project.yaml, or the language the user writes in when it is unset>
 <role fields>: <as the source file's Input section lists>
 ```
+
+The parent always fills `language`, so an agent never has to guess it.
 
 Write `scope` from the plan, the SPEC's scope section, or the slicer's slice. A `protected` path goes in `write` only after the user allowed it in this session.
 
@@ -97,6 +100,8 @@ RESULT <role> <ok|blocked|not_run> <target>
 ```
 
 Then the sections its source file names. `blocked` comes with the reason and, when a decision is needed, a `Questions` section with options and a suggested default.
+
+The prose of the result (its explanatory text), and any short final message the agent leaves when it stops, is written in `language`. The `RESULT <role> <ok|blocked|not_run> <target>` line, the section headings the source file names, commands, exit codes, paths, identifiers, code and quotes stay as written.
 
 ## Parent checks
 

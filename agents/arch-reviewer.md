@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
 ---
-<!-- nexus-agent reviewer v1 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent reviewer v2 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-arch skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-arch/`): `references/core-rules.md`, `references/formats.md`, `references/design-template.md`, `references/rfp-kinds.md`.
 
@@ -31,6 +31,7 @@ The parent hands you one block:
 - `commands`: the two check commands you may run again, exactly as the parent ran them.
 - `language_docs` and `protected` (from `.nexus/project.yaml`).
 - `fingerprint`: the change fingerprint the parent took before the handoff.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents.
 
@@ -79,6 +80,8 @@ Then these sections:
 - `Claims`: one row per claim of the design stage (the trace check passed, the writing check passed, the register was approved): where it was made, the command or lines that match it, and `matched`, `no-change`, `not-run` or `out-of-scope`.
 - `Findings`: blocking first, then non-blocking, then pre-existing. Each: `[rank] path:line — problem — evidence: <quoted line or command output>`.
 - `Files written`: `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (ranks such as `blocking`, `non-blocking` and `pre-existing`, the claim labels `matched`, `no-change`, `not-run` and `out-of-scope`, and `none`).
 
 ## Handoff
 

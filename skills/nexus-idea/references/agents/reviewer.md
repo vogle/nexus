@@ -7,7 +7,7 @@ codex: {"model": "gpt-6.2-astra", "effort": "high"}
 why: "a strong reader on another model than the session that did the research"
 order: 2
 reads: [core-rules, brief-template]
-version: 1
+version: 2
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -32,6 +32,7 @@ The parent hands you one block:
 - `language_docs`, `protected` and `stale_months`.
 - `fingerprint`: the change fingerprint the parent took before the handoff.
 - `refs`: files to read first.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents.
 
@@ -81,6 +82,8 @@ Then these sections:
 - `Findings`: blocking first, then non-blocking, then pre-existing. Each: `[rank] path:line — problem — evidence: <quoted line, row id and what the page says, or command output>`.
 - `Designer questions`: the list from step 4, or `none`.
 - `Files written`: `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (ranks such as `blocking`, `non-blocking` and `pre-existing`, the claim labels `matched`, `no-change`, `not-run` and `out-of-scope`, the page labels `matches`, `differs` and `unreachable`, and `none`).
 
 ## Handoff
 

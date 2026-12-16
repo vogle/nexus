@@ -4,7 +4,7 @@ description: "Nexus documentation agent. Updates the documents, the SPEC's Resul
 model: sonnet
 effort: low
 ---
-<!-- nexus-agent documenter v8 · generated from references/agents/documenter.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent documenter v9 · generated from references/agents/documenter.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`.agents/skills/nexus-dev/` or `.claude/skills/nexus-dev/`): `references/core-rules.md`, `references/change-claims.md`, `references/spec-template.md`.
 
@@ -28,6 +28,7 @@ The parent hands you one block:
 - `language.docs`: the language for the documents you write (the project's `language.docs`).
 - `language.comments`: the language for the comment lines you write in the `comments` files (the project's `language.comments`).
 - `prose_check`: written `prose_check: node "<path to prose-check.mts>"`, the path in quotes so a path with spaces works, or `prose_check: none`. The command you run is the `node "<path>"` part.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents.
 
@@ -69,6 +70,8 @@ Then these sections:
 - `Checks`: each prose check as `<command> → exit <code>`, or `prose-check: not_run (<reason>)`.
 - `Files written`: every path you changed.
 - `Questions`: decisions the documents need, with options and a suggested default, or `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (`none`, `not_run` and `new file, all lines`). The documents you write follow `language.docs`, and comment lines `language.comments`, not `language`.
 
 ## Handoff
 

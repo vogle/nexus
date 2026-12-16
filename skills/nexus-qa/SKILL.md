@@ -64,7 +64,7 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 
 | Setting | Used by |
 | --- | --- |
-| `language.conversation` | every reply to the user |
+| `language.conversation` | every reply to the user, and the `language` field of every agent handoff |
 | `language.docs` | plan, run (the plan's and the report's own text) |
 | `protected` | every stage that writes a file |
 | `qa_dir` (default `docs/qa`) | plan, run, review |

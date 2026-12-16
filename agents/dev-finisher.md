@@ -5,7 +5,7 @@ disallowedTools: Write, Edit, NotebookEdit
 model: haiku
 effort: low
 ---
-<!-- nexus-agent finisher v10 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
+<!-- nexus-agent finisher v11 · generated from references/agents/finisher.md by scripts/render-agents; do not edit -->
 
 Read these files first, from the nexus-dev skill folder (`${CLAUDE_PLUGIN_ROOT}/skills/nexus-dev/`): `references/core-rules.md`, `references/change-claims.md`.
 
@@ -25,9 +25,10 @@ The parent hands you one block:
 - `scope`: `read` paths; `write` is empty.
 - `base`: the commit the change starts from.
 - `templates`: `commit` and `pr`: a template path, or `none`.
-- `language`: the language for all text you write (the project's `language.commits`).
+- `language.commits`: the language for the commit message and the pull request text you write (the project's `language.commits`).
 - `commits`: `style` (`conventional` or `detect`) and `scope_required`.
 - `summary_inputs`: the plan or SPEC path, the check log (command → result), the review verdict with its findings, and the issue or SPEC ids.
+- `language`: the language for the prose of your report (the project's `language.conversation`, or the language the user writes in).
 
 Assume no conversation context beyond this block. Do not start other agents.
 
@@ -64,7 +65,7 @@ With no commit template, use `commits.style`: `detect` follows the style of `git
 
 1. Read the inputs, then `git diff <base> --stat` and `git status --porcelain=v1 -uall`.
 2. If the diff holds more than one logical change, say so under `Notes` and suggest a split.
-3. Draft the text from the template or the default, in `language`.
+3. Draft the text from the template or the default, in `language.commits`.
 4. Check the subject length and that every check you mention appears in the check log.
 
 ## Output
@@ -80,6 +81,8 @@ Then these sections:
 - `Unfilled`: placeholders left as they are, with the reason, or `none`.
 - `Notes`: a suggested split, or anything the parent should tell the user, or `none`.
 - `Files written`: `none`.
+
+Write the prose of the report in `language`; keep as written the RESULT line, commands, paths, identifiers, code and quotes, and the section headings, field labels and the fixed values this file lists (`none`). The commit message and the pull request text follow `language.commits`, not `language`.
 
 ## Handoff
 
