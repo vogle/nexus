@@ -27,7 +27,7 @@ FIXTURE = REPO / "tests" / "fixtures" / "qa"
 NODE = shutil.which("node")
 ALLOWED_IMPORTS = {"node:fs", "node:path", "node:process"}
 REPORT_COLUMNS = ["scenario", "result", "tool", "viewport", "evidence", "note"]
-PLAN_FIELDS = ["Traces", "Target", "Viewport", "Risk", "Steps", "Expected"]
+PLAN_FIELDS = ["Traces", "Target", "Viewport", "Kind", "Risk", "Steps", "Expected"]
 FAILURE_FIELDS = ["Steps to reproduce", "Expected", "Actual", "Evidence", "Severity"]
 RESULTS = ["pass", "fail", "blocked", "not_run"]
 RISK_KINDS = ["writes data", "sends message", "pays", "deletes", "logs in"]
@@ -37,7 +37,7 @@ GAP_KINDS = [
     "repeated-row", "bad-result", "missing-tool", "bad-evidence-name", "pass-no-evidence", "missing-note",
     "fail-no-evidence", "missing-failure-section", "stray-failure", "failure-evidence", "missing-bug-candidate",
     "stray-bug-candidate", "evidence-missing", "evidence-symlink", "bad-bug-candidate",
-    "repeated-bug-candidate",
+    "repeated-bug-candidate", "bad-script-form", "script-outside-debug",
 ]
 Q4_ROW = "| Q-4 | pass | agent-browser | desktop | | no evidence: exploratory pass, nothing looked wrong |\n"
 GAP_LINE = re.compile(r"^(\S+\.md):(\d+): ([a-z-]+): (.+)$")
@@ -53,10 +53,11 @@ def header_of(path: Path) -> list[str]:
 
 def scenario_block(traces: str | None = "AC-1", target: str | None = "local", viewport: str | None = "desktop",
                    risk: str | None = "none", steps: str | None = "1. Open `/`.\n2. Click it.",
-                   expected: str | None = "It works.") -> str:
-    """The field lines of one plan scenario, in the canonical order; None leaves a field out."""
+                   expected: str | None = "It works.", kind: str | None = None) -> str:
+    """The field lines of one plan scenario, in the canonical order; None leaves a field out (Kind is optional)."""
     parts = []
-    for label, value in (("Traces", traces), ("Target", target), ("Viewport", viewport), ("Risk", risk)):
+    fields = (("Traces", traces), ("Target", target), ("Viewport", viewport), ("Kind", kind), ("Risk", risk))
+    for label, value in fields:
         if value is not None:
             parts.append(f"{label}: {value}")
     if steps is not None:
@@ -93,6 +94,13 @@ class CheckCase(unittest.TestCase):
         text = self.read(name)
         self.assertEqual(text.count(old), 1, f"{old!r} must occur once in {name}")
         self.write(name, text.replace(old, new))
+
+    def line_of(self, name: str, needle: str) -> int:
+        """The 1-based number of the first line of a sample file that contains `needle`."""
+        for number, line in enumerate(self.read(name).splitlines(), 1):
+            if needle in line:
+                return number
+        self.fail(f"{needle!r} is not in {name}")
 
     def replace_q1(self, block: str) -> None:
         """Replace the field lines and steps of scenario Q-1 in the plan with `block`."""
@@ -510,6 +518,140 @@ class PlanScenarioTest(CheckCase):
         lines = self.assert_gap(result, "bad-steps", "stray text", file="plan.md")
         self.assertEqual(len(lines), 1)
         self.assert_only_kinds(result, "bad-steps")
+
+    def test_kind_is_optional_and_takes_flow_or_debug(self) -> None:
+        for good in (None, "flow", "debug"):
+            with self.subTest(good=good):
+                self.replace_q1(scenario_block(kind=good))
+                result = self.plan()
+                self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_kind_line_without_the_field_is_not_a_missing_field(self) -> None:
+        self.replace_q1(scenario_block(kind=None))
+        self.assertNotIn("Kind", self.plan().stdout)
+
+    def test_a_kind_value_in_another_form_is_a_gap(self) -> None:
+        for bad in ("Flow", "DEBUG", "e2e", "debug, flow", "debug flow", "flow."):
+            with self.subTest(bad=bad):
+                self.replace_q1(scenario_block(kind=bad))
+                result = self.plan()
+                self.assert_gap(result, "bad-field-value", "Kind", file="plan.md")
+                self.assert_only_kinds(result, "bad-field-value")
+
+    def test_an_empty_kind_is_a_gap(self) -> None:
+        self.replace_q1(scenario_block(kind=""))
+        self.assert_gap(self.plan(), "empty-field", "Kind", file="plan.md")
+
+    def test_a_repeated_kind_is_a_gap_on_the_second_line(self) -> None:
+        self.replace_q1(scenario_block(kind="debug").replace("Kind: debug", "Kind: debug\nKind: flow"))
+        lines = self.assert_gap(self.plan(), "repeated-field", "Kind", file="plan.md")
+        self.assertEqual(len(lines), 1)
+
+    def test_kind_out_of_order_is_a_gap(self) -> None:
+        after_risk = "Traces: AC-1\nTarget: local\nViewport: desktop\nRisk: none\nKind: debug"
+        before_traces = "Kind: debug\nTraces: AC-1\nTarget: local\nViewport: desktop\nRisk: none"
+        before_viewport = "Traces: AC-1\nTarget: local\nKind: debug\nViewport: desktop\nRisk: none"
+        for label, head in (("after Risk", after_risk), ("before Traces", before_traces),
+                            ("before Viewport", before_viewport)):
+            with self.subTest(case=label):
+                self.replace_q1(head + "\n\nSteps:\n1. Open it.\n\nExpected: ok")
+                result = self.plan()
+                self.assert_gap(result, "field-order", file="plan.md")
+                self.assert_only_kinds(result, "field-order")
+
+    def test_kind_sits_between_viewport_and_risk(self) -> None:
+        self.replace_q1("Traces: AC-1\nTarget: local\nViewport: desktop\nkind: debug\nRisk: none\n\nSteps:\n"
+                        "1. Open it.\n\nExpected: ok")
+        self.assertEqual(self.plan().returncode, 0)
+
+    def test_a_debug_step_may_hold_a_script_in_an_inline_code_span(self) -> None:
+        steps = ("1. Open `/cart`.\n"
+                 "2. Run `js: document.querySelectorAll('.item').length` and note the number.\n"
+                 "3. Run ``js: window.__errors.length`` and `js: location.pathname`.\n"
+                 "4. Click it.")
+        self.replace_q1(scenario_block(kind="debug", steps=steps))
+        result = self.plan("--json")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(json.loads(result.stdout)["scenarios"], 4)
+
+    def test_a_fenced_block_in_the_steps_that_holds_a_script_is_a_gap(self) -> None:
+        forms = ("```js\n   js: window.__errors\n   ```", "```javascript\n   window.__errors\n   ```",
+                 "```JS\n   x\n   ```", "```js title=\"x\"\n   x\n   ```", "~~~js\n   x\n   ~~~",
+                 "```\n   js: window.__errors\n   ```", "```text\n   js: window.__errors\n   ```",
+                 "```{.js}\n   x\n   ```")
+        for kind in ("debug", "flow", None):
+            for form in forms:
+                with self.subTest(kind=kind, form=form):
+                    steps = f"1. Open `/cart`.\n2. Run this in the page:\n   {form}\n3. Click it."
+                    self.replace_q1(scenario_block(kind=kind, steps=steps))
+                    result = self.plan()
+                    lines = self.assert_gap(result, "bad-script-form", "js:", file="plan.md")
+                    self.assertEqual(len(lines), 1)
+                    self.assertEqual(lines[0][1], self.line_of("plan.md", "   " + form.split("\n")[0]))
+                    self.assert_only_kinds(result, "bad-script-form")
+
+    def test_a_fenced_block_in_the_steps_that_holds_no_script_is_fine(self) -> None:
+        forms = ("```text\n   Expected: not a field\n   ### Q-9 not a scenario\n   ```",
+                 "```json\n   {\"js\": 1}\n   ```", "```\n   some js: text here\n   ```", "~~~\n   x\n   ~~~")
+        for form in forms:
+            with self.subTest(form=form):
+                steps = f"1. Open `/cart`.\n2. Type this:\n   {form}\n3. Click it."
+                self.replace_q1(scenario_block(kind="debug", steps=steps))
+                result = self.plan("--json")
+                self.assertEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(json.loads(result.stdout)["scenarios"], 4)
+
+    def test_a_js_fenced_block_outside_the_steps_is_not_read_as_a_script_form_gap(self) -> None:
+        self.replace_q1(scenario_block(kind="debug", expected="It works.\n```js\nwindow.x\n```"))
+        self.assertEqual(self.plan().returncode, 0)
+        self.write("plan.md", self.read("plan.md").replace("Four scenarios", "```js\njs: x\n```\nFour scenarios"))
+        self.assertEqual(self.plan().returncode, 0)
+
+    def test_a_steps_label_under_a_free_heading_is_not_a_scenario_steps_field(self) -> None:
+        text = self.read("plan.md") + "\n### Notes\n\nSteps:\n```js\nx\n```\n\n## Other\n\nSteps:\n```js\ny\n```\n"
+        self.write("plan.md", text)
+        self.assertEqual(self.plan().returncode, 0)
+
+    def test_a_fence_with_an_info_string_inside_a_fence_does_not_close_it(self) -> None:
+        self.write("plan.md", self.read("plan.md") + "\n```\n```js\n### Q-9 hidden\n```\n")
+        result = self.plan("--json")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(json.loads(result.stdout)["scenarios"], 4)
+
+    def test_a_script_fenced_block_in_a_later_scenario_is_named_by_its_scenario(self) -> None:
+        self.edit("plan.md", "1. Open `/cart` with one item in it.", "1. Open it.\n   ```js\n   x\n   ```")
+        lines = self.assert_gap(self.plan(), "bad-script-form", "Q-2", file="plan.md")
+        self.assertEqual(len(lines), 1)
+
+    def test_an_inline_script_outside_a_debug_scenario_is_a_gap(self) -> None:
+        steps = "1. Open `/cart`.\n2. Run `js: window.__errors.length`.\n3. Run `js: location.href`."
+        for kind in (None, "flow", "Debug", "x"):
+            with self.subTest(kind=kind):
+                self.replace_q1(scenario_block(kind=kind, steps=steps))
+                lines = self.assert_gap(self.plan(), "script-outside-debug", "Q-1", file="plan.md")
+                self.assertEqual(len(lines), 1)
+                self.assertEqual(lines[0][1], self.line_of("plan.md", "`js: window.__errors.length`"))
+
+    def test_an_inline_script_in_the_expected_text_of_a_flow_scenario_is_a_gap(self) -> None:
+        self.replace_q1(scenario_block(expected="The count in `js: document.title` is 1."))
+        self.assert_gap(self.plan(), "script-outside-debug", file="plan.md")
+
+    def test_a_code_span_that_only_looks_like_a_script_is_fine_in_a_flow_scenario(self) -> None:
+        steps = "1. Open `/cart`.\n2. Click `js` and `js :` and `javascript: void(0)` and `Add js: later`."
+        self.replace_q1(scenario_block(steps=steps))
+        self.assertEqual(self.plan().returncode, 0)
+
+    def test_a_script_outside_a_debug_scenario_is_a_gap_in_report_mode_too(self) -> None:
+        self.edit("plan.md", "2. Click \"Add to cart\".", "2. Run `js: window.x`.")
+        self.assert_gap(self.report(), "script-outside-debug", file="plan.md")
+
+    def test_a_step_that_is_only_a_script_line_is_still_a_numbered_item(self) -> None:
+        self.replace_q1(scenario_block(kind="debug", steps="1. `js: location.pathname`\n2. `js: document.title`"))
+        self.assertEqual(self.plan().returncode, 0)
+
+    def test_a_step_script_with_colons_and_labels_is_not_read_as_a_field(self) -> None:
+        self.replace_q1(scenario_block(kind="debug", steps="1. Run `js: ({Traces: 1, Kind: 'x'}).Kind`."))
+        self.assertEqual(self.plan().returncode, 0)
 
     def test_a_step_may_run_over_indented_lines_and_use_a_paren(self) -> None:
         self.replace_q1(scenario_block(steps="1) Open the page,\n   then wait.\n2) Click it."))
@@ -1108,6 +1250,10 @@ class LinearReadTest(CheckCase):
 
     def test_a_field_line_with_spaces_before_its_value(self) -> None:
         self.edit("plan.md", "Traces: AC-3", "Traces:" + " " * self.SPACES + "AC-3")
+        self.assertEqual(self.guarded("plan").returncode, 0)
+
+    def test_a_kind_line_with_a_long_run_of_spaces(self) -> None:
+        self.replace_q1(scenario_block(kind="debug").replace("Kind: debug", "Kind:" + " " * self.SPACES + "debug"))
         self.assertEqual(self.guarded("plan").returncode, 0)
 
     def test_a_field_line_with_spaces_then_a_line_separator(self) -> None:

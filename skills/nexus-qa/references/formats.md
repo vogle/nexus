@@ -77,13 +77,14 @@ Steps:
 Expected: The order page shows an order number and the cart is empty.
 ```
 
-A scenario is a level-3 heading `### Q-<n> <name>`, where `<n>` is a number from 1 with no leading zero and the name is not empty. Ids are unique in the file. A level-3 heading that looks like a scenario heading but is not in this form, such as `### q-1 Name`, `### Q 1 Name`, `### Q1 Name` or `### Q-x Name` (it starts with `q`, optional blanks, then a dash or a digit, in any case), is a `bad-heading` gap and not a scenario. Its body runs to the next heading of level 1 to 3 and holds these lines, each once and in this order. The labels are read in any case.
+A scenario is a level-3 heading `### Q-<n> <name>`, where `<n>` is a number from 1 with no leading zero and the name is not empty. Ids are unique in the file. A level-3 heading that looks like a scenario heading but is not in this form, such as `### q-1 Name`, `### Q 1 Name`, `### Q1 Name` or `### Q-x Name` (it starts with `q`, optional blanks, then a dash or a digit, in any case), is a `bad-heading` gap and not a scenario. Its body runs to the next heading of level 1 to 3 and holds these lines, each once and in this order. `Kind:` is the only optional line. The labels are read in any case.
 
 - `Traces:` the ids the scenario checks, separated by commas: `AC-1` from a SPEC, `REQ-2` or `SFR-001` from an arch register. An id is letters and digits, a dash, then letters and digits. A scenario with no requirement behind it says `Traces: exploratory`, alone.
 - `Target:` one target name, such as `local`.
 - `Viewport:` `desktop`, `mobile` or `<width>x<height>` such as `1024x768`. The names come from `viewports` in `.nexus/qa.yaml`.
+- `Kind:` optional: `flow` or `debug`. `flow` is an end-to-end user flow and is the default when the line is absent. `debug` is a check of a bug or of console logic. The line sits between `Viewport:` and `Risk:`. A value other than the two is a `bad-field-value` gap, a second `Kind:` line is `repeated-field`, and a `Kind:` out of its place is `field-order`.
 - `Risk:` `none`, or entries `<step> <kind>` separated by commas, such as `4 writes data, 4 pays`. The kinds are `writes data`, `sends message`, `pays`, `deletes` and `logs in`. Each step must be a step of the scenario. `run` asks before each marked step.
-- `Steps:` the label alone on its line, then a numbered list (`1.` or `1)`) that runs 1, 2, 3 and so on. An indented line continues the step above it.
+- `Steps:` the label alone on its line, then a numbered list (`1.` or `1)`) that runs 1, 2, 3 and so on. An indented line continues the step above it. A `debug` step may hold a read-only script to run in the page, written only as an inline code span, `` `js: <expression>` ``. The check accepts such a step like any other and does not read the script; the `run` workflow decides how a script is used. A fenced code block in the steps is a `bad-script-form` gap when its info string starts with `js` or `javascript` (as in `js title="x"` or `{.js}`), or when its first line starts with `js:`. Write the expression inline as `js: ...` instead. Only the backticked inline `js:` form is ever run; the check does not judge any other fence, and no other fence is ever executed. A `js:` span in a scenario that is not `Kind: debug` is a `script-outside-debug` gap. Other fenced blocks, such as sample data, are fine.
 - `Expected:` the expected result, as one text that may run over the next lines.
 
 ## The report: report.md
@@ -173,9 +174,11 @@ Each gap is `<file>:<line>: <kind>: <message>`, then any `note:` lines and one s
 - `repeated-field`: a field line given more than once.
 - `field-order`: the field lines of a scenario are not in the order above.
 - `empty-field`: a field line with nothing after it.
-- `bad-field-value`: a value in another form (`Traces`, `Target`, `Viewport`, `Risk`, `Severity`).
+- `bad-field-value`: a value in another form (`Traces`, `Target`, `Viewport`, `Kind`, `Risk`, `Severity`).
 - `bad-steps`: steps that are not a numbered list from 1, text in the list that is not a numbered item, or a list that starts on the label line.
 - `risk-step`: a `Risk:` entry for a step the scenario does not have.
+- `bad-script-form`: a fenced code block in the steps whose info string starts with `js` or `javascript`, or whose first line starts with `js:`. The line is the opening fence.
+- `script-outside-debug`: a `js:` code span in a scenario that is not `Kind: debug`.
 - `unapproved`: `report` mode only, the plan has no approval.
 - `missing-row`: a plan scenario with no row in the table. The line is the table header.
 - `unknown-scenario`: a row for a scenario that is not in the plan.

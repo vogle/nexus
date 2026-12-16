@@ -37,7 +37,8 @@ ASIDE_PIPE = ('aside repl --agent claude-code --title "<id> Q-<n>" --json --file
               'node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mjs" "<evidence_dir>/<id>"')
 RESULTS = ("pass", "fail", "blocked", "not_run")
 RISK_KINDS = ("writes data", "sends message", "pays", "deletes", "logs in")
-PLAN_FIELDS = ("Traces", "Target", "Viewport", "Risk", "Steps", "Expected")
+PLAN_FIELDS = ("Traces", "Target", "Viewport", "Kind", "Risk", "Steps", "Expected")
+DEFAULT_ORDER = ["agent-browser", "aside", "playwright"]
 REPORT_COLUMNS = ["scenario", "result", "tool", "viewport", "evidence", "note"]
 
 
@@ -147,6 +148,13 @@ class PackTest(unittest.TestCase):
         self.assertRegex(table, r"(?m)^\| `browser\.order`[^|]* \| run \|$")
         self.assertRegex(table, r"(?m)^\| `browser\.update`, `browser\.versions`[^|]* \| setup, run \|$")
         self.assertRegex(table, r"(?m)^\| `checks` \([^|]*`perf`[^|]*\) \| run \|$")
+
+    def test_the_skill_names_the_default_order_and_the_debug_scenario(self):
+        self.assertIn("| `browser.order` (default `agent-browser`, `aside`, `playwright`) | run |", self.text)
+        rules = section(self.text, "Rules for every stage")
+        for part in ("`Kind: debug`", "read-only JavaScript expression", "the approved plan wrote", "nothing else"):
+            with self.subTest(part=part):
+                self.assertIn(part, rules)
 
     def test_the_settings_files_and_the_core_skill_are_named(self):
         for text in (".nexus/project.yaml", ".nexus/qa.yaml", "references/qa-schema.json", "qa_dir",
@@ -318,7 +326,7 @@ class QaSettingsTest(unittest.TestCase):
         self.assertEqual(self.template["schema_version"], 1)
         self.assertEqual(self.template["qa_dir"], "docs/qa")
         self.assertEqual(self.template["evidence_dir"], ".nexus/.local/qa")
-        self.assertEqual(self.template["browser"], {"order": ["aside", "agent-browser", "playwright"], "update": "ask",
+        self.assertEqual(self.template["browser"], {"order": DEFAULT_ORDER, "update": "ask",
                                                     "versions": {}})
         self.assertEqual(self.template["targets"]["local"], {"url": "http://localhost:3000", "production": False,
                                                               "hosts": ["localhost", "127.0.0.1"], "start": ""})
@@ -356,6 +364,15 @@ class QaSettingsTest(unittest.TestCase):
     def test_a_target_name_is_a_slug(self):
         value = {"schema_version": 1, "targets": {"Local Dev": self.target()["targets"]["local"]}}
         self.assertTrue(self.check(value))
+
+    def test_the_default_order_puts_agent_browser_first_and_says_why(self):
+        self.assertEqual(self.template["browser"]["order"], DEFAULT_ORDER)
+        order = self.schema["properties"]["browser"]["properties"]["order"]
+        self.assertEqual(order["default"], DEFAULT_ORDER)
+        self.assertEqual(self.check({"schema_version": 1, "browser": {"order": order["default"]}}), [])
+        self.assertIn("enforces the host list itself", order["description"])
+        line = next(line for line in read(TEMPLATE).splitlines() if line.strip().startswith("order:"))
+        self.assertIn("agent-browser first", line)
 
     def test_browser_order_holds_the_three_tools_once(self):
         for order in (["aside"], ["playwright", "aside"], ["aside", "agent-browser", "playwright"]):
@@ -466,6 +483,17 @@ class SetupWorkflowTest(unittest.TestCase):
                      "`start`"):
             with self.subTest(part=part):
                 self.assertIn(part, self.text)
+
+    def test_the_default_order_is_agent_browser_first_and_an_older_file_is_offered_the_switch(self):
+        self.assertIn("run, first in the default order", self.text.split("| `agent-browser` |", 1)[1].split("\n", 1)[0])
+        self.assertIn("run, second in the default order", self.text.split("| `aside` |", 1)[1].split("\n", 1)[0])
+        for part in ("keep the default order (`agent-browser`, `aside`, `playwright`)",
+                     "it enforces the host list itself (`AGENT_BROWSER_ALLOWED_DOMAINS`)", "works in a visible window",
+                     "saved file with the earlier default order (`aside`, `agent-browser`, `playwright`)",
+                     "show the new default as a diff and ask whether to switch", "never change it without the answer"):
+            with self.subTest(part=part):
+                self.assertIn(part, self.text)
+        self.assertNotIn("keep the default order (`aside`, `agent-browser`, `playwright`)", self.text)
 
     def test_the_hosts_question_says_the_app_needs_its_api_cdn_font_and_sign_in_hosts(self):
         for part in ("every host the app needs", "API, CDN, font and sign-in hosts",
@@ -588,6 +616,30 @@ class PlanWorkflowTest(unittest.TestCase):
             with self.subTest(part=part):
                 self.assertIn(part, text)
 
+    def test_a_scenario_has_a_kind_flow_or_debug_and_a_debug_step_may_hold_a_js_expression(self):
+        text = section(self.text, "Scenarios and Risk")
+        for part in ("`Kind:`", "`Kind: debug`", "console errors", "a value in page state", "a failing request",
+                     "a function's result", "`flow`", "no `Kind:` line", "`Viewport:`, `Kind:`, `Risk:`",
+                     "`js: <expression>`", "read-only", "approval covers exactly those expressions",
+                     "assignment", "`fetch`", "`XMLHttpRequest`", "`sendBeacon`", "`import`", "navigation",
+                     "DOM write"):
+            with self.subTest(part=part):
+                self.assertIn(part, text)
+
+    def test_the_js_rule_in_the_plan_is_an_allowlist_of_reads(self):
+        text = section(self.text, "Scenarios and Risk")
+        for part in ("allowlist", "property reads", "`document.title`", "`el.textContent`", "listed under `Risk:`",
+                     "`document.cookie`", "storage", "`.click()`", "`WebSocket`"):
+            with self.subTest(part=part):
+                self.assertIn(part, text)
+
+    def test_the_approval_lists_the_kind_and_every_js_expression(self):
+        approval = section(self.text, "Approval ①")
+        for part in ("`Kind: debug`", "every `js:` expression"):
+            with self.subTest(part=part):
+                self.assertIn(part, approval)
+        self.assertIn("Write a `js:` expression that changes anything", section(self.text, "Never"))
+
     def test_every_risk_kind_is_named(self):
         text = section(self.text, "Scenarios and Risk")
         for kind in RISK_KINDS:
@@ -670,7 +722,7 @@ class RunWorkflowTest(unittest.TestCase):
 
     def test_the_tools_are_taken_in_the_settings_order_and_a_skip_is_explained(self):
         tools = section(self.text, "Which tool runs")
-        for part in ("`browser.order`", "`aside`, `agent-browser`, `playwright`",
+        for part in ("`browser.order`", "`agent-browser`, `aside`, `playwright`",
                      "only when the one before is missing or fails", "aside skipped: not running", "`tools:` line",
                      "`tool` column", "`blocked`"):
             with self.subTest(part=part):
@@ -758,6 +810,124 @@ class RunWorkflowTest(unittest.TestCase):
                      "`perf: not collected"):
             with self.subTest(part=part):
                 self.assertIn(part, devtools)
+
+    def test_the_default_order_is_named_in_the_tool_section(self):
+        tools = section(self.text, "Which tool runs")
+        self.assertIn("`agent-browser`, `aside`, `playwright` when the setting is missing", tools)
+
+    def test_a_debug_scenario_runs_on_devtools_first_then_agent_browser_and_says_which_and_why(self):
+        debug = section(self.text, "Running a scenario").split("### A debug scenario", 1)[1].split("\n### ", 1)[0]
+        for part in ("`Kind: debug`", "Chrome DevTools MCP first", "its tools are present",
+                     "the Server flags rule", "records no trace", "`--no-performance-crux` does not matter",
+                     "`--no-usage-statistics`", "asked before going on", "Otherwise `agent-browser`",
+                     "`console`, `errors`, `network requests`", "`eval`", "only for the plan's `js:` expressions",
+                     "which one ran and why", "`tools:` line", "`flow` scenarios keep the order in `browser.order`"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def test_devtools_in_a_debug_scenario_may_act_under_the_same_rules_as_any_tool(self):
+        debug = section(self.text, "Running a scenario").split("### A debug scenario", 1)[1].split("\n### ", 1)[0]
+        for part in ("`new_page` or `navigate_page`", "host checked after each navigation", "click, fill and key-press",
+                     "same run rules", "before a click", "`href` or form action", "Risk steps need the yes",
+                     "never type a password, a card number or a national id"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def test_evaluate_script_runs_only_an_approved_read_only_expression_and_every_one_is_recorded(self):
+        debug = section(self.text, "Running a scenario").split("### A debug scenario", 1)[1].split("\n### ", 1)[0]
+        for part in ("approved expression", "`js:`", "as the plan wrote it", "**Read-only is an allowlist.**",
+                     "an assignment", "`fetch`", "`XMLHttpRequest`", "`sendBeacon`", "`import`", "DOM writes",
+                     "stop and ask", "if the user approves, note it in the report",
+                     "Every expression that ran is recorded", "the row's note or the failure section"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def debug_section(self):
+        scenario = section(self.text, "Running a scenario")
+        return scenario.split("### A debug scenario", 1)[1].split("\n### ", 1)[0]
+
+    def test_expressions_never_go_through_the_shell_but_through_a_file_in_the_work_folder(self):
+        debug = self.debug_section()
+        for part in ("file-writing tool", "`<work>/Q-<n>-js-<k>.js`", "Never put an expression through the shell",
+                     "no here-document", 'agent-browser eval --stdin < "<work>/Q-<n>-js-<k>.js"', "`-b` or `--base64`",
+                     "unchanged", "`() => (`"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+        self.assertIsNone(HEREDOC.search(self.text))
+
+    def test_the_read_only_rule_is_an_allowlist_with_the_calls_that_need_a_risk_step_named(self):
+        debug = self.debug_section()
+        for part in ("allowlist", "property reads", "`document.title`", "`el.textContent`", "`.value`", "`.length`",
+                     "`document.querySelector` and `querySelectorAll`", "`getComputedStyle(el).<prop>`",
+                     "`Object.keys`",
+                     "`JSON.stringify`", "comparisons", "`Array.from(...).map(e => e.textContent)`",
+                     "`window.app.total()`", "listed under `Risk:`", "`writes data`"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def test_the_tool_for_a_debug_scenario_is_decided_before_step_1_and_never_switched(self):
+        debug = self.debug_section()
+        for part in ("Decide the tool before step 1", "any click or submit", "cannot be read up front",
+                     "the whole scenario runs on agent-browser from the start",
+                     "never switch tools in the middle of a scenario"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def test_the_never_list_covers_the_value_of_password_card_and_code_fields(self):
+        field = ("password, card-number or one-time-code field (`input[type=password]`, `autocomplete` values `cc-*` "
+                 "and `one-time-code`, or a field the user filled in their own step)")
+        for name, text in (("run", self.debug_section()),
+                           ("plan", section(workflow("plan"), "Scenarios and Risk"))):
+            with self.subTest(workflow=name):
+                self.assertIn("read the value of a " + field, text)
+        browsers = read(BROWSERS).split("### chrome-devtools", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("value of a password, card-number or one-time-code field", browsers)
+
+    def test_the_forbidden_list_names_storage_network_navigation_and_dom_writes(self):
+        debug = self.debug_section()
+        for part in ("`document.cookie`", "`localStorage`, `sessionStorage` or `indexedDB`", "tokens or keys",
+                     "assignment", "`fetch`", "`XMLHttpRequest`", "`sendBeacon`", "`WebSocket`", "`postMessage`",
+                     "`import`", "`eval`", "`Function`", "`window.open`", "`history.*`", "`location`", "`.click()`",
+                     "`.submit()`", "DOM writes", "looks like a token or key", "`<redacted>`"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def test_devtools_in_a_debug_scenario_lists_the_open_pages_after_every_step(self):
+        debug = self.debug_section()
+        for part in ("`list_pages`", "After every step", "close or flag any page on another host",
+                     "the scenario is `blocked` with the note"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def test_devtools_parameters_never_write_into_the_repository_and_dialogs_are_dismissed(self):
+        debug = self.debug_section()
+        for part in ("`filePath`", "`evaluate_script`", "`take_snapshot`", "`outputDirPath`", "`mktemp -d` work folder",
+                     "`dialogAction`", "`dismiss`", "a dialog during a debug step is recorded in the note"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def test_the_debug_expressions_are_shown_again_and_confirmed_before_the_run(self):
+        steps = section(self.text, "Steps")
+        self.assertIn("Confirming the debug expressions", steps)
+        confirm = self.text.split("### Confirming the debug expressions", 1)[1].split("\n### ", 1)[0]
+        for part in ("each `debug` scenario",
+                     "show its `js:` expressions again, word for word, next to the approved plan",
+                     "ask once", "`approved:` line does not bind the plan text",
+                     "a changed or new expression since approval needs a new yes", "Before the first scenario runs"):
+            with self.subTest(part=part):
+                self.assertIn(part, confirm)
+
+    def test_debug_evidence_is_console_failed_requests_expression_results_and_a_screenshot(self):
+        debug = section(self.text, "Running a scenario").split("### A debug scenario", 1)[1].split("\n### ", 1)[0]
+        for part in ("`Q-<n>-console.txt`", "`Q-<n>-network.txt`", "`Q-<n>-js.txt`", "a screenshot",
+                     "never over an existing file", "the network rule", "`Cookie`"):
+            with self.subTest(part=part):
+                self.assertIn(part, debug)
+
+    def test_devtools_for_perf_and_for_an_unclear_failure_stays_read_only(self):
+        devtools = section(self.text, "Running a scenario").split("### Chrome DevTools MCP", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("A `debug` scenario has its own rules", devtools)
+        self.assertIn("never click, fill, upload, run a script or handle a dialog", devtools)
 
     def test_devtools_flags_are_read_before_use_and_a_missing_flag_stops_a_trace(self):
         scenario = section(self.text, "Running a scenario")
@@ -1057,6 +1227,36 @@ class BrowsersDocTest(unittest.TestCase):
         places = [body.index(part) for part in order]
         self.assertEqual(places, sorted(places))
         self.assertIn("whose command runs `chrome-devtools-mcp`, whatever its name", body)
+
+    def test_the_order_default_and_the_reason_are_stated(self):
+        order = section(self.text, "Order and fallback")
+        for part in ("`agent-browser`, `aside`, `playwright`", "enforces the host list itself",
+                     "`AGENT_BROWSER_ALLOWED_DOMAINS`", "works in a visible window", "`Kind: debug`"):
+            with self.subTest(part=part):
+                self.assertIn(part, order)
+
+    def test_a_debug_scenario_has_its_own_rules_in_the_devtools_section(self):
+        body = self.text.split("### chrome-devtools", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("never runs a `flow` scenario", self.text.split("### chrome-devtools", 1)[1])
+        self.assertIn("It runs a `debug` scenario first when its tools are present",
+                      self.text.split("### chrome-devtools", 1)[1])
+        for part in ("**A `debug` scenario**", "`evaluate_script`", "the approved plan", "`js:`",
+                     "Read-only is an allowlist",
+                     "an assignment", "`fetch`", "`XMLHttpRequest`", "`sendBeacon`", "`import`", "navigation",
+                     "DOM writes", "stop and ask", "`Q-<n>-js.txt`", "agent-browser `eval`"):
+            with self.subTest(part=part):
+                self.assertIn(part, body)
+
+    def test_debug_expressions_go_through_a_file_and_follow_an_allowlist(self):
+        body = self.text.split("### chrome-devtools", 1)[1].split("\n### ", 1)[0]
+        for part in ('agent-browser eval --stdin < "<work>/Q-<n>-js-<k>.js"', "file-writing tool",
+                     "Never put one through the shell",
+                     "allowlist", "property reads", "`window.app.total()`", "listed under `Risk:`",
+                     "`document.cookie`", "`localStorage`", "`WebSocket`", "`.click()`", "`<redacted>`",
+                     "`list_pages`", "`dialogAction`", "`dismiss`", "cannot be read up front",
+                     "`take_snapshot`", "`outputDirPath`"):
+            with self.subTest(part=part):
+                self.assertIn(part, body)
 
     def test_the_devtools_server_flags_are_read_from_the_configs_without_running_claude(self):
         body = self.text.split("### chrome-devtools", 1)[1].split("\n### ", 1)[0]
@@ -1486,7 +1686,7 @@ class SampleFixtureTest(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         for sid, _, body in scenarios:
             with self.subTest(scenario=sid):
-                positions = [body.index(f"{field}:") for field in PLAN_FIELDS]
+                positions = [body.index(f"{field}:") for field in PLAN_FIELDS if f"\n{field}:" in f"\n{body}"]
                 self.assertEqual(positions, sorted(positions))
 
     def test_a_risk_line_names_a_step_and_a_kind_from_the_list(self):
@@ -1528,9 +1728,40 @@ class SampleFixtureTest(unittest.TestCase):
 class BrowserToolsRowTest(unittest.TestCase):
     """The README rows, the design note and the plugin version say what the browser tools do now."""
 
-    def test_the_plugin_version_is_at_least_0_26_0(self):
+    def test_the_plugin_version_is_at_least_1_1_0_and_the_changelog_has_its_entry(self):
         version = json.loads(read(REPO / ".claude-plugin" / "plugin.json"))["version"]
-        self.assertGreaterEqual(tuple(int(part) for part in version.split(".")), (0, 26, 0))
+        self.assertGreaterEqual(tuple(int(part) for part in version.split(".")), (1, 1, 0))
+        changelog = read(REPO / "CHANGELOG.md")
+        self.assertIn("## 1.1.0 — 2026-12-16", changelog)
+        self.assertLess(changelog.index("## 1.1.0"), changelog.index("## 1.0.0"))
+        entry = changelog.split("## 1.1.0", 1)[1].split("\n## ", 1)[0]
+        for part in ("agent-browser", "`Kind: debug`", "`js: <expression>`", "Chrome DevTools MCP", "`browser.order`"):
+            with self.subTest(part=part):
+                self.assertIn(part, entry)
+
+    def test_each_readme_row_names_the_new_order_and_debug_scenarios(self):
+        for name in ("README.md", "README.ko.md", "README.ja.md"):
+            row = next(line for line in read(REPO / name).splitlines()
+                       if "skills/nexus-qa/references/browsers.md" in line)
+            with self.subTest(readme=name):
+                self.assertRegex(row, r"agent-browser.{0,12}Aside.{0,12}Playwright")
+                self.assertIn("Kind: debug", row)
+
+    def test_the_skill_description_and_the_design_note_name_the_new_order(self):
+        description = front_matter(read(SKILL))["description"]
+        self.assertIn("(agent-browser, then Aside, then Playwright)", description)
+        self.assertNotIn("Aside, then agent-browser", description)
+        text = read(REPO / "docs" / "design.md")
+        line = next(line for line in text.splitlines() if line.startswith("- **Chrome DevTools MCP"))
+        self.assertIn("agent-browser → Aside → Playwright", line)
+        self.assertNotIn("Aside → agent-browser → Playwright", line)
+
+    def test_the_design_note_records_the_2026_12_16_decision(self):
+        text = read(REPO / "docs" / "design.md")
+        note = text.split("### qa에서 build 중 정한 것", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
+        for part in ("2026-12-16", "agent-browser → Aside → Playwright", "`Kind: flow|debug`", "`js:`"):
+            with self.subTest(part=part):
+                self.assertIn(part, note)
 
     def test_each_readme_browser_row_names_devtools_and_the_version_check(self):
         for name in ("README.md", "README.ko.md", "README.ja.md"):

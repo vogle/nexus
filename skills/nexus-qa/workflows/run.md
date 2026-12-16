@@ -15,7 +15,7 @@ Run the approved plan in a real browser, one scenario at a time, keep the eviden
 3. **Check the plan.** Run `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" plan <qa_dir>/<id>`. Exit 0: go on. Exit 1 or 2: stop, show the output, and send the user to `/nexus:qa plan <id>`; never repair the plan here.
 4. **Choose the scenarios.** All of them in the plan's order, or the one the command names. A rerun of one scenario reads the existing `report.md` and keeps every other row.
 5. **Choose the browser tool** (Which tool runs).
-6. **Prepare.** Make one new empty work folder outside the project with `mktemp -d` and keep its path; script files go only there. For each target the scenarios use, check that the base URL answers by opening it with the chosen tool. When it does not answer and the target has a `start` command, show the command and ask whether to run it; with a yes, start it in the background and keep its process id. With no `start`, ask the user to start the app and wait for the answer.
+6. **Prepare.** Make one new empty work folder outside the project with `mktemp -d` and keep its path; script files go only there. For each target the scenarios use, check that the base URL answers by opening it with the chosen tool. When it does not answer and the target has a `start` command, show the command and ask whether to run it; with a yes, start it in the background and keep its process id. With no `start`, ask the user to start the app and wait for the answer. Then confirm the debug expressions (Confirming the debug expressions, below).
 7. **Run each scenario** (Running a scenario). After each scenario has its result, send `set --pack qa --stage run --done <finished> --total <total> --unit scenarios` with the next browser call.
 8. **Write the report** (The report).
 9. **Check the report** (Checks).
@@ -41,7 +41,7 @@ When it refuses, the stage writes nothing and opens nothing: no report, no evide
 
 ## Which tool runs
 
-Follow `references/browsers.md` (Order and fallback). The tools are tried in the order `browser.order` gives, or `aside`, `agent-browser`, `playwright` when the setting is missing.
+Follow `references/browsers.md` (Order and fallback). The tools are tried in the order `browser.order` gives, or `agent-browser`, `aside`, `playwright` when the setting is missing. `agent-browser` comes first because it enforces the host list itself (`AGENT_BROWSER_ALLOWED_DOMAINS`) and works in a visible window for a step the user must do.
 
 - Take the first tool that is installed and works: its detection command finds it, and its ready check passes (for Aside: `aside --update`, then `aside guide`; for agent-browser: `agent-browser --help`).
 - Go to the next tool only when the one before is missing or fails. Never skip a working tool because another is faster, and never use two tools for one scenario.
@@ -73,7 +73,8 @@ For each scenario, in order. A scenario's target decides which hosts and which r
    - when `checks` has `perf`: see Chrome DevTools MCP below;
    - write a console or network file only when it holds something; a clean scenario has none, and the note says nothing about it.
    A scenario that passes with console errors or failed requests on the screen stays `pass`, and its note says `console errors seen` or `failed requests seen` with the evidence names. Evidence goes into the folder through the tool's own file writing, `aside-evidence.mjs` or the file-writing tool; never through a command that carries page text.
-10. **An exploratory scenario** (`Traces: exploratory`) is a guide, not a script: look around the area it names, within the hosts, changing nothing unless a step is marked in `Risk:`. A problem found is a `fail` with the screenshot; an area with no problem is a `pass` with the note `no evidence: exploratory pass, nothing looked wrong` unless a screenshot was taken. With Aside, `aside exec` may run it, and only it: never a scenario on a target with `production: true`, and never one that has a step in `Risk:`. Its task names the target's hosts and says to stop before any step of the five risk kinds (`references/browsers.md`). Its answer is the evidence, and the row's `tool` column says `aside exec`.
+10. **A `debug` scenario** runs as A debug scenario says, below.
+11. **An exploratory scenario** (`Traces: exploratory`) is a guide, not a script: look around the area it names, within the hosts, changing nothing unless a step is marked in `Risk:`. A problem found is a `fail` with the screenshot; an area with no problem is a `pass` with the note `no evidence: exploratory pass, nothing looked wrong` unless a screenshot was taken. With Aside, `aside exec` may run it, and only it: never a scenario on a target with `production: true`, and never one that has a step in `Risk:`. Its task names the target's hosts and says to stop before any step of the five risk kinds (`references/browsers.md`). Its answer is the evidence, and the row's `tool` column says `aside exec`.
 
 ### Running with Aside
 
@@ -91,9 +92,38 @@ For a scripted scenario, write the script with the file-writing tool into the wo
 - A script may run 120 seconds at most. A scenario that cannot finish in that time does not run on Aside: use the next tool for it, and say why.
 - `aside repl` is incognito and signed in to nothing; `aside exec` runs in the user's own browser profile, which may hold a session. The `Risk:` and production rules apply in full to both, and a screenshot or an answer may show personal data (`SKILL.md`, Privacy).
 
+### A debug scenario
+
+A scenario with `Kind: debug` checks a bug or console logic (a console error, a value in page state, a failing request, a function's result), not a user flow. Its tool:
+
+- Use Chrome DevTools MCP first when its tools are present (`mcp__chrome-devtools__*`) and the Server flags rule of `references/browsers.md` lets it be used. A debug scenario records no trace, so a missing `--no-performance-crux` does not matter. A missing `--no-usage-statistics` is told to the user once before first use and asked before going on; a no sends the scenario to the next tool. An entry that cannot be read counts as a missing flag, so it is asked too.
+- **Decide the tool before step 1.** When any click or submit in the scenario's steps leads to a host that cannot be read up front (the link target or form action is not shown before the click), the whole scenario runs on agent-browser from the start, which enforces the host list itself; never switch tools in the middle of a scenario (Which tool runs).
+- Otherwise `agent-browser` runs it, with `console`, `errors`, `network requests` and `eval`, and `eval` only for the plan's `js:` expressions.
+- Say which one ran and why (for example `chrome-devtools: --no-usage-statistics missing, user said no; agent-browser ran it`) in one line before the scenario, in the row's `tool` column and in the `tools:` line. `flow` scenarios keep the order in `browser.order`; Chrome DevTools MCP stays an occasional tool for them (performance, an unclear failure).
+
+With Chrome DevTools MCP in a debug scenario:
+
+- `new_page` or `navigate_page` go only to an address whose host is in the target's `hosts`, with the host checked after each navigation (step 3 above).
+- After every step, read the open pages with `list_pages` and close or flag any page on another host: the scenario is `blocked` with the note `left the allowed hosts: <host>`.
+- Its click, fill and key-press tools are allowed under the same run rules as for any other tool: before a click, read where the element leads (its `href` or form action) and check the host, then check the page address again after the step; Risk steps need the yes of step 5; never type a password, a card number or a national id. The tool was decided before step 1 (above), so this rule never moves a scenario to another tool halfway.
+- Parameters: never pass `filePath` (of `evaluate_script`, `take_snapshot` or a trace) or `outputDirPath` into the repository: leave them out, or use the run's `mktemp -d` work folder. Set `dialogAction` to `dismiss` for `evaluate_script`; a dialog during a debug step is recorded in the note.
+- Evidence: the console messages (`Q-<n>-console.txt`), the failed requests (`Q-<n>-network.txt`, with the headers redacted by the network rule of the next section: `Cookie`, `Set-Cookie`, `Authorization`, `Proxy-Authorization` and token-like values), the results of the expressions (`Q-<n>-js.txt`) and a screenshot, each never over an existing file (`-r<k>`).
+
+The expressions (the same rules hold for `evaluate_script` and for `eval` of `agent-browser`):
+
+- **Verbatim, through a file.** Never put an expression through the shell. Write each approved expression, as the plan wrote it, with the file-writing tool into the run's work folder as `<work>/Q-<n>-js-<k>.js` (`<k>` counts the scenario's expressions from 1; no here-document), then run `AGENT_BROWSER_ALLOWED_DOMAINS="<hosts>" agent-browser eval --stdin < "<work>/Q-<n>-js-<k>.js"` (`-b` or `--base64` is the alternative; read `agent-browser eval --help` for the flags). For `evaluate_script` pass the plan's text unchanged as the argument the tool expects; the only addition allowed is the function wrapper `() => (` and `)` that the tool needs.
+- **Read-only is an allowlist.** Allowed are property reads and expressions built from them: `document.title`, `el.textContent`, `.value`, `.length`, `document.querySelector` and `querySelectorAll` for reading, `getComputedStyle(el).<prop>`, `Object.keys`, `JSON.stringify` of a value, comparisons, `Array.from(...).map(e => e.textContent)`. A call of the app's own functions (for example `window.app.total()`) only when that step is listed under `Risk:` (`writes data`, or the closest kind) and so approved as risky.
+- **Never:** read the value of a password, card-number or one-time-code field (`input[type=password]`, `autocomplete` values `cc-*` and `one-time-code`, or a field the user filled in their own step); `document.cookie`, `localStorage`, `sessionStorage` or `indexedDB` (read or write), tokens or keys; an assignment; `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `postMessage`, `import`, `eval` or `Function`; `window.open`, `history.*`, a change of `location`, `.click()`, `.submit()`; any other navigation; DOM writes. An expression outside the allowlist is not run: stop and ask.
+- **Results.** A result that looks like a token or key is `<redacted>` before it reaches the evidence or the report.
+- **A new expression.** When another expression is needed mid-run, stop and ask; if the user approves, note it in the report. Every expression that ran is recorded in the row's note or the failure section, as `js: <expression>` with its result shortened and redacted by the rule for quoted page text (The report).
+
+### Confirming the debug expressions
+
+Before the first scenario runs (step 6), for each `debug` scenario show its `js:` expressions again, word for word, next to the approved plan, and ask once for all of them. The `approved:` line does not bind the plan text, so a changed or new expression since approval needs a new yes. A no, or an expression outside the allowlist, makes that scenario `blocked` with the note `declined: debug expression`.
+
 ### Chrome DevTools MCP
 
-It is not in `browser.order` and never runs a scenario (`references/browsers.md`, chrome-devtools). Use it for two things, both read only:
+It is not in `browser.order` and never runs a `flow` scenario (`references/browsers.md`, chrome-devtools). A `debug` scenario has its own rules (A debug scenario, above). For the rest, use it for two things, both read only:
 
 - **Performance**, when `checks` has `perf`: after the scenario's expected result, on a non-production target, or with the user's yes on production, open the scenario's final allowed address with `new_page` or `navigate_page`, run `performance_start_trace` with reload, `performance_stop_trace` and `performance_analyze_insight`, and run `lighthouse_audit`. Save the insight summary as `Q-<n>-perf.txt` and the Lighthouse summary as `Q-<n>-lighthouse.txt`, and name both in the row's evidence cell. Lighthouse covers accessibility, SEO and best practices, not performance: the trace insights are the performance evidence, and the note says what the Lighthouse file holds.
 - **Debugging a `fail` whose cause is unclear**: open the same allowed address and read `list_console_messages`, `list_network_requests` and `get_network_request`; what they show goes into the scenario's console and network evidence.

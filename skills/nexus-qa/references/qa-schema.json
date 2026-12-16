@@ -22,7 +22,8 @@
       "additionalProperties": false,
       "properties": {
         "order": {
-          "description": "A run takes the first tool in this list that is installed and works; the next one only when the one before is missing or fails.",
+          "description": "A run takes the first tool in this list that is installed and works; the next one only when the one before is missing or fails. The default puts agent-browser first because it enforces the host list itself (AGENT_BROWSER_ALLOWED_DOMAINS) and works in a visible window for a step the user must do.",
+          "default": ["agent-browser", "aside", "playwright"],
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,

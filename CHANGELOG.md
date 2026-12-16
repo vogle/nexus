@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — 2026-12-16
+
+### qa
+
+- The default `browser.order` is now `agent-browser`, `aside`, `playwright`: agent-browser enforces the host list itself (`AGENT_BROWSER_ALLOWED_DOMAINS`) and works in a visible window for a step the user must do. An existing `.nexus/qa.yaml` is not changed; `/nexus:qa setup` shows the new default as a diff and asks whether to switch.
+- A plan scenario can say `Kind: debug` (a bug or console logic: console errors, a value in page state, a failing request, a function's result) next to the default `flow`. A debug step may read page state with a read-only `js: <expression>`, and the plan's approval covers exactly those expressions.
+- A `debug` scenario runs on Chrome DevTools MCP first when its tools are present and its server flags pass the privacy rule, otherwise on agent-browser with `eval`. The run executes only the approved expressions, asks before any new one, and records every expression it ran in the report. Evidence: console messages, failed requests with redacted headers, the expression results and a screenshot.
+
 ## 1.0.0 — 2026-12-15
 
 The first public release. Nexus is one plugin for Claude Code and Codex: a hub skill and four workflow packs that hand their work to each other through documents.

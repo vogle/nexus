@@ -25,10 +25,16 @@
 //   the gap `unapproved` in report mode.
 //   Scenarios: a level-3 heading `### Q-<n> <name>` (`<n>` a number from 1, no leading zero), unique in the plan.
 //   The body, up to the next heading of level 1 to 3, holds these lines, each once and in this order (the labels
-//   are read in any case):
+//   are read in any case; `Kind:` is optional, the others are required):
 //     Traces:    ids such as AC-1, REQ-2 or SFR-001 separated by commas, or the single word `exploratory`.
 //     Target:    one target name.
 //     Viewport:  `desktop`, `mobile` or `<width>x<height>`.
+//     Kind:      `flow` (an end-to-end user flow, the default when the line is absent) or `debug` (a bug or
+//                console-logic check). Optional. A debug step may hold a read-only script, written inline as
+//                `js: <expression>` (a code span); the check does not read the script. A fenced code block in
+//                the Steps that holds a script (info string js or javascript, or a first line that starts
+//                `js:`) is the gap `bad-script-form`, and a `js:` span in a scenario that is not `Kind: debug`
+//                is the gap `script-outside-debug`.
 //     Risk:      `none`, or entries `<step> <kind>` separated by commas, where kind is `writes data`,
 //                `sends message`, `pays`, `deletes` or `logs in`; each step must be a step of the scenario.
 //     Steps:     the label alone on its line, then a numbered list (`1.` or `1)`) that runs 1, 2, 3 and so on.
@@ -63,9 +69,11 @@
 //   `repeated-field`          a field line given more than once.
 //   `field-order`             the plan's field lines are not in the order above.
 //   `empty-field`             a field line with nothing after it.
-//   `bad-field-value`         a value in another form (Traces, Target, Viewport, Risk, Severity).
+//   `bad-field-value`         a value in another form (Traces, Target, Viewport, Kind, Risk, Severity).
 //   `bad-steps`               steps that are not a numbered list from 1.
 //   `risk-step`               a Risk entry for a step the scenario does not have.
+//   `bad-script-form`         a fenced code block in the Steps that holds a script (write it inline as `js: ...`).
+//   `script-outside-debug`    a `js:` code span in a scenario that is not `Kind: debug`.
 //   `unapproved`              report mode: the plan is not approved.
 //   `missing-row`             a plan scenario with no row in the table.
 //   `unknown-scenario`        a row for a scenario that is not in the plan.
@@ -95,7 +103,9 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const FILES = { plan: 'plan.md', report: 'report.md' };
 const REPORT_COLUMNS = ['scenario', 'result', 'tool', 'viewport', 'evidence', 'note'];
 const RESULTS = ['pass', 'fail', 'blocked', 'not_run'];
-const PLAN_FIELDS = ['Traces', 'Target', 'Viewport', 'Risk', 'Steps', 'Expected'];
+const PLAN_FIELDS = ['Traces', 'Target', 'Viewport', 'Kind', 'Risk', 'Steps', 'Expected'];
+const OPTIONAL_FIELDS = ['Kind'];
+const KINDS = ['flow', 'debug'];
 const FAILURE_FIELDS = ['Steps to reproduce', 'Expected', 'Actual', 'Evidence', 'Severity'];
 const SEVERITIES = ['critical', 'major', 'minor'];
 const RISK_KINDS = ['writes data', 'sends message', 'pays', 'deletes', 'logs in'];
@@ -103,6 +113,7 @@ const PLAN_LABELS = labelTable(PLAN_FIELDS, 'Steps');
 const FAILURE_LABELS = labelTable(FAILURE_FIELDS, 'Steps to reproduce');
 
 const FENCE = /^[ \t]*(`{3,}|~{3,})(.*)$/;
+const SCRIPT_INFO = /^\{?\.?(?:js|javascript)\b/i;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const APPROVED_LINE = /^approved: (\d{4}-\d{2}-\d{2}), by user$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -170,21 +181,30 @@ function readLines(folder, name) {
   }
 }
 
-// One flag per line: true for the lines of a fenced code block, fence lines included; an unclosed fence runs on.
-function fencedLines(lines) {
+// The fenced code blocks: {start, end, info} as line indexes, the fence lines included; an unclosed fence runs on.
+function fenceBlocks(lines) {
+  const blocks = [];
   let open = null;
-  return lines.map((line) => {
+  lines.forEach((line, n) => {
     const fence = FENCE.exec(line);
     if (open === null) {
       if (fence && !(fence[1][0] === '`' && fence[2].includes('`'))) {
-        open = { char: fence[1][0], length: fence[1].length };
-        return true;
+        open = { char: fence[1][0], length: fence[1].length, start: n, info: fence[2].trim() };
       }
-      return false;
+    } else if (fence && fence[1][0] === open.char && fence[1].length >= open.length && fence[2].trim() === '') {
+      blocks.push({ start: open.start, end: n, info: open.info });
+      open = null;
     }
-    if (fence && fence[1][0] === open.char && fence[1].length >= open.length && fence[2].trim() === '') open = null;
-    return true;
   });
+  if (open !== null) blocks.push({ start: open.start, end: lines.length - 1, info: open.info });
+  return blocks;
+}
+
+// One flag per line: true for the lines of a fenced code block, fence lines included.
+function fencedLines(lines) {
+  const flags = lines.map(() => false);
+  for (const block of fenceBlocks(lines)) flags.fill(true, block.start, block.end + 1);
+  return flags;
 }
 
 function isRow(line) {
@@ -385,13 +405,39 @@ function checkRisk(value, who, line, add) {
 const VALUE_CHECKS = {
   Target: (value) => TARGET.test(value) || 'Target must be one name such as local',
   Viewport: (value) => VIEWPORT.test(value) || 'Viewport must be desktop, mobile or <width>x<height>',
+  Kind: (value) => KINDS.includes(value) || `Kind must be ${KINDS.join(' or ')}`,
 };
+
+// A fenced block in a scenario's Steps that holds a script is a gap: the script is written inline as `js: ...`.
+function checkScriptForms(lines, fenced, from, add) {
+  const starts = new Map(fenceBlocks(lines).map((block) => [block.start, block]));
+  let scenario = null;
+  let field = null;
+  for (let i = from; i < lines.length; i++) {
+    const block = starts.get(i);
+    if (block !== undefined) {
+      const first = block.end > block.start + 1 ? lines[block.start + 1].trim() : '';
+      if (field === 'Steps' && (SCRIPT_INFO.test(block.info) || first.startsWith('js:'))) {
+        add(block.start + 1, 'bad-script-form', `${scenario}: write the expression inline as \`js: <expression>\` in the step, not in a fenced code block`);
+      }
+      continue;
+    }
+    if (fenced[i]) continue;
+    const level = headingLevel(lines[i]);
+    if (level >= 1 && level <= 3) {
+      scenario = SCENARIO_HEADING.exec(lines[i])?.[1] ?? null;
+      field = null;
+    } else if (scenario !== null) {
+      field = fieldLabel(lines[i], PLAN_LABELS)?.name ?? field;
+    }
+  }
+}
 
 function checkScenario(scenario, add) {
   const who = scenario.id;
   const { found, repeated, order } = scanFields(scenario.body, PLAN_LABELS);
   for (const dup of repeated) add(dup.line, 'repeated-field', `${who} has "${dup.name}:" more than once`);
-  for (const name of PLAN_FIELDS) {
+  for (const name of PLAN_FIELDS.filter((field) => !OPTIONAL_FIELDS.includes(field))) {
     if (!found.has(name)) add(scenario.line, 'missing-field', `${who} has no "${name}:" line`);
   }
   let highest = -1;
@@ -403,7 +449,7 @@ function checkScenario(scenario, add) {
     }
     highest = index;
   }
-  for (const name of ['Traces', 'Target', 'Viewport', 'Risk']) {
+  for (const name of ['Traces', 'Target', 'Viewport', 'Kind', 'Risk']) {
     const record = found.get(name);
     if (record && record.value === '') add(record.line, 'empty-field', `${who} has "${name}:" with nothing after it`);
   }
@@ -422,6 +468,11 @@ function checkScenario(scenario, add) {
     const known = new Set(steps.items.map((item) => item.num));
     const unknown = [...new Set(riskSteps.filter((step) => !known.has(step)))];
     if (unknown.length > 0) add(risk.line, 'risk-step', `${who}: Risk names step ${unknown.slice(0, 5).join(', ')}, which ${who} does not have`);
+  }
+  const kind = found.get('Kind');
+  const script = scenario.body.find(({ text }) => text.includes('`js:'));
+  if (script && !(kind && kind.value === 'debug')) {
+    add(script.n, 'script-outside-debug', `${who}: a \`js:\` script belongs in a scenario with "Kind: debug"`);
   }
   const expected = found.get('Expected');
   if (expected && bodyText(expected) === '') add(expected.line, 'empty-field', `${who} has "Expected:" with nothing after it`);
@@ -463,6 +514,7 @@ function checkPlan(lines, fenced, add) {
   }
   if (scenarios.length === 0) add(1, 'no-scenarios', 'the plan has no scenario (### Q-<n> <name>)');
   for (const scenario of scenarios) scenario.traces = checkScenario(scenario, add);
+  checkScriptForms(lines, fenced, front.end + 1, add);
   return { scenarios, ids: seen, approved: { state: approvedState, line: approved.line } };
 }
 

@@ -11,7 +11,7 @@ qa_dir: docs/qa                  # Holds <id>/plan.md and <id>/report.md.
 evidence_dir: .nexus/.local/qa   # Holds <id>/ with screenshots and logs. Keep it out of git: a signed-in browser can show personal data.
 
 browser:
-  order: [aside, agent-browser, playwright]   # A run takes the first that is installed and works.
+  order: [agent-browser, aside, playwright]   # A run takes the first that is installed and works. agent-browser first: it enforces the host list itself and works headed.
   update: ask                    # ask: setup offers to upgrade an older tool, after asking. off: it only reports versions.
   versions: {}                   # Set by setup: the version each tool printed, such as {aside: "2.26.1208.708"}.
 

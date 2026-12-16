@@ -12,8 +12,8 @@ Find out which browser tools this machine has and how old they are, ask for the 
 
 | Tool | Detected by | Used by |
 | --- | --- | --- |
-| `aside` | `command -v aside` | run, first in the default order |
-| `agent-browser` | `command -v agent-browser` | run, second; the only one that can run the `a11y` and `vitals` checks |
+| `aside` | `command -v aside` | run, second in the default order |
+| `agent-browser` | `command -v agent-browser` | run, first in the default order; the only one that can run the `a11y` and `vitals` checks |
 | `playwright` | a Playwright MCP tool in the host (a `browser_navigate` tool), or `@playwright/test` in the project's `package.json` | run, third |
 | Chrome DevTools MCP | its tools in the host (`mcp__chrome-devtools__*`), or its entry in a config file (`references/browsers.md`, chrome-devtools, Server flags) | the `perf` check and the debugging of a failure; not in `browser.order` |
 
@@ -35,7 +35,7 @@ Find out which browser tools this machine has and how old they are, ask for the 
 
 4. **Ask what cannot be read.** At most four questions, through the host's question tool when it has one, otherwise as numbered choices. Ask nothing about a value that is already `saved`.
    - **Targets.** For each place to test: a name (`local`, `staging`; a slug of lower-case letters, digits and hyphens), the base URL, whether it is a production site, and the hosts a run may visit (default: the host of the URL, and for a local target also `localhost` and `127.0.0.1`). Say that the list must hold every host the app needs, not only the page's own: its API, CDN, font and sign-in hosts too, because `agent-browser` blocks every other network request and a scenario that fails on a blocked request is noted as such. Offer `local` at `http://localhost:3000` as the first target when the project looks like a web app (a `package.json` with a dev script, or an app folder), and ask for the port when the user knows it. A target marked production makes the run ask before every step, so ask the question in plain words: "Is this a live site real people use?" Ask for `start`, the command that starts the app, only for a local target and only when the user wants one; it is stored, never run by setup.
-   - `browser.order` and `browser.update`: keep the default order (`aside`, `agent-browser`, `playwright`) or change it, and keep `ask` for upgrades or choose `off`. A tool that was not found stays in the list: the run skips a missing tool and says so. Chrome DevTools MCP is never in the order.
+   - `browser.order` and `browser.update`: keep the default order (`agent-browser`, `aside`, `playwright`) or change it, and keep `ask` for upgrades or choose `off`. A tool that was not found stays in the list: the run skips a missing tool and says so. Chrome DevTools MCP is never in the order. Say why `agent-browser` is first: it enforces the host list itself (`AGENT_BROWSER_ALLOWED_DOMAINS`) and works in a visible window for a step the user must do. On a saved file with the earlier default order (`aside`, `agent-browser`, `playwright`), show the new default as a diff and ask whether to switch; never change it without the answer.
    - `qa_dir` and `evidence_dir`: keep `saved` or the defaults (`docs/qa`, `.nexus/.local/qa`). A relative path inside the project, never an absolute one and never one that holds `..`. When the user picks an `evidence_dir` that git would track, say that screenshots of a signed-in browser can show personal data, and suggest an ignored folder.
    - `viewports` and `checks`: keep `desktop` (1280x800), `mobile` (390x844) and `console`, `network`, or change them. Offer `a11y` and `vitals` only when `agent-browser` was found, and say they run with that tool only. Offer `perf` (a performance trace and a Lighthouse audit after a scenario) and say that it needs Chrome DevTools MCP. When the user wants `perf` and Chrome DevTools MCP was not found, show the command below for the user to run, and keep `perf` in `checks`: a run then says `perf: not collected (no DevTools MCP)`.
 
@@ -76,9 +76,9 @@ Say so in the report, and write the file anyway, with the default `browser.order
 
 | Missing | What changes | Install |
 | --- | --- | --- |
-| `aside` | the first tool in the order is skipped | install Aside and its command line from the Aside website, then run `aside --update` |
-| `agent-browser` | the second tool is skipped, and the `a11y` and `vitals` checks cannot run | install it from its project page, then run `agent-browser --help` to see that it starts |
-| `playwright` | the third tool is skipped | add a Playwright MCP server to the host, or `npm install -D @playwright/test` and `npx playwright install` in the project |
+| `aside` | Aside is skipped | install Aside and its command line from the Aside website, then run `aside --update` |
+| `agent-browser` | it is skipped, and the `a11y` and `vitals` checks cannot run | install it from its project page, then run `agent-browser --help` to see that it starts |
+| `playwright` | it is skipped | add a Playwright MCP server to the host, or `npm install -D @playwright/test` and `npx playwright install` in the project |
 
 Install commands are shown for the user to run; setup does not run them. When none of the three works, a run cannot execute a scenario: it writes the report with every scenario `blocked`.
 

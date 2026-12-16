@@ -28,7 +28,7 @@ schema_version: 1
 qa_dir: docs/qa
 evidence_dir: .nexus/.local/qa
 browser:
-  order: [aside, agent-browser, playwright]
+  order: [agent-browser, aside, playwright]
 targets:
   local:
     url: http://localhost:3000
