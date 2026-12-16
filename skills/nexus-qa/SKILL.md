@@ -2,7 +2,7 @@
 name: nexus:qa
 description: "Nexus browser QA workflow for a built web app: setup, plan, run and review. Writes a test plan from a SPEC's acceptance criteria, an arch traceability matrix, the user's description or an exploratory pass, runs it in a real browser (agent-browser, then Aside, then Playwright) with screenshots, console errors and failed requests as evidence, writes a report, and has an independent agent check the report against the evidence. One user approval: the plan, before the run starts. Use when the user types /nexus:qa or $nexus:qa, or asks to test a built web app in a browser, to write a QA plan or to review a QA report with this workflow."
 argument-hint: "[setup|plan|run|review] <id> [Q-<n>]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mts" *)
 ---
 
 # qa
@@ -115,11 +115,11 @@ A plugin install ships the agent as `nexus:qa-reviewer`; otherwise `setup` insta
 
 ## The core skill
 
-This skill's own folder is `${CLAUDE_SKILL_DIR}` (in Codex, the folder that holds this file). Workflows run its scripts from there, such as `scripts/report-check.mjs`.
+This skill's own folder is `${CLAUDE_SKILL_DIR}` (in Codex, the folder that holds this file). Workflows run its scripts from there, such as `scripts/report-check.mts`.
 
 The `nexus` skill (the core pack) sits next to this one: its folder is `${CLAUDE_SKILL_DIR}/../nexus/`, both for a Claude Code plugin install and for `npx skills`. In Codex, which fills in nothing, it is the `nexus` folder next to this skill's folder. The workflows say "the `nexus` skill folder" for this path. It counts as installed when `workflows/status.md` exists there.
 
-The writing check in that folder runs as `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs" --lang <lang> <file>`. This folder's own scripts run as `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" plan <qa_dir>/<id>` and `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" report <qa_dir>/<id> --evidence <evidence_dir>/<id>` (`references/formats.md` describes both), and `node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mjs" <evidence_dir>/<id>` (`references/browsers.md`). In Claude Code write each command with exactly this path, not a shortened or resolved one: `allowed-tools` allows these prefixes as written, so the checks run without a prompt each time.
+The writing check in that folder runs as `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" --lang <lang> <file>`. This folder's own scripts run as `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" plan <qa_dir>/<id>` and `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" report <qa_dir>/<id> --evidence <evidence_dir>/<id>` (`references/formats.md` describes both), and `node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mts" <evidence_dir>/<id>` (`references/browsers.md`). In Claude Code write each command with exactly this path, not a shortened or resolved one: `allowed-tools` allows these prefixes as written, so the checks run without a prompt each time.
 
 This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path; the plugin then ships the Claude Code agent itself (`nexus:qa-reviewer`), and `setup` installs only the Codex agent file. In Claude Code, left as written means this skill was installed from skill folders (`npx skills`, or links); Codex never fills it in, so there it says nothing about how Nexus is installed.
 

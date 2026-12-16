@@ -1,8 +1,8 @@
 # Design template
 
-The structure of the design document that `design` writes to `<docs_dir>/<id>/design.md`. This template is in English. The document the pack writes follows `language.docs`: write its headings and text in that language, and keep the element headings, the `Traces:` and `added:` labels, the ids and the diagram code exactly as shown, because `scripts/trace-check.mjs` reads them. The check reads only the design elements (see Design elements); the rest of the structure is for the reader.
+The structure of the design document that `design` writes to `<docs_dir>/<id>/design.md`. This template is in English. The document the pack writes follows `language.docs`: write its headings and text in that language, and keep the element headings, the `Traces:` and `added:` labels, the ids and the diagram code exactly as shown, because `scripts/trace-check.mts` reads them. The check reads only the design elements (see Design elements); the rest of the structure is for the reader.
 
-The structure is this pack's own. Its order follows the work the pack does: the RFP and its requirements first, then the design, then how the design is verified, then the hand-off to a SPEC. Two public ideas are in it, credited in `THIRD_PARTY_NOTICES` and not copied: a fixed set of sections that every architecture description answers (the arc42 idea), and diagrams at a few zoom levels, from the system among its neighbours down to its parts (the C4 idea). The section names, their order, the wording and the examples are ours, and `tests/test_arch.py` fails if the order drifts back to arc42's.
+The structure is this pack's own. Its order follows the work the pack does: the RFP and its requirements first, then the design, then how the design is verified, then the hand-off to a SPEC. Two public ideas are in it, credited in `THIRD_PARTY_NOTICES` and not copied: a fixed set of sections that every architecture description answers (the arc42 idea), and diagrams at a few zoom levels, from the system among its neighbours down to its parts (the C4 idea). The section names, their order, the wording and the examples are ours, and `tests/arch.test.mts` fails if the order drifts back to arc42's.
 
 Rules for the whole document:
 
@@ -71,7 +71,7 @@ What the system keeps and what crosses its borders.
 
 ## Design elements
 
-The parts of the system, one element for each. This is the section `trace-check.mjs` reads.
+The parts of the system, one element for each. This is the section `trace-check.mts` reads.
 
 A design element is a level-3 heading `### D-<n> <name>`, where `<n>` is a number and the name is not empty. Ids are unique in the file. Write a short paragraph under the heading (what the part does, what it owns, what it talks to), then exactly one of these lines:
 

@@ -26,10 +26,10 @@ Adapted text (each file carries the Notice line):
         (commit a163e8b31; all at ca7aea3)
   - skills/nexus-arch/references/core-rules.md
         byte copy of skills/nexus-dev/references/core-rules.md, kept equal
-        by tests/test_arch.py
+        by tests/arch-agents.test.mts
   - skills/nexus-qa/references/core-rules.md
         byte copy of skills/nexus-dev/references/core-rules.md, kept equal
-        by tests/test_qa.py
+        by tests/qa.test.mts
   - skills/nexus-dev/references/test-design.md
         from skills/moai/references/internal/test-design.md; test run
         labels from skills/moai/references/internal/tdd-results.md, and
@@ -96,7 +96,7 @@ Adapted text (each file carries the Notice line):
         generated from the qa reviewer above by scripts/render-agents
   - skills/nexus-idea/references/core-rules.md
         byte copy of skills/nexus-dev/references/core-rules.md, kept equal
-        by tests/test_idea.py
+        by tests/idea.test.mts
   - skills/nexus-idea/references/agents/reviewer.md
         from skills/nexus-dev/references/agents/reviewer.md (same input
         block, boundaries, ranks, output and handoff; the dimensions are
@@ -484,7 +484,7 @@ Ideas and structure only:
   - skills/nexus-idea/references/brief-template.md
         source tiers, two or three independent sources for a strong claim,
         marking data older than 18 months, and the DATA GAP line
-  - skills/nexus-idea/scripts/brief-check.mjs
+  - skills/nexus-idea/scripts/brief-check.mts
         counting distinct sites behind one finding and flagging stale data
   - skills/nexus-idea/references/agents/reviewer.md
         a verification agent that checks labels, confidence against the
@@ -523,7 +523,7 @@ Ideas and structure only:
   - skills/nexus-idea/references/brief-template.md
         the five confidence labels: established, likely, emerging,
         contested, speculative
-  - skills/nexus-idea/scripts/brief-check.mjs
+  - skills/nexus-idea/scripts/brief-check.mts
         the rule that one weak source cannot carry a strong label
 
 Changes: no text or code of the project is copied. The meaning of each

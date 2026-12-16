@@ -9,7 +9,7 @@ Usage:
 cell; cells are trimmed, nothing else of Markdown is read). The file holds one table and text around it, fenced code
 aside: a second table, or a table row after the first table has ended (after a blank line, say), is bad input, and so
 is a line that starts with `|` and does not end with `|`, and a body row with more cells than the header. These are
-the inputs trace-check.mjs refuses too, so a row is never exported that the check did not see. A row with fewer cells
+the inputs trace-check.mts refuses too, so a row is never exported that the check did not see. A row with fewer cells
 is padded with empty cells. The XLSX has one sheet, a bold frozen header row and every cell stored as text, so a cell
 that starts with `=` is text and never a formula. With --csv, or when openpyxl cannot be imported, it writes CSV
 instead, next to the requested path with the suffix .csv (UTF-8 with a BOM so Excel opens Korean and Japanese text

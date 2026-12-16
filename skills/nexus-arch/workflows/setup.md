@@ -23,7 +23,7 @@ Claude reads a PDF directly, so a missing `pdftotext` costs nothing unless the h
 
 1. **Read the current file.** If `.nexus/arch.yaml` exists, load it. Its values are `saved` and are not asked again unless the user marks one wrong. A file that fails `references/arch-schema.json` is shown with the errors; ask whether to fix it in this run.
 
-2. **Detect.** For each tool in the table above run `command -v pandoc`, `command -v uv`, `command -v pdftotext` and `command -v textutil`, one at a time. Detection only looks; it never runs the tools to convert anything, and never installs or updates one. Record for each: the path `command -v` printed, with the home folder written as `~` so the file holds no personal path, or `null` when nothing was printed; and today's date (`date +%F`) as `checked`.
+2. **Detect.** For each tool in the table above run `command -v pandoc`, `command -v uv`, `command -v pdftotext` and `command -v textutil`, one at a time. Detection only looks; it never runs the tools to convert anything, and never installs or updates one. Record for each: the path `command -v` printed, with the home folder written as `~` so the file holds no personal path, or `null` when nothing was printed; and today's date (`date +%F`) as `checked`. Node version: run `node --version`. Below 22.18, or when `node` is not found, tell the user once that the check scripts (`.mts`) need Node 22.18 or newer (type stripping is on by default from 22.18 and 23.6, nodejs.org/api/typescript.html), and how to upgrade: the package manager, nvm, or nodejs.org. The hooks and the status line keep working on older Node. Then go on with setup.
 
 3. **Ask what cannot be read.** At most two questions, through the host's question tool when it has one, otherwise as numbered choices:
    - `docs_dir`: where the register, design and matrix go. Keep `saved` or `docs/arch`; a relative path inside the project, never an absolute one and never one that holds `..`.
@@ -56,6 +56,7 @@ Claude reads a PDF directly, so a missing `pdftotext` costs nothing unless the h
 9. **Report.** One table with each tool, its path or `not found`, and the formats it covers. Then:
    - the file is meant to be committed;
    - when a tool is missing, the next section applies;
+   - when the Node check found an old version, repeat the upgrade advice in one line;
    - when a Codex agent was installed: Codex reads `.codex/agents/` only in a trusted project, so in an untrusted one no `arch-reviewer` appears and `review` uses its fallback; tell the user to trust the project when Codex asks;
    - when `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there and never edit them yourself.
 
@@ -77,4 +78,5 @@ Install commands are shown for the user to run; setup does not run them.
 - Write any file other than `.nexus/arch.yaml` and, after the user's yes, `.claude/agents/arch-reviewer.md`, `.codex/agents/arch-reviewer.toml` and, under a plugin install, the removal of the project copy `.claude/agents/arch-reviewer.md` (step 8).
 - Edit `.nexus/project.yaml`, `CLAUDE.md`, `AGENTS.md`, `.codex/config.toml` or any `settings*.json`.
 - Run an install, update or conversion command during setup; detection only reads.
+- Install or upgrade Node. The version check only reads; the user upgrades it.
 - Put secrets, tokens or absolute home paths into the file.

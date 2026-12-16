@@ -30,8 +30,8 @@ Look at `<evidence_dir>/<id>/`: list its files with `/bin/ls`. A missing folder 
 
 Run both checks now, even when `run` ran them, because a file may have changed since. Record each command with its exit code.
 
-- `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" report <qa_dir>/<id> --evidence <evidence_dir>/<id>`: exit 0 no gap, 1 gaps, 2 bad input. Report it as it came; do not fix anything here.
-- `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs" --lang <language.docs> <file>` on `report.md` and on `plan.md`, when `language.docs` is `ko`, `ja` or `en`. Exit 2, a missing `node` or script, or another `language.docs` is `not_run` with the reason, never `passed`.
+- `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" report <qa_dir>/<id> --evidence <evidence_dir>/<id>`: exit 0 no gap, 1 gaps, 2 bad input. Report it as it came; do not fix anything here.
+- `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" --lang <language.docs> <file>` on `report.md` and on `plan.md`, when `language.docs` is `ko`, `ja` or `en`. Exit 2, a missing `node` or script, or another `language.docs` is `not_run` with the reason, never `passed`.
 
 Put the results into the handoff block as `report_check` and `prose_check`, each with its command, exit code and output, or `not_run` with the reason. They are evidence for the reviewer to weigh, not a verdict: a failing report check is a blocking finding the reviewer reports, and a passing one does not clear the report, because the check sees names and sections and not what a screenshot shows.
 

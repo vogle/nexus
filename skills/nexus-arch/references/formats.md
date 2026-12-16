@@ -1,6 +1,6 @@
 # Formats
 
-The files the arch pack writes, in the form `scripts/trace-check.mjs` reads. `intake`, `design` and `export` write these forms exactly; `review` and the check read them. A file that departs from a form is bad input for the check (exit code 2), not a gap.
+The files the arch pack writes, in the form `scripts/trace-check.mts` reads. `intake`, `design` and `export` write these forms exactly; `review` and the check read them. A file that departs from a form is bad input for the check (exit code 2), not a gap.
 
 ## Folder layout
 
@@ -14,7 +14,7 @@ The files the arch pack writes, in the form `scripts/trace-check.mjs` reads. `in
 - `<docs_dir>` is the `docs_dir` setting, `docs/arch` by default.
 - `<id>` is a short slug the user gives at intake, such as `city-library-portal`. It names the folder and nothing else.
 - Export writes `design.docx`, `trace.xlsx` and `requirements.xlsx` next to these files.
-- The check runs on the folder: `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mjs" <docs_dir>/<id>`.
+- The check runs on the folder: `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" <docs_dir>/<id>`.
 
 ## Tables
 

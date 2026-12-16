@@ -11,7 +11,7 @@ Write the design document as DOCX and the register and the traceability matrix a
 
 1. **Settings and the id.** Read `docs_dir` (default `docs/arch`), `reference_docx` and `tools.*` as `SKILL.md` says. Take the id from the command, or list the folders in `<docs_dir>` and ask. Send `set --pack arch --stage export --title '<id>'` (`SKILL.md`, Session state) with the next tool call.
 2. **Find the sources.** `<docs_dir>/<id>/` should hold `design.md`, `trace.md` and `requirements.md`. Each output needs its own source: an output whose source is missing is listed as not made, with the reason, and the others go on.
-3. **Run the trace check without stopping.** Run `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mjs" <docs_dir>/<id>` and put its result in the report. A gap does not stop the export; the files made carry the gap, and the report says so.
+3. **Run the trace check without stopping.** Run `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" <docs_dir>/<id>` and put its result in the report. A gap does not stop the export; the files made carry the gap, and the report says so.
 4. **Find the tools.** Use `tools.*` from the settings; when they are missing, run `command -v pandoc` and `command -v uv` for this run only.
 5. **Write the files** below, one command at a time, and record each exit code.
 6. **Report**, then `clear --pack arch`.

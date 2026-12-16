@@ -23,8 +23,8 @@ The parent hands you one block:
 - `register`: path of the requirements register (`<docs_dir>/<id>/requirements.md`).
 - `rfp_files`: the RFP files, by the names the register's `source file` column uses. When a file is not readable as text (an XLSX, or a PDF you cannot open), the parent adds `rfp_copies`: paths of readable text or CSV copies it made outside the repository.
 - `design` and `trace`: paths of `design.md` and `trace.md`.
-- `trace_check`: the command and the result the parent got from `scripts/trace-check.mjs` (exit code and output), or `not_run` with the reason.
-- `prose_check`: the same for `prose-check.mjs`, with the `language.docs` it ran for and the lines the design stage wrote, or `not_run` with the reason.
+- `trace_check`: the command and the result the parent got from `scripts/trace-check.mts` (exit code and output), or `not_run` with the reason.
+- `prose_check`: the same for `prose-check.mts`, with the `language.docs` it ran for and the lines the design stage wrote, or `not_run` with the reason.
 - `commands`: the two check commands you may run again, exactly as the parent ran them.
 - `language_docs` and `protected` (from `.nexus/project.yaml`).
 - `fingerprint`: the change fingerprint the parent took before the handoff.

@@ -28,9 +28,12 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
    - `tdd` (default): write the test (for a bug fix, one that reproduces the reported bug), run it (`commands.test_one`, else `commands.test`), and confirm it fails for the expected reason.
    - `preserve-then-change`: pin what the existing code does now with a passing test, then write the test for the new behavior and see it fail.
    - `refactor`: run the tests that cover the code and see them pass before the first edit (add characterization tests when none do), change in small steps, and run them after each.
+   - **Only the slice's tests while building.** A slice runs the tests of the files it changes: `commands.test_one` with those test files, or the test runner's file filter (such as `--only <pattern>`) when `test_one` is `null`. The builder does not run the whole suite unless its handoff asks; the whole suite runs once, in step 4.
+   - **No mutation check by default.** Run one only when the plan, the SPEC or a review asks for it (`references/test-design.md` item 9). Then name it in the slice's `task`, with the guards to break.
 2. **Check each slice yourself** before the next one, as the agent contract's parent checks say:
    - `Files written` matches `git status --short`, and every path is inside the slice's `write`;
    - run the slice's check again and record its exit code;
+   - when the slice passes, record progress with the command in `SKILL.md` (Session state): `set --pack dev --stage build --done <slices done> --total <slices> --unit slices --checks pass`, sent with the next slice's handoff or the step 4 validation, so the status line shows how far the build is; when a check fails, send `set --pack dev --stage build --checks fail` as that table says;
    - `blocked`: read `Blocked by` and the reason.
      - `check` below the top rung: hand the slice once more on the next rung up, with the earlier attempts' commands and reasons in `task`. Their edits stay in the working tree for the next attempt.
      - `check` on the top rung, `decision`: ask the user, with the `Questions` and what was tried.
@@ -38,7 +41,7 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
      - `scope`: a stop; report the path. `base`: someone moved HEAD; report it and ask before going on.
    - not trivial: append the slice's entry to the run record, when it passes and when it stops; after step 5, append `build done` with the files step 5 changed and their hashes.
 3. **Collect** each slice's claims and `Doc mismatches` for steps 5 and 6.
-4. **Validate** the whole change. Run every level the project has, in this order, and stop at the first failure to fix it (a fix is a new slice for `builder`):
+4. **Validate** the whole change. This is where the whole suite runs, once; the slices ran only their own tests. Run every level the project has, in this order, and stop at the first failure to fix it (a fix is a new slice for `builder`):
 
    | Level | What | Setting |
    | --- | --- | --- |
@@ -63,7 +66,7 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
      - `broken_reference`: a deletion or rename left a path, id, command or link pointing at nothing → quote the dangling reference and propose pointing it at the new target or restoring the target; a fix inside the write scope is a new slice for `builder`, otherwise report it.
    - Update comments, docs and examples the change made wrong. Leave unrelated text alone. Write new comments in `language.comments` and docs in `language.docs`.
    - Classify the drift yourself; omissions and amendments stay with you and the user. Hand the writing (doc mismatches, the SPEC `## Result` and `status`, a CHANGELOG entry when the project keeps one) to `documenter` for standard and large changes, with `task` = the claims list, the builders' `Doc mismatches` and each AC's command and exit code, or for a withdrawn AC its reason and approval date; `scope.write` = the SPEC file and the documents to change; `comments` = code files whose comments are wrong; `language.docs` and `language.comments`; `prose_check` (below). Do it yourself for small changes.
-   - **Prose check** (writing rules: `references/writing/` in the `nexus` skill folder). The script is `scripts/prose-check.mjs` in the `nexus` skill folder (`SKILL.md`, The core skill); `prose_check` is `node "<that path>"` with the path in quotes, so a path with spaces works, or `none` when `node` or the script is missing. Hand it over as `prose_check: node "<path>"`; in Claude Code write the path as `${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs` with the folder filled in, as `SKILL.md` (The core skill) says, so the allowed-tools rule matches.
+   - **Prose check** (writing rules: `references/writing/` in the `nexus` skill folder). The script is `scripts/prose-check.mts` in the `nexus` skill folder (`SKILL.md`, The core skill); `prose_check` is `node "<that path>"` with the path in quotes, so a path with spaces works, or `none` when `node` or the script is missing. Hand it over as `prose_check: node "<path>"`; in Claude Code write the path as `${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts` with the folder filled in, as `SKILL.md` (The core skill) says, so the allowed-tools rule matches.
      - small: run it yourself on each document you changed, `<prose_check> --lang <lang> <file>`, with `<lang>` the document's own language when it is `ko`, `ja` or `en` (`README.ja.md` is `ja`), otherwise `language.docs`. Rewrite every `hard` finding on the lines you changed, then run it again. Never check comment lines or the rules files under `references/writing/`.
      - standard and large: pass `prose_check` in the documenter's handoff and take its `Checks` into the check log.
      - **Lines this change wrote.** For the documenter, the ranges in its `Changed lines`. For your own small-change edits: the lines `git diff -U0 HEAD -- <file>` shows for a tracked file, and every line of a file new in this change (untracked, and not in `dirty at start` of the run record).

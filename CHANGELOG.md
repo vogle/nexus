@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 — 2026-12-16
+
+### Scripts and tests
+
+- The check scripts (`prose-check`, `trace-check`, `report-check`, `brief-check`, `aside-evidence`) and the repository scripts (`render-agents`, `check-names`, `check-private-names`, `run-tests`) are now TypeScript (`.mts`) that Node runs directly, with the same command lines, output and exit codes. `scripts/typecheck` type-checks them and the JSDoc-typed hook scripts. `xlsx.py` stays Python.
+- The tests are `node:test` files that call the scripts in-process, and `scripts/run-tests` prints one line per file as it finishes (`--only <pattern>` picks files), so the suite is faster and shows progress while it runs.
+- **Node 22.18 or newer is required for the check scripts** (type stripping is on by default from 22.18 and 23.6). Every setup checks `node --version` and says how to upgrade. The hooks and the status line stay JavaScript and keep working on older Node.
+
+### dev
+
+- Build runs only the tests of the files a slice changes, and the whole suite once at validation. A mutation check runs only when the plan, the SPEC or a review asks for it. The parent records progress after each slice, so the status line shows how far the build is.
+
 ## 1.1.0 — 2026-12-16
 
 ### qa

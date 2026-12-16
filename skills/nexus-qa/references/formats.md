@@ -1,6 +1,6 @@
 # Formats
 
-The files the qa pack writes, in the form `scripts/report-check.mjs` reads. `plan` and `run` write these forms exactly; `review` and the check read them. A file that departs from a form is bad input for the check (exit code 2) when its structure is broken, and a gap (exit code 1) when a value is wrong.
+The files the qa pack writes, in the form `scripts/report-check.mts` reads. `plan` and `run` write these forms exactly; `review` and the check read them. A file that departs from a form is bad input for the check (exit code 2) when its structure is broken, and a gap (exit code 1) when a value is wrong.
 
 ## Folder layout
 
@@ -18,8 +18,8 @@ The files the qa pack writes, in the form `scripts/report-check.mjs` reads. `pla
 - `<evidence_dir>` is the `evidence_dir` setting, `.nexus/.local/qa` by default. It stays out of git, because a screenshot of a signed-in browser can hold personal data. The report names evidence files by file name only.
 - `<id>` is a short slug the user gives at plan time, such as `checkout-smoke`: `[a-z0-9][a-z0-9-]{0,63}`. It names the two folders and nothing else.
 - The check runs on the qa folder:
-  - `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" plan <qa_dir>/<id>` checks the plan.
-  - `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" report <qa_dir>/<id> --evidence <evidence_dir>/<id>` checks the report against the plan and looks for the evidence files.
+  - `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" plan <qa_dir>/<id>` checks the plan.
+  - `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" report <qa_dir>/<id> --evidence <evidence_dir>/<id>` checks the report against the plan and looks for the evidence files.
   - Add `--json` for one JSON object instead of lines.
 
 ## Front matter
@@ -153,11 +153,11 @@ Each `fail` row has exactly one line under a `## Bug candidates` heading: `- Q-<
 
 - A screenshot is `Q-<n>-expected.png` at the expected result and `Q-<n>-fail.png` at a failure. Console errors and failed requests are `Q-<n>-console.txt` and `Q-<n>-network.txt`. These names are a habit; the check applies the name rule above and nothing more.
 - With `--evidence <dir>`, each name the report lists must be a regular file in that folder. A missing file, a folder, or a symlink is a gap. A file that no row names is not.
-- Aside cannot write files outside its session, so the `aside repl` script prints each file as a line `EVIDENCE <name> <base64>` and `scripts/aside-evidence.mjs` writes the files:
+- Aside cannot write files outside its session, so the `aside repl` script prints each file as a line `EVIDENCE <name> <base64>` and `scripts/aside-evidence.mts` writes the files:
 
   ```
-  aside repl --agent claude-code --title "<title>" --json --file <script.js> | node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mjs" <evidence_dir>/<id>
-  node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mjs" <evidence_dir>/<id> <json file>
+  aside repl --agent claude-code --title "<title>" --json --file <script.js> | node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mts" <evidence_dir>/<id>
+  node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mts" <evidence_dir>/<id> <json file>
   ```
 
   It reads the JSON that `aside repl --json` prints, checks every `EVIDENCE` line first, and writes nothing unless all of them are valid. It refuses an unsafe name, a name used twice, a file that already exists, a decoded file over 20 MiB, decoded files over 100 MiB together, an input over 150 MiB, bad base64, and a folder (or a parent below the working folder) that is a symlink. It prints the other lines of the output unchanged, then `wrote <name> (<bytes> bytes)` for each file. Exit code 0 is a clean run. Exit code 1 means the REPL run reported an error (`run.error` is any truthy value or any object; `null`, `false`, `0` and `""` are no error): the evidence is still written, the output is printed, and the error goes to stderr. A script that threw may leave `run.content` out; with an error set that is still exit code 1, and only the error is printed. Exit code 2 is bad input: bad JSON, no `run` object, no `run.content` when there is no error, or any rule above.

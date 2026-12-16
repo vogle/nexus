@@ -29,6 +29,7 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
    - instruction files: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` (they may name commands and rules);
    - settings left by another agent kit: when the project has a folder listed in `references/imports.md`, read that file and take the values it maps;
    - an existing specs folder (`docs/specs`, `specs`, or one named in `references/imports.md`);
+   - Node version: run `node --version`. Below 22.18, or when `node` is not found, tell the user once that the check scripts (`.mts`) need Node 22.18 or newer (type stripping is on by default from 22.18 and 23.6, nodejs.org/api/typescript.html), and how to upgrade: the package manager, nvm, or nodejs.org. The hooks and the status line keep working on older Node. Then go on with setup.
    - aislop, the code check: found when `command -v aislop` succeeds or `aislop` is in `dependencies` or `devDependencies` in `package.json`. Only whether it was found, and whether it is on `PATH` or only in `package.json`, is recorded.
    Record for each value where it came from, as `file:line` when there is a line (`from: package.json:12 scripts.test`). A command comes from the project's own declaration first (a CI step, a manifest script, a Makefile or justfile target, an instruction file); a tool's usual default only when its config file or lockfile is present; otherwise it stays `null`.
 
@@ -69,6 +70,7 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
    - the file is meant to be committed (finish can include it in the next commit);
    - if `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there, and never edit them yourself;
    - commands that were not found are `null`; build will report those levels as `not_run`;
+   - when the Node check found an old version, repeat the upgrade advice in one line;
    - when Codex agents are installed: Codex reads `.codex/agents/` only in a trusted project, so in an untrusted one no `dev-*` agent appears and the stages use their fallback; tell the user to trust the project when Codex asks (`codex exec` takes `--trust`);
    - in Claude Code a personal skill installed in `~/.claude/skills/nexus-dev/` runs instead of this one: name it when it exists and its `SKILL.md` differs from this skill's (the same file there is a global install of this skill, not a clash).
 
@@ -77,4 +79,5 @@ Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Dete
 - Write any file other than `.nexus/dev.yaml` and, each after its own approval: `.nexus/project.yaml` (only the older-layout move in step 1), `.claude/agents/dev-*.md` or `.codex/agents/dev-*.toml`, the removal of the older `nexus-*` agent files, and under a plugin install the removal of the project copies `.claude/agents/dev-<role>.md` (step 9), and `.nexus/templates/*.md` when they do not exist yet (step 10).
 - Edit `.codex/config.toml`, any `settings*.json`, `CLAUDE.md` or `AGENTS.md`.
 - Run install, build or test commands during setup; detection only reads.
+- Install or upgrade Node. The version check only reads; the user upgrades it.
 - Put secrets, tokens or absolute home paths into the file.

@@ -8,7 +8,7 @@ why: "many small slices; the parent rechecks each, and harder slices climb the l
 order: 3
 ladder: {"hard": {"claude": {"model": "opus", "effort": "high"}, "codex": {"model": "gpt-6.2-sol", "effort": "high"}}, "escalate": {"claude": {"model": "fable", "effort": "high"}, "codex": {"model": "gpt-6.2-astra", "effort": "high"}}}
 reads: [core-rules, test-design, self-check, change-claims]
-version: 13
+version: 14
 ---
 
 <!-- Modified from MoAI-ADK (Apache-2.0); see THIRD_PARTY_NOTICES. -->
@@ -58,6 +58,8 @@ Assume no conversation context beyond this block. Do not start other agents.
 3. Make the smallest change that turns the test green (`refactor`: the change the slice names, with the covering tests green after each step). Follow the file's style. No refactors or features the slice does not ask for.
 4. Refactor while the tests stay green.
 5. Run the slice's check, then `commands.typecheck` and `commands.lint` when set. Record every command with its exit code. A command that is `null` is `not_run (no command)`.
+   - While you work, run the slice's own tests: `commands.test_one` with the files the slice changes, or the runner's file filter when it is `null`. Run the whole suite (`commands.test`) only when the handoff asks; the parent runs it once at validation. A whole-suite run you skipped is `not_run (not asked)`.
+   - Do not run a mutation check unless the handoff asks for one.
 6. When a check still fails after three fix attempts, stop and return `blocked` with what you tried.
 7. Walk the self-check and the implementer part of the change claims. Run `git status --short` and make it agree with `Files written`.
 

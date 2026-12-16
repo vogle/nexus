@@ -17,7 +17,7 @@ How much this file can be trusted is lower than for Korean or English. The list 
 ## How to use
 
 1. Write the text first for the reader, in plain words. Do not write to dodge the list.
-2. Run `node skills/nexus/scripts/prose-check.mjs --lang ja <file>` on prose you wrote.
+2. Run `node skills/nexus/scripts/prose-check.mts --lang ja <file>` on prose you wrote.
 3. Rewrite every `hard` finding. It has a rewrite below.
 4. For a `count` finding, look at the pattern's count in this file. Past the count, rewrite the extra uses and keep the first one or two. Deleting all of them is the wrong fix.
 5. Read `judgment` findings as advice only. Change one when the sentence reads worse than a direct statement, never because it matched.

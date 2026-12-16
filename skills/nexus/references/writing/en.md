@@ -19,7 +19,7 @@ Most of these tells come from default choices: a sentence that announces its poi
 ## How to use
 
 1. Write the text first for the reader, in plain words. Do not write to dodge the list.
-2. Run `node skills/nexus/scripts/prose-check.mjs --lang en <file>` on prose you wrote.
+2. Run `node skills/nexus/scripts/prose-check.mts --lang en <file>` on prose you wrote.
 3. Rewrite every `hard` finding. Each one has a rewrite below.
 4. For a `count` finding, look at the pattern's count in this file. Past the count, rewrite the extra uses and keep the first one or two. Deleting all of them is the wrong fix.
 5. Read `judgment` findings as advice only. Change one when the sentence reads worse than a direct statement, never because it matched.

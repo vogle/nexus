@@ -60,7 +60,7 @@ Never edit `requirements.md` in this stage: the user approved it as it stands, a
 
 ## Check the trace
 
-Run `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mjs" <docs_dir>/<id>` and record the exit code. Send `set --pack arch --stage design --checks pass` for exit 0 and `set --pack arch --stage design --checks fail` for any other exit, with the next tool call.
+Run `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" <docs_dir>/<id>` and record the exit code. Send `set --pack arch --stage design --checks pass` for exit 0 and `set --pack arch --stage design --checks fail` for any other exit, with the next tool call.
 
 - exit 0: no gap. The check passed.
 - exit 1: gaps. Each line names the file, the line, the kind and the message. Fix the design or the matrix with the file-writing tool, and run it again. A requirement the design cannot answer gets `not covered: <reason>` in its matrix row; an element that only the design needs gets `added: <reason>`. Never edit the register, and never add a requirement id, a trace or a reason that is not true in order to get exit 0.
@@ -69,7 +69,7 @@ Run `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mjs" <docs_dir>/<id>` and rec
 
 ## Check the writing
 
-Run `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs" --lang <language.docs> <file>` on `design.md` and on `trace.md`, when `language.docs` is `ko`, `ja` or `en`. Do not check `requirements.md` or any text quoted from the RFP; the register stays in the RFP's language.
+Run `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" --lang <language.docs> <file>` on `design.md` and on `trace.md`, when `language.docs` is `ko`, `ja` or `en`. Do not check `requirements.md` or any text quoted from the RFP; the register stays in the RFP's language.
 
 - The lines this stage wrote are every line of a file new in this run, and the lines that differ from the saved version when a design is revised. A finding on another line is not this stage's to fix.
 - Rewrite every `hard` finding on a line this stage wrote, with the file-writing tool, and run the check again. Record each run with its exit code.

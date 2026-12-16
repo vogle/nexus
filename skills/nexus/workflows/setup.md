@@ -19,7 +19,8 @@ Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. De
 2. **Detect.** Read, do not run anything that changes the tree:
    - the language the user writes in this conversation;
    - instruction files: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` (they may name languages and paths that must not be touched);
-   - settings left by another agent kit: when the project has a folder listed in `references/imports.md`, read that file and take the values it maps.
+   - settings left by another agent kit: when the project has a folder listed in `references/imports.md`, read that file and take the values it maps;
+   - Node version: run `node --version`. Below 22.18, or when `node` is not found, tell the user once that the check scripts (`.mts`) need Node 22.18 or newer (type stripping is on by default from 22.18 and 23.6, nodejs.org/api/typescript.html), and how to upgrade: the package manager, nvm, or nodejs.org. The hooks and the status line keep working on older Node. Then go on with setup.
    Record for each value where it came from (`from: AGENTS.md`).
 
 3. **Confirm in one table.** Show every setting with its value and source (`saved`, `detected`, `default`). Ask one question: all correct (recommended), or change some. In the question, list the settings one per line as `references/output-style.md` → Questions shows, not in one sentence. Ask follow-ups only for the rows the user names.
@@ -61,6 +62,7 @@ Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. De
 11. **Report.** One table of the saved values, then:
    - the file is meant to be committed;
    - if `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there, and never edit them yourself;
+   - when the Node check found an old version, repeat the upgrade advice in one line;
    - the next step from `workflows/status.md` step 5 (usually the setup of each installed pack, such as `/nexus:dev setup`).
 
 ## Never
@@ -68,4 +70,5 @@ Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. De
 - Write any file other than `.nexus/project.yaml` and, each after its own approval, `.claude/output-styles/Nexus.md` (step 8), what `state.mjs install-statusline` or `uninstall-statusline` writes (step 9: only the `statusLine` key of `.claude/settings.local.json`), and what `state.mjs attribution` writes (step 10: only the `attribution` key of `.claude/settings.local.json` or `.claude/settings.json`).
 - Write a pack's settings file (`.nexus/<pack>.yaml`); that pack's setup owns it.
 - Edit `.codex/config.toml`, `CLAUDE.md`, `AGENTS.md`, or any `settings*.json` other than through `state.mjs` in steps 9 and 10.
+- Install or upgrade Node. The version check only reads; the user upgrades it.
 - Put secrets, tokens or absolute home paths into the file.

@@ -26,8 +26,8 @@ The parent hands you one block:
 - `scope`: `read` paths; `write` is empty.
 - `plan` and `report`: paths of `plan.md` and `report.md`.
 - `evidence_dir`: the folder of the evidence files the report names. It may be missing.
-- `report_check`: the command and the result the parent got from `scripts/report-check.mjs` (exit code and output), or `not_run` with the reason.
-- `prose_check`: the same for `prose-check.mjs`, with the `language.docs` it ran for and the lines the run wrote, or `not_run` with the reason.
+- `report_check`: the command and the result the parent got from `scripts/report-check.mts` (exit code and output), or `not_run` with the reason.
+- `prose_check`: the same for `prose-check.mts`, with the `language.docs` it ran for and the lines the run wrote, or `not_run` with the reason.
 - `commands`: the two check commands you may run again, exactly as the parent ran them.
 - `language_docs` and `protected` (from `.nexus/project.yaml`).
 - `fingerprint` and `evidence_fingerprint`: the two hashes the parent took before the handoff.

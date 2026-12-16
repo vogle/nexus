@@ -1,0 +1,11 @@
+#!/bin/sh
+# Type-checks every .mts and the JSDoc'd .mjs with tsconfig.json; extra arguments go to tsc.
+# npx keeps its -p packages in a cache folder of its own, where tsc does not look for @types/node, so the
+# types folder is handed over with --typeRoots.
+self=$0
+while [ -h "$self" ]; do
+  target=$(readlink "$self")
+  case $target in /*) self=$target ;; *) self=$(dirname "$self")/$target ;; esac
+done
+cd "$(dirname "$self")/.." || exit 2
+exec npx -y -p typescript@5 -p @types/node@22 sh -c 'tsc -p tsconfig.json --typeRoots "$(dirname "$(dirname "$(command -v tsc)")")/@types" "$@"' sh "$@"

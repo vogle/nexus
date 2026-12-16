@@ -20,7 +20,7 @@ Find out which research tools this machine has, ask whether the ones that cost s
 
 1. **Read the current file.** If `.nexus/idea.yaml` exists, load it. Its values are `saved` and are not asked again unless the user marks one wrong. A file that fails `references/idea-schema.json` is shown with the errors; ask whether to fix it in this run.
 
-2. **Detect.** Look for the search and fetch tools among the tools of this session. For Firecrawl, look for `mcp__firecrawl__*` tools, or read only the server's name in the config files named above, never its `args` or `env`. Never run `claude mcp list` or `claude mcp get` for this: they health-check and start every approved server. Run `command -v aside`. Detection only looks; it never starts a server, never opens a page and never runs a search. Record for each tool where it was found: `host tool`, the config file, the path `command -v` printed with the home folder written as `~`, or `not found`; and today's date (`date +%F`).
+2. **Detect.** Look for the search and fetch tools among the tools of this session. For Firecrawl, look for `mcp__firecrawl__*` tools, or read only the server's name in the config files named above, never its `args` or `env`. Never run `claude mcp list` or `claude mcp get` for this: they health-check and start every approved server. Run `command -v aside`. Detection only looks; it never starts a server, never opens a page and never runs a search. Record for each tool where it was found: `host tool`, the config file, the path `command -v` printed with the home folder written as `~`, or `not found`; and today's date (`date +%F`). Node version: run `node --version`. Below 22.18, or when `node` is not found, tell the user once that the check scripts (`.mts`) need Node 22.18 or newer (type stripping is on by default from 22.18 and 23.6, nodejs.org/api/typescript.html), and how to upgrade: the package manager, nvm, or nodejs.org. The hooks and the status line keep working on older Node. Then go on with setup.
 
 3. **Ask what cannot be read.** At most four questions, through the host's question tool when it has one, otherwise as numbered choices. Ask nothing about a value that is already `saved`.
    - **Firecrawl.** Only when it was found. Ask in plain words: "May research use Firecrawl? It spends your Firecrawl credits for each search and page it reads, up to the budget for each question." Offer: keep it off (recommended, `false`), turn it on (`true`). When it was not found, keep `research.firecrawl: false`, say that it is off because the server is not set up, and show how to add one (the next section).
@@ -53,6 +53,7 @@ Find out which research tools this machine has, ask whether the ones that cost s
 
 9. **Report.** One table with each research tool, where it was found or `not found`, and whether research may use it. Then:
    - the file is meant to be committed;
+   - when the Node check found an old version, repeat the upgrade advice in one line;
    - what a query can reveal: research sends queries to outside services, and the next section says how `search.generalize` limits it;
    - when a Codex agent was installed: Codex reads `.codex/agents/` only in a trusted project, so in an untrusted one no `idea-researcher` or `idea-reviewer` appears and research uses its fallbacks; tell the user to trust the project when Codex asks;
    - when `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there and never edit them yourself.
@@ -75,4 +76,5 @@ Install and config commands are shown for the user to run; setup does not run th
 - Edit `.nexus/project.yaml`, `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `.codex/config.toml` or any `settings*.json`.
 - Run a search, a fetch, an install or a start command during setup, open a page, or start a server or a browser.
 - Edit or add to the host's MCP config, or run `claude mcp add`: the command is shown for the user to run.
+- Install or upgrade Node. The version check only reads; the user upgrades it.
 - Turn Firecrawl on without the user's yes, or put an API key, a token, a password, a user name or an absolute home path into the file.

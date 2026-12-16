@@ -1,6 +1,6 @@
 # Evals
 
-Cases for `claude plugin eval` (early access in Claude Code). They measure whether the reviewer still catches known defects without flagging a clean change, and whether the dev skill keeps its approvals and its independent review. Each run calls a model many times (it uses your plan's usage, or is billed with an API key), so the unit tests never run them; `tests/test_evals.py` checks only the files' shape.
+Cases for `claude plugin eval` (early access in Claude Code). They measure whether the reviewer still catches known defects without flagging a clean change, and whether the dev skill keeps its approvals and its independent review. Each run calls a model many times (it uses your plan's usage, or is billed with an API key), so the unit tests never run them; `tests/evals.test.mts` checks only the files' shape.
 
 ## Run
 

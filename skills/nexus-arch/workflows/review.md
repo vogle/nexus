@@ -30,8 +30,8 @@ Read the register's `source file` column and list the RFP files it names. A file
 
 Run both checks now, even when `design` ran them, because a file may have changed since. Record each command with its exit code.
 
-- `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mjs" <docs_dir>/<id>`: exit 0 no gap, 1 gaps, 2 bad input. Report it as it came; do not fix anything here.
-- `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs" --lang <language.docs> <file>` on `design.md` and on `trace.md`, when `language.docs` is `ko`, `ja` or `en`. Do not check `requirements.md`: the register stays in the RFP's language. Exit 2, a missing `node` or script, or another `language.docs` is `not_run` with the reason, never `passed`.
+- `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" <docs_dir>/<id>`: exit 0 no gap, 1 gaps, 2 bad input. Report it as it came; do not fix anything here.
+- `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" --lang <language.docs> <file>` on `design.md` and on `trace.md`, when `language.docs` is `ko`, `ja` or `en`. Do not check `requirements.md`: the register stays in the RFP's language. Exit 2, a missing `node` or script, or another `language.docs` is `not_run` with the reason, never `passed`.
 
 Put the results into the handoff block as `trace_check` and `prose_check`, each with its command, exit code and output, or `not_run` with the reason. They are evidence for the reviewer to weigh, not a verdict: a failing trace check is a blocking finding the reviewer reports, and a passing one does not clear the design.
 

@@ -1,6 +1,6 @@
 # Brief template
 
-The files the idea pack writes, in the form `scripts/brief-check.mjs` reads. `review` and `research` write these forms exactly; `research` and the reviewer agent read them. A file that departs from a form is bad input for the check (exit code 2) when its structure is broken, and a gap (exit code 1) when a value is wrong.
+The files the idea pack writes, in the form `scripts/brief-check.mts` reads. `review` and `research` write these forms exactly; `research` and the reviewer agent read them. A file that departs from a form is bad input for the check (exit code 2) when its structure is broken, and a gap (exit code 1) when a value is wrong.
 
 ## Folder layout
 
@@ -13,7 +13,7 @@ The files the idea pack writes, in the form `scripts/brief-check.mjs` reads. `re
 - `<ideas_dir>` is the `ideas_dir` setting, `docs/idea` by default. It is tracked by git.
 - `<id>` is a short slug the user gives at review time, such as `team-standup-bot`: `[a-z0-9][a-z0-9-]{0,63}`. It names the folder and is the `id` of the brief.
 - The check runs on the folder:
-  - `node "${CLAUDE_SKILL_DIR}/scripts/brief-check.mjs" <ideas_dir>/<id>` checks the brief and the table together.
+  - `node "${CLAUDE_SKILL_DIR}/scripts/brief-check.mts" <ideas_dir>/<id>` checks the brief and the table together.
   - Add `--json` for one JSON object instead of lines.
   - Add `--stale-months N` (default 18, the `research.stale_months` setting) and `--today YYYY-MM-DD` (default: today) to change when a fact counts as stale.
 

@@ -21,8 +21,8 @@ The parent hands you one block:
 - `task`: what to review, and the idea id.
 - `scope`: `read` paths; `write` is empty.
 - `brief` and `evidence`: paths of `brief.md` and `evidence.md`.
-- `brief_check`: the command and the result the parent got from `scripts/brief-check.mjs` (exit code and output), or `not_run` with the reason.
-- `prose_check`: the same for `prose-check.mjs`, with the `language.docs` it ran for and the lines the research wrote, or `not_run` with the reason.
+- `brief_check`: the command and the result the parent got from `scripts/brief-check.mts` (exit code and output), or `not_run` with the reason.
+- `prose_check`: the same for `prose-check.mts`, with the `language.docs` it ran for and the lines the research wrote, or `not_run` with the reason.
 - `commands`: the two check commands you may run again, exactly as the parent ran them.
 - `url_budget`: how many cited pages you may open to confirm what they say (default 10; 0 means none).
 - `language_docs`, `protected` and `stale_months`.

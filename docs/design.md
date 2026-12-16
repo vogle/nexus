@@ -75,7 +75,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 
 ## 공통 팩 `core`
 
-- 스킬 `nexus`가 모든 팩이 함께 쓰는 것을 맡는다: 공통 설정 `.nexus/project.yaml`(`/nexus setup`), 설치된 팩·설정 파일·이름 충돌·다음에 할 일(`/nexus status`), 출력 스타일, 글쓰기 규칙과 문장 검사(`skills/nexus/references/writing/`, `skills/nexus/scripts/prose-check.mjs`).
+- 스킬 `nexus`가 모든 팩이 함께 쓰는 것을 맡는다: 공통 설정 `.nexus/project.yaml`(`/nexus setup`), 설치된 팩·설정 파일·이름 충돌·다음에 할 일(`/nexus status`), 출력 스타일, 글쓰기 규칙과 문장 검사(`skills/nexus/references/writing/`, `skills/nexus/scripts/prose-check.mts`).
 - 다른 팩은 core가 함께 설치돼 있다고 본다(`requires: ["core"]`). 없으면 각 팩의 setup이 `/nexus setup`을 권하고 기본값으로 진행한다.
 - 출력 스타일 원본은 core에 하나만 둔다. 다른 팩은 그 파일을 읽는다.
 - 새 팩이 생겨도 core를 고치지 않게 하는 것이 원칙이다. 세션 상태가 그 예다(아래 포인터).
@@ -220,7 +220,7 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 ### qa에서 build 중 정한 것
 
 - **브라우저 도구는 Aside → agent-browser → Playwright 순서다.** 사용자의 브라우저 규칙을 따르고, 앞 도구가 없거나 실패할 때만 다음으로 간다. 순서는 `.nexus/qa.yaml`의 `browser.order`로 바꾼다.
-- **Aside 증거는 출력으로 받는다.** `aside repl`은 자기 세션 폴더 밖에 파일을 쓰지 못하고, 한 번 실행한 세션 폴더는 끝나면 지워진다. 그래서 스크립트가 스크린샷을 base64 줄로 출력하고, `aside-evidence.mjs`가 그 출력(`--json`)을 읽어 증거 폴더에 파일로 쓴다.
+- **Aside 증거는 출력으로 받는다.** `aside repl`은 자기 세션 폴더 밖에 파일을 쓰지 못하고, 한 번 실행한 세션 폴더는 끝나면 지워진다. 그래서 스크립트가 스크린샷을 base64 줄로 출력하고, `aside-evidence.mts`가 그 출력(`--json`)을 읽어 증거 폴더에 파일로 쓴다.
 - **증거는 git 밖에 둔다.** 기본 위치는 `.nexus/.local/qa`다. Aside는 로그인된 브라우저를 쓰므로 스크린샷에 개인 정보가 찍힐 위험이 있다. 보고서에는 증거 파일 이름만 적는다.
 - **2026-12-16: 기본 순서가 agent-browser → Aside → Playwright로 바뀌었다.** agent-browser는 `AGENT_BROWSER_ALLOWED_DOMAINS`로 호스트 목록을 스스로 지키고, 사용자가 직접 해야 하는 단계를 `--headed`로 보이는 창에서 할 수 있다. 기존 `.nexus/qa.yaml`은 바꾸지 않고, 설정을 다시 돌리면 새 기본값을 diff로 보여 주고 바꿀지 묻는다. 계획에는 `Kind: flow|debug`가 생겼다. `debug` 시나리오는 버그나 콘솔 로직을 확인하며 Chrome DevTools MCP를 먼저 쓰고(서버 플래그 규칙을 지킬 때), 아니면 agent-browser로 한다. 페이지 안에서 값을 읽는 `js:` 식은 계획에 적어 승인받은 읽기 전용 식만 실행하고, 식이 새로 필요하면 멈추고 묻는다. 순서를 정한 위쪽 줄(Aside → agent-browser → Playwright)은 이 결정 전의 기록이다.
 - **Chrome DevTools MCP는 가끔 쓰는 도구이고 `browser.order`에 넣지 않는다.** 기능 시험은 agent-browser → Aside → Playwright가 그대로 맡고, DevTools MCP는 `checks`에 `perf`가 있을 때 성능 추적과 Lighthouse 감사에만, 그리고 원인이 불분명한 실패를 읽을 때만 쓴다. 읽기 전용이고 호스트 허용 목록이 없어서 이동 뒤 주소를 확인한다. 설정 단계는 도구 버전을 읽어 보여 주고 `browser.update`(`ask` 또는 `off`, 자동 모드 없음)에 따라 사용자에게 물어본 뒤에만 업그레이드하며, `run`은 명령이 실패하거나 확인한 최저 버전보다 낮을 때만 버전을 본다.
@@ -237,6 +237,13 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 - **확신도 라벨은 다섯 개이고 판단 문장은 ICD 203의 확률 단어만 쓴다.** `established`, `likely`, `emerging`, `contested`, `speculative`와 일곱 단계 확률 단어를 고정해서 브리프끼리 비교할 수 있게 했다. `established`는 서로 다른 사이트의 1·2등급 출처 두 개가 있어야 한다.
 - **`arch`는 승인된 브리프를 kind `private`으로 받는다.** RFP가 없을 때 `intake`가 `R-<n>` 번호를 만들고, 행마다 브리프의 전제나 질문 번호를 인용한다. 브리프의 `approved: <날짜>, by user` 줄이 없으면 받지 않는다.
 - **검증은 별도 에이전트가 한다.** `idea-researcher`는 질문 하나씩 읽기 전용으로 근거 행을 돌려주고, `idea-reviewer`는 근거와 브리프를 맞춰 보며 설계자가 물을 질문을 확인한다. 리서치를 한 세션은 그 브리프를 리뷰하지 않는다.
+
+### 2026-12-16 TS 전환
+
+- **스크립트와 테스트를 TypeScript로 옮겼다.** 테스트마다 `node`를 새 프로세스로 띄우던 구조(전체 14.5초, 느린 모듈 여섯 개가 각각 6~15초)가 개발 속도를 막았다. 검사 스크립트와 저장소 스크립트는 `.mts`로, 테스트는 `node:test`로 바꿔 스크립트 함수를 직접 부른다. 프로세스는 CLI 동작(인자, 종료 코드, 표준 입력)을 볼 때만 띄운다. `xlsx.py`와 그 테스트만 Python으로 남는다. 근거는 `docs/specs/SPEC-20261216-ts-migration.md`.
+- **검사 스크립트는 Node 22.18 이상을 요구한다.** 빌드 없이 type stripping으로 돌린다(22.18과 23.6부터 기본). 훅과 상태줄은 모든 세션에서 돌고 오래된 Node에서도 동작해야 해서 `.mjs`로 두고 JSDoc 타입을 붙여 `tsc --checkJs`로 검사한다. 각 setup이 `node --version`을 확인해 낮으면 올리는 방법을 알려 주고 이어 간다.
+- **tsc는 `npx`로 받는다.** `package.json` 없이 의존성 0을 유지한다. 타입 검사는 `scripts/typecheck`가 하고, 테스트와 스크립트는 네트워크 없이 돈다.
+- **dev build가 빨라졌다.** slice는 자기가 바꾼 파일의 테스트만 돌리고, 전체 테스트는 검증 단계(4단계)에서 한 번 돌린다. mutation 검사는 비용이 가장 커서 계획, SPEC, 리뷰가 요청할 때만 한다. slice가 통과할 때마다 부모가 `state.mjs`로 진행 상황을 기록해 상태줄에 보인다.
 
 ## 열린 질문
 

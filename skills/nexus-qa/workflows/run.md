@@ -12,7 +12,7 @@ Run the approved plan in a real browser, one scenario at a time, keep the eviden
 
 1. **Settings and the id.** Read `qa_dir`, `evidence_dir`, `browser.order`, `targets.*`, `viewports.*`, `checks`, `language.docs` and `protected` as `SKILL.md` says; read `references/core-rules.md` once per session, and `references/browsers.md` and `references/formats.md`. Take the id from the command, or when it is missing list the folders in `<qa_dir>` that hold an approved `plan.md` and ask which one. When `evidence_dir` or the report path matches `protected`, stop and say so. Send `set --pack qa --stage run --title '<id>'` with the next tool call.
 2. **Refuse without an approved plan** (below). Do this before anything is written or any browser command runs.
-3. **Check the plan.** Run `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" plan <qa_dir>/<id>`. Exit 0: go on. Exit 1 or 2: stop, show the output, and send the user to `/nexus:qa plan <id>`; never repair the plan here.
+3. **Check the plan.** Run `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" plan <qa_dir>/<id>`. Exit 0: go on. Exit 1 or 2: stop, show the output, and send the user to `/nexus:qa plan <id>`; never repair the plan here.
 4. **Choose the scenarios.** All of them in the plan's order, or the one the command names. A rerun of one scenario reads the existing `report.md` and keeps every other row.
 5. **Choose the browser tool** (Which tool runs).
 6. **Prepare.** Make one new empty work folder outside the project with `mktemp -d` and keep its path; script files go only there. For each target the scenarios use, check that the base URL answers by opening it with the chosen tool. When it does not answer and the target has a `start` command, show the command and ask whether to run it; with a yes, start it in the background and keep its process id. With no `start`, ask the user to start the app and wait for the answer. Then confirm the debug expressions (Confirming the debug expressions, below).
@@ -72,7 +72,7 @@ For each scenario, in order. A scenario's target decides which hosts and which r
    - when `checks` has `a11y` or `vitals` and the tool is `agent-browser`: `Q-<n>-a11y.json` and `Q-<n>-vitals.json` taken on the page of the expected result; with another tool say in the note that the check was not collected;
    - when `checks` has `perf`: see Chrome DevTools MCP below;
    - write a console or network file only when it holds something; a clean scenario has none, and the note says nothing about it.
-   A scenario that passes with console errors or failed requests on the screen stays `pass`, and its note says `console errors seen` or `failed requests seen` with the evidence names. Evidence goes into the folder through the tool's own file writing, `aside-evidence.mjs` or the file-writing tool; never through a command that carries page text.
+   A scenario that passes with console errors or failed requests on the screen stays `pass`, and its note says `console errors seen` or `failed requests seen` with the evidence names. Evidence goes into the folder through the tool's own file writing, `aside-evidence.mts` or the file-writing tool; never through a command that carries page text.
 10. **A `debug` scenario** runs as A debug scenario says, below.
 11. **An exploratory scenario** (`Traces: exploratory`) is a guide, not a script: look around the area it names, within the hosts, changing nothing unless a step is marked in `Risk:`. A problem found is a `fail` with the screenshot; an area with no problem is a `pass` with the note `no evidence: exploratory pass, nothing looked wrong` unless a screenshot was taken. With Aside, `aside exec` may run it, and only it: never a scenario on a target with `production: true`, and never one that has a step in `Risk:`. Its task names the target's hosts and says to stop before any step of the five risk kinds (`references/browsers.md`). Its answer is the evidence, and the row's `tool` column says `aside exec`.
 
@@ -80,7 +80,7 @@ For each scenario, in order. A scenario's target decides which hosts and which r
 
 For a scripted scenario, write the script with the file-writing tool into the work folder, as `<work>/Q-<n>.js`, never with a here-document. Build it only from the plan's steps and the target's URL; no text taken from a page goes into it. Then:
 
-`aside repl --agent claude-code --title "<id> Q-<n>" --json --file "<work>/Q-<n>.js" | node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mjs" "<evidence_dir>/<id>"`
+`aside repl --agent claude-code --title "<id> Q-<n>" --json --file "<work>/Q-<n>.js" | node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mts" "<evidence_dir>/<id>"`
 
 - Every script starts with the host guard of `references/browsers.md` (Aside), filled in with the target's `hosts`. It allows only `http` and `https` addresses of those hosts, checks where a link or form leads before a click or submit, and checks every open tab after each step, closing a tab that is on another host; a thrown `left the allowed hosts: <host>` is the scenario's `blocked` note, never a tool failure.
 - Each `aside repl` run is a one-shot incognito session: its tabs are closed when it ends, and the next run starts empty. So one scenario is one script, from `openTab` to the last screenshot, and no script uses an earlier one. A run script never calls `listBrowserTabs`, `attachBrowserTab` or `attachActiveBrowserTab`, which reach the user's own tabs.
@@ -88,7 +88,7 @@ For a scripted scenario, write the script with the file-writing tool into the wo
 - A scenario with a step the user must do (signing in, a secret, a code) is not run on Aside (step 4).
 - Choose the evidence names before writing the script: list `<evidence_dir>/<id>/` with `/bin/ls` and take the next `-r<k>` name for any name that exists, because `aside-evidence` refuses a file that is there.
 - `aside-evidence` writes each `EVIDENCE <name> <base64>` line of the output as a file in the evidence folder, prints the rest of the output (read it for the step results), and writes nothing when any evidence line is invalid. Exit 0: the script ran. Exit 1: the script threw; the printed error is the step that failed (`left the allowed hosts: <host>` is `blocked`; another error is a `fail`, or a tool failure when the error is about the tool; `references/browsers.md`, When a command fails). Exit 2: bad input: the output was not the JSON of `aside repl --json`, so the tool failed.
-- When the host refuses the chained form, run it as two plain steps: `aside repl --agent claude-code --title "<id> Q-<n>" --json --file "<work>/Q-<n>.js" > "<work>/Q-<n>.json"`, then `node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mjs" "<evidence_dir>/<id>" "<work>/Q-<n>.json"` (core rule 17).
+- When the host refuses the chained form, run it as two plain steps: `aside repl --agent claude-code --title "<id> Q-<n>" --json --file "<work>/Q-<n>.js" > "<work>/Q-<n>.json"`, then `node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mts" "<evidence_dir>/<id>" "<work>/Q-<n>.json"` (core rule 17).
 - A script may run 120 seconds at most. A scenario that cannot finish in that time does not run on Aside: use the next tool for it, and say why.
 - `aside repl` is incognito and signed in to nothing; `aside exec` runs in the user's own browser profile, which may hold a session. The `Risk:` and production rules apply in full to both, and a screenshot or an answer may show personal data (`SKILL.md`, Privacy).
 
@@ -152,8 +152,8 @@ Write `<qa_dir>/<id>/report.md` with the file-writing tool, in the form of `refe
 
 Run both and record each command with its exit code.
 
-- `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mjs" report <qa_dir>/<id> --evidence <evidence_dir>/<id>`: exit 0 no gap, 1 gaps, 2 bad input. Fix each gap in the report (a missing section, a wrong evidence name) and run it again, until exit 0 or three tries (core rule 6); a gap that means a result has no proof (a `pass` with no screenshot) is fixed by running the scenario again, never by editing the result. Send `set --pack qa --stage run --checks pass` for exit 0 and `--checks fail` otherwise, with the next tool call.
-- `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mjs" --lang <language.docs> <qa_dir>/<id>/report.md` on the lines this stage wrote, when `language.docs` is `ko`, `ja` or `en`; rewrite each hard finding. Exit 2, a missing `node` or script, or another `language.docs` is `not_run` with the reason, never `passed`.
+- `node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" report <qa_dir>/<id> --evidence <evidence_dir>/<id>`: exit 0 no gap, 1 gaps, 2 bad input. Fix each gap in the report (a missing section, a wrong evidence name) and run it again, until exit 0 or three tries (core rule 6); a gap that means a result has no proof (a `pass` with no screenshot) is fixed by running the scenario again, never by editing the result. Send `set --pack qa --stage run --checks pass` for exit 0 and `--checks fail` otherwise, with the next tool call.
+- `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" --lang <language.docs> <qa_dir>/<id>/report.md` on the lines this stage wrote, when `language.docs` is `ko`, `ja` or `en`; rewrite each hard finding. Exit 2, a missing `node` or script, or another `language.docs` is `not_run` with the reason, never `passed`.
 
 ## Final report
 
