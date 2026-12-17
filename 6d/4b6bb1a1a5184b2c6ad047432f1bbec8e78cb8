@@ -1,0 +1,49 @@
+skills/nexus-ui/scripts/design-check.mts
+  s_4d5978c4794109::t_30f300d1920d45 172-176,230,253,292-295,297-298,301-302
+  s_4d5978c4794109::t_ba51ca1184951f 30,296,432-433
+  s_4d5978c4794109::t_bda4af1dbe2db8 299-300
+tests/design-check.test.mts
+  s_4d5978c4794109::t_177f036f4fc6c1 510-518,633-634,651,654-662,664-666,668,670-672,676,838
+  s_4d5978c4794109::t_0a1aba70177954 629-631
+  s_4d5978c4794109::t_7a6dd33a969b53 12,500-509,553-579,583,594-595,599,602-603,614-623,627,632
+  s_4d5978c4794109::t_769b0cd516d34f 605-613,653,663,667,669,673-675
+  s_4d5978c4794109::t_ad9d4ea12777df 580-582,584-593,596-598,600-601,604,624-626
+  s_4d5978c4794109::t_364c3fb5d09430 628
+  s_4d5978c4794109::t_38bff9261ca779 823-837
+  s_4d5978c4794109::t_da38c339dff967 635-650,652,677,839
+skills/nexus-ui/references/formats.md
+  s_4d5978c4794109::t_a8984091224349 48
+skills/nexus-ui/scripts/design-markup.mts
+  s_4d5978c4794109::t_9ef9bd7b29c32a 75-77,80,99,103,112,117,129,235,238,242-251,255,263-264,285-289,447,449,452-453
+  s_4d5978c4794109::t_aad830cd53ce6a 133-192,236-237,268
+  s_4d5978c4794109::t_ba51ca1184951f 193-234
+skills/nexus-ui/scripts/design-lint.mts
+  s_4d5978c4794109::t_ba51ca1184951f 7,409,411,416-418,444
+tests/ui.test.mts
+  s_4d5978c4794109::t_a8984091224349 490,618
+  s_4d5978c4794109::t_0dc2bfa679fff1 613-614,616-617,619
+CHANGELOG.md
+  s_4d5978c4794109::t_a8984091224349 10-11
+  s_4d5978c4794109::t_0dc2bfa679fff1 3-9,12-13
+docs/specs/SPEC-20261216-ui-pack.md
+  s_4d5978c4794109::t_b5c55893aa6be1 122
+  s_4d5978c4794109::t_ed1ecab2d87d44 112,117,123
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_0dc2bfa679fff1 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6d4b6bb1a1a5184b2c6ad047432f1bbec8e78cb8",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
