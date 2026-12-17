@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 — 2026-12-17
+
+### ui (new pack)
+
+- `nexus:ui` designs web screens that do not look generated, in four stages: `setup`, `direction`, `build` and `review`. `direction` records the current state of an existing UI, writes a brief, shows three HTML sketches that differ in type pairing, color roles and layout, and writes the chosen look into a `DESIGN.md` (tokens, two typefaces at most, four to six colors, bans with a reason each, exceptions). What the user picks or rejects is kept, with the reason, in `.nexus/ui.yaml` under `taste`, and a rejected look is not offered again unchanged. `build` applies the approved tokens (shadcn theme variables, a Tailwind 4 `@theme` block, or custom properties), builds the first screen alone, gets the user's yes, then builds the rest; it commits nothing and ends by naming `nexus:dev review` and `nexus:dev finish`. `review` takes screenshots at several widths, runs the accessibility, lint and writing checks and hands them to the independent agent `ui-reviewer`.
+- `scripts/design-check.mts` (Node only, no network, writes nothing) has three modes. `doc` checks a `DESIGN.md`: the tokens parse, the WCAG contrast of every declared text and background pair is at least 4.5:1, each ban has a reason, each exception names a known rule and gives a reason. `sketch` checks that a sketch is one HTML file with no script and no request to a host other than the font hosts (default: Google Fonts, so opening a sketch sends a request to Google; an empty `sketch.font_hosts` turns web fonts off and sketches use system font stacks). `lint` checks `.html`, `.css`, `.scss`, `.jsx`, `.tsx`, `.vue`, `.svelte` and `.astro` files against 19 rules in three tiers: Floor always blocks, Reflex blocks unless `DESIGN.md` lists an exception with a reason, Finish never blocks. The rule list is in `references/lint-rules.md` and in the script, and a test keeps them equal.
+- `ui-reviewer` (read-only, no browser) scores the screens against `references/rubric.md` and returns ranked fixes; blocking comes from the deterministic checks and from findings a reader can verify, not from its scores.
+- `DESIGN.md` follows the layout of the format Google Stitch published; `references/formats.md` lists where this pack is stricter, with the sources.
+- `THIRD_PARTY_NOTICES` credits the ideas taken from Anthropic's frontend-design skill, Impeccable, Hallmark, the gstack design skills, moai-designer and the Google DESIGN.md format; nothing is copied. Four license texts were added and every skill folder carries the same copy.
+- The README rows in English, Korean and Japanese, the design notes and the pack catalog list the pack. `evals/ui-direction-sketches` is the eval case for `direction`.
+
 ## 1.3.3 — 2026-12-17
 
 ### arch

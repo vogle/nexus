@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Books, sketch b</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=IBM+Plex+Serif:wght@400&display=swap">
+<style>
+  /* look: Space Grotesk + IBM Plex Serif, rust primary, two-column grid */
+  :root { --paper: #FFFFFF; --ink: #111111; --primary: #B3361B; --on-primary: #ffffff; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Serif", serif; line-height: 1.6; }
+  h1 { font-family: "Space Grotesk", serif; font-size: 3.25rem; line-height: 1.1; margin: 0 0 1rem; }
+  main { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; max-width: 72rem; margin: 3rem auto; padding: 0 2rem; }
+  a.button { display: inline-block; padding: 12px 20px; background: var(--primary); color: var(--on-primary); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>The ferry timetable is your reading list</h1>
+    <p>Secondhand paperbacks, shelved by the crossing they fit: twenty minutes, forty, or the long one to the island.</p>
+    <a class="button" href="#shelves">See the shelves</a>
+  </section>
+  <section id="shelves"><p>Shelf one: short novels. Shelf two: essays. Shelf three: the long crossing.</p></section>
+</main>
+</body>
+</html>

@@ -54,6 +54,17 @@
       "skills": {
         "flow": { "name": "nexus:idea", "path": "skills/nexus-idea" }
       }
+    },
+    "ui": {
+      "description": "UI design: pick a direction from three HTML sketches, fix it in a DESIGN.md, build the first screen and review it against checks and screenshots",
+      "domain": "design",
+      "version": "0.1.0",
+      "targets": ["claude-code", "codex"],
+      "settings": ".nexus/ui.yaml",
+      "requires": ["core"],
+      "skills": {
+        "flow": { "name": "nexus:ui", "path": "skills/nexus-ui" }
+      }
     }
   }
 }

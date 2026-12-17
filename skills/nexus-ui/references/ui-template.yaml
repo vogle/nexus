@@ -1,0 +1,45 @@
+# .nexus/ui.yaml: settings of the ui pack (screen design that does not look generated).
+# Written by `/nexus:ui setup` (Claude Code) or `$nexus:ui setup` (Codex). Commit this file.
+# Shared settings (purpose, language, protected paths) are in .nexus/project.yaml (`/nexus setup`).
+# Format: references/ui-schema.json. Edit by hand or run setup again;
+# setup shows every change as a diff before it writes.
+# Precedence: the user's request > CLAUDE.md / AGENTS.md > the .nexus files > skill defaults.
+
+schema_version: 1
+
+ui_dir: docs/ui                  # Holds <id>/brief.md, the three sketches and <id>/review.md.
+design_file: DESIGN.md           # The project's design document; build refuses one without the user's approval.
+evidence_dir: .nexus/.local/ui   # Holds <id>/ with screenshots. Keep it out of git: a signed-in browser can show personal data.
+
+stack:                           # Set by setup from what it finds.
+  framework: react               # react | next | vue | svelte | astro | html | other
+  tailwind: "4"                  # "4" | "3" | none
+  shadcn: true                   # components.json found. React + Tailwind + shadcn is the one stack that gets components; the rest get tokens only.
+  tokens_file: ""                # The CSS file that holds the theme variables. Empty: build creates one and shows the path first.
+
+dev_server:
+  command: ""                    # Optional command that starts the app. Stored, never run by setup.
+  url: http://localhost:3000     # Where the running app is.
+
+hosts: [localhost, 127.0.0.1]    # The only hosts the pack may visit. Add a staging or reference site to let it open that site.
+
+browser:
+  order: [agent-browser, aside, playwright]   # A step takes the first that is installed and works.
+  update: ask                    # ask: setup offers to upgrade an older tool, after asking. off: it only reports versions.
+  versions: {}                   # Set by setup: the version each tool printed.
+
+viewports: [375, 768, 1280, 1920]  # Screenshot widths of the review.
+
+sketch:
+  font_hosts: [fonts.googleapis.com, fonts.gstatic.com]   # A sketch may request only from these. Opening a sketch then sends a request to Google. [] turns web fonts off: sketches use system font stacks.
+
+checks: [console, a11y]          # Evidence kept per screen. a11y runs with agent-browser only; with another tool it is recorded as not_run.
+
+taste: []                        # Written by direction and build: what the user picked or rejected, with the reason.
+
+# agents:                        # Set by setup. model / effort override the role's default.
+#   reviewer:
+#     claude: { install: installed, effort: max }
+#     codex: { install: declined }
+
+decisions: {}                    # Source of each value: detected | user | default.

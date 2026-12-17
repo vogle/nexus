@@ -1,0 +1,6 @@
+:root {
+  --accent: #c8472b;
+}
+.badge {
+  border: 1px solid var(--accent);
+}

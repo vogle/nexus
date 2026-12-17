@@ -116,6 +116,21 @@ Adapted text (each file carries the Notice line):
   - skills/nexus-idea/references/agents/claude/*.md
   - skills/nexus-idea/references/agents/codex/*.toml
         generated from the idea agents above by scripts/render-agents
+  - skills/nexus-ui/references/core-rules.md
+        byte copy of skills/nexus-dev/references/core-rules.md, kept equal
+        by tests/ui.test.mts
+  - skills/nexus-ui/references/agents/reviewer.md
+        from skills/nexus-dev/references/agents/reviewer.md (same input
+        block, boundaries, ranks, output and handoff; the dimensions are
+        the screens against the rubric, DESIGN.md and the check outputs;
+        it opens no browser)
+  - skills/nexus-ui/references/agent-contract.md
+        from skills/nexus-dev/references/agent-contract.md (one reviewer
+        role; no ladder, no other host; handoff block with DESIGN.md, the
+        brief, the screenshots, the code files and the check results)
+  - skills/nexus-ui/references/agents/claude/*.md
+  - skills/nexus-ui/references/agents/codex/*.toml
+        generated from the ui reviewer above by scripts/render-agents
   - agents/*.md
         generated from the agent files above by scripts/render-agents
   - skills/nexus-dev/workflows/setup.md
@@ -284,7 +299,10 @@ not used.
 MoAI-Cowork
 -----------
 Source:   https://github.com/modu-ai/moai-cowork (commit 3cd6368);
-          the skill plugins/moai-writer/skills/korean-humanize
+          the skill plugins/moai-writer/skills/korean-humanize; for the ui
+          pack also the skills plugins/moai-designer/skills/design-slop-check
+          and design-copywriting (ideas from the research of 2026-12-15 and
+          16; no local copy)
 License:  Apache License 2.0 (licenses/moai-cowork-LICENSE)
 Notice:   Modified from MoAI-Cowork (Apache-2.0)
 
@@ -307,6 +325,13 @@ Adapted text (each file carries the Notice line):
         praise and invitation patterns are ours and follow no Korean
         source. The categories also draw on im-not-ai (below)
 
+Ideas and structure only (the ui pack, from moai-designer):
+  - skills/nexus-ui/references/lint-rules.md
+        a dictionary of stock phrases as a check, here one list each for
+        Korean, English and Japanese, with a fix next to every rule
+  - skills/nexus-ui/scripts/design-lint.mts
+        the stock-copy rules; every phrase in them is written anew
+
 Attribution notices carried from the NOTICE file of the source, as Apache
 License 2.0 section 4(d) asks:
   The NOTICE reads "MoAI-Cowork (모두의 코워크)", "Copyright (c) 2026 modu-ai
@@ -319,7 +344,9 @@ License 2.0 section 4(d) asks:
   and "모두의 코워크". Nexus is not affiliated with that project.
 
 Changes: kept the pattern categories, forms and two thresholds listed
-above; no source text, example sentence, script or data file is copied.
+above; no source text, example sentence, script or data file is copied. The
+two moai-designer skills are used as ideas only: no phrase list, text or
+script of them is copied.
 
 
 im-not-ai
@@ -636,3 +663,112 @@ Copied unchanged (test files):
 Changes: none to the workbooks. The pitfall list in
 skills/nexus-arch/scripts/lib/xlsx-read.mts and tests/xlsx-pitfalls.test.mts
 follows the changelog of calamine as ideas; no code is copied.
+
+
+Anthropic frontend-design
+-------------------------
+Source:   https://github.com/anthropics/skills (the skill skills/frontend-design;
+          ideas from the research of 2026-12-15 and 16, license text fetched
+          on 2026-12-16; no local copy)
+License:  Apache License 2.0 (licenses/anthropic-frontend-design-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-ui/workflows/direction.md
+        choosing a direction before writing any code, with a tone and one
+        bold move, and avoiding the most common value of every choice
+        (typeface, palette, layout)
+  - skills/nexus-ui/references/formats.md
+        the brief's sections: audience, purpose, tone and the one bold move
+
+Changes: no text of the skill is copied. The brief, the three-sketch
+procedure and the wording are written anew for this pack.
+
+
+Impeccable
+----------
+Source:   https://github.com/pbakaus/impeccable (ideas from the research of
+          2026-12-15 and 16, license text fetched on 2026-12-16; no local copy)
+License:  Apache License 2.0 (licenses/impeccable-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-ui/scripts/design-check.mts
+        finding the marks of generated design by rules over class strings
+        and CSS, with a rule id on each finding
+  - skills/nexus-ui/scripts/design-lint.mts
+        the rule set (gradient text, the default indigo, identical cards,
+        eyebrow labels, glass panels) as a list of ids; each rule is written
+        anew
+  - skills/nexus-ui/references/lint-rules.md
+        one table of rule ids with the fix next to each
+
+Changes: no code, rule text or data file is copied. The detection code, the
+rule wording and the tiers are written anew for this pack.
+
+
+Hallmark
+--------
+Source:   https://github.com/nutlope/hallmark (ideas from the research of
+          2026-12-15 and 16, license text fetched on 2026-12-16; no local copy)
+License:  MIT (licenses/hallmark-LICENSE), Copyright (c) 2026 Hallmark
+          contributors
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-ui/references/lint-rules.md
+        three tiers of checks: a floor that never ships, reflex defaults
+        that the project may overrule on the record with a reason, and
+        non-blocking finish
+  - skills/nexus-ui/scripts/design-rules.mts
+        the tier of each rule and the rule that a floor rule has no
+        exception
+  - skills/nexus-ui/SKILL.md
+        blocking decided by the deterministic checks, with the review as
+        advice
+
+Changes: no text of the skill is copied. The tiers' wording, the rules and
+the exception format are written anew for this pack.
+
+
+gstack design skills
+--------------------
+Source:   https://github.com/garrytan/gstack (the design skills by Garry Tan;
+          ideas from the research of 2026-12-15 and 16; no local copy)
+License:  MIT (licenses/gstack-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-ui/workflows/direction.md
+        recording the current state of an existing UI before changing it, and
+        taking only measured values from a reference, never its design
+  - skills/nexus-ui/references/formats.md
+        remembering what the user picked and rejected, with the reason, and
+        reading it before the next proposal
+  - skills/nexus-ui/references/ui-schema.json
+        the taste record as a list of entries
+
+Changes: no text of the skills is copied. The record's fields and the
+procedure are written anew for this pack.
+
+
+Google DESIGN.md format
+-----------------------
+Source:   https://github.com/google-labs-code/design.md and the Stitch
+          documentation at https://stitch.google.com/docs/design-md/overview/
+          (format version alpha; read on 2026-12-16; no local copy)
+License:  Apache License 2.0 (licenses/design-md-LICENSE)
+Notice:   none (no file carries a notice line; nothing is copied)
+
+Ideas and structure only:
+  - skills/nexus-ui/references/formats.md
+        the layout of DESIGN.md: YAML token front matter and Markdown
+        sections, the section names and the token groups; the differences
+        are listed in that file
+  - skills/nexus-ui/scripts/design-doc.mts
+        the contrast check of component pairs and the reference form
+        {path.to.token}
+
+Changes: no text or code of the specification or its tools is copied. The
+reader, the checks and the extra rules (bans with reasons, exceptions) are
+written anew for this pack.

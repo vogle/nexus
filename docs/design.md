@@ -29,13 +29,14 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 | `arch` | `engineering` | `nexus:arch` | RFP·원시 자료를 요구사항 대장, 설계서, 추적표로 | 있음 |
 | `qa` | `engineering` | `nexus:qa` | 만들어진 결과물을 테스트한다(`docs/pack-plan.md`의 `web-qa`를 합친다) | 있음 |
 | `idea` | `product` | `nexus:idea` | 아이디어 검토와 리서치: 전제를 따지고 반박하는 `review`, 질문마다 출처를 찾는 `research`. 결과는 아이디어 브리프(문제, 대상, 근거와 출처, 반대 근거, 열린 질문)이고 `arch`로 넘긴다(`SPEC-20261215-idea-pack`) | 있음 |
+| `ui` | `design` | `nexus:ui` | AI가 만든 티가 나지 않는 화면 디자인: `direction`(현재 상태 기록, 브리프, 서로 다른 HTML 시안 세 개, `DESIGN.md`), `build`(토큰과 첫 화면), `review`(스크린샷, 결정론 린트, 독립 리뷰어). 결과는 승인된 `DESIGN.md`와 검토된 화면이고 코드 리뷰와 커밋은 `dev`로 넘긴다(`SPEC-20261216-ui-pack`) | 있음 |
 | `video`, `game`, `picturebook`, `marketing` | `creative`, `marketing` | 팩 ID와 같음 | 쇼츠·롱폼 대본과 편집 브리프, 게임 기획, 동화책, 채널별 캠페인 문안 | 반복이 확인되면 |
 
 이름을 정한 이유:
 
 - 설계(RFP → 설계서)와 디자인(화면)이 영어로 둘 다 design이라 팩 이름에 `design`을 쓰지 않는다. 설계서를 만드는 팩은 `arch`다.
 - `storybook`은 UI 개발 도구 이름과 겹쳐 쓰지 않는다. 동화책 팩은 `picturebook`이다.
-- 웹디자인은 공개된 도구를 쓴다. 반복되는 작업이 확인되면 팩을 검토한다.
+- 화면 디자인 팩은 `design`이 아니라 `ui`다. 위 이유로 `design`을 피하고, `ui`는 짧고 화면 디자인만 뜻한다(`SPEC-20261216-ui-pack`). 도메인 이름은 `design`이다.
 - `qa`는 만들어진 결과물을 시험하는 일이라 개발 중에 돌리는 테스트(`dev`)와 나눈다.
 
 `arch`와 `qa`가 `dev`와 다른 팩인 이유는 「저장소를 나누는 기준」에 있다. 엔지니어링 팩 16개의 구성과 옮기는 순서는 `docs/pack-plan.md`에 있다.
@@ -197,13 +198,14 @@ Claude Code가 주 도구이고 Codex는 비용이 거의 들지 않는 범위�
 
 MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에서 쓰고 있다. 훅 중 보호 경로 강제와 검사 우회 차단은 플러그인 guard로 들어갔다(`SPEC-20261213-plugin-guard`).
 
-2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch`(완료, eval 실행함 `1f9130f`, `SPEC-20261214-arch-pack`) → `qa`(완료, eval 실행함 `aa42671`, `SPEC-20261215-qa-pack`) → `idea`(완료, eval 실행함, `SPEC-20261215-idea-pack`)**.
+2026-12-14에 정한 순서: **core 글쓰기 규칙(완료, `SPEC-20261214-writing-rules`) → `arch`(완료, eval 실행함 `1f9130f`, `SPEC-20261214-arch-pack`) → `qa`(완료, eval 실행함 `aa42671`, `SPEC-20261215-qa-pack`) → `idea`(완료, eval 실행함, `SPEC-20261215-idea-pack`) → `ui`(완료, eval은 부모가 실행, `SPEC-20261216-ui-pack`)**.
 
 | 순서 | 범위 | 비고 |
 | --- | --- | --- |
 | 1 | `arch` (완료) | 입력은 PDF·DOCX·Excel, 출력은 Markdown이고 DOCX·Excel로 내보낸다. HWP는 지원하지 않는다. 설계서는 `dev`의 SPEC으로 이어지는 문서 형식을 쓴다 |
 | 2 | `qa` (완료) | 만들어진 웹 앱을 브라우저로 테스트한다. setup → plan → run → review. `docs/pack-plan.md`의 `web-qa` 중 브라우저 시험만 들어갔고, 성능 추적과 Lighthouse 감사(`perf`)는 Chrome DevTools MCP로 들어갔고, 부하 시험 같은 나머지 `web-qa` 성능 시험은 아직 없다 |
 | 3 | `idea` (완료) | 아이디어 검토·리서치, 결과는 아이디어 브리프. 두 단계(`review`, `research`)이고 `arch`가 브리프를 입력으로 받는다. 고객 인터뷰·설문, 재무 모델, 가격 연구, 구매자 패널 시뮬레이션은 넣지 않았다 |
+| 4 | `ui` (완료) | 화면 디자인. 단계는 setup → direction → build → review 넷이다. 기본 스택은 React + Tailwind + shadcn이고 다른 스택은 CSS 사용자 속성(토큰)만 지원한다. 시안은 HTML 스케치이고 이미지 생성, Figma, 유료 컴포넌트 서비스, 로고·일러스트 제작은 넣지 않았다 |
 | 이후 | `blog`, `video`, `marketing`, SPEC 형식 검사 도구(`nexus tool spec check`, 지금은 점검 목록으로 대신함), 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
 
 모든 새 팩은 core의 글쓰기 규칙과 `prose-check`를 그대로 쓴다.
@@ -237,6 +239,16 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 - **확신도 라벨은 다섯 개이고 판단 문장은 ICD 203의 확률 단어만 쓴다.** `established`, `likely`, `emerging`, `contested`, `speculative`와 일곱 단계 확률 단어를 고정해서 브리프끼리 비교할 수 있게 했다. `established`는 서로 다른 사이트의 1·2등급 출처 두 개가 있어야 한다.
 - **`arch`는 승인된 브리프를 kind `private`으로 받는다.** RFP가 없을 때 `intake`가 `R-<n>` 번호를 만들고, 행마다 브리프의 전제나 질문 번호를 인용한다. 브리프의 `approved: <날짜>, by user` 줄이 없으면 받지 않는다.
 - **검증은 별도 에이전트가 한다.** `idea-researcher`는 질문 하나씩 읽기 전용으로 근거 행을 돌려주고, `idea-reviewer`는 근거와 브리프를 맞춰 보며 설계자가 물을 질문을 확인한다. 리서치를 한 세션은 그 브리프를 리뷰하지 않는다.
+
+### ui에서 build 중 정한 것
+
+- **차단은 결정론 검사가 하고 리뷰어는 고칠 목록을 낸다.** 비전 모델의 화면 판정이 사람 전문가보다 약하다는 연구 결과(WebDevJudge, ICLR 2026)를 따랐다. `design-check lint`의 규칙은 세 단계다. Floor는 항상 막고 예외가 없으며, Reflex는 `DESIGN.md`의 `## Exceptions`에 규칙 id와 이유를 적으면 통과하고, Finish는 막지 않는다. 오탐 때문에 규칙을 끄는 대신 이유를 적게 해서 이유가 리뷰에서 읽히게 했다. 규칙 목록은 `references/lint-rules.md`와 `scripts/design-rules.mts`에 같은 id로 두고 테스트로 묶었다.
+- **방향은 목록이 아니라 선택으로 정한다.** 금지 목록만 주면 모델이 다음으로 흔한 값으로 옮겨 간다. 그래서 `direction`이 서로 다른 시안 세 개(서체 짝, 색의 역할, 배치가 다름)를 보여 주고, 고른 것과 버린 것을 이유와 함께 `.nexus/ui.yaml`의 `taste`에 남겨 다음 제안에 쓴다. 버린 모양은 서체 짝, 주색, 배치 중 둘 이상이 달라야 다시 나온다.
+- **`DESIGN.md`는 Google Stitch가 공개한 형식을 따르되 더 엄격하다.** 절 이름과 토큰 묶음은 같고, 여덟 절을 필수로 하고, 색 네 개에서 여섯 개와 서체 둘 이하를 요구하고, 금지에는 이유를, 예외에는 규칙 id와 이유를 붙인다. 차이는 `references/formats.md`의 표에 출처 주소와 함께 있다. 그 형식은 `alpha`라서 바뀔 수 있고, Google의 CLI는 쓰지 않고 `design-check doc`이 같은 일을 네트워크 없이 한다.
+- **브리프에는 스크립트 검사가 없다.** 모드는 `doc`, `sketch`, `lint` 셋이고 브리프는 형식 문서와 테스트의 절 확인, `prose-check`로 본다.
+- **Aside 스크린샷은 qa의 증거 기록기를 빌려 쓴다.** `aside repl`은 세션 밖에 쓸 수 없어서 스크린샷을 base64 줄로 내놓고, `nexus-qa`의 `aside-evidence.mts`가 파일로 쓴다. 그 폴더가 없으면 Aside는 스크린샷에 쓰지 못하고 다른 도구로 넘어간다. 복사본을 두지 않은 이유는 같은 스크립트와 테스트를 둘로 늘리지 않으려는 것이다.
+- **첫 화면을 사용자가 받아들이면 `taste`에 `first-screen picked`로 남긴다.** 단계 선택기가 build가 끝났는지 이 기록으로 안다. 별도의 상태 파일이 없다.
+- **커밋은 하지 않는다.** `build`가 프로젝트 파일(테마 CSS와 화면)을 바꾸고 끝에 `nexus:dev review`와 `nexus:dev finish`를 알린다. 되돌리기는 git으로 한다.
 
 ### 2026-12-16 TS 전환
 

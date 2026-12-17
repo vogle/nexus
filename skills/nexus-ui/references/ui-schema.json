@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vogle.local/nexus/ui.schema.json",
+  "title": "Nexus ui pack settings (.nexus/ui.yaml)",
+  "description": "Settings of the ui pack. Written only by /nexus:ui setup and, for taste, by direction and build. Settings every pack shares (purpose, language, protected, output_style) are in .nexus/project.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "ui_dir": {
+      "description": "Folder under the project root that holds <id>/brief.md, the three sketches and <id>/review.md. Default docs/ui.",
+      "$ref": "#/$defs/relpath"
+    },
+    "design_file": {
+      "description": "The DESIGN.md of the project, relative to the project root. Default DESIGN.md.",
+      "$ref": "#/$defs/relpath"
+    },
+    "evidence_dir": {
+      "description": "Folder under the project root that holds <id>/ with the screenshots and the accessibility output. Default .nexus/.local/ui, which stays out of git because a screenshot of a signed-in browser can show personal data.",
+      "$ref": "#/$defs/relpath"
+    },
+    "stack": {
+      "description": "What setup found in the project. The pack builds components only for React with Tailwind and shadcn; every other stack gets the tokens as CSS custom properties.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "framework": {
+          "enum": [
+            "react",
+            "next",
+            "vue",
+            "svelte",
+            "astro",
+            "html",
+            "other"
+          ]
+        },
+        "tailwind": {
+          "description": "The Tailwind major version, or none.",
+          "enum": [
+            "4",
+            "3",
+            "none"
+          ]
+        },
+        "shadcn": {
+          "description": "true when components.json (shadcn) is present.",
+          "type": "boolean"
+        },
+        "tokens_file": {
+          "description": "The CSS file the tokens go into (for shadcn, the file that holds its theme variables). Empty: build creates one and shows the path first.",
+          "type": "string"
+        }
+      }
+    },
+    "dev_server": {
+      "description": "How to see the running app. The pack visits only these hosts and the ones in hosts.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "description": "A command that starts the app, run by the user or with the user's yes. Empty: it is already running.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The base address of the running app, such as http://localhost:3000. No user name or password in it.",
+          "type": "string",
+          "pattern": "^https?://[^\\s/@]+(/[^\\s]*)?$"
+        }
+      }
+    },
+    "hosts": {
+      "description": "The only hosts the pack may visit, each a host name or address with an optional port. localhost and 127.0.0.1 are always allowed; list a staging site or a reference site here to let direction or review open it.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$"
+      }
+    },
+    "browser": {
+      "description": "The browser tools and the order in which a run takes them.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "description": "A run takes the first tool in this list that is installed and works; the next one only when the one before is missing or fails. The default puts agent-browser first because it enforces the host list itself (AGENT_BROWSER_ALLOWED_DOMAINS) and works in a visible window for a step the user must do.",
+          "default": [
+            "agent-browser",
+            "aside",
+            "playwright"
+          ],
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "aside",
+              "agent-browser",
+              "playwright"
+            ]
+          }
+        },
+        "versions": {
+          "description": "The version each browser tool printed when setup looked (aside --version, agent-browser --version), by tool name. Setup writes it; a run reads it to tell an old install from a new one.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "update": {
+          "description": "ask: setup offers to upgrade a tool that is older than the latest, and asks first. off: setup only reports the versions. There is no automatic mode.",
+          "enum": [
+            "ask",
+            "off"
+          ]
+        }
+      }
+    },
+    "viewports": {
+      "description": "Widths in pixels the review takes screenshots at. Default 375, 768, 1280 and 1920.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 240,
+        "maximum": 3840
+      }
+    },
+    "sketch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font_hosts": {
+          "description": "The only hosts a sketch may request from (design-check sketch --font-hosts). Default fonts.googleapis.com and fonts.gstatic.com (Google Fonts, so opening a sketch sends a request to Google). An empty list turns web fonts off: a sketch then uses system font stacks only and design-check sketch refuses any outside request.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9.-]+$"
+          }
+        }
+      }
+    },
+    "checks": {
+      "description": "Extra evidence review collects. console is on by default; a11y needs a browser tool with an accessibility check (agent-browser).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "console",
+          "a11y"
+        ]
+      }
+    },
+    "taste": {
+      "description": "What the user picked or rejected, each with the reason, so a rejected look is not offered again unchanged. direction and build append to it; setup never edits it.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/taste"
+      }
+    },
+    "agents": {
+      "description": "Per-role agent settings, per host. Models are optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "claude": {
+              "$ref": "#/$defs/agent_host"
+            },
+            "codex": {
+              "$ref": "#/$defs/agent_host"
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "description": "Where each value came from, keyed by the setting path (for example targets.local) or, for a browser tool setup looked for, browser.<tool>.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "enum": [
+              "detected",
+              "user",
+              "default"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "description": "File or command the value was read from."
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "relpath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[^\\s].*$"
+    },
+    "agent_host": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "install": {
+          "description": "installed: setup copied the agent file. declined: do not offer it again. Missing: not offered yet.",
+          "enum": [
+            "installed",
+            "declined"
+          ]
+        },
+        "model": {
+          "description": "Overrides the role's default model when the agent starts. Claude Code: sonnet, opus, haiku or fable. Codex: a model name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "effort": {
+          "description": "Overrides the role's default effort.",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "taste": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "id",
+        "what",
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "id": {
+          "description": "The design id (the folder under ui_dir) the choice belongs to.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "what": {
+          "description": "The thing judged: sketch-a, sketch-b, sketch-c or first-screen.",
+          "enum": [
+            "sketch-a",
+            "sketch-b",
+            "sketch-c",
+            "first-screen"
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "picked",
+            "rejected"
+          ]
+        },
+        "reason": {
+          "description": "The user's reason in their words, one line.",
+          "type": "string",
+          "minLength": 1
+        },
+        "look": {
+          "description": "What the sketch looked like, so a later proposal can differ from it: type pairing, primary color and layout in one line.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -14,7 +14,7 @@ import { join, relative } from 'node:path';
 import { linesOf, REPO, subtest } from './helpers/checks.mts';
 
 const NOTICES = join(REPO, 'THIRD_PARTY_NOTICES');
-const SKILL_FOLDERS = ['skills/nexus', 'skills/nexus-dev', 'skills/nexus-arch', 'skills/nexus-qa', 'skills/nexus-idea'];
+const SKILL_FOLDERS = ['skills/nexus', 'skills/nexus-dev', 'skills/nexus-arch', 'skills/nexus-qa', 'skills/nexus-idea', 'skills/nexus-ui'];
 const SEARCHED = ['skills', 'agents'];
 const HEAD_LINES = 20;
 const ENTRY = /^ {2}- (\S+)$/;
@@ -105,7 +105,8 @@ describe('THIRD_PARTY_NOTICES', () => {
     const expected = ['MoAI-ADK', 'Everything Claude Code (ECC)', 'humanizer', 'MoAI-Cowork', 'im-not-ai',
       'textlint presets', 'arc42', 'C4 model', 'gstack office-hours', 'superpowers brainstorming', 'pm-skills',
       'startup-skill', 'claude-skills-founder', 'deep-research (robertnowell)', 'sleuth',
-      'Anthropic knowledge-work-plugins', 'Anthropic deep-research skill', 'Anthropic claude-cookbooks', 'ICD 203', 'calamine test files'];
+      'Anthropic knowledge-work-plugins', 'Anthropic deep-research skill', 'Anthropic claude-cookbooks', 'ICD 203', 'calamine test files',
+      'Anthropic frontend-design', 'Impeccable', 'Hallmark', 'gstack design skills', 'Google DESIGN.md format'];
     assert.deepEqual(new Set(found.keys()), new Set(expected));
     for (const [name, entry] of found) {
       subtest(name, () => {

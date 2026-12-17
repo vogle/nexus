@@ -13,8 +13,9 @@ Claude Code と Codex で使うハブスキルとワークフローパックで�
 | `arch` | `/nexus:arch` | RFP から要件一覧、設計書、トレーサビリティ表を作り、DOCX と Excel に書き出す |
 | `qa` | `/nexus:qa` | 作成済みの Web アプリのブラウザーテスト：SPEC やトレーサビリティ表から計画を作り、実際のブラウザーで実行してスクリーンショットを証拠に残し、報告書をレビューする |
 | `idea` | `/nexus:idea` | 作る前のアイデアの検討とリサーチ：ユーザーが確認した前提、レッドチーム、未解決の質問ごとの出典付きの根拠を経て、`arch` が入力にできるアイデアブリーフで終わる |
+| `ui` | `/nexus:ui` | AI が作った感じのしない画面デザイン：互いに違う HTML のスケッチ 3 つ、ユーザーが承認する `DESIGN.md`、そのトークンで作る最初の画面、スクリーンショットと決定論的なリントと独立したレビュアーによるレビュー |
 
-Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:idea` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa`、`$nexus:idea` と入力します。
+Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:idea`、`/nexus:ui` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa`、`$nexus:idea`、`$nexus:ui` と入力します。
 
 ## インストール
 
@@ -24,10 +25,10 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 | --- | --- |
 | Claude Code（プラグイン） | `/plugin marketplace add vogle/nexus` の後に `/plugin install nexus@vogle`。シェルからは `claude plugin install nexus@vogle --scope project` |
 | Codex（プラグイン） | `codex plugin marketplace add vogle/nexus` の後に `codex plugin add nexus@vogle` |
-| どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea -a claude-code -a codex` |
+| どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea nexus:ui -a claude-code -a codex` |
 
 - Claude Code プラグインが有効な間は、すべての応答に Nexus 出力スタイル（`nexus:Nexus`）が適用され、ユーザーが選んだスタイルより優先されます。インストールまたは更新した後は Claude Code を再起動してください。特定のプロジェクトで自分のスタイルを使いたい場合は、そのプロジェクトで自分だけプラグインを無効にします：`claude plugin disable nexus@vogle --scope local`（`--scope project` にするとリポジトリを使う全員に対して無効になります）。
-- Claude Code プラグインにはすべてのパックのエージェント（dev エージェント、`arch-reviewer`、`qa-reviewer`、`idea-researcher`、`idea-reviewer`）が含まれています。スキルフォルダーでインストールした場合は、各パックの setup（`/nexus:dev setup`、`/nexus:arch setup`、`/nexus:qa setup`、`/nexus:idea setup`）が承認を得てからエージェントをプロジェクトにコピーします。Codex は信頼済みのプロジェクトでのみ `.codex/agents/` を読みます。Codex プラグインでも setup が同じ処理をする想定ですが、その経路はまだ試していません。
+- Claude Code プラグインにはすべてのパックのエージェント（dev エージェント、`arch-reviewer`、`qa-reviewer`、`idea-researcher`、`idea-reviewer`、`ui-reviewer`）が含まれています。スキルフォルダーでインストールした場合は、各パックの setup（`/nexus:dev setup`、`/nexus:arch setup`、`/nexus:qa setup`、`/nexus:idea setup`、`/nexus:ui setup`）が承認を得てからエージェントをプロジェクトにコピーします。Codex は信頼済みのプロジェクトでのみ `.codex/agents/` を読みます。Codex プラグインでも setup が同じ処理をする想定ですが、その経路はまだ試していません。
 - Codex はプラグインのスキル名にプラグイン名をもう一度付けて表示します（`nexus:nexus:dev`）。実行するときは `$nexus:dev` と入力してください。
 - `codex plugin add` はすべてのプロジェクトを対象にインストールします。信頼済みのプロジェクト一つだけで無効にするには、そのプロジェクトの `.codex/config.toml` に次を追加します。
 
@@ -48,6 +49,8 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 /nexus:idea setup                    # idea の設定とリサーチツール：.nexus/idea.yaml
 /nexus:idea review <idea>            # アイデアを検討する。先に前提を確認してもらう
 /nexus:idea research <id>            # ブリーフの未解決の質問ごとに出典を探す
+/nexus:ui setup                      # ui の設定、スタック、ブラウザーツール：.nexus/ui.yaml
+/nexus:ui direction <id>             # ブリーフ、スケッチ 3 つ、承認する DESIGN.md
 ```
 
 `/nexus:dev` を何も付けずに実行すると、次のステージを選べます。
@@ -95,9 +98,10 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | `.nexus/.local/` | セッションの状態とビルドの実行記録が入り、中断したビルドを再開できます。git では自分自身を除外するので、コミットしないでください。 | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 別のツールでレビュー | 既定ではオフです。`.nexus/dev.yaml` で `review.other_host` を `true` にすると、サブエージェントを使えないときに別のツールの CLI(PATH 上の `codex` か `claude`)でレビューし、レビュアーが読むファイルは保護ファイルも含めてそのツールのサービスに送られます。 | [review.md](skills/nexus-dev/workflows/review.md) |
 | 文章ルール | `skills/nexus/references/writing/` に韓国語・日本語・英語の文章ルールがあります。文書とコミット文を書くエージェントは `prose-check` を実行し、`hard` の指摘を直します。 | [writing/](skills/nexus/references/writing/) |
-| Node 22.18 以上 | チェックスクリプト(`prose-check`、`trace-check`、`report-check`、`brief-check`、`aside-evidence`)は Node が直接実行する TypeScript ファイル(`.mts`)なので、Node 22.18 以上が必要です(22.18 と 23.6 から type stripping が既定でオンです)。setup が `node --version` を確認し、上げ方を案内します。フックとステータスラインは JavaScript なので、古い Node でも動きます。 | [nodejs.org](https://nodejs.org/api/typescript.html) |
+| Node 22.18 以上 | チェックスクリプト(`prose-check`、`trace-check`、`report-check`、`brief-check`、`design-check`、`aside-evidence`)は Node が直接実行する TypeScript ファイル(`.mts`)なので、Node 22.18 以上が必要です(22.18 と 23.6 から type stripping が既定でオンです)。setup が `node --version` を確認し、上げ方を案内します。フックとステータスラインは JavaScript なので、古い Node でも動きます。 | [nodejs.org](https://nodejs.org/api/typescript.html) |
 | RFP ファイル | `arch` は RFP ファイルをお使いのマシン上で読みます。ファイルのテキストはセッションがすでに使っているモデルサービスにだけ送られ、それ以外は何もアップロードしません。Excel ファイルは Node（22.18 以上）だけで読み書きでき、希望すれば CSV でも書き出せます。 | [export.md](skills/nexus-arch/workflows/export.md) |
 | ブラウザーツール | `qa` は agent-browser、Aside、Playwright のうち、インストール済みで動く最初のツールで計画を実行します（agent-browser が先頭なのは、ホスト一覧を自分で守り、ユーザー自身が行う手順を見えるウィンドウで行えるためです）。`Kind: debug` のシナリオはバグやコンソールのロジックを調べ、Chrome DevTools MCP があればその上で、なければ agent-browser で実行し、承認済みの計画に書かれた読み取り専用の `js:` 式でのみページの状態を読みます。どれも任意で、足りないツールのインストール方法は `/nexus:qa setup` が案内し、各ツールのバージョンを表示して、古いものは確認のうえでアップグレードします。`perf` チェックは Chrome DevTools MCP サーバーでパフォーマンストレースと Lighthouse 監査（アクセシビリティ、SEO、ベストプラクティスを見るもので、パフォーマンスは見ません）を行い、読み取り専用で、シナリオは実行せず、ツールの順序にも入りません。サインイン済みのブラウザーには個人情報が映ることがあるため、スクリーンショットとログは git の外の `.nexus/.local/qa` に保存されます。 | [browsers.md](skills/nexus-qa/references/browsers.md) |
+| デザインチェック | `ui` は決定論的なチェックだけでブロックします。`design-check lint` の Floor ルールは常にブロックし（グラデーションの文字、ダミーテキスト、コントラスト 4.5:1 未満）、Reflex ルールは `DESIGN.md` に理由付きの例外を書かない限りブロックし（フレームワーク既定のインディゴ、同じカード 3 枚、ガラス調パネルなど。`references/lint-rules.md`）、Finish ルールはブロックしません。スケッチは HTML ファイルで、画像は生成せず、デザインサービスには何も送りません。スクリーンショットは git の外の `.nexus/.local/ui` に置きます。 | [lint-rules.md](skills/nexus-ui/references/lint-rules.md) |
 | リサーチツール | `idea research` は、まずホストの組み込みウェブ検索を使い、setup でオンにした場合だけ Firecrawl（Firecrawl のクレジットを使います）、その実行でユーザーが許可したときだけ Aside を使います。検索語は既定（`search.generalize`）では分野の一般的な言葉だけで、アイデアや自分の製品の名前は入れず、最初の検索の前に検索語を見せます。 | [research.md](skills/nexus-idea/workflows/research.md) |
 | aislop | `/nexus:dev setup` は aislop がすでに入っているときだけ提案し、利用統計と履歴ファイルはオフにして実行します。 | [setup.md](skills/nexus-dev/workflows/setup.md) |
 

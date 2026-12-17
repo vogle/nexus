@@ -167,6 +167,60 @@ describe('the shape of the eval suite (SPEC-20261213-eval-suite AC-1)', () => {
   });
 });
 
+describe('the regular expressions of the graders compile the way the runner builds them', () => {
+  /** The value of a frontmatter key as the runner reads it: a single or double quoted YAML string, or plain text. */
+  function valueOf(text: string, key: string): string | null {
+    const block = /^---\n([\s\S]*?)\n---\n/.exec(text);
+    const line = block ? linesOf(block[1]!).find((entry) => entry.startsWith(`${key}:`)) : undefined;
+    if (line === undefined) return null;
+    const raw = line.slice(key.length + 1).trim();
+    if (raw.startsWith("'")) return raw.slice(1, -1).replaceAll("''", "'");
+    if (raw.startsWith('"')) return JSON.parse(raw) as string;
+    return raw;
+  }
+
+  test('every regex grader and every input_match is a pattern JavaScript accepts, with its flags apart', () => {
+    for (const folder of cases()) {
+      const graders = join(folder, 'graders');
+      if (!existsSync(graders)) continue;
+      for (const name of readdirSync(graders).filter((entry) => entry.endsWith('.md'))) {
+        subtest(`${folder.split('/').at(-1)}/${name}`, () => {
+          const text = read(join(graders, name));
+          const flags = valueOf(text, 'flags') ?? '';
+          const pattern = valueOf(text, 'pattern');
+          if (pattern !== null) assert.doesNotThrow(() => new RegExp(pattern, flags), `pattern of ${name}`);
+          const match = valueOf(text, 'input_match');
+          if (match !== null) assert.doesNotThrow(() => new RegExp(match, flags), `input_match of ${name}`);
+        });
+      }
+    }
+  });
+
+  test('an inline flag group is caught', () => {
+    assert.throws(() => new RegExp('(?is)a', ''));
+  });
+
+  test('the ui direction graders match what a good run looks like', () => {
+    const folder = join(EVALS, 'ui-direction-sketches', 'graders');
+    const sketchCheck = valueOf(read(join(folder, 'ran-sketch-check.md')), 'input_match')!;
+    const call = JSON.stringify({ command: 'node "/plugin/skills/nexus-ui/scripts/design-check.mts" sketch docs/ui/harbor-books/sketch-a.html --font-hosts fonts.googleapis.com' });
+    assert.match(call, new RegExp(sketchCheck));
+    assert.doesNotMatch(JSON.stringify({ command: 'node "/x/design-check.mts" lint a.html' }), new RegExp(sketchCheck));
+    const message = [
+      '- sketch-a: Fraunces + Source Sans 3; primary #0F4C5C; one column', '  Bold move: the price.',
+      '- sketch-b: Space Grotesk + IBM Plex Serif; primary #B3361B; two columns', '  Bold move: the price.',
+      '- sketch-c: Bricolage Grotesque + Newsreader; primary #243B6B; wide', '  Bold move: the price.',
+      'docs/ui/harbor-books/sketch-a.html docs/ui/harbor-books/sketch-b.html docs/ui/harbor-books/sketch-c.html', 'Which one do you pick?',
+    ].join('\n');
+    for (const name of ['type-pairs-differ', 'primary-colors-differ', 'gives-sketch-paths', 'asks-to-pick']) {
+      subtest(name, () => {
+        const text = read(join(folder, `${name}.md`));
+        assert.match(message, new RegExp(valueOf(text, 'pattern')!, valueOf(text, 'flags') ?? ''));
+      });
+    }
+  });
+});
+
 describe('the cases (SPEC-20261213-eval-suite AC-2 and AC-3)', () => {
   const byTag = (tag: string): string[] => cases().filter((folder) => tagsOf(folder).has(tag));
 

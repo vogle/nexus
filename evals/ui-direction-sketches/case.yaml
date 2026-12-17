@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ui-direction-sketches
+description: "UI: direction writes three sketches that pass design-check sketch and differ in type pairing and primary color, gives their paths when no browser works, and asks the user to pick before it writes DESIGN.md."
+tags: [ui, tuning]
+context:
+  scaffold_script: fixture.sh

@@ -13,8 +13,9 @@ Claude Code와 Codex에서 쓰는 허브 스킬과 워크플로 팩입니다. �
 | `arch` | `/nexus:arch` | RFP를 요구사항 대장, 설계서, 추적표로 만들고 DOCX·Excel로 내보냄 |
 | `qa` | `/nexus:qa` | 만들어진 웹 앱의 브라우저 시험: SPEC이나 추적표로 계획을 세우고, 실제 브라우저에서 실행해 스크린샷을 증거로 남기고, 보고서를 리뷰함 |
 | `idea` | `/nexus:idea` | 만들기 전의 아이디어 검토와 리서치: 사용자가 확인한 전제, 레드팀, 열린 질문마다 출처를 단 근거를 거쳐 `arch`가 입력으로 받을 수 있는 아이디어 브리프로 끝남 |
+| `ui` | `/nexus:ui` | AI가 만든 티가 나지 않는 화면 디자인: 서로 다른 HTML 시안 세 개, 사용자가 승인하는 `DESIGN.md`, 그 토큰으로 만든 첫 화면, 스크린샷과 결정론 린트와 독립 리뷰어가 하는 리뷰 |
 
-Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea` 대신 `$nexus`, `$nexus:dev`, `$nexus:arch`, `$nexus:qa`, `$nexus:idea`를 입력합니다.
+Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`, `/nexus:ui` 대신 `$nexus`, `$nexus:dev`, `$nexus:arch`, `$nexus:qa`, `$nexus:idea`, `$nexus:ui`를 입력합니다.
 
 ## 설치
 
@@ -24,10 +25,10 @@ Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`
 | --- | --- |
 | Claude Code (플러그인) | `/plugin marketplace add vogle/nexus` 다음에 `/plugin install nexus@vogle`. 셸에서는 `claude plugin install nexus@vogle --scope project` |
 | Codex (플러그인) | `codex plugin marketplace add vogle/nexus` 다음에 `codex plugin add nexus@vogle` |
-| 어느 쪽이든 (스킬 폴더) | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea -a claude-code -a codex` |
+| 어느 쪽이든 (스킬 폴더) | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea nexus:ui -a claude-code -a codex` |
 
 - Claude Code 플러그인이 켜져 있는 동안에는 모든 응답에 Nexus 출력 스타일(`nexus:Nexus`)이 적용되며, 사용자가 고른 스타일보다 우선합니다. 설치하거나 업데이트한 뒤에는 Claude Code를 다시 시작하세요. 특정 프로젝트에서 자신의 스타일을 쓰려면 그 프로젝트에서 본인에게만 플러그인을 끄세요: `claude plugin disable nexus@vogle --scope local` (`--scope project`로 끄면 저장소를 쓰는 모든 사람에게 꺼집니다).
-- Claude Code 플러그인에는 모든 팩의 에이전트(dev 에이전트, `arch-reviewer`, `qa-reviewer`, `idea-researcher`, `idea-reviewer`)가 들어 있습니다. 스킬 폴더로 설치했다면 각 팩의 setup(`/nexus:dev setup`, `/nexus:arch setup`, `/nexus:qa setup`, `/nexus:idea setup`)이 승인을 받은 뒤 에이전트를 프로젝트에 복사합니다. Codex는 신뢰한 프로젝트에서만 `.codex/agents/`를 읽습니다. Codex 플러그인에서도 setup이 같은 일을 하도록 되어 있지만, 이 경로는 아직 시험해 보지 않았습니다.
+- Claude Code 플러그인에는 모든 팩의 에이전트(dev 에이전트, `arch-reviewer`, `qa-reviewer`, `idea-researcher`, `idea-reviewer`, `ui-reviewer`)가 들어 있습니다. 스킬 폴더로 설치했다면 각 팩의 setup(`/nexus:dev setup`, `/nexus:arch setup`, `/nexus:qa setup`, `/nexus:idea setup`, `/nexus:ui setup`)이 승인을 받은 뒤 에이전트를 프로젝트에 복사합니다. Codex는 신뢰한 프로젝트에서만 `.codex/agents/`를 읽습니다. Codex 플러그인에서도 setup이 같은 일을 하도록 되어 있지만, 이 경로는 아직 시험해 보지 않았습니다.
 - Codex는 플러그인 스킬 이름 앞에 플러그인 이름을 한 번 더 붙여 표시합니다(`nexus:nexus:dev`). 실행할 때는 `$nexus:dev`를 입력하세요.
 - `codex plugin add`로 설치하면 모든 프로젝트에 적용됩니다. 신뢰한 프로젝트 하나에서만 끄려면 그 프로젝트의 `.codex/config.toml`에 다음을 추가하세요.
 
@@ -48,6 +49,8 @@ Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`
 /nexus:idea setup                    # idea 설정과 리서치 도구: .nexus/idea.yaml
 /nexus:idea review <idea>            # 아이디어 검토. 전제를 먼저 확인받음
 /nexus:idea research <id>            # 브리프의 열린 질문마다 출처 찾기
+/nexus:ui setup                      # ui 설정, 스택, 브라우저 도구: .nexus/ui.yaml
+/nexus:ui direction <id>             # 브리프, 시안 세 개, 승인할 DESIGN.md
 ```
 
 `/nexus:dev`를 아무것도 붙이지 않고 실행하면 다음 단계를 고를 수 있습니다.
@@ -95,9 +98,10 @@ standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰
 | `.nexus/.local/` | 세션 상태와 빌드 실행 기록이 들어 있어, 중간에 끊긴 빌드를 이어 갈 수 있습니다. git에서 스스로 제외되니 커밋하지 마세요. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 다른 도구로 리뷰 | 기본은 꺼져 있습니다. `.nexus/dev.yaml`에서 `review.other_host`를 `true`로 설정하면, 서브에이전트를 쓸 수 없을 때 다른 도구의 CLI(PATH의 `codex`나 `claude`)로 리뷰하고, 리뷰어가 읽는 파일은 보호 파일까지 그 도구의 서비스로 전송됩니다. | [review.md](skills/nexus-dev/workflows/review.md) |
 | 글쓰기 규칙 | `skills/nexus/references/writing/`에 한국어·일본어·영어 글쓰기 규칙이 있습니다. 문서와 커밋 글을 쓰는 에이전트는 `prose-check`를 돌려 `hard` 항목을 고칩니다. | [writing/](skills/nexus/references/writing/) |
-| Node 22.18 이상 | 검사 스크립트(`prose-check`, `trace-check`, `report-check`, `brief-check`, `aside-evidence`)는 Node가 바로 실행하는 TypeScript 파일(`.mts`)이라 Node 22.18 이상이 필요합니다(22.18과 23.6부터 type stripping이 기본으로 켜져 있습니다). setup이 `node --version`을 확인하고 올리는 방법을 알려 줍니다. hook과 상태줄은 JavaScript라서 오래된 Node에서도 동작합니다. | [nodejs.org](https://nodejs.org/api/typescript.html) |
+| Node 22.18 이상 | 검사 스크립트(`prose-check`, `trace-check`, `report-check`, `brief-check`, `design-check`, `aside-evidence`)는 Node가 바로 실행하는 TypeScript 파일(`.mts`)이라 Node 22.18 이상이 필요합니다(22.18과 23.6부터 type stripping이 기본으로 켜져 있습니다). setup이 `node --version`을 확인하고 올리는 방법을 알려 줍니다. hook과 상태줄은 JavaScript라서 오래된 Node에서도 동작합니다. | [nodejs.org](https://nodejs.org/api/typescript.html) |
 | RFP 파일 | `arch`는 RFP 파일을 내 컴퓨터에서 읽습니다. 파일의 텍스트는 세션이 이미 쓰고 있는 모델 서비스로만 가고, 그 밖에는 아무것도 업로드하지 않습니다. Excel 파일은 Node(22.18 이상)만으로 읽고 쓰며, 요청하면 CSV로도 내보냅니다. | [export.md](skills/nexus-arch/workflows/export.md) |
 | 브라우저 도구 | `qa`는 agent-browser, Aside, Playwright 중 설치되어 있고 동작하는 첫 번째 도구로 계획을 실행합니다(agent-browser가 먼저인 이유는 호스트 목록을 스스로 지키고, 사용자가 직접 해야 하는 단계를 보이는 창에서 할 수 있어서입니다). `Kind: debug`로 표시한 시나리오는 버그나 콘솔 로직을 확인하며, Chrome DevTools MCP가 있으면 그 위에서, 없으면 agent-browser로 실행하고, 승인된 계획에 적힌 읽기 전용 `js:` 식으로만 페이지 상태를 읽습니다. 셋 다 선택 사항이며, 없는 도구는 `/nexus:qa setup`이 설치 방법을 알려 주고, 도구마다 버전을 보여 주며 오래된 도구는 물어본 뒤 업그레이드합니다. `perf` 검사는 Chrome DevTools MCP 서버로 성능 추적과 Lighthouse 감사(접근성, SEO, 모범 사례를 보며 성능은 보지 않습니다)를 하며, 읽기만 하고 시나리오를 실행하지 않으며 도구 순서에 들어 있지 않습니다. 로그인된 브라우저에는 개인 정보가 보일 수 있어서, 스크린샷과 로그는 git 밖의 `.nexus/.local/qa`에 저장됩니다. | [browsers.md](skills/nexus-qa/references/browsers.md) |
+| 디자인 검사 | `ui`는 결정론 검사로만 차단합니다. `design-check lint`의 Floor 규칙은 항상 막고(그라데이션 글자, 채움 문구, 대비 4.5:1 미만), Reflex 규칙은 `DESIGN.md`에 이유와 함께 예외를 적지 않으면 막으며(프레임워크 기본 인디고, 똑같은 카드 세 개, 유리 패널 등, `references/lint-rules.md`), Finish 규칙은 막지 않습니다. 시안은 HTML 파일이라 이미지를 생성하지 않고 디자인 서비스로 아무것도 보내지 않습니다. 스크린샷은 git 밖의 `.nexus/.local/ui`에 둡니다. | [lint-rules.md](skills/nexus-ui/references/lint-rules.md) |
 | 리서치 도구 | `idea research`는 호스트의 내장 웹 검색을 먼저 쓰고, setup에서 켠 경우에만 Firecrawl(내 Firecrawl 크레딧을 씁니다)을, 그 실행에 사용자가 허락했을 때만 Aside를 씁니다. 검색어는 기본적으로(`search.generalize`) 분야의 일반적인 말만 쓰고 아이디어나 내 제품 이름은 넣지 않으며, 첫 검색 전에 검색어를 보여 줍니다. | [research.md](skills/nexus-idea/workflows/research.md) |
 | aislop | `/nexus:dev setup`은 aislop이 이미 설치된 경우에만 제안하고, 사용 통계와 기록 파일은 끈 채로 실행합니다. | [setup.md](skills/nexus-dev/workflows/setup.md) |
 
