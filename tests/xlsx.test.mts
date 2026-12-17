@@ -15,7 +15,7 @@
 // Run: node --test tests/xlsx.test.mts
 
 import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { crc32 } from 'node:zlib';
 import { describe, mock, test, type TestContext } from 'node:test';
@@ -947,7 +947,12 @@ describe('command-line cases recorded from xlsx.py', () => {
     assert.ok(cases.length >= 30);
   });
 
-  for (const spec of cases) {
+  // Since 1.3.1 an output name must end in .csv (read) and the files go under the working or the temporary folder, so
+  // these recorded cases, which the old script accepted, are refused now: nothing is written.
+  const refusedSince131 = new Set(['read-output-without-suffix', 'read-output-hidden-name', 'read-output-trailing-dot']);
+
+  for (const recorded of cases) {
+    const spec: CliCase = refusedSince131.has(recorded.name) ? { ...recorded, exit: 2, stdout: '', stderrStarts: 'xlsx.py: ', created: [] } : recorded;
     test(spec.name, (t) => {
       const made = work(t);
       for (const [kind, name, extra] of spec.setup as [string, string, string][]) {
@@ -1470,5 +1475,164 @@ describe('hostile and odd input, found in review', () => {
     const took = seconds(() => (result = run(['read', made.write('big.xlsx', bytes), made.path('out.csv')])));
     assertRefused(made, result!, ['out.1-S.csv']);
     assert.ok(took < 20, `${took}s`);
+  });
+});
+
+describe('where the script writes (1.3.1)', () => {
+  // The skill lets an agent run the script without asking, so the script itself keeps the output to a file of the right
+  // kind in the working folder or the temporary folder.
+  interface Place {
+    made: Work;
+    work: string;
+    tmp: string;
+    outside: string;
+    env: NodeJS.ProcessEnv;
+  }
+
+  function place(t: TestContext): Place {
+    const made = work(t);
+    for (const name of ['work', 'tmp', 'outside']) made.mkdir(name);
+    const tmp = made.path('tmp');
+    return { made, work: made.path('work'), tmp, outside: made.path('outside'), env: { ...process.env, TMPDIR: tmp } };
+  }
+
+  const go = (p: Place, args: string[]) => spawnXlsx(args, { cwd: p.work, env: p.env });
+
+  function table(p: Place): string {
+    return p.made.write('work/t.md', TABLE);
+  }
+
+  function refused(result: { status: number | null; stdout: string; stderr: string }, pattern: RegExp): void {
+    assert.equal(result.status, 2, result.stderr);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, pattern);
+  }
+
+  test('write: an XLSX goes to a .xlsx file in the working folder or the temporary folder', (t) => {
+    const p = place(t);
+    const source = table(p);
+    for (const out of [join(p.work, 'o.xlsx'), join(p.tmp, 'o.xlsx'), 'o2.XLSX', 'sub/o.xlsx']) {
+      if (out === 'sub/o.xlsx') p.made.mkdir('work/sub');
+      const result = go(p, ['write', source, out]);
+      assert.equal(result.status, 0, result.stderr);
+    }
+    assert.ok(existsSync(join(p.work, 'sub', 'o.xlsx')));
+  });
+
+  test('write: another kind of file is refused, whatever the folder', (t) => {
+    const p = place(t);
+    const source = table(p);
+    p.made.write('work/keep.sh', 'echo keep');
+    for (const out of ['.zshrc', 'keep.sh', 'o.csv', 'o.xlsx.txt', 'o', '.xlsx', 'o.xlsx.']) refused(go(p, ['write', source, out]), /\.xlsx/);
+    assert.equal(readFileSync(join(p.work, 'keep.sh'), 'utf8'), 'echo keep');
+    assert.equal(existsSync(join(p.work, '.zshrc')), false);
+  });
+
+  test('write: a folder outside the working and the temporary folders is refused, a link out of them too', (t) => {
+    const p = place(t);
+    const source = table(p);
+    refused(go(p, ['write', source, join(p.outside, 'o.xlsx')]), /working folder|temporary folder/);
+    refused(go(p, ['write', source, '../outside/o.xlsx']), /working folder|temporary folder/);
+    if (p.made.link('work/link', p.outside)) refused(go(p, ['write', source, 'link/o.xlsx']), /working folder|temporary folder/);
+    assert.deepEqual(readdirSync(p.outside), []);
+  });
+
+  test('write --csv: the CSV goes beside the requested path, under the same rules', (t) => {
+    const p = place(t);
+    const source = table(p);
+    assert.equal(go(p, ['write', source, 'o.xlsx', '--csv']).status, 0);
+    assert.ok(existsSync(join(p.work, 'o.csv')));
+    refused(go(p, ['write', source, join(p.outside, 'o.xlsx'), '--csv']), /working folder|temporary folder/);
+    assert.deepEqual(readdirSync(p.outside), []);
+  });
+
+  test('write: an existing file is replaced only when it is a regular file of that name', (t) => {
+    const p = place(t);
+    const source = table(p);
+    p.made.write('work/o.xlsx', 'old');
+    assert.equal(go(p, ['write', source, 'o.xlsx']).status, 0);
+    assert.ok(readFileSync(join(p.work, 'o.xlsx')).subarray(0, 2).toString() === 'PK');
+    p.made.mkdir('work/dir.xlsx');
+    refused(go(p, ['write', source, 'dir.xlsx']), /folder/);
+    if (p.made.link('work/l.xlsx', join(p.work, 'o.xlsx'))) refused(go(p, ['write', source, 'l.xlsx']), /symlink/);
+  });
+
+  test('read: the output name ends in .csv and the CSV files go under the working or the temporary folder', (t) => {
+    const p = place(t);
+    const book = p.made.write('work/in.xlsx', oneSheet([['a']]));
+    assert.equal(go(p, ['read', book, 'out.csv']).status, 0);
+    assert.equal(go(p, ['read', book, join(p.tmp, '1.csv')]).status, 0);
+    assert.ok(existsSync(join(p.tmp, '1.1-S.csv')));
+    refused(go(p, ['read', book, 'out.txt']), /\.csv/);
+    refused(go(p, ['read', book, 'out']), /\.csv/);
+    refused(go(p, ['read', book, join(p.outside, 'out.csv')]), /working folder|temporary folder/);
+    refused(go(p, ['read', book, '../outside/out.csv']), /working folder|temporary folder/);
+    assert.deepEqual(readdirSync(p.outside), []);
+  });
+
+  test('the paths the workflows use pass: <docs_dir>/<id>/ under the project, and <work> made by mktemp -d', (t) => {
+    const p = place(t);
+    const source = p.made.write('work/docs/arch/rfp-1/trace.md', TABLE);
+    for (const [out, extra] of [['docs/arch/rfp-1/trace.xlsx', []], [join(p.work, 'docs/arch/rfp-1/requirements.xlsx'), []], ['docs/arch/rfp-1/trace.xlsx', ['--csv']]] as [string, string[]][]) {
+      const result = go(p, ['write', source, out, ...extra]);
+      assert.equal(result.status, 0, result.stderr);
+    }
+    const intake = mkdtempIn(p.tmp);
+    const book = p.made.write('work/rfp.xlsx', buildWorkbook([{ name: 'First', rows: [['x']] }, { name: 'Second', rows: [['y']] }]));
+    const result = go(p, ['read', book, join(intake, '1.csv')]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(readdirSync(intake).sort(), ['1.1-First.csv', '1.2-Second.csv']);
+  });
+
+  function mkdtempIn(parent: string): string {
+    return mkdtempSync(join(parent, 'nexus-arch-'));
+  }
+});
+
+describe('column bounds before allocation (1.3.1)', () => {
+  const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+
+  function sheetOf(cells: string): Buffer {
+    const base = ZipArchive.open(oneSheet([['a']]));
+    const parts = [...base.entries.keys()].map((name) => ({
+      name,
+      data: name === 'xl/worksheets/sheet1.xml' ? Buffer.from(`<worksheet xmlns="${MAIN}"><sheetData><row r="1">${cells}</row></sheetData></worksheet>`) : base.read(name),
+    }));
+    return buildZip(parts);
+  }
+
+  test('a cell reference past XFD (column 16384) is a bad coordinate', (t) => {
+    const made = work(t);
+    for (const reference of ['XFE1', 'ZZZ1', 'ZZZZZZZ1', 'AAAA1']) {
+      const result = run(['read', made.write('in.xlsx', sheetOf(`<c r="${reference}" t="str"><v>x</v></c>`)), made.path('out.csv')]);
+      assertRefused(made, result, ['out.1-S.csv']);
+      assert.match(result.stderr, /not a valid cell coordinate/, reference);
+    }
+    const last = run(['read', made.write('in.xlsx', sheetOf('<c r="XFD1" t="str"><v>x</v></c>')), made.path('out.csv')], { maxColumns: 20_000 });
+    assert.equal(last.code, 0, last.stderr);
+  });
+
+  test('a row whose last value is in column XFD is refused before a row of that width is made', (t) => {
+    const made = work(t);
+    const widths: number[] = [];
+    const original = Array.prototype.fill;
+    Array.prototype.fill = function (this: unknown[], ...args: Parameters<typeof original>) {
+      widths.push(this.length);
+      return original.apply(this, args);
+    } as typeof original;
+    t.after(() => {
+      Array.prototype.fill = original;
+    });
+    const result = run(['read', made.write('in.xlsx', sheetOf('<c r="A1" t="str"><v>a</v></c><c r="XFD1" t="str"><v>y</v></c>')), made.path('out.csv')]);
+    assertRefused(made, result, ['out.1-S.csv']);
+    assert.match(result.stderr, /16384 columns, more than the 200 allowed/);
+    assert.equal(widths.some((width) => width > DEFAULT_LIMITS.maxColumns), false, `an array of ${widths.reduce((a, b) => Math.max(a, b), 0)} was made`);
+  });
+
+  test('a row at the column limit is read, one column over is refused', (t) => {
+    const made = work(t);
+    const row = (last: number): string => `<c r="A1" t="str"><v>a</v></c><c r="${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor((last - 1) / 26) - 1] ?? ''}${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[(last - 1) % 26]}1" t="str"><v>z</v></c>`;
+    assert.equal(run(['read', made.write('in.xlsx', sheetOf(row(52))), made.path('out.csv')], { maxColumns: 52 }).code, 0);
+    assertRefused(made, run(['read', made.write('in.xlsx', sheetOf(row(53))), made.path('out.csv')], { maxColumns: 52 }));
   });
 });

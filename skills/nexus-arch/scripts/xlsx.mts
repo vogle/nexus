@@ -31,6 +31,12 @@
 // checked before each part is inflated and again after. Only the zip features an XLSX uses are read: stored and
 // deflated parts; zip64, encrypted and other archives are refused as not a workbook.
 //
+// Where it writes: the skill lets an agent run this script without asking, so the script keeps its output to a file of
+// the right kind in a safe place. `write` makes a file whose name ends in .xlsx (the CSV of --csv ends in .csv), `read`
+// takes an output name ending in .csv and writes only .csv files, and the folder (links followed) must be the working
+// folder, the temporary folder or below one of them. An existing file is replaced only if it is a regular file; a
+// link, a folder or another kind of file is refused. A cell reference past column XFD is bad input.
+//
 // Needs only Node (no packages): it has its own small zip reader and writer and reads the XML without a library.
 // Exit code: 0 done, 2 bad input or a usage error.
 

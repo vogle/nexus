@@ -219,12 +219,12 @@ export function runWrite(args: readonly string[], csv: boolean): { stdout: strin
   }
   const count = rows.length - 1;
   if (!csv) {
-    checkTarget(requested, source);
+    checkTarget(requested, source, '.xlsx');
     replaceFile(requested, buildXlsx(rows));
     return { stdout: `${PROG}: wrote ${shownPath(requested)} (${count} rows)\n`, stderr: '' };
   }
   const target = withCsvSuffix(requested);
-  checkTarget(target, source);
+  checkTarget(target, source, '.csv');
   writeCsv(rows, target);
   return {
     stdout: `${PROG}: wrote ${target} (${count} rows)\n`,

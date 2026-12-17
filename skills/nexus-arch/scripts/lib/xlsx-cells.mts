@@ -289,6 +289,9 @@ export function parseRowNumber(raw: string): number {
   throw new FormatError(`${raw} is not a valid row number`);
 }
 
+// Excel's last column, XFD.
+const MAX_SHEET_COLUMN = 16_384;
+
 /** The column of a cell reference: the letters before its first ASCII digit (before its last character when there is
  *  none, as openpyxl splits it); what follows must be a whole number. */
 export function referenceColumn(reference: string): number {
@@ -298,5 +301,7 @@ export function referenceColumn(reference: string): number {
   if (!INTEGER.test(asciiDigits(strip(reference.slice(digit)))) || !/^[A-Za-z]{1,3}$/.test(letters)) {
     throw new FormatError(`${reference} is not a valid cell coordinate`);
   }
-  return columnNumber(letters);
+  const column = columnNumber(letters);
+  if (column > MAX_SHEET_COLUMN) throw new FormatError(`${reference} is not a valid cell coordinate (columns end at XFD)`);
+  return column;
 }

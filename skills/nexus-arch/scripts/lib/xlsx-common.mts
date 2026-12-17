@@ -3,6 +3,7 @@
 
 import { closeSync, existsSync, lstatSync, openSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { dirname, parse as parsePath, resolve, sep } from 'node:path';
 
 export const PROG = 'xlsx.mts';
@@ -48,7 +49,7 @@ export function nameOf(path: string): string {
   return parts.length > 0 ? parts[parts.length - 1]! : '';
 }
 
-function suffixOf(name: string): string {
+export function suffixOf(name: string): string {
   const dot = name.lastIndexOf('.');
   return dot > 0 && dot < name.length - 1 ? name.slice(dot) : '';
 }
@@ -111,11 +112,30 @@ export function checkSource(path: string): void {
   if (!isFile(path)) throw new InputError(`input is not a file: ${shownPath(path)}`);
 }
 
+/** Refuse an output whose folder is not the working folder, the temporary folder or below one of them (links followed). */
+function checkPlace(target: string): void {
+  const parent = realpathSync(resolve(parentOf(target)));
+  const roots = [process.cwd(), tmpdir()].map((root) => {
+    try {
+      return realpathSync(root);
+    } catch {
+      return resolve(root);
+    }
+  });
+  if (!roots.some((root) => parent === root || parent.startsWith(root.endsWith(sep) ? root : root + sep))) {
+    throw new InputError(`refusing to write outside the working folder and the temporary folder: ${shownPath(target)}`);
+  }
+}
+
 /** Refuse an output that is a folder, a symlink, in a missing folder, or the input itself. */
-export function checkTarget(target: string, source: string): void {
+export function checkTarget(target: string, source: string, suffix: '.csv' | '.xlsx'): void {
+  if (suffixOf(nameOf(target)).toLowerCase() !== suffix) {
+    throw new InputError(`the name of the output must end in ${suffix} (with a name before it): ${shownPath(target)}`);
+  }
   if (isSymlink(target)) throw new InputError(`refusing to write through a symlink: ${shownPath(target)}`);
   if (isDir(target)) throw new InputError(`output is a folder: ${shownPath(target)}`);
   if (!isDir(parentOf(target))) throw new InputError(`folder of the output does not exist: ${parentOf(target)}`);
+  checkPlace(target);
   if (existsSync(target) && !isFile(target)) throw new InputError(`output is not a regular file: ${shownPath(target)}`);
   if (resolveLoose(target) === resolveLoose(source) || (existsSync(target) && sameFile(target, source))) {
     throw new InputError(`output would overwrite the input: ${shownPath(target)}`);

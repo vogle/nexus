@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 — 2026-12-17
+
+### arch
+
+- `xlsx.mts` keeps its output where an agent cannot do harm with the commands the skill allows without asking. `write` makes a file whose name ends in `.xlsx` (`--csv`: `.csv`), `read` takes an output name that ends in `.csv`, and the folder of every file it writes (links followed) must be the working folder, the temporary folder or below one of them; a link, a folder or another kind of existing file is refused (exit 2). The paths `intake` and `export` use pass.
+- A cell reference past column XFD is bad input, and a row wider than the column limit is refused before the row is built, so a one-cell row at the far right no longer makes a large array first.
+
 ## 1.3.0 — 2026-12-16
 
 ### arch

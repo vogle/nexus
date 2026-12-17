@@ -346,7 +346,7 @@ function cellValueText(book: Workbook, cell: CellState): string {
 }
 
 /** Read one sheet part, handing each row (up to its last value) to `emit`. */
-function readSheet(book: Workbook, path: string, emit: (row: string[]) => void): void {
+function readSheet(book: Workbook, path: string, emit: (row: string[]) => void, checkWidth: (width: number) => void): void {
   const rows = new RowStream(emit);
   const elements: string[] = [];
   let rowNumber = 0;
@@ -380,6 +380,7 @@ function readSheet(book: Workbook, path: string, emit: (row: string[]) => void):
     for (const { column, text } of found) if (column >= 1 && column <= last) byColumn.set(column, text);
     let width = 0;
     for (const [column, text] of byColumn) if (text !== '' && column > width) width = column;
+    checkWidth(width);
     const values = Array<string>(width).fill('');
     for (const [column, text] of byColumn) if (column <= width) values[column - 1] = text;
     rows.add(values);
@@ -486,8 +487,13 @@ export class Budget {
     this.maxBytes = limits.maxBytes;
   }
 
-  takeRow(label: string, number: number, width: number): void {
+  /** Refuse a row of `width` columns, before any room is made for it. */
+  checkColumns(label: string, number: number, width: number): void {
     if (width > this.maxColumns) throw new InputError(`${label}: row ${number} has ${width} columns, more than the ${this.maxColumns} allowed`);
+  }
+
+  takeRow(label: string, number: number, width: number): void {
+    this.checkColumns(label, number, width);
     if (this.cells + width > this.maxCells) {
       throw new InputError(`${label}: row ${number} would make more than the ${this.maxCells} cells allowed in all the sheets together`);
     }
@@ -506,7 +512,7 @@ export class Budget {
 const FLUSH_AT = 1 << 20;
 
 /** Write the rows that `feed` hands over to the open file `fd` as CSV within the budget; return the number of rows. */
-function streamRows(fd: number, label: string, budget: Budget, feed: (emit: (row: string[]) => void) => void): number {
+function streamRows(fd: number, label: string, budget: Budget, feed: (emit: (row: string[]) => void, checkWidth: (width: number) => void) => void): number {
   let count = 0;
   let pending: string[] = [];
   let pendingSize = 0;
@@ -515,6 +521,7 @@ function streamRows(fd: number, label: string, budget: Budget, feed: (emit: (row
     pending = [];
     pendingSize = 0;
   };
+  const checkWidth = (width: number): void => budget.checkColumns(label, count + 1, width);
   feed((row) => {
     budget.takeRow(label, count + 1, row.length);
     const line = csvLine(row);
@@ -523,7 +530,7 @@ function streamRows(fd: number, label: string, budget: Budget, feed: (emit: (row
     pendingSize += line.length;
     count += 1;
     if (pendingSize >= FLUSH_AT) flush();
-  });
+  }, checkWidth);
   flush();
   return count;
 }
@@ -561,7 +568,7 @@ function writeSheets(book: Workbook, plan: { title: string; path: string; target
       written.push({ temp: temp.path, target: sheet.target });
       const label = `sheet ${number} (${shownName(sheet.title)})`;
       try {
-        const count = streamRows(temp.fd, label, budget, (emit) => {
+        const count = streamRows(temp.fd, label, budget, (emit, checkWidth) => {
           const again = kept.get(sheet.path);
           if (again) {
             for (const row of again) emit(row);
@@ -572,7 +579,7 @@ function writeSheets(book: Workbook, plan: { title: string; path: string; target
           readSheet(book, sheet.path, (row) => {
             emit(row);
             if (share) rows.push(row);
-          });
+          }, checkWidth);
           if (share) kept.set(sheet.path, rows);
         });
         results.push({ title: sheet.title, target: sheet.target, count });
@@ -607,7 +614,7 @@ export function runRead(args: readonly string[], limits: Limits): string[] {
   const source = args[0]!;
   const requested = args[1]!;
   checkSource(source);
-  checkTarget(requested, source);
+  checkTarget(requested, source, '.csv');
   const size = statSync(source).size;
   if (size > limits.maxInputBytes) throw new InputError(`the workbook file is ${size} bytes, more than the ${limits.maxInputBytes} allowed`);
   const bytes = readFileSync(source);
@@ -635,7 +642,7 @@ export function runRead(args: readonly string[], limits: Limits): string[] {
     throw new InputError(`the workbook has ${book.sheets.length} sheets, more than the ${limits.maxSheets} allowed`);
   }
   const plan = book.sheets.map((sheet, index) => ({ ...sheet, target: sheetTarget(requested, index + 1, sheet.title) }));
-  for (const { target } of plan) checkTarget(target, source);
+  for (const { target } of plan) checkTarget(target, source, '.csv');
   const budget = new Budget({ maxColumns: limits.maxColumns, maxCells: limits.maxCells, maxBytes: limits.maxCsvBytes });
   const results = writeSheets(book, plan, budget);
   return results.map(({ title, target, count }, index) => `sheet ${index + 1} ${shownName(title)}: ${target} (${count} rows)`);
