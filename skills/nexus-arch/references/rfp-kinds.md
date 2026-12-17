@@ -54,7 +54,7 @@ How `intake` reads an RFP, by kind. The design document has one structure for ev
   - `提案書作成要領`: how to write the proposal, such as the layout, the language and the number of pages.
   - `評価基準`: the evaluation items and the points for each.
   - `提出方法`: where, when and how the proposal is submitted.
-- **Notes**: a `将来` item is a requirement for a later phase. Keep it with `yes` unless the user says otherwise at approval, and let the matrix say `not covered: future phase` when the design leaves it out. The Excel list is read with `xlsx.py read`, which reads every sheet of the workbook; one sheet row is one register row, and the sheet name goes into `page or section`.
+- **Notes**: a `将来` item is a requirement for a later phase. Keep it with `yes` unless the user says otherwise at approval, and let the matrix say `not covered: future phase` when the design leaves it out. The Excel list is read with `xlsx.mts read`, which reads every sheet of the workbook; one sheet row is one register row, and the sheet name goes into `page or section`.
 
 ## private
 

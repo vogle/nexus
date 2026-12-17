@@ -1,0 +1,6 @@
+plain shared,  spaces  ,rich bold tail,漢字,한글 시트,hidden and  twice,,"line1
+line2","<tag> & ""q"" 'a' AB 😀",<cdata> & stuff,,"crlf
+in
+text"
+inline plain,inline rich,x005F_kept,,v is ignored
+formula string,42,TRUE,FALSE,#REF!,2026-12-14T09:30:00,2026-12-14,09:30:15,2026-12-14T09:30:00.123000,unknown type kept

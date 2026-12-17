@@ -18,7 +18,7 @@ This repository is public. Text that ships or that others read must not name the
 ```bash
 scripts/render-agents --check          # generated agent files and contract tables are current
 scripts/check-names                    # skill naming rule (nexus, nexus:<pack>), packs.json, core catalog
-scripts/run-tests                      # every test file in parallel (node:test and the remaining Python); `scripts/run-tests --only <name>` runs the files whose name holds <name>
+scripts/run-tests                      # every test file in parallel (node:test); `scripts/run-tests --only <name>` runs the files whose name holds <name>
 scripts/typecheck                      # tsc type check of every .mts and the JSDoc'd .mjs (tsconfig.json, typescript@5, @types/node@22)
 claude plugin validate .               # the plugin and marketplace manifests (.claude-plugin/)
 ```

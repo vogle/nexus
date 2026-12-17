@@ -434,23 +434,23 @@ describe('the arc42 notice', () => {
   });
 });
 
-describe('the export csv reason', () => {
+describe('the export csv and missing tool reasons', () => {
   let text: string;
 
   beforeEach(() => {
     text = workflow('export');
   });
 
-  test('the fallback names the missing tool as the reason', () => {
-    const fallback = sectionOf(text, 'When a tool is missing');
-    assertIncludes(fallback, '`--csv was given`');
-    assert.match(fallback, /not the script's `--csv was given`|never the script's `--csv was given`/i);
-    assert.match(fallback, /which tool (is|was) missing/i);
+  test('csv is a request, and its stderr is not a reason for a missing tool', () => {
+    const xlsx = sectionOf(text, 'trace.xlsx and requirements.xlsx');
+    assertIncludes(xlsx, '`--csv was given`');
+    assert.match(xlsx, /asks for CSV/);
+    assert.match(xlsx, /no CSV/);
   });
 
-  test('the report uses the real reason too', () => {
+  test('the report names the real tool and message for an output that was not made', () => {
     const report = sectionOf(text, 'Report');
-    const line = linesOf(report).find((item) => item.includes('CSV written in place of an XLSX'));
+    const line = linesOf(report).find((item) => item.includes('not made because of a tool'));
     assert.notEqual(line, undefined);
     assert.match(line!, /which tool (is|was) missing/i);
     assertExcludes(line!, 'the reason the script gave');

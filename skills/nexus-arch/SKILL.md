@@ -2,7 +2,7 @@
 name: nexus:arch
 description: "Nexus architecture workflow for an awarded project: setup, intake, design, review and export. Reads RFP files (PDF, DOCX, Excel) into a requirements register that keeps the RFP's own ids, writes a design document and a requirements traceability matrix from the approved register, has an independent agent review them, and exports DOCX and XLSX. One user approval: the register, before design starts. Use when the user types /nexus:arch or $nexus:arch, or asks to turn an RFP or requirements documents into a design document or a traceability matrix with this workflow."
 argument-hint: "[setup|intake|design|review|export] <rfp files or project id>"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts" *)
 ---
 
 # arch
@@ -69,7 +69,7 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 | `protected` | every stage that writes a file |
 | `docs_dir` (default `docs/arch`) | intake, design, review, export |
 | `reference_docx` (default `null`) | export |
-| `tools.*` (which of `pandoc`, `uv`, `pdftotext`, `textutil` setup found) | intake, export |
+| `tools.*` (which of `pandoc`, `pdftotext`, `textutil` setup found) | intake, export |
 | `agents.reviewer.<host>` (install state, model, effort) | review |
 
 `language.*` and `protected` come from `.nexus/project.yaml`; everything else from `.nexus/arch.yaml`.
@@ -142,4 +142,4 @@ No hidden state: each stage leaves its output in the conversation or in a file t
 | intake | `<docs_dir>/<id>/requirements.md`, the register, with the user's approval ① |
 | design | `<docs_dir>/<id>/design.md` and `<docs_dir>/<id>/trace.md`, with the `trace-check` and `prose-check` results |
 | review | Findings ranked by severity, and a verdict |
-| export | `design.docx`, `trace.xlsx` and `requirements.xlsx` next to the Markdown (CSV in place of a missing XLSX tool), and the list of files made |
+| export | `design.docx`, `trace.xlsx` and `requirements.xlsx` next to the Markdown (CSV too, when the user asks for it), and the list of files made |

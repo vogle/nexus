@@ -1,0 +1,10 @@
+plain,"with,comma","with ""quote""","with
+newline","with
+crlf",tab	here
+,+cmd,-2,@x, lead,trail 
+"a,b","""","""""",",","
+",end
+only
+""
+x
+"<tag> & 'apos' ""dq""",x005F_hidden,_x000D_literal,a nbsp, ls,end

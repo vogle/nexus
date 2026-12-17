@@ -1,0 +1,894 @@
+[
+ {
+  "name": "read-wide-201",
+  "setup": [
+   [
+    "copy",
+    "wide_201.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-sheets-101",
+  "setup": [
+   [
+    "copy",
+    "sheets_101.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-far-value",
+  "setup": [
+   [
+    "copy",
+    "far_value.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-sheets-100",
+  "setup": [
+   [
+    "copy",
+    "sheets_100.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "out.csv"
+  ],
+  "exit": 0,
+  "stdout": "sheet 1 S1: out.1-S1.csv (1 rows)\nsheet 2 S2: out.2-S2.csv (1 rows)\nsheet 3 S3: out.3-S3.csv (1 rows)\nsheet 4 S4: out.4-S4.csv (1 rows)\nsheet 5 S5: out.5-S5.csv (1 rows)\nsheet 6 S6: out.6-S6.csv (1 rows)\nsheet 7 S7: out.7-S7.csv (1 rows)\nsheet 8 S8: out.8-S8.csv (1 rows)\nsheet 9 S9: out.9-S9.csv (1 rows)\nsheet 10 S10: out.10-S10.csv (1 rows)\nsheet 11 S11: out.11-S11.csv (1 rows)\nsheet 12 S12: out.12-S12.csv (1 rows)\nsheet 13 S13: out.13-S13.csv (1 rows)\nsheet 14 S14: out.14-S14.csv (1 rows)\nsheet 15 S15: out.15-S15.csv (1 rows)\nsheet 16 S16: out.16-S16.csv (1 rows)\nsheet 17 S17: out.17-S17.csv (1 rows)\nsheet 18 S18: out.18-S18.csv (1 rows)\nsheet 19 S19: out.19-S19.csv (1 rows)\nsheet 20 S20: out.20-S20.csv (1 rows)\nsheet 21 S21: out.21-S21.csv (1 rows)\nsheet 22 S22: out.22-S22.csv (1 rows)\nsheet 23 S23: out.23-S23.csv (1 rows)\nsheet 24 S24: out.24-S24.csv (1 rows)\nsheet 25 S25: out.25-S25.csv (1 rows)\nsheet 26 S26: out.26-S26.csv (1 rows)\nsheet 27 S27: out.27-S27.csv (1 rows)\nsheet 28 S28: out.28-S28.csv (1 rows)\nsheet 29 S29: out.29-S29.csv (1 rows)\nsheet 30 S30: out.30-S30.csv (1 rows)\nsheet 31 S31: out.31-S31.csv (1 rows)\nsheet 32 S32: out.32-S32.csv (1 rows)\nsheet 33 S33: out.33-S33.csv (1 rows)\nsheet 34 S34: out.34-S34.csv (1 rows)\nsheet 35 S35: out.35-S35.csv (1 rows)\nsheet 36 S36: out.36-S36.csv (1 rows)\nsheet 37 S37: out.37-S37.csv (1 rows)\nsheet 38 S38: out.38-S38.csv (1 rows)\nsheet 39 S39: out.39-S39.csv (1 rows)\nsheet 40 S40: out.40-S40.csv (1 rows)\nsheet 41 S41: out.41-S41.csv (1 rows)\nsheet 42 S42: out.42-S42.csv (1 rows)\nsheet 43 S43: out.43-S43.csv (1 rows)\nsheet 44 S44: out.44-S44.csv (1 rows)\nsheet 45 S45: out.45-S45.csv (1 rows)\nsheet 46 S46: out.46-S46.csv (1 rows)\nsheet 47 S47: out.47-S47.csv (1 rows)\nsheet 48 S48: out.48-S48.csv (1 rows)\nsheet 49 S49: out.49-S49.csv (1 rows)\nsheet 50 S50: out.50-S50.csv (1 rows)\nsheet 51 S51: out.51-S51.csv (1 rows)\nsheet 52 S52: out.52-S52.csv (1 rows)\nsheet 53 S53: out.53-S53.csv (1 rows)\nsheet 54 S54: out.54-S54.csv (1 rows)\nsheet 55 S55: out.55-S55.csv (1 rows)\nsheet 56 S56: out.56-S56.csv (1 rows)\nsheet 57 S57: out.57-S57.csv (1 rows)\nsheet 58 S58: out.58-S58.csv (1 rows)\nsheet 59 S59: out.59-S59.csv (1 rows)\nsheet 60 S60: out.60-S60.csv (1 rows)\nsheet 61 S61: out.61-S61.csv (1 rows)\nsheet 62 S62: out.62-S62.csv (1 rows)\nsheet 63 S63: out.63-S63.csv (1 rows)\nsheet 64 S64: out.64-S64.csv (1 rows)\nsheet 65 S65: out.65-S65.csv (1 rows)\nsheet 66 S66: out.66-S66.csv (1 rows)\nsheet 67 S67: out.67-S67.csv (1 rows)\nsheet 68 S68: out.68-S68.csv (1 rows)\nsheet 69 S69: out.69-S69.csv (1 rows)\nsheet 70 S70: out.70-S70.csv (1 rows)\nsheet 71 S71: out.71-S71.csv (1 rows)\nsheet 72 S72: out.72-S72.csv (1 rows)\nsheet 73 S73: out.73-S73.csv (1 rows)\nsheet 74 S74: out.74-S74.csv (1 rows)\nsheet 75 S75: out.75-S75.csv (1 rows)\nsheet 76 S76: out.76-S76.csv (1 rows)\nsheet 77 S77: out.77-S77.csv (1 rows)\nsheet 78 S78: out.78-S78.csv (1 rows)\nsheet 79 S79: out.79-S79.csv (1 rows)\nsheet 80 S80: out.80-S80.csv (1 rows)\nsheet 81 S81: out.81-S81.csv (1 rows)\nsheet 82 S82: out.82-S82.csv (1 rows)\nsheet 83 S83: out.83-S83.csv (1 rows)\nsheet 84 S84: out.84-S84.csv (1 rows)\nsheet 85 S85: out.85-S85.csv (1 rows)\nsheet 86 S86: out.86-S86.csv (1 rows)\nsheet 87 S87: out.87-S87.csv (1 rows)\nsheet 88 S88: out.88-S88.csv (1 rows)\nsheet 89 S89: out.89-S89.csv (1 rows)\nsheet 90 S90: out.90-S90.csv (1 rows)\nsheet 91 S91: out.91-S91.csv (1 rows)\nsheet 92 S92: out.92-S92.csv (1 rows)\nsheet 93 S93: out.93-S93.csv (1 rows)\nsheet 94 S94: out.94-S94.csv (1 rows)\nsheet 95 S95: out.95-S95.csv (1 rows)\nsheet 96 S96: out.96-S96.csv (1 rows)\nsheet 97 S97: out.97-S97.csv (1 rows)\nsheet 98 S98: out.98-S98.csv (1 rows)\nsheet 99 S99: out.99-S99.csv (1 rows)\nsheet 100 S100: out.100-S100.csv (1 rows)\n",
+  "stderrStarts": "",
+  "created": [
+   "out.1-S1.csv",
+   "out.10-S10.csv",
+   "out.100-S100.csv",
+   "out.11-S11.csv",
+   "out.12-S12.csv",
+   "out.13-S13.csv",
+   "out.14-S14.csv",
+   "out.15-S15.csv",
+   "out.16-S16.csv",
+   "out.17-S17.csv",
+   "out.18-S18.csv",
+   "out.19-S19.csv",
+   "out.2-S2.csv",
+   "out.20-S20.csv",
+   "out.21-S21.csv",
+   "out.22-S22.csv",
+   "out.23-S23.csv",
+   "out.24-S24.csv",
+   "out.25-S25.csv",
+   "out.26-S26.csv",
+   "out.27-S27.csv",
+   "out.28-S28.csv",
+   "out.29-S29.csv",
+   "out.3-S3.csv",
+   "out.30-S30.csv",
+   "out.31-S31.csv",
+   "out.32-S32.csv",
+   "out.33-S33.csv",
+   "out.34-S34.csv",
+   "out.35-S35.csv",
+   "out.36-S36.csv",
+   "out.37-S37.csv",
+   "out.38-S38.csv",
+   "out.39-S39.csv",
+   "out.4-S4.csv",
+   "out.40-S40.csv",
+   "out.41-S41.csv",
+   "out.42-S42.csv",
+   "out.43-S43.csv",
+   "out.44-S44.csv",
+   "out.45-S45.csv",
+   "out.46-S46.csv",
+   "out.47-S47.csv",
+   "out.48-S48.csv",
+   "out.49-S49.csv",
+   "out.5-S5.csv",
+   "out.50-S50.csv",
+   "out.51-S51.csv",
+   "out.52-S52.csv",
+   "out.53-S53.csv",
+   "out.54-S54.csv",
+   "out.55-S55.csv",
+   "out.56-S56.csv",
+   "out.57-S57.csv",
+   "out.58-S58.csv",
+   "out.59-S59.csv",
+   "out.6-S6.csv",
+   "out.60-S60.csv",
+   "out.61-S61.csv",
+   "out.62-S62.csv",
+   "out.63-S63.csv",
+   "out.64-S64.csv",
+   "out.65-S65.csv",
+   "out.66-S66.csv",
+   "out.67-S67.csv",
+   "out.68-S68.csv",
+   "out.69-S69.csv",
+   "out.7-S7.csv",
+   "out.70-S70.csv",
+   "out.71-S71.csv",
+   "out.72-S72.csv",
+   "out.73-S73.csv",
+   "out.74-S74.csv",
+   "out.75-S75.csv",
+   "out.76-S76.csv",
+   "out.77-S77.csv",
+   "out.78-S78.csv",
+   "out.79-S79.csv",
+   "out.8-S8.csv",
+   "out.80-S80.csv",
+   "out.81-S81.csv",
+   "out.82-S82.csv",
+   "out.83-S83.csv",
+   "out.84-S84.csv",
+   "out.85-S85.csv",
+   "out.86-S86.csv",
+   "out.87-S87.csv",
+   "out.88-S88.csv",
+   "out.89-S89.csv",
+   "out.9-S9.csv",
+   "out.90-S90.csv",
+   "out.91-S91.csv",
+   "out.92-S92.csv",
+   "out.93-S93.csv",
+   "out.94-S94.csv",
+   "out.95-S95.csv",
+   "out.96-S96.csv",
+   "out.97-S97.csv",
+   "out.98-S98.csv",
+   "out.99-S99.csv"
+  ]
+ },
+ {
+  "name": "read-not-a-zip",
+  "setup": [
+   [
+    "text",
+    "in.xlsx",
+    "this is text, not a zip"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-zip-without-workbook",
+  "setup": [
+   [
+    "zip",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-missing-input",
+  "setup": [],
+  "args": [
+   "read",
+   "nothere.xlsx",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-input-is-a-folder",
+  "setup": [
+   [
+    "mkdir",
+    "adir"
+   ]
+  ],
+  "args": [
+   "read",
+   "adir",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-output-is-a-folder",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ],
+   [
+    "mkdir",
+    "adir"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "adir"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-output-is-the-input",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "in.xlsx"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-output-folder-missing",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "nope/out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-output-is-a-symlink",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ],
+   [
+    "text",
+    "victim.txt",
+    "keep me"
+   ],
+   [
+    "symlink",
+    "out.csv",
+    "victim.txt"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-output-symlink-to-the-input",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ],
+   [
+    "symlink",
+    "link.csv",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "link.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-later-sheet-is-a-symlink",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ],
+   [
+    "text",
+    "victim.txt",
+    "keep me"
+   ],
+   [
+    "symlink",
+    "out.2-Second.csv",
+    "victim.txt"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "read-into-a-subfolder",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ],
+   [
+    "mkdir",
+    "sub"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "sub/out.csv"
+  ],
+  "exit": 0,
+  "stdout": "sheet 1 First: sub/out.1-First.csv (3 rows)\nsheet 2 Second: sub/out.2-Second.csv (1 rows)\nsheet 3 한글 시트: sub/out.3-한글_시트.csv (0 rows)\n",
+  "stderrStarts": "",
+  "created": [
+   "sub/out.1-First.csv",
+   "sub/out.2-Second.csv",
+   "sub/out.3-한글_시트.csv"
+  ]
+ },
+ {
+  "name": "read-path-with-dots",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ],
+   [
+    "mkdir",
+    "sub"
+   ]
+  ],
+  "args": [
+   "read",
+   "./in.xlsx",
+   "./sub/../out.csv"
+  ],
+  "exit": 0,
+  "stdout": "sheet 1 First: sub/../out.1-First.csv (3 rows)\nsheet 2 Second: sub/../out.2-Second.csv (1 rows)\nsheet 3 한글 시트: sub/../out.3-한글_시트.csv (0 rows)\n",
+  "stderrStarts": "",
+  "created": [
+   "out.1-First.csv",
+   "out.2-Second.csv",
+   "out.3-한글_시트.csv"
+  ]
+ },
+ {
+  "name": "read-output-without-suffix",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "report"
+  ],
+  "exit": 0,
+  "stdout": "sheet 1 First: report.1-First.csv (3 rows)\nsheet 2 Second: report.2-Second.csv (1 rows)\nsheet 3 한글 시트: report.3-한글_시트.csv (0 rows)\n",
+  "stderrStarts": "",
+  "created": [
+   "report.1-First.csv",
+   "report.2-Second.csv",
+   "report.3-한글_시트.csv"
+  ]
+ },
+ {
+  "name": "read-output-with-two-dots",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "report.v2.csv"
+  ],
+  "exit": 0,
+  "stdout": "sheet 1 First: report.v2.1-First.csv (3 rows)\nsheet 2 Second: report.v2.2-Second.csv (1 rows)\nsheet 3 한글 시트: report.v2.3-한글_시트.csv (0 rows)\n",
+  "stderrStarts": "",
+  "created": [
+   "report.v2.1-First.csv",
+   "report.v2.2-Second.csv",
+   "report.v2.3-한글_시트.csv"
+  ]
+ },
+ {
+  "name": "read-output-hidden-name",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   ".csv"
+  ],
+  "exit": 0,
+  "stdout": "sheet 1 First: .csv.1-First.csv (3 rows)\nsheet 2 Second: .csv.2-Second.csv (1 rows)\nsheet 3 한글 시트: .csv.3-한글_시트.csv (0 rows)\n",
+  "stderrStarts": "",
+  "created": [
+   ".csv.1-First.csv",
+   ".csv.2-Second.csv",
+   ".csv.3-한글_시트.csv"
+  ]
+ },
+ {
+  "name": "read-output-trailing-dot",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.xlsx"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.xlsx",
+   "report."
+  ],
+  "exit": 0,
+  "stdout": "sheet 1 First: report..1-First.csv (3 rows)\nsheet 2 Second: report..2-Second.csv (1 rows)\nsheet 3 한글 시트: report..3-한글_시트.csv (0 rows)\n",
+  "stderrStarts": "",
+  "created": [
+   "report..1-First.csv",
+   "report..2-Second.csv",
+   "report..3-한글_시트.csv"
+  ]
+ },
+ {
+  "name": "read-input-with-another-suffix",
+  "setup": [
+   [
+    "copy",
+    "multisheet.xlsx",
+    "in.dat"
+   ]
+  ],
+  "args": [
+   "read",
+   "in.dat",
+   "out.csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-xlsx",
+  "setup": [
+   [
+    "text",
+    "table.md",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "table.md",
+   "out.xlsx"
+  ],
+  "exit": 0,
+  "stdout": "xlsx.py: wrote out.xlsx (4 rows)\n",
+  "stderrStarts": "",
+  "created": [
+   "out.xlsx"
+  ]
+ },
+ {
+  "name": "write-csv",
+  "setup": [
+   [
+    "text",
+    "table.md",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "table.md",
+   "out.xlsx",
+   "--csv"
+  ],
+  "exit": 0,
+  "stdout": "xlsx.py: wrote out.csv (4 rows)\n",
+  "stderrStarts": "xlsx.py: ",
+  "created": [
+   "out.csv"
+  ]
+ },
+ {
+  "name": "write-csv-no-suffix",
+  "setup": [
+   [
+    "text",
+    "table.md",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "table.md",
+   "plain",
+   "--csv"
+  ],
+  "exit": 0,
+  "stdout": "xlsx.py: wrote plain.csv (4 rows)\n",
+  "stderrStarts": "xlsx.py: ",
+  "created": [
+   "plain.csv"
+  ]
+ },
+ {
+  "name": "write-csv-flag-first",
+  "setup": [
+   [
+    "text",
+    "table.md",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "--csv",
+   "table.md",
+   "out.xlsx"
+  ],
+  "exit": 0,
+  "stdout": "xlsx.py: wrote out.csv (4 rows)\n",
+  "stderrStarts": "xlsx.py: ",
+  "created": [
+   "out.csv"
+  ]
+ },
+ {
+  "name": "write-wide-row",
+  "setup": [
+   [
+    "text",
+    "t.md",
+    "intro\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n| 1 | 2 | 3 |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "t.md",
+   "out.xlsx"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-no-table",
+  "setup": [
+   [
+    "text",
+    "t.md",
+    "no table here, | just a pipe\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "t.md",
+   "out.xlsx"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-missing-input",
+  "setup": [],
+  "args": [
+   "write",
+   "nothere.md",
+   "out.xlsx"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-output-is-a-folder",
+  "setup": [
+   [
+    "text",
+    "table.md",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ],
+   [
+    "mkdir",
+    "adir"
+   ]
+  ],
+  "args": [
+   "write",
+   "table.md",
+   "adir"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-output-is-the-input",
+  "setup": [
+   [
+    "text",
+    "table.md",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "table.md",
+   "table.md"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-output-folder-missing",
+  "setup": [
+   [
+    "text",
+    "table.md",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "table.md",
+   "nope/out.xlsx"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-csv-output-is-a-symlink",
+  "setup": [
+   [
+    "text",
+    "table.md",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ],
+   [
+    "text",
+    "victim.txt",
+    "keep me"
+   ],
+   [
+    "symlink",
+    "out.csv",
+    "victim.txt"
+   ]
+  ],
+  "args": [
+   "write",
+   "table.md",
+   "out.xlsx",
+   "--csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-csv-would-overwrite-the-input",
+  "setup": [
+   [
+    "text",
+    "t.csv",
+    "# Register\n\nSome text before the table.\n\n| ID | Requirement | Priority |\n| --- | --- | :---: |\n| SFR-001 | 사용자 로그인 | 필수 |\n| SFR-002 | ログイン画面を表示する | 必須 |\n|  SFR-003  | a \\| b, \"quoted\" | Must |\n| SFR-004 | short row |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "t.csv",
+   "t.xlsx",
+   "--csv"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "write-control-character",
+  "setup": [
+   [
+    "text",
+    "t.md",
+    "| A |\n| --- |\n| bad\u0001cell |\n"
+   ]
+  ],
+  "args": [
+   "write",
+   "t.md",
+   "out.xlsx"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "xlsx.py: ",
+  "created": []
+ },
+ {
+  "name": "usage-no-arguments",
+  "setup": [],
+  "args": [],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "usage",
+  "created": []
+ },
+ {
+  "name": "usage-write-only",
+  "setup": [],
+  "args": [
+   "write"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "usage",
+  "created": []
+ },
+ {
+  "name": "usage-write-one-argument",
+  "setup": [],
+  "args": [
+   "write",
+   "a.md"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "usage",
+  "created": []
+ },
+ {
+  "name": "usage-read-one-argument",
+  "setup": [],
+  "args": [
+   "read",
+   "a.xlsx"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "usage",
+  "created": []
+ },
+ {
+  "name": "usage-unknown-command",
+  "setup": [],
+  "args": [
+   "convert",
+   "a",
+   "b"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "usage",
+  "created": []
+ },
+ {
+  "name": "usage-unknown-option",
+  "setup": [],
+  "args": [
+   "write",
+   "a.md",
+   "b.xlsx",
+   "--nope"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderrStarts": "usage",
+  "created": []
+ }
+]

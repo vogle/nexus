@@ -15,8 +15,8 @@ import {
   kindIdPattern, kindMarkers, kindSections, KIND_FIELDS, longestInOrder, matches, MATRIX_COLUMNS, METHODS,
   MOST_IN_ARC42_ORDER, outsideFences, PACKS, parseSettings, read, REGISTER_COLUMNS, registerRows, REPO, rfpSections,
   RFP_FIXTURES, ROUTES, routeRows, SAMPLE_KINDS, SCHEMA, schemaErrors, scriptRegex, sectionOf, SKILL,
-  stateCommands, TEMPLATE, TEMPLATE_SECTIONS, tableAfter, TOOLS, TRACE_CHECK, TRACE_FIXTURE, UNCONFIRMED_MARK,
-  APPROVED_MARK,
+  stateCommands, TEMPLATE, TEMPLATE_SECTIONS, tableAfter, LEGACY_TOOL, TOOLS, TRACE_CHECK, TRACE_FIXTURE, UNCONFIRMED_MARK,
+  APPROVED_MARK, workflow,
 } from './helpers/arch.mts';
 import { Sandbox, spawnScript, subtest, linesOf } from './helpers/checks.mts';
 
@@ -63,9 +63,22 @@ describe('the arch pack entry', () => {
     for (const word of ROUTES) subtest(word, () => assertIncludes(picker, `\`${word}\``));
   });
 
-  test('allowed tools cover state, prose check and trace check', () => {
+  test('allowed tools cover state, prose check, trace check and xlsx', () => {
     const allowed = frontMatter(text)['allowed-tools']!;
-    for (const script of ['../nexus/scripts/state.mjs', '../nexus/scripts/prose-check.mts', 'scripts/trace-check.mts']) {
+    for (const script of ['../nexus/scripts/state.mjs', '../nexus/scripts/prose-check.mts', 'scripts/trace-check.mts',
+      'scripts/xlsx.mts']) {
+      subtest(script, () => assertIncludes(allowed, `Bash(node "\${CLAUDE_SKILL_DIR}/${script}" *)`));
+    }
+  });
+
+  test('every script a workflow runs with node is in allowed-tools', () => {
+    const allowed = frontMatter(text)['allowed-tools']!;
+    const called = new Set<string>();
+    for (const name of ['setup', 'intake', 'design', 'review', 'export']) {
+      for (const found of workflow(name).matchAll(/node "\$\{CLAUDE_SKILL_DIR\}\/([^" ]+\.m(?:ts|js))"/g)) called.add(found[1]!);
+    }
+    assert.ok(called.has('scripts/xlsx.mts'), [...called].join(', '));
+    for (const script of called) {
       subtest(script, () => assertIncludes(allowed, `Bash(node "\${CLAUDE_SKILL_DIR}/${script}" *)`));
     }
   });
@@ -601,8 +614,8 @@ describe('the settings schema and template', () => {
     assert.deepEqual(template.decisions, {});
   });
 
-  test('tools are exactly the four in schema and template', () => {
-    assert.deepEqual(Object.keys(props('tools').properties as Schema).sort(), TOOLS);
+  test('tools are exactly the three in the template, and the schema also knows the old uv key', () => {
+    assert.deepEqual(Object.keys(props('tools').properties as Schema).sort(), [...TOOLS, LEGACY_TOOL].sort());
     assert.deepEqual(Object.keys(template.tools as Schema).sort(), TOOLS);
     for (const [name, entry] of Object.entries(template.tools as Schema)) {
       subtest(name, () => assert.deepEqual(entry, { path: null, checked: null }));
@@ -619,7 +632,15 @@ describe('the settings schema and template', () => {
     }
   });
 
-  test('a fifth tool or an unknown key is refused', () => {
+  test('an older file that still lists tools.uv stays valid, and the schema says it is ignored', () => {
+    const old = { schema_version: 1, tools: { pandoc: { path: null, checked: null }, [LEGACY_TOOL]: { path: '~/.local/bin/uv', checked: '2026-12-14' } },
+      decisions: { 'tools.uv': { source: 'detected', from: 'command -v uv', at: '2026-12-14' } } };
+    assert.deepEqual(check(old), []);
+    const description = ((props('tools').properties as Schema)[LEGACY_TOOL] as Schema).description as string;
+    for (const word of ['No longer used', 'ignored', 'xlsx.mts']) subtest(word, () => assert.ok(description.includes(word), description));
+  });
+
+  test('a fourth tool or an unknown key is refused', () => {
     assert.ok(check({ schema_version: 1, tools: { libreoffice: { path: null, checked: null } } }).length > 0);
     assert.ok(check({ schema_version: 1, colour: 'blue' }).length > 0);
     assert.ok(check({ docs_dir: 'docs/arch' }).length > 0);

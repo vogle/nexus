@@ -13,26 +13,25 @@ Find out which file format tools this machine has, save the result with the arch
 | Tool | Covers | Used by |
 | --- | --- | --- |
 | `pandoc` | DOCX in (RFP text) and DOCX out (`design.docx`) | intake, export |
-| `uv` | XLSX in and XLSX out, through openpyxl, which `uv` fetches when the script runs | intake, export |
 | `pdftotext` | PDF text, when Claude cannot read a PDF itself | intake |
 | `textutil` | DOCX text on macOS, where it ships with the system | intake |
 
-Claude reads a PDF directly, so a missing `pdftotext` costs nothing unless the host cannot open the file. CSV needs no tool.
+Claude reads a PDF directly, so a missing `pdftotext` costs nothing unless the host cannot open the file. CSV needs no tool, and neither does XLSX: `scripts/xlsx.mts` reads and writes it with Node alone. An older `.nexus/arch.yaml` that still lists `tools.uv` stays valid; the key is ignored, and setup shows its removal as a diff the next time it writes the file.
 
 ## Steps
 
 1. **Read the current file.** If `.nexus/arch.yaml` exists, load it. Its values are `saved` and are not asked again unless the user marks one wrong. A file that fails `references/arch-schema.json` is shown with the errors; ask whether to fix it in this run.
 
-2. **Detect.** For each tool in the table above run `command -v pandoc`, `command -v uv`, `command -v pdftotext` and `command -v textutil`, one at a time. Detection only looks; it never runs the tools to convert anything, and never installs or updates one. Record for each: the path `command -v` printed, with the home folder written as `~` so the file holds no personal path, or `null` when nothing was printed; and today's date (`date +%F`) as `checked`. Node version: run `node --version`. Below 22.18, or when `node` is not found, tell the user once that the check scripts (`.mts`) need Node 22.18 or newer (type stripping is on by default from 22.18 and 23.6, nodejs.org/api/typescript.html), and how to upgrade: the package manager, nvm, or nodejs.org. The hooks and the status line keep working on older Node. Then go on with setup.
+2. **Detect.** For each tool in the table above run `command -v pandoc`, `command -v pdftotext` and `command -v textutil`, one at a time. Detection only looks; it never runs the tools to convert anything, and never installs or updates one. Record for each: the path `command -v` printed, with the home folder written as `~` so the file holds no personal path, or `null` when nothing was printed; and today's date (`date +%F`) as `checked`. Node version: run `node --version`. Below 22.18, or when `node` is not found, tell the user once that the check scripts and the XLSX script (`.mts`) need Node 22.18 or newer (type stripping is on by default from 22.18 and 23.6, nodejs.org/api/typescript.html), and how to upgrade: the package manager, nvm, or nodejs.org. The hooks and the status line keep working on older Node. Then go on with setup.
 
 3. **Ask what cannot be read.** At most two questions, through the host's question tool when it has one, otherwise as numbered choices:
    - `docs_dir`: where the register, design and matrix go. Keep `saved` or `docs/arch`; a relative path inside the project, never an absolute one and never one that holds `..`.
    - `reference_docx`: a DOCX whose styles `design.docx` should take. Offer it only when `pandoc` was found; `null` when the user has none.
    Ask nothing about a value that is already `saved`.
 
-4. **Build the file.** Start from `references/arch-template.yaml`, fill the confirmed values, and fill `decisions` with `source` (`detected` for the four tools, `user` for an answer, `default` for a template value), `from` for detected values (`command -v pandoc`), and `at` (today). Keep the template's comments. Add `agents` only through step 8.
+4. **Build the file.** Start from `references/arch-template.yaml`, fill the confirmed values, and fill `decisions` with `source` (`detected` for the three tools, `user` for an answer, `default` for a template value), `from` for detected values (`command -v pandoc`), and `at` (today). Keep the template's comments. Add `agents` only through step 8.
 
-5. **Check it** against `references/arch-schema.json` before showing it: required keys present, enum values allowed, paths relative, no unknown keys, no fifth tool. When a validator is available (`uvx check-jsonschema --schemafile references/arch-schema.json <file>`, which reads YAML), run it; otherwise check by reading and say so.
+5. **Check it** against `references/arch-schema.json` before showing it: required keys present, enum values allowed, paths relative, no unknown keys, no fourth tool (a leftover `tools.uv` from an older file is allowed and ignored). When a validator is available (`uvx check-jsonschema --schemafile references/arch-schema.json <file>`, which reads YAML), run it; otherwise check by reading and say so.
 
 6. **Preview and approve.** A new file: show it in full. An existing file: show only the changed lines as a diff. A value the user edited by hand is never replaced silently: show the conflict and ask which to keep. Say in one line which tools were found and which were not, then ask: write it (recommended), change an answer, or stop.
 
@@ -67,7 +66,6 @@ Name each missing tool in the report with the formats it covers (table above) an
 | Missing | What changes | Install |
 | --- | --- | --- |
 | `pandoc` | DOCX files cannot be read through `pandoc` (`textutil` on macOS still can) and `design.docx` is not made | `brew install pandoc`, `apt install pandoc`, or the installer at pandoc.org |
-| `uv` | XLSX files cannot be read, and export writes CSV in place of XLSX | `brew install uv`, or the installer at docs.astral.sh/uv |
 | `pdftotext` | no change while Claude reads PDFs itself; a PDF Claude cannot open cannot be read | `brew install poppler`, `apt install poppler-utils` |
 | `textutil` | none on Linux or Windows, where it does not exist; `pandoc` reads DOCX there | ships with macOS only; install `pandoc` elsewhere |
 

@@ -1,0 +1,2 @@
+# Byte-exact fixtures: the expected CSV files hold CRLF line ends and trailing spaces that the reader must reproduce.
+* -text -whitespace

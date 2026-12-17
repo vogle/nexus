@@ -23,9 +23,9 @@
       "additionalProperties": false,
       "properties": {
         "pandoc": { "$ref": "#/$defs/tool", "description": "DOCX in and out." },
-        "uv": { "$ref": "#/$defs/tool", "description": "XLSX in and out, through openpyxl." },
         "pdftotext": { "$ref": "#/$defs/tool", "description": "PDF text, when Claude cannot read a PDF." },
-        "textutil": { "$ref": "#/$defs/tool", "description": "DOCX text on macOS." }
+        "textutil": { "$ref": "#/$defs/tool", "description": "DOCX text on macOS." },
+        "uv": { "$ref": "#/$defs/tool", "description": "No longer used (XLSX is read and written by scripts/xlsx.mts with Node alone). Accepted so an older file stays valid; the key is ignored and setup offers to remove it when it writes the file." }
       }
     },
     "agents": {

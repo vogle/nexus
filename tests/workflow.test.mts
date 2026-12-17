@@ -171,8 +171,12 @@ describe('REQ-9: the dev build runs the slice tests, then the suite once', () =>
 describe('REQ-10: the docs and the plugin version', () => {
   const version = (JSON.parse(read(join(REPO, '.claude-plugin/plugin.json'))) as { version: string }).version;
 
-  test('the plugin version is 1.2.1', () => {
-    assert.equal(version, '1.2.1');
+  test('the plugin version is at least 1.2.1 and the changelog starts with it', () => {
+    const parts = version.split('.').map(Number);
+    const atLeast = parts[0] > 1 || (parts[0] === 1 && (parts[1] > 2 || (parts[1] === 2 && parts[2] >= 1)));
+    assert.ok(atLeast, `plugin version ${version} is below 1.2.1`);
+    const log = read(join(REPO, 'CHANGELOG.md'));
+    assert.match(log, new RegExp(`^## ${version.replaceAll('.', '\\.')} — \\d{4}-\\d{2}-\\d{2}$`, 'm'));
   });
 
   test('the changelog has dated 1.2.1 and 1.2.0 entries above 1.1.0', () => {

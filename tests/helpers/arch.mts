@@ -67,14 +67,15 @@ export const MOST_IN_ARC42_ORDER = 7;
 export const UNCONFIRMED_MARK = 'common in practice, not from an official source';
 export const KIND_FIELDS = ['Detection signs', 'Requirements are in', 'Id pattern', 'Priority words', 'Not-design markers',
   'Notes'];
-export const TOOLS = ['pandoc', 'pdftotext', 'textutil', 'uv'];
+export const TOOLS = ['pandoc', 'pdftotext', 'textutil'];
+// The key an older .nexus/arch.yaml may still hold: accepted by the schema, ignored by every stage.
+export const LEGACY_TOOL = 'uv';
 export const HEREDOC = /<<-?\s*['"]?[A-Za-z_]+/;
-export const PIPED_TEXT = /\|\s*(sh|bash|zsh|node|python3?|pandoc|uv|xargs|tee)\b|\b(echo|printf)\b|\bcat\s+<</;
+export const PIPED_TEXT = /\|\s*(sh|bash|zsh|node|pandoc|xargs|tee)\b|\b(echo|printf)\b|\bcat\s+<</;
 export const APPROVED_MARK = 'approved: <YYYY-MM-DD>, by user';
 export const STATE_PREFIX = 'set --pack arch --stage';
-export const XLSX_READ = 'uv run --no-project --with openpyxl python -I "${CLAUDE_SKILL_DIR}/scripts/xlsx.py" read';
-export const XLSX_WRITE = 'uv run --no-project --with openpyxl python -I "${CLAUDE_SKILL_DIR}/scripts/xlsx.py" write';
-export const CSV_WRITE = 'python3 -I "${CLAUDE_SKILL_DIR}/scripts/xlsx.py" write';
+export const XLSX_READ = 'node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts" read';
+export const XLSX_WRITE = 'node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts" write';
 export const TRACE_RUN = 'node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" <docs_dir>/<id>';
 export const PROSE_RUN = 'node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" --lang <language.docs>';
 export const MOAI_NOTICE = 'Modified from MoAI-ADK (Apache-2.0)';

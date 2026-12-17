@@ -1,0 +1,5 @@
+num,str,bool,err,date
+2,ab,TRUE,#DIV/0!,2026-01-02T00:00:00
+,,FALSE,#N/A,2026-01-02T18:00:00
+4,3.5
+6,x

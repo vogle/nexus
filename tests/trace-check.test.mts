@@ -20,7 +20,7 @@ import {
 } from './helpers/checks.mts';
 
 const SCRIPT = join(REPO, 'skills', 'nexus-arch', 'scripts', 'trace-check.mts');
-const XLSX_SCRIPT = join(REPO, 'skills', 'nexus-arch', 'scripts', 'xlsx.py');
+const XLSX_SCRIPT = join(REPO, 'skills', 'nexus-arch', 'scripts', 'xlsx.mts');
 const FIXTURE = join(FIXTURES, 'arch', 'trace');
 const ALLOWED_IMPORTS = new Set(['node:fs', 'node:path', 'node:url', 'node:process']);
 const FILES = ['requirements.md', 'design.md', 'trace.md'];
@@ -874,7 +874,7 @@ function openTheRowOf(text: string, containing: string): string {
 
 const NEW_ROW = '| SFR-009 | s | x | Must | D-1 | Test | a | open |';
 const OPEN_ROW = '| SFR-009 | s | x | Must | D-1 | Test | a | open';
-// Tables that depart from the form: the check and `xlsx.py write` must both refuse each (exit 2). Each entry maps
+// Tables that depart from the form: the check and `xlsx.mts write` must both refuse each (exit 2). Each entry maps
 // the text of a valid trace.md to the text of a malformed one.
 const MALFORMED_TABLES: Record<string, (text: string) => string> = {
   'unclosed row right after the table': (text) => `${text}${OPEN_ROW}\n`,
@@ -895,20 +895,18 @@ const WELL_FORMED_TABLES: Record<string, (text: string) => string> = {
   'front matter above': (text) => `---\nkind: kr-public\napproved: 2026-12-14, by user\n---\n\n${text}`,
 };
 
-describe('Agreement: Review 2 R1, trace-check and `xlsx.py write` read a table the same way: what one refuses the other refuses, so a row cannot be exported that the check never saw', () => {
-  // SPEC-20261214-arch-pack AC-2, AC-3 (REQ-9, REQ-12). xlsx.py stays a Python script, so it is run as a process.
+describe('Agreement: Review 2 R1, trace-check and `xlsx.mts write` read a table the same way: what one refuses the other refuses, so a row cannot be exported that the check never saw', () => {
+  // SPEC-20261214-arch-pack AC-2, AC-3 (REQ-9, REQ-12). xlsx.mts is run as a process.
   const t = withCase();
-  const python = spawnSync('python3', ['--version'], { encoding: 'utf8' });
-  const skip = python.error ? 'python3 is not installed' : false;
 
   function exportTable(): RunResult {
-    const result = spawnSync('python3', ['-I', XLSX_SCRIPT, 'write', t.current.docs.path('trace.md'), t.current.sandbox.path('out.xlsx'), '--csv'], {
+    const result = spawnSync(process.execPath, [XLSX_SCRIPT, 'write', t.current.docs.path('trace.md'), t.current.sandbox.path('out.xlsx'), '--csv'], {
       encoding: 'utf8', cwd: t.current.root,
     });
     return { code: result.status ?? -1, stdout: result.stdout, stderr: result.stderr };
   }
 
-  test('both refuse every malformed table', { skip }, () => {
+  test('both refuse every malformed table', () => {
     const valid = t.current.read('trace.md');
     for (const [label, make] of Object.entries(MALFORMED_TABLES)) {
       t.current.write('trace.md', make(valid));
@@ -916,13 +914,13 @@ describe('Agreement: Review 2 R1, trace-check and `xlsx.py write` read a table t
       const exported = exportTable();
       assert.deepEqual([check.code, check.stdout], [2, ''], `${label}: trace-check: ${check.stderr}`);
       assert.match(check.stderr, /trace\.md:\d+/, label);
-      assert.equal(exported.code, 2, `${label}: xlsx.py write: ${exported.stderr}`);
+      assert.equal(exported.code, 2, `${label}: xlsx.mts write: ${exported.stderr}`);
       assert.match(exported.stderr, /trace\.md:\d+|trace\.md.*:\d+/, label);
       assert.ok(!existsSync(t.current.sandbox.path('out.csv')), `${label}: a refused table writes no file`);
     }
   });
 
-  test('both name the same line', { skip }, () => {
+  test('both name the same line', () => {
     const valid = t.current.read('trace.md');
     for (const [label, make] of Object.entries(MALFORMED_TABLES)) {
       t.current.write('trace.md', make(valid));
@@ -933,14 +931,14 @@ describe('Agreement: Review 2 R1, trace-check and `xlsx.py write` read a table t
     }
   });
 
-  test('both accept every well-formed table', { skip }, () => {
+  test('both accept every well-formed table', () => {
     const valid = t.current.read('trace.md');
     for (const [label, make] of Object.entries(WELL_FORMED_TABLES)) {
       t.current.write('trace.md', make(valid));
       const check = t.current.check();
       const exported = exportTable();
       assert.equal(check.code, 0, `${label}: trace-check: ${check.stdout}${check.stderr}`);
-      assert.equal(exported.code, 0, `${label}: xlsx.py write: ${exported.stderr}`);
+      assert.equal(exported.code, 0, `${label}: xlsx.mts write: ${exported.stderr}`);
       assert.ok(existsSync(t.current.sandbox.path('out.csv')), `${label}: the export wrote no file`);
       rmSync(t.current.sandbox.path('out.csv'));
     }

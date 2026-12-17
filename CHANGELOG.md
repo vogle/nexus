@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 — 2026-12-16
+
+### arch
+
+- Excel is read and written in TypeScript (`skills/nexus-arch/scripts/xlsx.mts`), with Node alone: no `uv`, no Python and no package to fetch. `intake` and `export` call `node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts"` with the same commands, output lines, exit codes and limits as before.
+- `export` no longer falls back to CSV when a tool is missing; it lists what was not made. `--csv` stays for a user who asks for CSV.
+- `uv` is no longer one of the arch tools: `setup` stops looking for it and the settings template drops it. An older `.nexus/arch.yaml` that still lists `tools.uv` stays valid, and the key is ignored.
+
+### Scripts and tests
+
+- The repository has no Python left: the Python script and its tests are gone, `scripts/run-tests` runs `node:test` files only, and the lint command no longer runs ruff.
+
 ## 1.2.1 — 2026-12-16
 
 ### Agents

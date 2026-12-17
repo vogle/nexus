@@ -8,7 +8,7 @@ import { beforeEach, describe, test } from 'node:test';
 import { join } from 'node:path';
 
 import {
-  after, APPROVED_MARK, assertIncludes, assertNoShellText, before, CSV_WRITE, indexIn, METHODS, PROSE_RUN, read,
+  after, APPROVED_MARK, assertIncludes, assertNoShellText, before, indexIn, LEGACY_TOOL, METHODS, PROSE_RUN, read,
   ROUTES, routeRows, SAMPLE_KINDS, sectionOf, SKILL, SKILL_DIR, STATE_PREFIX, TOOLS, TRACE_RUN, WORKFLOWS, workflow,
   XLSX_READ, XLSX_WRITE,
 } from './helpers/arch.mts';
@@ -44,11 +44,19 @@ describe('the setup workflow', () => {
       if (match) rows.set(match[1]!, line);
     }
     assert.deepEqual([...rows.keys()].sort(), TOOLS);
-    const words: Record<string, string[]> = { pandoc: ['DOCX in', 'DOCX out'], uv: ['XLSX in', 'XLSX out', 'openpyxl'],
+    const words: Record<string, string[]> = { pandoc: ['DOCX in', 'DOCX out'],
       pdftotext: ['PDF', 'Claude cannot read'], textutil: ['DOCX', 'macOS'] };
     for (const [tool, parts] of Object.entries(words)) {
       for (const word of parts) subtest(`${tool} / ${word}`, () => assertIncludes(rows.get(tool)!, word));
     }
+  });
+
+  test('XLSX needs no tool, and an older tools.uv is allowed and ignored', () => {
+    assert.doesNotMatch(text, new RegExp(`command -v ${LEGACY_TOOL}\\b`));
+    assert.doesNotMatch(text, /openpyxl|brew install uv|\| \`uv\` \|/);
+    const tools = before(after(text, '## Tools and the formats they cover'), '\n## ');
+    has(tools, ['scripts/xlsx.mts', 'Node alone', `\`tools.${LEGACY_TOOL}\``, 'ignored']);
+    has(sectionOf(text, 'Steps'), ['allowed and ignored']);
   });
 
   test('the settings are shown and written only after approval', () => {
@@ -288,22 +296,28 @@ describe('the export workflow', () => {
       '--reference-doc "<reference_docx>"', 'reference_docx');
   });
 
-  test('the xlsx files come from xlsx.py through uv', () => {
+  test('the xlsx files come from xlsx.mts with Node alone', () => {
     const xlsx = sectionOf(text, 'trace.xlsx and requirements.xlsx');
     for (const name of ['trace', 'requirements']) {
       subtest(name, () => assertIncludes(xlsx, `\`${XLSX_WRITE} "<docs_dir>/<id>/${name}.md" "<docs_dir>/<id>/${name}.xlsx"\``));
     }
+    has(xlsx, ['Node 22.18', 'nothing else']);
+    assert.doesNotMatch(text, /\buv\b|openpyxl|xlsx\.py|python/i);
   });
 
-  test('a missing tool gives csv and says docx was not made', () => {
-    const fallback = sectionOf(text, 'When a tool is missing');
+  test('csv is written only when the user asks for it', () => {
+    const xlsx = sectionOf(text, 'trace.xlsx and requirements.xlsx');
+    has(xlsx, ['asks for CSV', '--csv', 'trace.csv', 'requirements.csv', 'Without that request there is no CSV']);
     for (const name of ['trace', 'requirements']) {
-      subtest(name, () => {
-        assertIncludes(fallback, `\`${CSV_WRITE} "<docs_dir>/<id>/${name}.md" "<docs_dir>/<id>/${name}.xlsx" --csv\``);
-      });
+      subtest(name, () => assertIncludes(xlsx, `\`${XLSX_WRITE} "<docs_dir>/<id>/${name}.md" "<docs_dir>/<id>/${name}.xlsx" --csv\``));
     }
-    has(fallback, ['design.docx was not made', '`pandoc`', '`uv`', '.csv', 'exit 0', 'stderr']);
-    assert.ok(!before(after(fallback, '`python3'), '`').includes('uv run'));
+  });
+
+  test('a missing tool is named, with no csv fallback', () => {
+    const missing = sectionOf(text, 'When a tool is missing');
+    has(missing, ['design.docx was not made', '`pandoc`', 'Node', '22.18', 'no fallback for the tables', 'not made']);
+    assert.doesNotMatch(missing, /\.csv|--csv/);
+    assert.doesNotMatch(text, /falls back to CSV|CSV in place of/);
   });
 
   test('it lists the files made by looking for them', () => {

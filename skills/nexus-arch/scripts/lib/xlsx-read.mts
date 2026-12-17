@@ -1,0 +1,642 @@
+// Reading a workbook: its parts, its sheets as rows of text, and the CSV files of a read within their bounds.
+// See ../xlsx.mts.
+
+import { closeSync, openSync, readFileSync, renameSync, statSync, writeSync } from 'node:fs';
+import { posix } from 'node:path';
+import { ZipArchive } from './xlsx-zip.mts';
+import { type Attribute, parseXml, decodeXml } from './xlsx-xml.mts';
+import { castNumber, parseInt10, storedText, durationFromExcel, dateFromExcel, isoCellText, BUILTIN_FORMATS, isDateFormat, isDurationFormat, parseRowNumber, referenceColumn } from './xlsx-cells.mts';
+import { InputError, FormatError, shownPath, nameOf, stemOf, withName, checkSource, checkTarget, createTemp, removeQuietly, csvLine } from './xlsx-common.mts';
+export interface Limits {
+  /** What the parts of a workbook unpack to, all together. */
+  maxUnpackedBytes: number;
+  maxSheets: number;
+  maxColumns: number;
+  maxCells: number;
+  maxCsvBytes: number;
+  /** The size of the workbook file itself; it is read into memory whole. */
+  maxInputBytes: number;
+}
+
+export const DEFAULT_LIMITS: Limits = {
+  maxUnpackedBytes: 256 * 1024 * 1024,
+  maxSheets: 100,
+  maxColumns: 200,
+  maxCells: 2_000_000,
+  maxCsvBytes: 32 * 1024 * 1024,
+  maxInputBytes: 512 * 1024 * 1024,
+};
+
+const SHEET_NAME_CHARS = 40;
+const SHOWN_NAME_CHARS = 80;
+const UNSAFE_NAME_CHARS = /[^\p{L}\p{N}_-]+/gu;
+const NOT_PRINTABLE = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{Zl}\p{Zp}\p{Zs}]/u;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The workbook: which parts hold what
+const MAIN_TYPES = [
+  'application/vnd.ms-excel.template.macroEnabled.main+xml',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml',
+  'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml',
+];
+const SHARED_STRINGS_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml';
+const READABLE_SUFFIXES = ['.xlsx', '.xlsm', '.xltx', '.xltm'];
+
+interface Workbook {
+  archive: ZipArchive;
+  epoch1904: boolean;
+  sheets: { title: string; path: string }[];
+  sharedStrings: string[];
+  dateStyles: ReadonlySet<number>;
+  durationStyles: ReadonlySet<number>;
+}
+
+export const attribute = (attributes: readonly Attribute[], name: string): string | undefined => attributes.find(([key]) => key === name)?.[1];
+
+/**
+ * The text of an inline or shared string item (`<is>` or `<si>`): its plain text, then the text of its runs. Phonetic
+ * text and formatting are left out.
+ */
+class RichText {
+  private plain: string | null = null;
+  private readonly runs: string[] = [];
+  private capturing: 'plain' | 'run' | null = null;
+  private captured: string | null = null;
+
+  // `depth` is the depth below the item (the item itself is 1) and `parent` the name of the element above the current one.
+  private kind(depth: number, name: string, parent: string): 'plain' | 'run' | null {
+    if (name !== 't') return null;
+    if (depth === 2) return 'plain';
+    if (depth === 3 && parent === 'r') return 'run';
+    return null;
+  }
+
+  start(depth: number, name: string, parent: string): void {
+    const kind = this.kind(depth, name, parent);
+    if (kind === null) return;
+    this.capturing = kind;
+    this.captured = null;
+  }
+
+  text(text: string): void {
+    if (this.capturing !== null) this.captured = (this.captured ?? '') + text;
+  }
+
+  end(depth: number, name: string, parent: string): void {
+    if (this.capturing === null || this.kind(depth, name, parent) !== this.capturing) return;
+    if (this.capturing === 'plain') this.plain = this.captured;
+    else if (this.captured !== null) this.runs.push(this.captured);
+    this.capturing = null;
+  }
+
+  content(): string {
+    return (this.plain ?? '') + this.runs.join('');
+  }
+}
+
+function readSharedStrings(xml: string): string[] {
+  const strings: string[] = [];
+  const elements: string[] = [];
+  let item: RichText | null = null;
+  let itemAt = -1;
+  parseXml(xml, {
+    start(name) {
+      elements.push(name);
+      if (item === null && name === 'si') {
+        item = new RichText();
+        itemAt = elements.length - 1;
+      } else if (item !== null) {
+        item.start(elements.length - itemAt, name, elements[elements.length - 2]!);
+      }
+    },
+    text(text) {
+      if (item !== null) item.text(text);
+    },
+    end(name) {
+      if (item !== null) {
+        if (name === 'si' && elements.length - 1 === itemAt) {
+          strings.push(item.content().replaceAll('x005F_', ''));
+          item = null;
+        } else {
+          item.end(elements.length - itemAt, name, elements[elements.length - 2]!);
+        }
+      }
+      elements.pop();
+    },
+  });
+  return strings;
+}
+
+function readStyles(xml: string): { date: Set<number>; duration: Set<number> } {
+  const custom = new Map<number, string>();
+  const formats: (number | null)[] = [];
+  let inCellXfs = false;
+  parseXml(xml, {
+    start(name, attributes) {
+      if (name === 'numFmt') {
+        const id = attribute(attributes, 'numFmtId');
+        const code = attribute(attributes, 'formatCode');
+        if (id !== undefined && code !== undefined) custom.set(parseInt(id, 10), code);
+      } else if (name === 'cellXfs') {
+        inCellXfs = true;
+      } else if (name === 'xf' && inCellXfs) {
+        const id = attribute(attributes, 'numFmtId');
+        formats.push(id === undefined ? 0 : parseInt(id, 10));
+      }
+    },
+    end(name) {
+      if (name === 'cellXfs') inCellXfs = false;
+    },
+  });
+  const date = new Set<number>();
+  const duration = new Set<number>();
+  formats.forEach((id, index) => {
+    const code = id === null ? undefined : (custom.get(id) ?? BUILTIN_FORMATS[id]);
+    if (isDateFormat(code)) date.add(index);
+    if (isDurationFormat(code)) duration.add(index);
+  });
+  return { date, duration };
+}
+
+/** The `r:id` of a <sheet>: the attribute `id` in the relationships namespace, whatever its prefix. */
+function relationshipId(attributes: readonly Attribute[], scope: ReadonlyMap<string, string>): string | undefined {
+  for (const [name, value] of attributes) {
+    const colon = name.indexOf(':');
+    if (colon > 0 && name.slice(colon + 1) === 'id' && (scope.get(name.slice(0, colon)) ?? '').endsWith('/relationships')) return value;
+  }
+  return undefined;
+}
+
+function readWorkbookPart(xml: string): { epoch1904: boolean; sheets: { name: string; id: string | undefined }[] } {
+  let epoch1904 = false;
+  const sheets: { name: string; id: string | undefined }[] = [];
+  // The prefixes in scope are kept in one map; an element that declares prefixes puts back what it replaced when it
+  // ends, so the work is linear however deep the elements nest.
+  const prefixes = new Map<string, string>();
+  const undo: ([string, string | undefined][] | null)[] = [];
+  parseXml(xml, {
+    start(name, attributes) {
+      let saved: [string, string | undefined][] | null = null;
+      for (const [key, value] of attributes) {
+        if (!key.startsWith('xmlns:')) continue;
+        const prefix = key.slice(6);
+        (saved ??= []).push([prefix, prefixes.get(prefix)]);
+        prefixes.set(prefix, value);
+      }
+      undo.push(saved);
+      if (name === 'workbookPr') {
+        const flag = attribute(attributes, 'date1904');
+        epoch1904 = flag !== undefined && flag !== '' && !['false', 'f', '0'].includes(flag);
+      } else if (name === 'sheet') {
+        const title = attribute(attributes, 'name');
+        if (title === undefined) throw new FormatError('a sheet in the workbook has no name');
+        sheets.push({ name: title, id: relationshipId(attributes, prefixes) });
+      }
+    },
+    end() {
+      const saved = undo.pop();
+      if (!saved) return;
+      for (let n = saved.length - 1; n >= 0; n--) {
+        const [prefix, before] = saved[n]!;
+        if (before === undefined) prefixes.delete(prefix);
+        else prefixes.set(prefix, before);
+      }
+    },
+  });
+  return { epoch1904, sheets };
+}
+
+function readRelationships(archive: ZipArchive, partName: string): Map<string, { type: string; target: string }> {
+  const slash = partName.lastIndexOf('/');
+  const folder = slash >= 0 ? partName.slice(0, slash) : '';
+  const relsPath = posix.join(folder, '_rels', `${partName.slice(slash + 1)}.rels`);
+  const parent = posix.dirname(posix.dirname(relsPath));
+  const found = new Map<string, { type: string; target: string }>();
+  parseXml(decodeXml(archive.read(relsPath)), {
+    start(name, attributes) {
+      if (name !== 'Relationship') return;
+      const id = attribute(attributes, 'Id');
+      const target = attribute(attributes, 'Target');
+      if (id === undefined || target === undefined) return;
+      // a link to another file keeps its target as written, which is no part of this one, so its sheet is left out
+      const external = attribute(attributes, 'TargetMode') === 'External';
+      const resolved = external ? target : target.startsWith('/') ? target.slice(1) : posix.normalize(posix.join(parent === '.' ? '' : parent, target));
+      found.set(id, { type: attribute(attributes, 'Type') ?? '', target: resolved });
+    },
+  });
+  return found;
+}
+
+function suffixOfFile(path: string): string {
+  const base = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
+  const dot = base.lastIndexOf('.');
+  if (dot <= 0 || /^\.+$/.test(base.slice(0, dot))) return '';
+  return base.slice(dot).toLowerCase();
+}
+
+/** Read the parts of the workbook that are not sheets: manifest, strings, sheet list and styles. */
+function openWorkbook(archive: ZipArchive, path: string): Workbook {
+  if (!READABLE_SUFFIXES.includes(suffixOfFile(path))) {
+    throw new FormatError(`the file name does not end in ${READABLE_SUFFIXES.join(', ')}`);
+  }
+  const overrides: { part: string; type: string }[] = [];
+  const defaults = new Set<string>();
+  parseXml(decodeXml(archive.read('[Content_Types].xml')), {
+    start(name, attributes) {
+      const type = attribute(attributes, 'ContentType');
+      if (type === undefined) return;
+      if (name === 'Override') overrides.push({ part: attribute(attributes, 'PartName') ?? '', type });
+      else if (name === 'Default') defaults.add(type);
+    },
+  });
+  const sharedPart = overrides.find((item) => item.type === SHARED_STRINGS_TYPE)?.part;
+  const sharedStrings = sharedPart ? readSharedStrings(decodeXml(archive.read(sharedPart.slice(1)))) : [];
+  let workbookPart: string | undefined;
+  for (const type of MAIN_TYPES) {
+    workbookPart = overrides.find((item) => item.type === type)?.part;
+    if (workbookPart) break;
+  }
+  if (!workbookPart && MAIN_TYPES.some((type) => defaults.has(type))) workbookPart = '/xl/workbook.xml';
+  if (!workbookPart) throw new FormatError('the file contains no workbook part');
+  const partName = workbookPart.slice(1);
+  const { epoch1904, sheets: listed } = readWorkbookPart(decodeXml(archive.read(partName)));
+  const relationships = readRelationships(archive, partName);
+  const sheets: { title: string; path: string }[] = [];
+  for (const sheet of listed) {
+    if (!sheet.id) continue;
+    const relationship = relationships.get(sheet.id);
+    if (!relationship) throw new FormatError(`the sheet ${shownName(sheet.name)} points to a relationship that is not there`);
+    if (!archive.has(relationship.target) || relationship.type.includes('chartsheet')) continue;
+    sheets.push({ title: sheet.name, path: relationship.target });
+  }
+  const styles = archive.has('xl/styles.xml') ? readStyles(decodeXml(archive.read('xl/styles.xml'))) : { date: new Set<number>(), duration: new Set<number>() };
+  return { archive, epoch1904, sheets, sharedStrings, dateStyles: styles.date, durationStyles: styles.duration };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Sheets: the rows of one sheet as lists of text
+/** The rows of a sheet as lists of text, each up to its last value; blank rows inside are kept (as wide as the next
+ *  row with a value), blank rows at the end are left out. */
+export class RowStream {
+  private readonly emit: (row: string[]) => void;
+  private blank = 0;
+
+  constructor(emit: (row: string[]) => void) {
+    this.emit = emit;
+  }
+
+  addBlank(count: number): void {
+    this.blank += count;
+  }
+
+  /** One row; the empty cells after its last value are not part of it. */
+  add(values: readonly string[]): void {
+    let width = values.length;
+    while (width > 0 && values[width - 1] === '') width--;
+    if (width === 0) {
+      this.blank += 1;
+      return;
+    }
+    const row = values.slice(0, width);
+    while (this.blank > 0) {
+      this.emit(Array<string>(width).fill(''));
+      this.blank -= 1;
+    }
+    this.emit(row);
+  }
+}
+
+interface CellState {
+  column: number;
+  type: string;
+  style: number;
+  value: string | null;
+  inline: string | null;
+}
+
+/** The text of one cell, from its type, style and stored value. */
+function cellValueText(book: Workbook, cell: CellState): string {
+  if (cell.type === 'inlineStr') return cell.inline ?? '';
+  const value = cell.value;
+  if (value === null) return '';
+  switch (cell.type) {
+    case 'n': {
+      const stored = castNumber(value);
+      if (book.dateStyles.has(cell.style)) {
+        const text = book.durationStyles.has(cell.style) ? durationFromExcel(stored) : dateFromExcel(stored, book.epoch1904);
+        return text ?? '#VALUE!';
+      }
+      return storedText(stored);
+    }
+    case 's': {
+      const given = parseInt10(value, 'a shared string index');
+      const index = given < 0n ? given + BigInt(book.sharedStrings.length) : given;
+      const text = index >= 0n && index < BigInt(book.sharedStrings.length) ? book.sharedStrings[Number(index)] : undefined;
+      if (text === undefined) throw new FormatError(`shared string ${given} does not exist`);
+      return text;
+    }
+    case 'b':
+      return parseInt10(value, 'a boolean') !== 0n ? 'TRUE' : 'FALSE';
+    case 'd':
+      return isoCellText(value);
+    default:
+      return value;
+  }
+}
+
+/** Read one sheet part, handing each row (up to its last value) to `emit`. */
+function readSheet(book: Workbook, path: string, emit: (row: string[]) => void): void {
+  const rows = new RowStream(emit);
+  const elements: string[] = [];
+  let rowNumber = 0;
+  let columnCounter = 0;
+  let expected = 1;
+  let cells: { column: number; text: string }[] = [];
+  let inRow = false;
+  let cell: CellState | null = null;
+  let cellAt = -1;
+  let valueSeen = false;
+  let capturingValue = false;
+  let inline: RichText | null = null;
+  let inlineAt = -1;
+  let inlineDone = false;
+
+  function finishRow(index: number, found: readonly { column: number; text: string }[]): void {
+    if (expected < index) {
+      rows.addBlank(index - expected);
+      expected = index;
+    }
+    if (expected > index) return;
+    expected += 1;
+    if (found.length === 0) {
+      rows.add([]);
+      return;
+    }
+    // A row is as wide as its last cell: a cell further right than that one is left out, and a column given twice
+    // keeps the later cell.
+    const last = found[found.length - 1]!.column;
+    const byColumn = new Map<number, string>();
+    for (const { column, text } of found) if (column >= 1 && column <= last) byColumn.set(column, text);
+    let width = 0;
+    for (const [column, text] of byColumn) if (text !== '' && column > width) width = column;
+    const values = Array<string>(width).fill('');
+    for (const [column, text] of byColumn) if (column <= width) values[column - 1] = text;
+    rows.add(values);
+  }
+
+  parseXml(decodeXml(book.archive.read(path)), {
+    start(name, attributes) {
+      elements.push(name);
+      const depth = elements.length - 1;
+      if (name === 'row' && !inRow) {
+        const given = attribute(attributes, 'r');
+        rowNumber = given === undefined ? rowNumber + 1 : parseRowNumber(given);
+        columnCounter = 0;
+        cells = [];
+        inRow = true;
+      } else if (name === 'c' && inRow && cell === null) {
+        const reference = attribute(attributes, 'r');
+        if (reference) {
+          columnCounter = referenceColumn(reference);
+        } else {
+          columnCounter += 1;
+        }
+        const style = attribute(attributes, 's');
+        cell = { column: columnCounter, type: attribute(attributes, 't') ?? 'n', style: style ? Number(parseInt10(style, 'a style index')) : 0, value: null, inline: null };
+        cellAt = depth;
+        valueSeen = false;
+        capturingValue = false;
+        inline = null;
+        inlineDone = false;
+      } else if (cell !== null) {
+        if (name === 'v' && depth === cellAt + 1 && !valueSeen) {
+          valueSeen = true;
+          capturingValue = true;
+        } else if (name === 'is' && depth === cellAt + 1 && cell.type === 'inlineStr' && !inlineDone && inline === null) {
+          inline = new RichText();
+          inlineAt = depth;
+        } else if (inline !== null && !inlineDone) {
+          inline.start(elements.length - inlineAt, name, elements[elements.length - 2]!);
+        }
+      }
+    },
+    text(text) {
+      if (cell === null) return;
+      if (capturingValue) cell.value = (cell.value ?? '') + text;
+      else if (inline !== null && !inlineDone) inline.text(text);
+    },
+    end(name) {
+      const depth = elements.length - 1;
+      if (cell !== null) {
+        if (depth === cellAt) {
+          cell.inline = inline === null ? null : inline.content();
+          cells.push({ column: cell.column, text: cellValueText(book, cell) });
+          cell = null;
+        } else if (name === 'v' && capturingValue && depth === cellAt + 1) {
+          capturingValue = false;
+          if (cell.value === '') cell.value = null;
+        } else if (inline !== null && !inlineDone) {
+          if (name === 'is' && depth === inlineAt) inlineDone = true;
+          else inline.end(elements.length - inlineAt, name, elements[elements.length - 2]!);
+        }
+      }
+      if (name === 'row' && inRow && cell === null) {
+        inRow = false;
+        finishRow(rowNumber, cells);
+      }
+      elements.pop();
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The CSV files of a read, within their bounds
+/** A sheet name as a part of a file name: letters, digits, _ and -, at most 40 of them, never empty. */
+export function safeSheetName(name: string): string {
+  const safe = Array.from(name.replace(UNSAFE_NAME_CHARS, '_')).slice(0, SHEET_NAME_CHARS).join('').replace(/^[_-]+|[_-]+$/g, '');
+  return safe || 'sheet';
+}
+
+/** A sheet name for one line of output: what cannot be printed is escaped, and a long name is cut. */
+export function shownName(name: string): string {
+  const chars = Array.from(name);
+  const shown = chars
+    .slice(0, SHOWN_NAME_CHARS)
+    .map((char) => {
+      if (char === ' ' || !NOT_PRINTABLE.test(char)) return char;
+      const code = char.codePointAt(0)!;
+      return code <= 0xffff ? `\\u${code.toString(16).padStart(4, '0')}` : `\\U${code.toString(16).padStart(8, '0')}`;
+    })
+    .join('');
+  return chars.length > SHOWN_NAME_CHARS ? `${shown}...` : shown;
+}
+
+/** What the CSV files of one read may hold: columns in a row, and cells and bytes in all the sheets together. */
+export class Budget {
+  readonly maxColumns: number;
+  readonly maxCells: number;
+  readonly maxBytes: number;
+  cells = 0;
+  bytes = 0;
+
+  constructor(limits: { maxColumns: number; maxCells: number; maxBytes: number }) {
+    this.maxColumns = limits.maxColumns;
+    this.maxCells = limits.maxCells;
+    this.maxBytes = limits.maxBytes;
+  }
+
+  takeRow(label: string, number: number, width: number): void {
+    if (width > this.maxColumns) throw new InputError(`${label}: row ${number} has ${width} columns, more than the ${this.maxColumns} allowed`);
+    if (this.cells + width > this.maxCells) {
+      throw new InputError(`${label}: row ${number} would make more than the ${this.maxCells} cells allowed in all the sheets together`);
+    }
+    this.cells += width;
+  }
+
+  takeText(label: string, text: string): void {
+    const size = Buffer.byteLength(text, 'utf8');
+    if (this.bytes + size > this.maxBytes) {
+      throw new InputError(`${label}: the CSV would hold more than the ${this.maxBytes} bytes allowed in all the sheets together`);
+    }
+    this.bytes += size;
+  }
+}
+
+const FLUSH_AT = 1 << 20;
+
+/** Write the rows that `feed` hands over to the open file `fd` as CSV within the budget; return the number of rows. */
+function streamRows(fd: number, label: string, budget: Budget, feed: (emit: (row: string[]) => void) => void): number {
+  let count = 0;
+  let pending: string[] = [];
+  let pendingSize = 0;
+  const flush = (): void => {
+    if (pending.length > 0) writeSync(fd, pending.join(''));
+    pending = [];
+    pendingSize = 0;
+  };
+  feed((row) => {
+    budget.takeRow(label, count + 1, row.length);
+    const line = csvLine(row);
+    budget.takeText(label, line);
+    pending.push(line);
+    pendingSize += line.length;
+    count += 1;
+    if (pendingSize >= FLUSH_AT) flush();
+  });
+  flush();
+  return count;
+}
+
+/** Write rows (lists of text) to a CSV file within the budget; return the number of rows written. */
+export function writeRows(rows: Iterable<readonly string[]>, target: string, label: string, budget: Budget): number {
+  const fd = openSync(target, 'w');
+  try {
+    return streamRows(fd, label, budget, (emit) => {
+      for (const row of rows) emit([...row]);
+    });
+  } finally {
+    closeSync(fd);
+  }
+}
+
+function sheetTarget(requested: string, number: number, title: string): string {
+  return withName(requested, `${stemOf(nameOf(requested))}.${number}-${safeSheetName(title)}.csv`);
+}
+
+/** Write each sheet of the plan to a temp file next to its target, then move them all into place. A failure leaves no
+ *  temp file and no new target. Returns (title, target, rows written) for each sheet. */
+function writeSheets(book: Workbook, plan: { title: string; path: string; target: string }[], budget: Budget): { title: string; target: string; count: number }[] {
+  const written: { temp: string; target: string }[] = [];
+  const results: { title: string; target: string; count: number }[] = [];
+  // Sheets that point to the same part read it once; the rows are kept for the later ones (they are within the budget,
+  // as every row is counted when it is first written).
+  const uses = new Map<string, number>();
+  for (const { path } of plan) uses.set(path, (uses.get(path) ?? 0) + 1);
+  const kept = new Map<string, string[][]>();
+  try {
+    plan.forEach((sheet, index) => {
+      const number = index + 1;
+      const temp = createTemp(sheet.target);
+      written.push({ temp: temp.path, target: sheet.target });
+      const label = `sheet ${number} (${shownName(sheet.title)})`;
+      try {
+        const count = streamRows(temp.fd, label, budget, (emit) => {
+          const again = kept.get(sheet.path);
+          if (again) {
+            for (const row of again) emit(row);
+            return;
+          }
+          const rows: string[][] = [];
+          const share = (uses.get(sheet.path) ?? 0) > 1;
+          readSheet(book, sheet.path, (row) => {
+            emit(row);
+            if (share) rows.push(row);
+          });
+          if (share) kept.set(sheet.path, rows);
+        });
+        results.push({ title: sheet.title, target: sheet.target, count });
+      } catch (error) {
+        if (error instanceof InputError) throw error;
+        throw new InputError(`cannot read ${label}: ${(error as Error).message}`);
+      } finally {
+        closeSync(temp.fd);
+      }
+    });
+    for (const { temp, target } of written) renameSync(temp, target);
+    return results;
+  } catch (error) {
+    for (const { temp } of written) removeQuietly(temp);
+    throw error;
+  }
+}
+
+/** Refuse a workbook that unpacks to more than `limit` bytes (the sizes its zip directory declares). */
+export function checkUnpackedSize(path: string, limit: number): void {
+  let archive: ZipArchive;
+  try {
+    archive = ZipArchive.open(readFileSync(path));
+  } catch (error) {
+    if (error instanceof FormatError) throw new InputError(`not a readable XLSX (zip) file: ${error.message}`);
+    throw error;
+  }
+  if (archive.unpackedBytes > limit) throw new InputError(`workbook unpacks to ${archive.unpackedBytes} bytes, more than the ${limit} allowed`);
+}
+
+export function runRead(args: readonly string[], limits: Limits): string[] {
+  const source = args[0]!;
+  const requested = args[1]!;
+  checkSource(source);
+  checkTarget(requested, source);
+  const size = statSync(source).size;
+  if (size > limits.maxInputBytes) throw new InputError(`the workbook file is ${size} bytes, more than the ${limits.maxInputBytes} allowed`);
+  const bytes = readFileSync(source);
+  if (!ZipArchive.isZip(bytes)) throw new InputError(`not an XLSX file (not a zip archive): ${shownPath(source)}`);
+  let archive: ZipArchive;
+  try {
+    archive = ZipArchive.open(bytes, limits.maxUnpackedBytes);
+  } catch (error) {
+    if (error instanceof FormatError) throw new InputError(`not a readable XLSX (zip) file: ${error.message}`);
+    throw error;
+  }
+  if (archive.unpackedBytes > limits.maxUnpackedBytes) {
+    throw new InputError(`workbook unpacks to ${archive.unpackedBytes} bytes, more than the ${limits.maxUnpackedBytes} allowed`);
+  }
+  // The file comes from a customer: it is read as data only, nothing in it is run and no link in it is followed.
+  let book: Workbook;
+  try {
+    book = openWorkbook(archive, source);
+  } catch (error) {
+    if (error instanceof FormatError) throw new InputError(`not a readable XLSX workbook: ${error.message}`);
+    throw error;
+  }
+  if (book.sheets.length === 0) throw new InputError('the workbook has no sheet');
+  if (book.sheets.length > limits.maxSheets) {
+    throw new InputError(`the workbook has ${book.sheets.length} sheets, more than the ${limits.maxSheets} allowed`);
+  }
+  const plan = book.sheets.map((sheet, index) => ({ ...sheet, target: sheetTarget(requested, index + 1, sheet.title) }));
+  for (const { target } of plan) checkTarget(target, source);
+  const budget = new Budget({ maxColumns: limits.maxColumns, maxCells: limits.maxCells, maxBytes: limits.maxCsvBytes });
+  const results = writeSheets(book, plan, budget);
+  return results.map(({ title, target, count }, index) => `sheet ${index + 1} ${shownName(title)}: ${target} (${count} rows)`);
+}

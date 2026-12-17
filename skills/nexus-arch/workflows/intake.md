@@ -42,7 +42,7 @@ Use the tool the settings recorded (`tools.*`); when the settings are missing, r
 | --- | --- |
 | PDF | Claude reads it directly with the file-reading tool, in page ranges. When the host cannot open the file, or it returns no text, run `pdftotext -layout "<file>" "<work>/<n>.txt"` and read that. A PDF with no text on its pages is a scanned PDF: see An unreadable file. |
 | DOCX | `pandoc --sandbox -f docx -t plain --wrap=none -o "<work>/<n>.txt" "<file>"`, then read the text file. Without `pandoc` on macOS: `textutil -convert txt -output "<work>/<n>.txt" "<file>"`. |
-| XLSX | `uv run --no-project --with openpyxl python -I "${CLAUDE_SKILL_DIR}/scripts/xlsx.py" read "<file>" "<work>/<n>.csv"`. One call reads every sheet and writes one CSV per sheet into the work folder; for each sheet it prints `sheet <index> <name>: <file> (<n> rows)`. Read each CSV by the file name the script printed, never by a name you guessed, and read all of them: a sheet you skipped is a sheet whose requirements are missing. The sheet's name goes into `page or section` for every row from that sheet. A CSV row ends at its last value, so a row may have fewer cells than the header: treat the missing cells as empty. Exit 2 (a sheet too large, a file that is not a workbook) makes the file unreadable. |
+| XLSX | `node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts" read "<file>" "<work>/<n>.csv"`. One call reads every sheet and writes one CSV per sheet into the work folder; for each sheet it prints `sheet <index> <name>: <file> (<n> rows)`. Read each CSV by the file name the script printed, never by a name you guessed, and read all of them: a sheet you skipped is a sheet whose requirements are missing. The sheet's name goes into `page or section` for every row from that sheet. A CSV row ends at its last value, so a row may have fewer cells than the header: treat the missing cells as empty. Exit 2 (a sheet too large, a file that is not a workbook) makes the file unreadable. |
 | CSV, Markdown, plain text | Read directly. |
 
 A command that exits non-zero, or a file that is empty after conversion, makes the file unreadable. Read the text file in ranges of lines, and read the whole of it: the requirements are often in appendix tables far from the start.
@@ -80,7 +80,7 @@ With no RFP, an idea brief from `nexus:idea` can be the input: the user names `<
 
 ## An unreadable file
 
-A file is unreadable when no tool found on this machine gives its text: a scanned PDF (no text on its pages, and no OCR here), a protected or encrypted file, a file that is damaged, missing or of a format this pack does not read, or a file whose tool is a missing tool (no `pandoc` or `textutil` for a DOCX, no `uv` for an XLSX). A file with some pages that have no text is unreadable as a whole: name the pages.
+A file is unreadable when no tool found on this machine gives its text: a scanned PDF (no text on its pages, and no OCR here), a protected or encrypted file, a file that is damaged, missing or of a format this pack does not read, or a file whose tool is a missing tool (no `pandoc` or `textutil` for a DOCX, a Node too old to run `xlsx.mts` for an XLSX). A file with some pages that have no text is unreadable as a whole: name the pages.
 
 For each such file:
 

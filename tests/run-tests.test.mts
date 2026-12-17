@@ -67,56 +67,6 @@ test('together ${n}', async () => {
 });
 `;
 
-const PYTHON_PASSING = `import unittest
-
-class Passing(unittest.TestCase):
-    def test_one(self):
-        self.assertTrue(True)
-
-    def test_two(self):
-        self.assertEqual(1 + 1, 2)
-`;
-
-const PYTHON_FAILING = `import unittest
-
-class Failing(unittest.TestCase):
-    def test_fine(self):
-        self.assertTrue(True)
-
-    def test_broken(self):
-        self.assertEqual("left", "right", "the values differ")
-`;
-
-const PYTHON_SKIPPING = `import unittest
-
-class Skipping(unittest.TestCase):
-    def test_runs(self):
-        self.assertTrue(True)
-
-    @unittest.skip("not here")
-    def test_skipped(self):
-        pass
-`;
-
-const PYTHON_SIBLING = `import unittest
-from helper import VALUE
-
-class UsesHelper(unittest.TestCase):
-    def test_value(self):
-        self.assertEqual(VALUE, 3)
-`;
-
-const PYTHON_EXITS_EARLY = `import os
-import unittest
-
-class Early(unittest.TestCase):
-    def test_a(self):
-        self.assertTrue(True)
-
-    def test_b(self):
-        os._exit(0)
-`;
-
 const output = (run: Run): string => run.stdout + run.stderr;
 
 // Writes the given files into <folder>/tests and runs the runner there with the given arguments.
@@ -133,17 +83,17 @@ async function runner(folder: string, files: Record<string, string>, ...args: st
 describe('run-tests', { concurrency: true }, () => {
   test('all passing exits zero and counts every test', () =>
     inTempFolder(async (folder) => {
-      const result = await runner(folder, { 'a.test.mts': PASSING, 'b.test.mts': PASSING, 'test_c.py': PYTHON_PASSING });
+      const result = await runner(folder, { 'a.test.mts': PASSING, 'b.test.mts': PASSING });
       assert.equal(result.status, 0, output(result));
-      assert.match(result.stdout, /^OK: ran 10 tests in 3 files, [0-9.]+s on 3 jobs$/m);
+      assert.match(result.stdout, /^OK: ran 8 tests in 2 files, [0-9.]+s on 2 jobs$/m);
       assert.equal(result.stderr, '');
     }));
 
   test('prints one line per file with its tests and time', () =>
     inTempFolder(async (folder) => {
-      const result = await runner(folder, { 'a.test.mts': PASSING, 'test_c.py': PYTHON_PASSING });
+      const result = await runner(folder, { 'a.test.mts': PASSING, 'b.test.mts': SKIPPING });
       assert.match(result.stdout, /^ok {4}tests\/a\.test\.mts {2}4 tests {2}[0-9.]+s$/m);
-      assert.match(result.stdout, /^ok {4}tests\/test_c\.py {2}2 tests {2}[0-9.]+s$/m);
+      assert.match(result.stdout, /^ok {4}tests\/b\.test\.mts {2}2 tests {2}[0-9.]+s$/m);
       assert.equal(result.stdout.split('\n').filter((line) => line.startsWith('ok ')).length, 2);
     }));
 
@@ -157,15 +107,6 @@ describe('run-tests', { concurrency: true }, () => {
       assert.match(result.stdout, /^FAILED: 1 of 2 files failed; ran 6 tests in 2 files/m);
     }));
 
-  test('a failing Python test fails and is shown', () =>
-    inTempFolder(async (folder) => {
-      const result = await runner(folder, { 'test_a.py': PYTHON_PASSING, 'test_f.py': PYTHON_FAILING });
-      assert.equal(result.status, 1);
-      assert.ok(result.stderr.includes('test_broken'), result.stderr);
-      assert.ok(result.stderr.includes('the values differ'), result.stderr);
-      assert.match(result.stdout, /^FAILED: /m);
-    }));
-
   test('a failing subtest fails', () =>
     inTempFolder(async (folder) => {
       const result = await runner(folder, { 's.test.mts': SUBTEST_FAILING });
@@ -177,11 +118,9 @@ describe('run-tests', { concurrency: true }, () => {
       const result = await runner(folder, {
         'a.test.mts': PASSING,
         'bad.test.mts': "import './no-such-module-here.mts';\n",
-        'test_bad.py': 'import no_such_module_here\n',
       });
       assert.equal(result.status, 1);
       assert.ok(result.stderr.includes('no-such-module-here'), result.stderr);
-      assert.ok(result.stderr.includes('no_such_module_here'), result.stderr);
     }));
 
   test('no tests fails', () =>
@@ -196,8 +135,6 @@ describe('run-tests', { concurrency: true }, () => {
       const result = await runner(folder, {
         'helper.mts': 'export const VALUE = 3;\n',
         'h.test.mts': SIBLING,
-        'helper.py': 'VALUE = 3\n',
-        'test_h.py': PYTHON_SIBLING,
       });
       assert.equal(result.status, 0, output(result));
     }));
@@ -232,13 +169,6 @@ describe('run-tests', { concurrency: true }, () => {
       assert.ok(empty.stderr.includes('no tests registered'), empty.stderr);
     }));
 
-  test('a Python module that stops early fails the run', () =>
-    inTempFolder(async (folder) => {
-      const result = await runner(folder, { 'test_early.py': PYTHON_EXITS_EARLY }, '-j', '1');
-      assert.equal(result.status, 1);
-      assert.ok(result.stderr.includes('no tests ran'), result.stderr);
-    }));
-
   test('a node file that throws before its tests run fails the run', () =>
     inTempFolder(async (folder) => {
       const result = await runner(folder, { 'boom.test.mts': "throw new Error('boom at load');\n" });
@@ -248,28 +178,21 @@ describe('run-tests', { concurrency: true }, () => {
 
   test('skipped tests are counted', () =>
     inTempFolder(async (folder) => {
-      const result = await runner(folder, { 'skip.test.mts': SKIPPING, 'test_skip.py': PYTHON_SKIPPING });
+      const result = await runner(folder, { 'skip.test.mts': SKIPPING });
       assert.equal(result.status, 0, output(result));
-      assert.match(result.stdout, /^OK: ran 4 tests in 2 files, [0-9.]+s on 2 jobs \(skipped=2\)$/m);
-    }));
-
-  test('the tests folder comes first on the Python import path', () =>
-    inTempFolder(async (folder) => {
-      writeFileSync(join(folder, 'helper.py'), 'VALUE = 0\n', 'utf8');
-      const result = await runner(folder, { 'helper.py': 'VALUE = 3\n', 'test_h.py': PYTHON_SIBLING });
-      assert.equal(result.status, 0, output(result));
+      assert.match(result.stdout, /^OK: ran 2 tests in 1 file, [0-9.]+s on 1 job \(skipped=1\)$/m);
     }));
 
   test('--only runs the matching files only', () =>
     inTempFolder(async (folder) => {
-      const files = { 'alpha.test.mts': PASSING, 'beta.test.mts': FAILING, 'test_gamma.py': PYTHON_PASSING };
+      const files = { 'alpha.test.mts': PASSING, 'beta.test.mts': FAILING, 'gamma.test.mts': PASSING };
       const one = await runner(folder, files, '--only', 'alpha');
       assert.equal(one.status, 0, output(one));
       assert.match(one.stdout, /ran 4 tests in 1 file,/);
       assert.doesNotMatch(one.stdout, /beta|gamma/);
       const two = await runner(folder, files, '--only', 'alpha', '--only', 'gamma');
       assert.equal(two.status, 0, output(two));
-      assert.match(two.stdout, /ran 6 tests in 2 files,/);
+      assert.match(two.stdout, /ran 8 tests in 2 files,/);
     }));
 
   test('--only with no match fails', () =>

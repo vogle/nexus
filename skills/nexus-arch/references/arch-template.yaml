@@ -12,7 +12,6 @@ reference_docx: null             # A DOCX whose styles design.docx takes (pandoc
 
 tools:                           # Found by setup with `command -v`; path null = not found.
   pandoc: { path: null, checked: null }      # DOCX in and out
-  uv: { path: null, checked: null }          # XLSX in and out (openpyxl, fetched by uv when it runs)
   pdftotext: { path: null, checked: null }   # PDF text, when Claude cannot read a PDF
   textutil: { path: null, checked: null }    # DOCX text, macOS only
 

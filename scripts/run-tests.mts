@@ -1,7 +1,7 @@
 // Run the test suite in parallel, one process per test file.
 //
-// Finds the node:test files (<start>/**/*.test.mts) and the Python unittest modules (<start>/test_*.py), runs each
-// file as its own process, several at the same time, and prints one line per file as it finishes:
+// Finds the node:test files (<start>/**/*.test.mts), runs each file as its own process, several at the same time,
+// and prints one line per file as it finishes:
 //
 //   ok    tests/prose-check.test.mts  41 tests  0.8s
 //   FAIL  tests/state.test.mts  12 tests  1.1s
@@ -10,8 +10,7 @@
 // last line is the summary. Any file may run beside any other, so a test must not write anywhere another test
 // reads: the tests here write only in temporary folders of their own.
 //
-// A node file runs as `node --test --test-reporter=spec <file>`; a Python module as `python3 -m unittest <module>`
-// with the start folder first on the import path, as unittest discover puts it.
+// A file runs as `node --test --test-reporter=spec <file>`.
 //
 // Exit codes: 0 every test passed, 1 a test failed, a file crashed or no test file was found, 2 a usage error.
 //
@@ -33,16 +32,10 @@ import { isMain } from './lib/compat.mts';
 const USAGE = 'usage: run-tests [-h] [-s DIR] [-j N] [--only PATTERN] [--timeout S] [-v]';
 const SKIPPED_FOLDERS = new Set(['fixtures', 'node_modules']);
 const ANSI = /\x1b\[[0-9;]*m/g;
-// Puts the start folder first on the import path, as unittest discover does, then runs the module given after it.
-const PYTHON_BOOT =
-  "import sys, unittest; sys.path.insert(0, sys.argv[1]); unittest.main(module=None, argv=['run-tests', *sys.argv[2:]])";
-
-type Kind = 'node' | 'python';
 
 export interface TestFile {
   path: string;
   label: string;
-  kind: Kind;
   size: number;
 }
 
@@ -120,19 +113,14 @@ function findNodeFiles(folder: string): string[] {
   return found;
 }
 
-// Every test file under start: the node files at any depth, the Python modules directly in start.
+// Every test file under start, at any depth, in label order.
 export function discover(start: string): TestFile[] {
   const cwd = process.cwd();
-  const toFile = (path: string, kind: Kind): TestFile => ({
+  const files = findNodeFiles(start).map((path): TestFile => ({
     path,
     label: relative(cwd, path) || basename(path),
-    kind,
     size: statSync(path).size,
-  });
-  const python = readdirSync(start, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /^test_.*\.py$/.test(entry.name))
-    .map((entry) => join(start, entry.name));
-  const files = [...findNodeFiles(start).map((path) => toFile(path, 'node')), ...python.map((path) => toFile(path, 'python'))];
+  }));
   return files.sort((left, right) => (left.label < right.label ? -1 : left.label > right.label ? 1 : 0));
 }
 
@@ -148,12 +136,6 @@ export function judge(
   code: number | null,
 ): Pick<FileResult, 'ok' | 'tests' | 'skipped' | 'problem'> {
   const text = output.replace(ANSI, '');
-  if (file.kind === 'python') {
-    const ran = [...text.matchAll(/^Ran (\d+) tests? in /gm)].reduce((sum, found) => sum + Number(found[1]), 0);
-    const skipped = lastNumber(text, /^OK \(.*?\bskipped=(\d+)/gm) ?? 0;
-    if (ran === 0) return { ok: false, tests: 0, skipped, problem: 'no tests ran' };
-    return { ok: code === 0, tests: ran, skipped, problem: null };
-  }
   const tests = lastNumber(text, /^ℹ tests (\d+)$/m);
   const failed = lastNumber(text, /^ℹ fail (\d+)$/m) ?? 0;
   const cancelled = lastNumber(text, /^ℹ cancelled (\d+)$/m) ?? 0;
@@ -167,11 +149,8 @@ export function judge(
   return { ok: code === 0 && failed === 0 && cancelled === 0, tests, skipped, problem: null };
 }
 
-function commandFor(file: TestFile, start: string): [string, string[]] {
-  if (file.kind === 'node') {
-    return [process.execPath, ['--disable-warning=ExperimentalWarning', '--test', '--test-reporter=spec', file.path]];
-  }
-  return ['python3', ['-c', PYTHON_BOOT, start, basename(file.path, '.py')]];
+function commandFor(file: TestFile): [string, string[]] {
+  return [process.execPath, ['--disable-warning=ExperimentalWarning', '--test', '--test-reporter=spec', file.path]];
 }
 
 // The environment of a test process: no colours, and not the one `node --test` gives its own children.
@@ -182,9 +161,9 @@ function testEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-function runFile(file: TestFile, start: string, timeout: number): Promise<FileResult> {
+function runFile(file: TestFile, timeout: number): Promise<FileResult> {
   const began = performance.now();
-  const [command, args] = commandFor(file, start);
+  const [command, args] = commandFor(file);
   return new Promise((done) => {
     const chunks: Buffer[] = [];
     let timedOut = false;
@@ -242,13 +221,13 @@ function failureReport(result: FileResult): string {
 }
 
 // Runs the files, at most jobs at a time, calling report with each result as it finishes.
-async function runAll(files: TestFile[], start: string, jobs: number, timeout: number, report: (result: FileResult) => void): Promise<FileResult[]> {
+async function runAll(files: TestFile[], jobs: number, timeout: number, report: (result: FileResult) => void): Promise<FileResult[]> {
   // The biggest files first, so a slow one does not start last.
   const queue = [...files].sort((left, right) => right.size - left.size);
   const results: FileResult[] = [];
   const worker = async (): Promise<void> => {
     for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
-      const result = await runFile(file, start, timeout);
+      const result = await runFile(file, timeout);
       results.push(result);
       report(result);
     }
@@ -292,7 +271,7 @@ export async function main(args: string[]): Promise<number> {
     }
   }
   const jobs = Math.min(options.jobs, files.length);
-  const results = await runAll(files, start, jobs, options.timeout, (result) => {
+  const results = await runAll(files, jobs, options.timeout, (result) => {
     process.stdout.write(`${lineFor(result)}\n`);
     if (!result.ok) process.stderr.write(failureReport(result));
     else if (options.verbose) process.stdout.write(result.output.replace(/\n*$/, '\n'));
