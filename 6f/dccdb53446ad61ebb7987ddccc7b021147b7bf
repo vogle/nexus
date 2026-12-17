@@ -1,0 +1,368 @@
+tests/fixtures/arch/xlsx/recorded/generated-xw-dates.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-multi.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-6
+tests/fixtures/arch/xlsx/recorded/made-iso-8859-1-shared-strings.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-op-dates1904.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-multi.expected/out.5-Sheet_5.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-5
+tests/fixtures/arch/xlsx/corpus/richtext-after-plain.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbookpr-that-declares-another-namespace-than-its-workbook.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/has_x000D_inline.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 1-2
+tests/fixtures/arch/xlsx/recorded/generated-op-multi.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-op-dates.expected/out.1-Dates.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-9
+tests/fixtures/arch/xlsx/recorded/generated-op-multi.expected/out.1-First_sheet.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+CHANGELOG.md
+  s_4d5978c4794109::t_03b42693f9cb83 3-6,8-12,15-16
+  s_4d5978c4794109::t_8531fe2195badd 7,13-14
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-with-an-x15-workbookpr-in-its-extlst.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-op-dates1904.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-format-only-cell-past-column-xfd.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-an-empty-inline-string-past-column-xfd.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/inlineStr_cdata.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/generated-op-multi.expected/out.3-日本語_シート.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-3
+tests/fixtures/arch/xlsx/recorded/generated-xw-inline.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/nonstandard-xml-ns-prefix.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/made-shift-jis-shared-strings.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+skills/nexus-qa/licenses/calamine-LICENSE
+  s_4d5978c4794109::t_9d27599d8c3830 1-23
+tests/fixtures/arch/xlsx/corpus/README.md
+  s_4d5978c4794109::t_affbac0293aa86 1-26,28-31,33-37
+  s_4d5978c4794109::t_9846d5bdb71718 27,32
+tests/fixtures/arch/xlsx/recorded/generated-xw-formulas.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/date_east_asian.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 20-28
+  s_4d5978c4794109::t_1fd1315f0058d3 1-19
+tests/fixtures/arch/xlsx/recorded/generated-op-multi.expected/out.4-Hidden.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-op-formulas.expected/out.1-Sheet.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-2
+tests/fixtures/arch/xlsx/recorded/generated-xw-multi.expected/out.2-Sheet_2.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-2
+tests/fixtures/arch/xlsx/recorded/generated-op-dates.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+skills/nexus-idea/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_2e364f66e5e7d8 8-10,627,629
+  s_4d5978c4794109::t_9d27599d8c3830 616-626,628,630-638
+tests/fixtures/arch/xlsx/corpus/date_1904_extlst.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/generated-op-formulas.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/has_x000D_.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+skills/nexus-qa/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_2e364f66e5e7d8 8-10,627,629
+  s_4d5978c4794109::t_9d27599d8c3830 616-626,628,630-638
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbookpr-that-declares-another-namespace-than-its-workbook.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/date_1904.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 1-3
+tests/fixtures/arch/xlsx/recorded/made-east-asian-date-format-by-id.expected/reason.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+skills/nexus/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_2e364f66e5e7d8 8-10,627,629
+  s_4d5978c4794109::t_9d27599d8c3830 616-626,628,630-638
+tests/fixtures/arch/xlsx/recorded/generated-xw-inline.expected/out.1-Basic.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-21
+tests/fixtures/arch/xlsx/corpus/has_x000D_.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 1-2
+tests/fixtures/arch/xlsx/recorded/generated-xw-multi.expected/out.6-After_chart.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-euc-kr-shared-strings.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-x000d-x0009-and-x005f-in-shared-and-inline-strings.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-2
+tests/fixtures/arch/xlsx/recorded/made-east-asian-date-format-by-id.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-and-workbookpr-in-one-other-default-namespace.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-styles.expected/out.1-Styles.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-11
+tests/fixtures/arch/xlsx/recorded/generated-xw-styles.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/date_1904.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-multi.expected/out.4-시트_넷.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-4
+tests/fixtures/arch/xlsx/corpus/richtext-after-plain.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1-3
+tests/fixtures/arch/xlsx/recorded/generated-xw-wide.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-with-an-x15-workbookpr-in-its-extlst.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-with-an-x15-workbookpr-in-its-extlst.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-format-only-cell-past-column-xfd.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-multi.expected/out.3-Sheet_3.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-3
+tests/fixtures/arch/xlsx/recorded/made-windows-1252-shared-strings.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_2e364f66e5e7d8 8-10,627,629
+  s_4d5978c4794109::t_9d27599d8c3830 616-626,628,630-638
+tests/notices.test.mts
+  s_4d5978c4794109::t_57b8459f34d18a 23,25,38,43,113,120,277-290
+  s_4d5978c4794109::t_affbac0293aa86 108
+  s_4d5978c4794109::t_ab609669345b95 291
+tests/fixtures/arch/xlsx/recorded/made-an-empty-inline-string-past-column-xfd.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-east-asian-date-format-by-id.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/date_east_asian.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-dates.expected/out.1-Dates.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-11
+tests/fixtures/arch/xlsx/recorded/made-iso-8859-1-shared-strings.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/nonstandard-xml-ns-prefix.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 1-3
+tests/fixtures/arch/xlsx/recorded/made-shift-jis-shared-strings.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/has_x000D_inline.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/corpus/date_1904_extlst.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 1-3
+tests/fixtures/arch/xlsx/corpus/has_x000D_.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+skills/nexus-arch/scripts/lib/xlsx-read.mts
+  s_4d5978c4794109::t_f7f1f62f4f9390 7-9,202-203,217-222,230
+  s_4d5978c4794109::t_18c28455b7a924 3-6,10-21,62-63,198-199,205,209,216,233
+tests/fixtures/arch/xlsx/recorded/generated-op-basic.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-errors.expected/out.1-Errors.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-13
+tests/fixtures/arch/xlsx/recorded/made-a-utf-8-shared-strings-part-with-a-bom.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-multi.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-escapes.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-utf-8-shared-strings-part-with-a-bom.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-euc-kr-shared-strings.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/renamed_workbook_part.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/corpus/inlineStr_cdata.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/generated-op-dates.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-escapes.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-sparse.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-x000d-x0009-and-x005f-in-shared-and-inline-strings.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-errors.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/strict_iso_paths.expected/stdout.txt
+  s_4d5978c4794109::t_1fd1315f0058d3 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-dates1904.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/date_1904.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/corpus/strict_iso_paths.expected/out.1-ml_out.csv
+  s_4d5978c4794109::t_1fd1315f0058d3 1-76
+tests/fixtures/arch/xlsx/recorded/generated-xw-shared.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/inlineStr_cdata.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 1-2
+tests/fixtures/arch/xlsx/recorded/generated-op-multi.expected/out.6-Merged.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-4
+tests/fixtures/arch/xlsx/corpus/renamed_workbook_part.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+skills/nexus/licenses/calamine-LICENSE
+  s_4d5978c4794109::t_9d27599d8c3830 1-23
+tests/fixtures/arch/xlsx/recorded/generated-xw-dates1904.expected/out.1-Dates.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-11
+tests/fixtures/arch/xlsx/recorded/generated-op-multi.expected/out.5-it_s_odd-name_1.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-2
+skills/nexus-dev/licenses/calamine-LICENSE
+  s_4d5978c4794109::t_9d27599d8c3830 1-23
+tests/fixtures/arch/xlsx/recorded/generated-op-dates1904.expected/out.1-Dates.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-9
+tests/fixtures/arch/xlsx/recorded/generated-xw-inline.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-2
+tests/fixtures/arch/xlsx/corpus/date_1904_extlst.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+skills/nexus-dev/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_9d27599d8c3830 616-626,628,630-638
+  s_4d5978c4794109::t_2e364f66e5e7d8 8-10,627,629
+tests/xlsx-corpus.test.mts
+  s_4d5978c4794109::t_affbac0293aa86 1-42
+tests/fixtures/arch/xlsx/recorded/generated-xw-wide.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-with-no-namespace.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbookpr-that-declares-another-namespace-than-its-workbook.expected/reason.txt
+  s_4d5978c4794109::t_e38b42b5b0c8e3 1
+tests/xlsx-recorded.test.mts
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-51
+skills/nexus-arch/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_9d27599d8c3830 616-626,628,630-638
+  s_4d5978c4794109::t_2e364f66e5e7d8 8-10,627,629
+tests/fixtures/arch/xlsx/recorded/generated-xw-escapes.expected/out.1-Escapes.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-12
+tests/fixtures/arch/xlsx/corpus/has_x000D_inline.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-dates1904.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/helpers/xlsx-cases.mts
+  s_4d5978c4794109::t_e5cc36f3cc6535 1-64
+tests/fixtures/arch/xlsx/recorded/generated-op-multi.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-7
+tests/fixtures/arch/xlsx/recorded/generated-op-multi.expected/out.7-Styled.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/nonstandard-xml-ns-prefix.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-shared.expected/out.1-Basic.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-21
+tests/fixtures/arch/xlsx/recorded/made-a-cell-with-a-value-past-column-xfd.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-euc-kr-shared-strings.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-shift-jis-shared-strings.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+skills/nexus-arch/licenses/calamine-LICENSE
+  s_4d5978c4794109::t_9d27599d8c3830 1-23
+tests/xlsx-oracle.test.mts
+  s_4d5978c4794109::t_b0191a1861944a 4,57-60
+  s_4d5978c4794109::t_fdb1abf8cf76de 28
+  s_4d5978c4794109::t_529aa64729e122 77-78,80-81
+  s_4d5978c4794109::t_e38b42b5b0c8e3 79
+  s_4d5978c4794109::t_4256ac9df41534 20-23,34-35,185,434-452,469
+  s_4d5978c4794109::t_df2b9f20cf0bf5 1-3,5-19,24-27,29-33,36-56,61-76,82-184,186-433,453-468,470-494
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-and-workbookpr-in-one-other-default-namespace.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-utf-8-shared-strings-part-with-a-bom.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-sparse.expected/out.1-Sparse.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-1001
+tests/fixtures/arch/xlsx/recorded/made-euc-kr-shared-strings.expected/reason.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-shift-jis-shared-strings.expected/reason.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/richtext-after-plain.expected/out.1-Sheet1.csv
+  s_4d5978c4794109::t_c9064e65fc681c 1-2
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_03b42693f9cb83 3
+tests/helpers/xlsx.mts
+  s_4d5978c4794109::t_694016cb6e1649 242-247,252-273,275-308
+  s_4d5978c4794109::t_20eeb9a7eb239a 248-251,274
+  s_4d5978c4794109::t_c664b7355079cb 241
+skills/nexus-arch/scripts/lib/xlsx-xml.mts
+  s_4d5978c4794109::t_1ef7ac17d218ad 13-14,25-26,31,185
+tests/fixtures/arch/xlsx/recorded/generated-xw-rich.expected/out.1-Rich.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-5
+tests/fixtures/arch/xlsx/recorded/generated-xw-multi.expected/out.1-Sheet_1.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-shared.expected/out.2-Second.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-3
+tests/fixtures/arch/xlsx/recorded/generated-xw-styles.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+skills/nexus-idea/licenses/calamine-LICENSE
+  s_4d5978c4794109::t_9d27599d8c3830 1-23
+tests/fixtures/arch/xlsx/recorded/generated-op-basic.expected/out.1-Basic.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-21
+tests/fixtures/arch/xlsx/recorded/generated-xw-formulas.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-shared.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-2
+tests/fixtures/arch/xlsx/recorded/generated-xw-sparse.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-op-basic.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-dates.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-formulas.expected/out.1-Formulas.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-8
+tests/fixtures/arch/xlsx/recorded/made-iso-8859-1-shared-strings.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/corpus/strict_iso_paths.expected/exit.txt
+  s_4d5978c4794109::t_1fd1315f0058d3 1
+licenses/calamine-LICENSE
+  s_4d5978c4794109::t_9d27599d8c3830 1-23
+tests/fixtures/arch/xlsx/recorded/generated-xw-wide.expected/out.1-Wide.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-2
+tests/fixtures/arch/xlsx/corpus/renamed_workbook_part.expected/exit.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-and-workbookpr-in-one-other-default-namespace.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-with-no-namespace.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-east-asian-date-format-by-id.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/xlsx-pitfalls.test.mts
+  s_4d5978c4794109::t_30d43631fef070 123
+  s_4d5978c4794109::t_e7145b7a9f2e88 1-43,46,49-94,98,115-122,124-266,268-288
+  s_4d5978c4794109::t_990b25d4857f41 44-45,47-48
+  s_4d5978c4794109::t_529aa64729e122 95-97,99-114
+  s_4d5978c4794109::t_9846d5bdb71718 267
+tests/fixtures/arch/xlsx/corpus/date_east_asian.expected/stdout.txt
+  s_4d5978c4794109::t_c9064e65fc681c 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-rich.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbookpr-that-declares-another-namespace-than-its-workbook.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-inline.expected/out.2-Second.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1-3
+tests/fixtures/arch/xlsx/recorded/made-windows-1252-shared-strings.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-x000d-x0009-and-x005f-in-shared-and-inline-strings.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-the-same-cell-with-the-id-defined-as-a-plain-number-format.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-the-same-cell-with-the-id-defined-as-a-plain-number-format.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-an-empty-inline-string-past-column-xfd.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-errors.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-windows-1252-shared-strings.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-op-formulas.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-the-same-cell-with-the-id-defined-as-a-plain-number-format.expected/out.1-S.csv
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/generated-xw-rich.expected/stdout.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-1904-workbook-with-no-namespace.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+tests/fixtures/arch/xlsx/recorded/made-a-format-only-cell-past-column-xfd.expected/exit.txt
+  s_4d5978c4794109::t_fdb1abf8cf76de 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6fdccdb53446ad61ebb7987ddccc7b021147b7bf",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
