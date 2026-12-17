@@ -1,0 +1,1 @@
+since 1.3.0: a part that declares EUC-KR is decoded with the platform decoder; the Python XML parser has no multi-byte codec for it and refused the file (exit 2)

@@ -10,8 +10,8 @@ export type Attribute = readonly [name: string, value: string];
 export const workCounter = { steps: 0 };
 
 interface XmlHandler {
-  /** `name` is the local name; `attributes` keep their qualified names. */
-  start?(name: string, attributes: readonly Attribute[]): void;
+  /** `name` is the local name, `qualified` the name as written (with its prefix); `attributes` keep their qualified names. */
+  start?(name: string, attributes: readonly Attribute[], qualified: string): void;
   end?(name: string): void;
   text?(text: string): void;
 }
@@ -22,12 +22,13 @@ function isXmlChar(code: number): boolean {
   return code === 9 || code === 10 || code === 13 || (code >= 0x20 && code <= 0xd7ff) || (code >= 0xe000 && code <= 0xfffd) || (code >= 0x10000 && code <= 0x10ffff);
 }
 
-const ENTITIES: Readonly<Record<string, string>> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+// A Map, not an object: `&constructor;` must be an undefined entity, not the source of Object's constructor.
+const ENTITIES: ReadonlyMap<string, string> = new Map([['lt', '<'], ['gt', '>'], ['amp', '&'], ['quot', '"'], ['apos', "'"]]);
 
 function decodeEntities(raw: string): string {
   return raw.replace(/&([^;&<\s]*)(;?)/g, (_whole, body: string, semicolon: string) => {
     if (semicolon === '') throw new FormatError('an & in the XML is not a reference');
-    const named = ENTITIES[body];
+    const named = ENTITIES.get(body);
     if (named !== undefined) return named;
     const number = /^#x([0-9a-fA-F]+)$/.exec(body) ?? /^#([0-9]+)$/.exec(body);
     if (number === null) throw new FormatError(`the XML uses an entity it does not define: &${body};`);
@@ -181,7 +182,7 @@ export function parseXml(xml: string, handler: XmlHandler): void {
     }
     sawRoot = true;
     workCounter.steps++;
-    if (handler.start) handler.start(localName(name), attributes);
+    if (handler.start) handler.start(localName(name), attributes, name);
     if (selfClosing) {
       if (handler.end) handler.end(localName(name));
     } else {

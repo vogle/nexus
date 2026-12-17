@@ -5,7 +5,9 @@ Nexus packs contain material adapted from the projects below. Each entry
 lists the source, its license, the files that use it, and what was changed.
 Files under "Adapted text" are modified versions of source files and carry
 the entry's Notice line near their top. Files under "Ideas and structure
-only" take rules or structure, written anew, and are listed here only.
+only" take rules or structure, written anew, and are listed here only. Files
+under "Copied unchanged" are copies of source files, byte for byte (test
+input that cannot carry a notice line), and are listed here only.
 Full license texts are in the licenses/ folder. Each skill folder holds a
 copy of this file and of licenses/, so a skill installed on its own keeps them.
 
@@ -611,3 +613,26 @@ Ideas and structure only:
         certain", used for judgements
 
 Changes: only the seven terms are used, as the pack's own fixed list.
+
+
+calamine test files
+-------------------
+Source:   https://github.com/tafia/calamine (the workbooks under tests/, taken
+          on 2026-12-17 from commit 89850f2; they are test input for the
+          Excel reader of the arch pack and nothing else)
+License:  MIT (licenses/calamine-LICENSE), Copyright (c) 2016 Johann Tuffe
+Notice:   none (the files are workbooks and carry no notice line; they are
+          kept byte for byte as downloaded)
+
+Copied unchanged (test files):
+  - tests/fixtures/arch/xlsx/corpus/*.xlsx
+        ten workbooks (date_1904_extlst, date_1904,
+        date_east_asian, has_x000D_, has_x000D_inline, inlineStr_cdata,
+        nonstandard-xml-ns-prefix, renamed_workbook_part,
+        richtext-after-plain, strict_iso_paths); the .expected folders next
+        to them are this project's own, and tests/fixtures/arch/xlsx/corpus/
+        README.md says where each one came from
+
+Changes: none to the workbooks. The pitfall list in
+skills/nexus-arch/scripts/lib/xlsx-read.mts and tests/xlsx-pitfalls.test.mts
+follows the changelog of calamine as ideas; no code is copied.

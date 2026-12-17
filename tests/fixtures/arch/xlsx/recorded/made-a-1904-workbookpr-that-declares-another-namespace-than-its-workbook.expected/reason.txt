@@ -1,0 +1,1 @@
+since 1.3.3: a workbookPr in a namespace other than main, Strict, none or that of its workbook (declared on it or inherited) is another element, as x15:workbookPr is, and is not the workbook property; openpyxl matched by name only

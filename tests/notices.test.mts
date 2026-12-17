@@ -20,9 +20,9 @@ const HEAD_LINES = 20;
 const ENTRY = /^ {2}- (\S+)$/;
 const LICENSE_PATH = /\((licenses\/[^)\s]+)\)/g;
 const DESCRIPTION = /^ {8}\S/;
-const GROUPS: Record<string, 'adapted' | 'ideas'> = { 'Adapted text': 'adapted', 'Ideas and structure only': 'ideas' };
+const GROUPS: Record<string, 'adapted' | 'ideas' | 'copied'> = { 'Adapted text': 'adapted', 'Ideas and structure only': 'ideas', 'Copied unchanged': 'copied' };
 
-type Source = { notice: string | null; license: string[]; licenseText: string; adapted: string[]; ideas: string[] };
+type Source = { notice: string | null; license: string[]; licenseText: string; adapted: string[]; ideas: string[]; copied: string[] };
 
 function read(path: string): string {
   return readFileSync(path, 'utf8');
@@ -35,12 +35,12 @@ function sections(text: string): Map<string, Source> {
   const result = new Map<string, Source>();
   const lines = linesOf(text);
   let current: Source | null = null;
-  let group: 'adapted' | 'ideas' | null = null;
+  let group: 'adapted' | 'ideas' | 'copied' | null = null;
   lines.forEach((line, index) => {
     const number = index + 1;
     const following = index + 1 < lines.length ? lines[index + 1]! : '';
     if (line !== '' && /^-+$/.test(following) && [...following].length === [...line].length) {
-      current = result.get(line) ?? { notice: null, license: [], licenseText: '', adapted: [], ideas: [] };
+      current = result.get(line) ?? { notice: null, license: [], licenseText: '', adapted: [], ideas: [], copied: [] };
       result.set(line, current);
       group = null;
     } else if (current === null || /^-+$/.test(line)) {
@@ -105,19 +105,19 @@ describe('THIRD_PARTY_NOTICES', () => {
     const expected = ['MoAI-ADK', 'Everything Claude Code (ECC)', 'humanizer', 'MoAI-Cowork', 'im-not-ai',
       'textlint presets', 'arc42', 'C4 model', 'gstack office-hours', 'superpowers brainstorming', 'pm-skills',
       'startup-skill', 'claude-skills-founder', 'deep-research (robertnowell)', 'sleuth',
-      'Anthropic knowledge-work-plugins', 'Anthropic deep-research skill', 'Anthropic claude-cookbooks', 'ICD 203'];
+      'Anthropic knowledge-work-plugins', 'Anthropic deep-research skill', 'Anthropic claude-cookbooks', 'ICD 203', 'calamine test files'];
     assert.deepEqual(new Set(found.keys()), new Set(expected));
     for (const [name, entry] of found) {
       subtest(name, () => {
         assert.ok(entry.notice, 'no Notice: line');
-        assert.ok(entry.adapted.length > 0 || entry.ideas.length > 0, 'no files listed');
+        assert.ok(entry.adapted.length > 0 || entry.ideas.length > 0 || entry.copied.length > 0, 'no files listed');
       });
     }
   });
 
   test('every listed path exists', () => {
     for (const [name, entry] of found) {
-      for (const pattern of [...entry.adapted, ...entry.ideas]) {
+      for (const pattern of [...entry.adapted, ...entry.ideas, ...entry.copied]) {
         subtest(`${name}: ${pattern}`, () => {
           const files = matching(pattern);
           assert.ok(files.length > 0 && files.every(isFile), 'no such file');
@@ -272,6 +272,21 @@ describe('THIRD_PARTY_NOTICES', () => {
         }
       }
     }
+  });
+
+  test('the calamine workbooks are listed as copied unchanged, with the corpus folder as their only place', () => {
+    const entry = source('calamine test files');
+    assert.deepEqual(entry.copied, ['tests/fixtures/arch/xlsx/corpus/*.xlsx']);
+    assert.deepEqual(entry.adapted, []);
+    assert.deepEqual(entry.ideas, []);
+    assert.deepEqual(entry.license, ['licenses/calamine-LICENSE']);
+    assert.ok(entry.notice!.startsWith('none'), 'a workbook carries no notice line');
+    assert.ok(matching(entry.copied[0]!).length >= 5);
+  });
+
+  test('the header of the file describes every kind of list', () => {
+    const header = read(NOTICES).split('\n\n\n')[0]!;
+    for (const kind of ['Adapted text', 'Ideas and structure only', 'Copied unchanged']) subtest(kind, () => assert.ok(header.replace(/\s+/g, ' ').includes(`"${kind}`), `the header does not say what "${kind}" means`));
   });
 
   test('the risk checklist credits both sources', () => {

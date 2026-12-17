@@ -1,0 +1,1 @@
+since 1.3.2: the built-in East Asian date formats (numFmtId 27-36 and 50-58) are dates; openpyxl read their cells as plain numbers

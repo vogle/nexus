@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.3 — 2026-12-17
+
+### arch
+
+- `xlsx.mts` reads the 1904 date system right in workbooks that Excel 2013 or later saved. The `x15:workbookPr` element in the workbook's `extLst` was taken for the workbook property and reset the flag, so every date in such a workbook came out four years and a day early. Only a `workbookPr` that is a direct child of `workbook` counts now, and only when it is in the SpreadsheetML main namespace (Transitional or Strict), in no namespace, or in its workbook's own namespace, so a workbook of another kind still reads as before.
+- `xlsx.mts` refuses `&constructor;`, `&toString;` and every other entity the XML does not define. The names of `Object` properties were looked up in a plain object and read as the source of a function.
+- The `_xHHHH_` escapes (`_x000D_` for a carriage return) are read as before, as written: the old reader did not decode them either, so no CSV changes. The test and a comment in `xlsx-read.mts` record this.
+
+### Scripts and tests
+
+- `tests/xlsx-oracle.test.mts` runs the Python reader that `xlsx.mts` replaced (taken out of git, run with openpyxl under `uv run --offline`) and the new reader on the same workbooks: the fixtures, the corpus, and workbooks written now with openpyxl and with XlsxWriter. It compares exit code, stdout and the CSV bytes, and lists each deliberate difference with its reason. It skips, with the reason, when git, uv or the packages are not there (`NEXUS_XLSX_ORACLE_ONLINE=1` lets uv fetch them). `NEXUS_XLSX_ORACLE_RECORD=1` records the old reader's output for the hand-made and generated workbooks under `tests/fixtures/arch/xlsx/recorded/`, and `tests/xlsx-recorded.test.mts` compares the new reader with that record without git, uv or openpyxl.
+- `tests/fixtures/arch/xlsx/corpus/` holds ten small workbooks from the test suite of calamine (MIT, listed in `THIRD_PARTY_NOTICES` under "Copied unchanged"), made by LibreOffice, Excel and others, with the output the old reader gave for each (two written by hand, with the reason in the folder's README). `tests/xlsx-corpus.test.mts` reads them.
+- `tests/xlsx-pitfalls.test.mts` has a group of tests for each pitfall other readers met: `x15:workbookPr`, rich text next to a plain text, CDATA in strings, `_xHHHH_`, Strict OOXML, a workbook part that is not `xl/workbook.xml`, and the East Asian date formats. A comment at the top of `xlsx-read.mts` lists them.
+
 ## 1.3.2 — 2026-12-17
 
 ### arch

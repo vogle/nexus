@@ -1,0 +1,21 @@
+plain,1.5,TRUE
+  padded  ,3,FALSE
+"line1
+line2",4.5,TRUE
+tab	here,6,FALSE
+=1+1,7.5,TRUE,1000000000000000
+-5,9,FALSE,0.3
+@x,10.5,TRUE
+"""quoted"", comma",12,FALSE,1e+300
+한국어 텍스트,13.5,TRUE
+日本語のテキスト,15,FALSE,1
+emoji 😀,16.5,TRUE,1.234567890123457e+17
+a&b<c>d,18,FALSE
+_x000D_ literal,19.5,TRUE
+ odd,21,FALSE
+""
+""
+""
+""
+""
+far row

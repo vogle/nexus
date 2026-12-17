@@ -1,5 +1,24 @@
 // Reading a workbook: its parts, its sheets as rows of text, and the CSV files of a read within their bounds.
 // See ../xlsx.mts.
+//
+// Pitfalls other spreadsheet readers met (calamine's changelog), and what this reader does; each has a test in
+// tests/xlsx-pitfalls.test.mts, and tests/xlsx-oracle.test.mts compares the reader with the Python reader it replaced:
+//   1. `<x15:workbookPr chartTrackingRefBase="1"/>` in the workbook's extLst (Excel 2013 and later) is not the workbook
+//      property: only a `workbookPr` that is a direct child of `workbook`, and is in the SpreadsheetML main namespace
+//      (Transitional or Strict), in no namespace, or in the namespace of its workbook, sets the 1904 date system.
+//      Matching the local name alone reset date1904 and shifted every date by four years and a day (calamine #706).
+//   2. Rich text: the plain `<t>` of an item and the text of its `<r>` runs are joined, plain text first, whatever the
+//      order they are written in; phonetic text (`<rPh>`) is left out. (RichText below.)
+//   3. CDATA in an inline or shared string is the text of the string, markup characters included. (xlsx-xml.mts.)
+//   4. `_xHHHH_` escapes (a carriage return is written `_x000D_`) are not decoded: the old reader did not either, and the
+//      CSV of a workbook must not change under it. Shared strings lose "x005F_" (so `_x005F_` reads as `_`), inline
+//      strings are left as written, as in openpyxl. See readSharedStrings and the test of the same name.
+//   5. Strict OOXML (purl.oclc.org namespaces and relationship types): the relationship that names a sheet is found by
+//      the namespace of its prefix ending in /relationships, and its target is resolved the same way, so both forms read.
+//   6. The workbook part need not be xl/workbook.xml: it is the part whose content type says it is the workbook main
+//      part, and its relationships file sits next to it.
+//   7. The built-in East Asian date formats (numFmtId 27-36 and 50-58) are dates, unless the file defines the id.
+//   8. An entity the XML does not define (&constructor; included) is refused, never looked up on an object.
 
 import { closeSync, fsyncSync, openSync, readFileSync, statSync, writeSync } from 'node:fs';
 import { posix } from 'node:path';
@@ -40,6 +59,8 @@ const MAIN_TYPES = [
   'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml',
 ];
+// The namespaces of the elements of a workbook part: Transitional and Strict SpreadsheetML.
+const MAIN_NAMESPACES: ReadonlySet<string> = new Set(['http://schemas.openxmlformats.org/spreadsheetml/2006/main', 'http://purl.oclc.org/ooxml/spreadsheetml/main']);
 const SHARED_STRINGS_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml';
 const READABLE_SUFFIXES = ['.xlsx', '.xlsm', '.xltx', '.xltm'];
 
@@ -174,23 +195,31 @@ function relationshipId(attributes: readonly Attribute[], scope: ReadonlyMap<str
 function readWorkbookPart(xml: string): { epoch1904: boolean; sheets: { name: string; id: string | undefined }[] } {
   let epoch1904 = false;
   const sheets: { name: string; id: string | undefined }[] = [];
-  // The prefixes in scope are kept in one map; an element that declares prefixes puts back what it replaced when it
-  // ends, so the work is linear however deep the elements nest.
+  // The prefixes in scope are kept in one map (the default namespace under ''); an element that declares prefixes puts
+  // back what it replaced when it ends, so the work is linear however deep the elements nest.
   const prefixes = new Map<string, string>();
   const undo: ([string, string | undefined][] | null)[] = [];
+  // The elements that are open: the namespace of each ('' when it has none) and its local name.
+  const open: { namespace: string; name: string }[] = [];
   parseXml(xml, {
-    start(name, attributes) {
+    start(name, attributes, qualified) {
       let saved: [string, string | undefined][] | null = null;
       workCounter.steps += 1 + attributes.length;
       for (const [key, value] of attributes) {
-        if (!key.startsWith('xmlns:')) continue;
+        if (key !== 'xmlns' && !key.startsWith('xmlns:')) continue;
         const prefix = key.slice(6);
         (saved ??= []).push([prefix, prefixes.get(prefix)]);
         prefixes.set(prefix, value);
       }
       undo.push(saved);
       workCounter.steps += saved?.length ?? 0;
-      if (name === 'workbookPr') {
+      const colon = qualified.indexOf(':');
+      const namespace = prefixes.get(colon < 0 ? '' : qualified.slice(0, colon)) ?? '';
+      // workbookPr counts only as a direct child of the workbook element. It is the workbook property when it is in the
+      // SpreadsheetML main namespace (either form), in no namespace at all, or in its workbook's own namespace (the old
+      // reader matched the name only, so a workbook of another kind still reads); a workbookPr that names another
+      // namespace is another element: the x15:workbookPr that Excel writes into extLst is one.
+      if (name === 'workbookPr' && open.length === 1 && open[0]!.name === 'workbook' && (namespace === '' || MAIN_NAMESPACES.has(namespace) || namespace === open[0]!.namespace)) {
         const flag = attribute(attributes, 'date1904');
         epoch1904 = flag !== undefined && flag !== '' && !['false', 'f', '0'].includes(flag);
       } else if (name === 'sheet') {
@@ -198,8 +227,10 @@ function readWorkbookPart(xml: string): { epoch1904: boolean; sheets: { name: st
         if (title === undefined) throw new FormatError('a sheet in the workbook has no name');
         sheets.push({ name: title, id: relationshipId(attributes, prefixes) });
       }
+      open.push({ namespace, name });
     },
     end() {
+      open.pop();
       const saved = undo.pop();
       if (!saved) return;
       workCounter.steps += saved.length;

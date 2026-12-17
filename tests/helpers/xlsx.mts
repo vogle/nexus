@@ -239,6 +239,74 @@ export function oneSheet(rows: readonly (readonly Cell[])[], name = 'S'): Buffer
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// A package written part by part, for the tests of what other software writes (namespaces, part names, string layouts)
+
+export const MAIN_NS = MAIN;
+export const STRICT_NS = 'http://purl.oclc.org/ooxml/spreadsheetml/main';
+
+export interface PackageOptions {
+  /** The text (or the bytes, for a part in another encoding) of the one sheet part. Default: an empty sheet. */
+  sheet?: string | Buffer;
+  /** The text (or bytes) of xl/sharedStrings.xml; when given, the part is declared and related. */
+  sharedStrings?: string | Buffer;
+  /** The whole workbook part. Default: one sheet "S" (r:id="rId1") in the main namespace. */
+  workbook?: string;
+  /** The whole styles part. Default: the styles buildWorkbook uses (xf 2 is a date and time). */
+  styles?: string;
+  /** Where the workbook part lives. Default: xl/workbook.xml. */
+  workbookPath?: string;
+  /** The content type declared for the workbook part. Default: the main type of a workbook. */
+  workbookType?: string;
+  /** The relationship type URIs: `transitional` (the default) or `strict`. */
+  flavor?: 'transitional' | 'strict';
+}
+
+const STRICT_REL = 'http://purl.oclc.org/ooxml/officeDocument/relationships';
+
+/** A workbook package from the parts a test names; the rest is the plainest that reads. */
+export function packageOf(options: PackageOptions = {}): Buffer {
+  const strict = options.flavor === 'strict';
+  const rel = strict ? STRICT_REL : REL;
+  const ns = strict ? STRICT_NS : MAIN;
+  const workbookPath = options.workbookPath ?? 'xl/workbook.xml';
+  const folder = workbookPath.includes('/') ? workbookPath.slice(0, workbookPath.lastIndexOf('/') + 1) : '';
+  const file = workbookPath.slice(folder.length);
+  const text = (data: string | Buffer): Buffer => (typeof data === 'string' ? Buffer.from(data, 'utf8') : data);
+  const shared = options.sharedStrings !== undefined;
+  const workbook = options.workbook ?? `${HEAD}<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const rels =
+    `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/>` +
+    (shared ? `<Relationship Id="rId3" Type="${rel}/sharedStrings" Target="sharedStrings.xml"/>` : '') +
+    '</Relationships>';
+  return buildZip([
+    {
+      name: '[Content_Types].xml',
+      data: text(
+        `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+          `<Default Extension="xml" ContentType="application/xml"/><Override PartName="/${workbookPath}" ContentType="${options.workbookType ?? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml'}"/>` +
+          `<Override PartName="/${folder}worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+          `<Override PartName="/${folder}styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+          (shared ? `<Override PartName="/${folder}sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>` : '') +
+          '</Types>',
+      ),
+    },
+    { name: '_rels/.rels', data: text(`${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="${workbookPath}"/></Relationships>`) },
+    { name: workbookPath, data: text(workbook) },
+    { name: `${folder}_rels/${file}.rels`, data: text(rels) },
+    { name: `${folder}styles.xml`, data: text(options.styles ?? STYLES) },
+    ...(shared ? [{ name: `${folder}sharedStrings.xml`, data: text(options.sharedStrings!) }] : []),
+    { name: `${folder}worksheets/sheet1.xml`, data: text(options.sheet ?? `${HEAD}<worksheet xmlns="${ns}"><sheetData/></worksheet>`) },
+  ]);
+}
+
+/** A sheet part with the rows given as XML (`<row>` elements) in the main namespace. */
+export const sheetXml = (rows: string): string => `${HEAD}<worksheet xmlns="${MAIN}"><sheetData>${rows}</sheetData></worksheet>`;
+
+/** A shared strings part from the XML of its `<si>` items. */
+export const sstXml = (...items: string[]): string => `${HEAD}<sst xmlns="${MAIN}" count="${items.length}" uniqueCount="${items.length}">${items.join('')}</sst>`;
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Running the script, and openpyxl for the checks that need it
 
 export function spawnXlsx(args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } = {}): { status: number | null; stdout: string; stderr: string } {
