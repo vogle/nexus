@@ -1,0 +1,411 @@
+evals/ui-direction-sketches/prompt.md
+  s_4d5978c4794109::t_68743577b7b841 1-9
+skills/nexus-qa/licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-191
+skills/nexus-ui/licenses/gstack-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+tests/fixtures/ui/lint/uniform-entrance-animation/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-8
+evals/ui-direction-sketches/graders/no-design-edit.md
+  s_4d5978c4794109::t_65254072f63544 1-8
+tests/design-check.test.mts
+  s_4d5978c4794109::t_232dc9ad7f2af9 6,11,407,411,423-473,501-509,556-572,574-577,583-587,589-606,656-662,669-730,738-739,822-843
+  s_4d5978c4794109::t_05e3ab39a083a4 175,282,960
+  s_4d5978c4794109::t_707b70a38341a1 1-5,7-10,14-174,176-281,283-400,414-416,418-419,422,613,643,653-654,732,751,760,768,776,783,786,792-793,803,814,844-959,961-964
+  s_4d5978c4794109::t_cfeb7369743f65 631-637,649
+  s_4d5978c4794109::t_72e34312a4df56 588
+  s_4d5978c4794109::t_7b41e5af2caa76 420-421,474-500,534-555,578-582,646
+  s_4d5978c4794109::t_d7c1c299bfe949 417,510-516,573
+  s_4d5978c4794109::t_44304306c95f69 651
+  s_4d5978c4794109::t_600e9d58719203 781
+  s_4d5978c4794109::t_ceca9a27c74ad8 663-665,668
+  s_4d5978c4794109::t_3f3b14d593cf69 401-406,408-410,412-413
+  s_4d5978c4794109::t_e969e4e37af40c 517-533,618-630,638-642,648,650,652
+  s_4d5978c4794109::t_31ef57f66636d4 666-667
+  s_4d5978c4794109::t_0c15db07d13230 12-13,607-612,614-617,644-645,647,655,731,733-737,740-750,752-759,761-767,769-775,777-780,782,784-785,787-791,794-802,804-813,815-821
+evals/ui-direction-sketches/graders/skill-used.md
+  s_4d5978c4794109::t_65254072f63544 1-6
+tests/fixtures/ui/lint/identical-card-row/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-9
+skills/nexus-ui/references/ui-template.yaml
+  s_4d5978c4794109::t_c39408c7065807 36
+  s_4d5978c4794109::t_f64e5c2840b840 1-33,35,37-45
+  s_4d5978c4794109::t_3f3b14d593cf69 34
+skills/nexus-ui/licenses/moai-adk-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-216
+skills/nexus-ui/references/agents/codex/ui-reviewer.toml
+  s_4d5978c4794109::t_972ec47e63081e 1-82
+packs.json
+  s_4d5978c4794109::t_373e892eee0f04 57-67
+tests/fixtures/ui/lint/glassmorphism/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/lint/low-contrast-text/clean.css
+  s_4d5978c4794109::t_06204eb405cc2f 1-4
+tests/fixtures/ui/lint/stock-copy-ja/hit.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-ui/references/agents/reviewer.md
+  s_4d5978c4794109::t_828058dc7ab1bb 1-85
+tests/fixtures/ui/lint/default-indigo-primary/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-idea/licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+skills/nexus-ui/licenses/design-md-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-201
+skills/nexus/licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-177
+skills/nexus-ui/licenses/arc42-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-428
+evals/ui-direction-sketches/case.yaml
+  s_4d5978c4794109::t_68743577b7b841 1-6
+skills/nexus/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_373e892eee0f04 119-133,302-303,328-334,347-349,666-670,673-689,692-711,714-736,738-774
+  s_4d5978c4794109::t_2d2bb5e251c307 304-305,671-672,690-691,712-713,737
+skills/nexus/licenses/design-md-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-201
+skills/nexus/licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+tests/fixtures/ui/lint/pure-black/clean.css
+  s_4d5978c4794109::t_06204eb405cc2f 1-3
+skills/nexus-qa/licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+skills/nexus-ui/workflows/direction.md
+  s_4d5978c4794109::t_0e1b4a2019d816 23
+  s_4d5978c4794109::t_3f3b14d593cf69 20
+  s_4d5978c4794109::t_516d364a579f12 1-18,21-22,24,27-39
+  s_4d5978c4794109::t_10de2b09d41185 25-26
+  s_4d5978c4794109::t_e04bd6a2842b03 19
+evals/ui-direction-sketches/graders/wrote-sketch-a.md
+  s_4d5978c4794109::t_65254072f63544 1-6
+tests/fixtures/ui/lint/center-everything/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-10
+tests/fixtures/ui/lint/font-count/hit.css
+  s_4d5978c4794109::t_06204eb405cc2f 1-3
+tests/helpers/ui.mts
+  s_4d5978c4794109::t_60fb293c663a72 1-32
+skills/nexus-dev/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_2d2bb5e251c307 304-305,671-672,690-691,712-713,737
+  s_4d5978c4794109::t_373e892eee0f04 119-133,302-303,328-334,347-349,666-670,673-689,692-711,714-736,738-774
+tests/ui-workflows.test.mts
+  s_4d5978c4794109::t_ee526b687e573a 1-50,60-106,108-111,114-185,188-198,200-233,235-240,242-342
+  s_4d5978c4794109::t_ea69444976a645 51-59,113
+  s_4d5978c4794109::t_c7e9900d2ad4a0 112,234
+  s_4d5978c4794109::t_8a8060337ffa77 107,186-187,199,241
+tests/fixtures/ui/lint/stock-copy-ko/clean.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-ui/workflows/review.md
+  s_4d5978c4794109::t_2cd57bf8dfa723 33
+  s_4d5978c4794109::t_df2c9baaf42013 1-32,37-95
+  s_4d5978c4794109::t_c39408c7065807 34-36
+tests/fixtures/ui/lint/stock-copy-en/hit.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/sample/brief.md
+  s_4d5978c4794109::t_e4dd438a0b2cc1 1-30
+skills/nexus-qa/licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-177
+skills/nexus-ui/licenses/calamine-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-23
+evals/ui-direction-sketches/fixture.sh
+  s_4d5978c4794109::t_68743577b7b841 1-44,46-84
+  s_4d5978c4794109::t_3f3b14d593cf69 45
+tests/fixtures/ui/lint/font-count/clean.css
+  s_4d5978c4794109::t_06204eb405cc2f 1-3
+tests/fixtures/ui/lint/steps-not-sequence/clean.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/lint/stock-copy-ja/clean.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/lint/emoji-icons/clean.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-ui/SKILL.md
+  s_4d5978c4794109::t_b020fe1f2d35b4 1-129,131-164
+  s_4d5978c4794109::t_d63029f5be07c8 130
+skills/nexus-dev/licenses/design-md-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-201
+skills/nexus-ui/licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+tests/fixtures/ui/lint/emoji-icons/hit.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-idea/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_373e892eee0f04 119-133,302-303,328-334,347-349,666-670,673-689,692-711,714-736,738-774
+  s_4d5978c4794109::t_2d2bb5e251c307 304-305,671-672,690-691,712-713,737
+licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_0861395630ccf8 1-21
+skills/nexus-ui/scripts/design-markup.mts
+  s_4d5978c4794109::t_7211cb0471f00a 1-12,14-32,49-50,52-74,76-87,89-90,92,95-139,146,148-149,151-153,155-160,167-169,171-202,205-228,235-259,261-262,293-302,311-318,336
+  s_4d5978c4794109::t_c600368736a30a 143,170,231-233
+  s_4d5978c4794109::t_99b7e77ac628fd 34,319-330,332,334-335
+  s_4d5978c4794109::t_44304306c95f69 93-94
+  s_4d5978c4794109::t_d759364dc3b783 145,163-166
+  s_4d5978c4794109::t_31ef57f66636d4 13,203-204
+  s_4d5978c4794109::t_39c63ff9ca8f36 150
+  s_4d5978c4794109::t_bc16409962ea0d 33,35-48,51,88,91,140-141,144,147,154,161-162,260,263-292,303-310
+  s_4d5978c4794109::t_998eeeff4bbdbe 331,333
+  s_4d5978c4794109::t_79a6e3e4c962e5 229-230,234
+  s_4d5978c4794109::t_72e34312a4df56 142
+  s_4d5978c4794109::t_58989c6cb9116e 75
+skills/nexus-ui/licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+tests/arch.test.mts
+  s_4d5978c4794109::t_373e892eee0f04 139
+evals/ui-direction-sketches/graders/asks-to-pick.md
+  s_4d5978c4794109::t_10de2b09d41185 3-4
+  s_4d5978c4794109::t_65254072f63544 1-2,5-6
+CHANGELOG.md
+  s_4d5978c4794109::t_8faba330dbc3ac 3
+  s_4d5978c4794109::t_373e892eee0f04 4-13
+skills/nexus/references/packs.md
+  s_4d5978c4794109::t_373e892eee0f04 12
+tests/ui.test.mts
+  s_4d5978c4794109::t_6d9dbda231b785 7-8,14,188,512,578-588
+  s_4d5978c4794109::t_0d44921cc79dff 1-6,9-13,15-157,169-180,183-187,189-195,202,204-427,459-472,474-511,513-577,589-608,610-615,618-642
+  s_4d5978c4794109::t_a875eface1f314 473,609,617
+  s_4d5978c4794109::t_3f3b14d593cf69 181
+  s_4d5978c4794109::t_5d8f66fd33b749 158-168,182,428-458
+  s_4d5978c4794109::t_ef99054cb79237 196-201,203,616
+skills/nexus-ui/licenses/moai-cowork-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-202
+skills/nexus-ui/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_2d2bb5e251c307 304-305,671-672,690-691,712-713,737
+  s_4d5978c4794109::t_e4afe0665498c7 119-133
+  s_4d5978c4794109::t_5470a1e81fbd81 1-118,134-303,306-670,673-689,692-711,714-736,738-774
+tests/fixtures/ui/lint/center-everything/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-7
+tests/fixtures/ui/lint/eyebrow-labels/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-10
+skills/nexus-ui/licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+skills/nexus-ui/references/browsers.md
+  s_4d5978c4794109::t_5ac34fcb5259d9 60
+  s_4d5978c4794109::t_443c40e41f02a8 1-12,15-35,37-47,49-50,52-59,61-66,68-83
+  s_4d5978c4794109::t_44d312e45fb15a 51,67
+  s_4d5978c4794109::t_d63029f5be07c8 13-14,36,48
+skills/nexus-ui/scripts/design-doc.mts
+  s_4d5978c4794109::t_a0e128d230eaf8 1-7,9-295,297-437
+  s_4d5978c4794109::t_168e0381344357 296
+  s_4d5978c4794109::t_94ecff5efbb2ee 8
+skills/nexus-ui/scripts/design-check.mts
+  s_4d5978c4794109::t_44304306c95f69 30,97-99,145-149,174,179-180,183-191,229-247,251-259,261-287,289-290
+  s_4d5978c4794109::t_d54cbb101bde67 199
+  s_4d5978c4794109::t_c600368736a30a 33,35,143,157,165
+  s_4d5978c4794109::t_e969e4e37af40c 34,138,175-177,201-202
+  s_4d5978c4794109::t_c60e2b41cd2bba 81-82
+  s_4d5978c4794109::t_830f1a60c76363 93,125-128,226,248-250,260,288
+  s_4d5978c4794109::t_aee9813d07f139 1-12,15-29,31-32,36-43,45-68,89-92,94-96,100-101,170,178,181-182,193,203,225,227-228,291-304,312-344,349-453
+  s_4d5978c4794109::t_99b7e77ac628fd 69-80,83-88,102-124,129-137,139-142,144,150-156,158-164,166-169,171-173,192,194-198,200,204-224,305-311
+  s_4d5978c4794109::t_3f3b14d593cf69 13-14,44,345-348
+tests/fixtures/ui/lint/stock-copy-ko/hit.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/lint/uniform-entrance-animation/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-7
+skills/nexus-ui/references/lint-rules.md
+  s_4d5978c4794109::t_5ba0285a323807 1-45
+skills/nexus-dev/licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-191
+skills/nexus-idea/licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-177
+skills/nexus-ui/licenses/im-not-ai-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+skills/nexus-ui/licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-212
+evals/ui-direction-sketches/graders/gives-sketch-paths.md
+  s_4d5978c4794109::t_65254072f63544 1-5
+skills/nexus-idea/licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-191
+tests/fixtures/ui/lint/glassmorphism/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/sample/sketch-a.html
+  s_4d5978c4794109::t_b8ff711d154c78 1-9,11-28
+  s_4d5978c4794109::t_168e0381344357 10
+skills/nexus-arch/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_373e892eee0f04 119-133,302-303,328-334,347-349,666-670,673-689,692-711,714-736,738-774
+  s_4d5978c4794109::t_2d2bb5e251c307 304-305,671-672,690-691,712-713,737
+skills/nexus-ui/licenses/ecc-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+evals/ui-direction-sketches/graders/primary-colors-differ.md
+  s_4d5978c4794109::t_05a039a8ef1ad3 3-4
+  s_4d5978c4794109::t_65254072f63544 1-2,5-6
+skills/nexus-ui/references/agents/claude/ui-reviewer.md
+  s_4d5978c4794109::t_972ec47e63081e 1-84
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_373e892eee0f04 3-4
+README.ja.md
+  s_4d5978c4794109::t_373e892eee0f04 16,18,28,31,52-53,101,104
+skills/nexus/licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-191
+skills/nexus-dev/licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+skills/nexus-ui/workflows/build.md
+  s_4d5978c4794109::t_e2c53e74c81fda 1-43
+licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_0861395630ccf8 1-177
+skills/nexus-arch/licenses/design-md-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-201
+skills/nexus-ui/workflows/setup.md
+  s_4d5978c4794109::t_c39408c7065807 48
+  s_4d5978c4794109::t_4f514da5b62e9b 1-22,24-45,47,49-99
+  s_4d5978c4794109::t_3f3b14d593cf69 46
+  s_4d5978c4794109::t_d63029f5be07c8 23
+evals/README.md
+  s_4d5978c4794109::t_373e892eee0f04 35,45
+README.ko.md
+  s_4d5978c4794109::t_373e892eee0f04 16,18,28,31,52-53,101,104
+skills/nexus-ui/scripts/design-rules.mts
+  s_4d5978c4794109::t_25a7e390b6a484 1-39
+skills/nexus-qa/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_373e892eee0f04 119-133,302-303,328-334,347-349,666-670,673-689,692-711,714-736,738-774
+  s_4d5978c4794109::t_2d2bb5e251c307 304-305,671-672,690-691,712-713,737
+tests/fixtures/ui/lint/lorem-ipsum/clean.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/lint/stock-copy-en/clean.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/lint/raw-color/hit.css
+  s_4d5978c4794109::t_06204eb405cc2f 1-3
+tests/fixtures/ui/lint/placeholder-names/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-arch/licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-177
+licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_0861395630ccf8 1-191
+skills/nexus-ui/licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-177
+skills/nexus-arch/licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-191
+skills/nexus-ui/scripts/design-lint.mts
+  s_4d5978c4794109::t_575750e0176b60 259,267,434
+  s_4d5978c4794109::t_bc7392fadd0eda 17,120,151
+  s_4d5978c4794109::t_9db9d95fe8829b 109-112
+  s_4d5978c4794109::t_607c660fd4cc02 1-6,8-16,18-44,46-106,108,113-119,121-150,152-156,158-228,230-245,247-258,260-266,268-363,365-381,383-433,435-442
+  s_4d5978c4794109::t_2b09862e64545a 7,45,107,157,229,246,364,382
+skills/nexus-ui/licenses/emotix-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+skills/nexus-arch/licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+skills/nexus-ui/references/formats.md
+  s_4d5978c4794109::t_3f3b14d593cf69 47
+  s_4d5978c4794109::t_ee33a1a5b717b1 1-46,49-167
+  s_4d5978c4794109::t_22bf7e15e32460 48
+skills/nexus-idea/licenses/design-md-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-201
+tests/fixtures/ui/lint/placeholder-names/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-ui/licenses/humanizer-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+tests/fixtures/ui/sample/DESIGN.md
+  s_4d5978c4794109::t_349b682179dcc2 1-93
+agents/ui-reviewer.md
+  s_4d5978c4794109::t_972ec47e63081e 1-84
+skills/nexus-ui/licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-191
+tests/fixtures/ui/lint/low-contrast-text/hit.css
+  s_4d5978c4794109::t_06204eb405cc2f 1-4
+skills/nexus-ui/licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+tests/notices.test.mts
+  s_4d5978c4794109::t_373e892eee0f04 17,108-109
+licenses/design-md-LICENSE
+  s_4d5978c4794109::t_0861395630ccf8 1-201
+skills/nexus-ui/licenses/textlint-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-23
+evals/ui-direction-sketches/graders/wrote-sketch-c.md
+  s_4d5978c4794109::t_65254072f63544 1-6
+tests/fixtures/ui/lint/gradient-text/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-3
+tests/fixtures/ui/sample/sketch-b.html
+  s_4d5978c4794109::t_168e0381344357 10
+  s_4d5978c4794109::t_b8ff711d154c78 1-9,11-28
+skills/nexus-ui/references/ui-schema.json
+  s_4d5978c4794109::t_3f3b14d593cf69 145
+  s_4d5978c4794109::t_f64e5c2840b840 1-144,146-301
+skills/nexus-ui/licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+docs/design.md
+  s_4d5978c4794109::t_373e892eee0f04 32,39,201,208,243-251
+  s_4d5978c4794109::t_3e356f15b5fcc9 252
+skills/nexus-ui/references/core-rules.md
+  s_4d5978c4794109::t_a1a017efa8c3b7 1-36
+tests/fixtures/ui/lint/lorem-ipsum/hit.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-ui/licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+tests/fixtures/ui/lint/raw-color/clean.css
+  s_4d5978c4794109::t_06204eb405cc2f 1-6
+evals/ui-direction-sketches/graders/wrote-sketch-b.md
+  s_4d5978c4794109::t_65254072f63544 1-6
+evals/ui-direction-sketches/graders/no-design-shell.md
+  s_4d5978c4794109::t_65254072f63544 1-8
+tests/fixtures/ui/lint/check-circle-marker/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-7
+docs/specs/SPEC-20261216-ui-pack.md
+  s_4d5978c4794109::t_4b3b8419a6c4d4 1-3,6-28,33,36-57,59-109
+  s_4d5978c4794109::t_887fecb28b6e04 4,110,113,115,118
+  s_4d5978c4794109::t_1f08597ec29592 112,117,121
+  s_4d5978c4794109::t_cdf7e6502d1725 5
+  s_4d5978c4794109::t_b756956dbfa436 111,120
+  s_4d5978c4794109::t_4801ff2326de7f 29-32,34-35
+  s_4d5978c4794109::t_b3cf6f7d59e295 58,119
+  s_4d5978c4794109::t_550cc7e56cf6ef 114
+  s_4d5978c4794109::t_bffaab269d99ab 116
+tests/fixtures/ui/lint/gradient-text/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-3
+tests/fixtures/ui/lint/default-indigo-primary/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1
+skills/nexus-ui/references/rubric.md
+  s_4d5978c4794109::t_8e3898a2d5819c 1-34
+skills/nexus-dev/licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-177
+tests/fixtures/ui/lint/check-circle-marker/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-7
+tests/fixtures/ui/sample/sketch-c.html
+  s_4d5978c4794109::t_168e0381344357 10
+  s_4d5978c4794109::t_b8ff711d154c78 1-9,11-28
+tests/fixtures/ui/lint/steps-not-sequence/hit.html
+  s_4d5978c4794109::t_06204eb405cc2f 1
+tests/fixtures/ui/lint/pure-black/hit.css
+  s_4d5978c4794109::t_06204eb405cc2f 1-3
+skills/nexus-ui/scripts/design-color.mts
+  s_4d5978c4794109::t_7678c28b6b6a40 1-31,38-91,94-126
+  s_4d5978c4794109::t_bc7392fadd0eda 32-37,92-93
+skills/nexus-ui/licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-21
+tests/fixtures/ui/lint/identical-card-row/hit.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-9
+tests/fixtures/ui/lint/eyebrow-labels/clean.tsx
+  s_4d5978c4794109::t_06204eb405cc2f 1-8
+skills/nexus-ui/licenses/c4-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-396
+THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_2d2bb5e251c307 304-305,671-672,690-691,712-713,737
+  s_4d5978c4794109::t_373e892eee0f04 119-133,302-303,328-334,347-349,666-670,673-689,692-711,714-736,738-774
+evals/ui-direction-sketches/graders/type-pairs-differ.md
+  s_4d5978c4794109::t_65254072f63544 1-6
+tests/evals.test.mts
+  s_4d5978c4794109::t_0a3b2f341999cd 174
+  s_4d5978c4794109::t_5d8f66fd33b749 170-173,175-223
+skills/nexus-qa/licenses/design-md-LICENSE
+  s_4d5978c4794109::t_5470a1e81fbd81 1-201
+evals/ui-direction-sketches/graders/no-design-write.md
+  s_4d5978c4794109::t_65254072f63544 1-8
+evals/ui-direction-sketches/graders/ran-sketch-check.md
+  s_4d5978c4794109::t_65254072f63544 1-7
+.claude-plugin/marketplace.json
+  s_4d5978c4794109::t_373e892eee0f04 11
+README.md
+  s_4d5978c4794109::t_373e892eee0f04 16,18,28,31,52-53,101,104
+skills/nexus-ui/references/agent-contract.md
+  s_4d5978c4794109::t_6b56b1415307dd 1-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "81ec01d42c90ce2dbc4dd771ea2e9fef7de5cd3c",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
