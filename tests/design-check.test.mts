@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { after as afterAll, before as beforeAll, describe, test } from 'node:test';
 
 import { MIN_TEXT_CONTRAST, contrastRatio, parseColor, ratioText } from '../skills/nexus-ui/scripts/design-color.mts';
-import { cssBlocks, cssWork, scanTags, scanWork } from '../skills/nexus-ui/scripts/design-markup.mts';
+import { cssBlocks, cssWork, decodeEntities, scanTags, scanWork } from '../skills/nexus-ui/scripts/design-markup.mts';
 import { checkSketch, run, sketchWork } from '../skills/nexus-ui/scripts/design-check.mts';
 import { parseYaml, YamlError } from '../skills/nexus-ui/scripts/design-doc.mts';
 import { RULES, tierOf } from '../skills/nexus-ui/scripts/design-rules.mts';
@@ -497,6 +497,25 @@ describe('sketch cannot be bypassed by case, entities, unusual elements or other
     ['a css escape in text', page('', '<p>https:\\2f\\2f evil.example/a.png</p>')],
     ['javascript: in text', page('', '<p>javascript:alert(1)</p>')],
     ['javascript: with a tab in a comment', page('', `<!-- java${tab}script:alert(1) -->`)],
+    // security review of 1.4.0
+    ['an image right after a letter', page('', '<p>a<img src=x onerror=alert(1)></p>')],
+    ['an image right after a dollar sign', page('', '<p>$<img src=x onerror=alert(1)></p>')],
+    ['an image right after an underscore and a digit', page('', '<p>_1<img src="https://evil.example/a.png"></p>')],
+    ['a script right after a letter', page('', '<p>a<script>fetch("//ev"+"il.example")</script></p>')],
+    ['markup after sixty thousand unfinished tags', page('', `${'<a '.repeat(60000)}<img src=x onerror=alert(1)>`)],
+    ['javascript: with a zero-filled hexadecimal reference for the colon', page('', '<a href="javascript&#x000000000003a;alert(1)">x</a>')],
+    ['javascript: with a zero-filled decimal reference for the colon', page('', '<a href="javascript&#0000000058;alert(1)">x</a>')],
+    ['zero-filled references for the slashes of an address', page('', '<img src="https:&#0000000047;&#x000000002f;evil.example/a.png" alt="">')],
+    ['an address with zero-filled references in text', page('', '<p>https&#x00000003a;&#00047;&#x0002f;evil.example/</p>')],
+    // second security review: strict reading is HTML, not JSX
+    ['a brace as an attribute name and a quoted greater-than sign', page('', '<img {x alt="a>b" onerror=alert(1) src=x>')],
+    ['a backtick that is not a quote and a quoted greater-than sign', page('', '<img alt="x>y" title=`z onerror=alert(1) src=x`>')],
+    ['several quoted greater-than signs', page('', '<img alt="a>b>c>d" title=\'e>f\' onerror=alert(1)>')],
+    ['a handler after a backtick value', page('', '<img title=`a onerror=alert(1)>')],
+    ['a handler after a brace', page('', '<div {a onclick=alert(1)>x</div>')],
+    ['an unquoted value that holds quotes', page('', '<img alt=a"b onerror=alert(1)>')],
+    ['a banned element after a brace attribute', page('', '<a {x><iframe src="https://evil.example/"></iframe></a>')],
+    ['a script right after a brace', page('', '{<script>fetch("//x")</script>')],
     ['an address on a host that only starts like a font host', page('', '<img src="https://fonts.googleapis.com.evil.example/a.png" alt="">')],
   ];
   for (const [label, html] of bypasses) {
@@ -529,6 +548,131 @@ describe('sketch cannot be bypassed by case, entities, unusual elements or other
     assert.ok(sketch(page('', hidden[0]!)).gaps.some((g) => g.kind === 'request-host' && g.message.includes('evil.example')));
     assert.ok(sketch(page('', hidden[3]!)).gaps.some((g) => g.kind === 'script'));
     assert.equal(sketch(page('', `<p>plain ${control}control character</p>`)).code, 0);
+  });
+
+  test('a tag is a tag wherever it starts: after a letter, a digit, an underscore or a dollar sign', () => {
+    for (const before of ['a', 'Z', '7', '_', '$']) {
+      const result = sketch(page('', `<p>x${before}<img src="https://evil.example/a.png"></p>`));
+      assert.equal(result.code, 1, before);
+      assert.ok(result.gaps.some((g) => g.kind === 'request-host' && g.message.includes('<img src>')), before);
+    }
+    assert.deepEqual(kinds(sketch(page('', '<p>a<button onclick="x()">b</button></p>')).gaps), ['script']);
+  });
+
+  test('numeric references are read at any length, and nonsense becomes the replacement character', () => {
+    assert.equal(decodeEntities('&#x000000000003a;'), ':');
+    assert.equal(decodeEntities('&#0000000058;'), ':');
+    assert.equal(decodeEntities('&#x0002f;&#00047'), '//');
+    assert.equal(decodeEntities('&#X3A;'), ':');
+    assert.equal(decodeEntities('&#0;'), '\ufffd');
+    assert.equal(decodeEntities('&#x0;'), '\ufffd');
+    assert.equal(decodeEntities('&#x110000;'), '\ufffd');
+    assert.equal(decodeEntities('&#xD800;'), '\ufffd');
+    assert.equal(decodeEntities('&#57343;'), '\ufffd');
+    assert.equal(decodeEntities(`&#${'9'.repeat(400)};`), '\ufffd');
+    assert.equal(decodeEntities(`&#x${'f'.repeat(300)};`), '\ufffd');
+    assert.equal(decodeEntities('&#x1F600;'), '\u{1F600}');
+    assert.equal(decodeEntities('&amp;#x3a;'), '&#x3a;', 'one pass decodes one layer');
+    assert.equal(decodeEntities('&#x;&#;&#xg;'), '&#x;&#;&#xg;');
+  });
+
+  test('a text that tangles the tag reader is a gap of its own, and the rest is still read as text', () => {
+    // sixty thousand tags that never end: every read fails after looking at all the rest, so the budget runs out.
+    // Nothing after such a tag could run in a browser (no `>` ever comes), so the payloads have none either.
+    const raw = (body: string): string => `<!doctype html><html><body>${'<a '.repeat(60000)}${body}`;
+    const cases: Array<[string, string]> = [
+      ['<script', 'script'],
+      ['<iframe src=x', 'forbidden-element'],
+      ['<embed src=x', 'forbidden-element'],
+      ['<object data=x', 'forbidden-element'],
+      ['<base href=x', 'forbidden-element'],
+      ['<meta http-equiv=refresh content=0', 'forbidden-element'],
+      ['<img src=x onerror=alert(1)', 'script'],
+      ['<IMG SRC=x ONERROR=alert(1)', 'script'],
+      ['&lt;script&gt;', 'script'],
+      ['&amp;lt;iframe', 'forbidden-element'],
+    ];
+    for (const [body, kind] of cases) {
+      subtest(body, () => {
+        const result = run(['sketch', put('t.html', raw(body)), '--json']);
+        const gaps = (JSON.parse(result.stdout) as { gaps: Gap[] }).gaps;
+        assert.equal(result.code, 1);
+        assert.ok(kinds(gaps).includes('not-readable'), JSON.stringify(kinds(gaps)));
+        assert.ok(kinds(gaps).includes(kind), JSON.stringify(kinds(gaps)));
+      });
+    }
+    assert.equal(run(['sketch', put('t2.html', raw(''))]).code, 1, 'unreadable text alone is not allowed');
+  });
+
+  test('a long run of unfinished-looking tags that does end is one tag, read cheaply, and its handlers still count', () => {
+    const run = '<a '.repeat(60000);
+    assert.equal(sketch(page('', `${run}>x`)).code, 0, 'an odd tag with odd attribute names is not itself a gap');
+    for (const payload of ['onclick=alert(1)', '<script>x</script>', '<iframe src=x>', 'ONMOUSEOVER = x()']) {
+      const result = sketch(page('', `${run}${payload}>`));
+      assert.equal(result.code, 1, payload);
+    }
+  });
+
+  test('a normal page and a large one are read in full, so nothing is called unreadable', () => {
+    const body = '<section class="a"><h2>Title</h2><p>Text with <b>bold</b>, <i>italic</i> and 1 &lt; 2.</p></section>\n'.repeat(15000);
+    const result = sketch(page('', body));
+    assert.deepEqual(result.gaps, []);
+    assert.equal(sketch(page('', '<p>a &lt;b and x < y and 3<4 and a<=b</p>')).code, 0);
+  });
+
+  test('the second reading finds a banned element or a handler anywhere in the decoded text', () => {
+    const raw = (body: string): string => `<!doctype html><html><body>${'<a '.repeat(60000)}${body}`;
+    for (const body of ['<frame src=x', '<portal src=x', '<applet code=x', '<frameset', '<div onclick = "x()"', '<div onclick=x()', '<svg/onload=x()']) {
+      assert.equal(run(['sketch', put('r.html', raw(body))]).code, 1, body);
+    }
+    for (const body of ['<img alt="x>y" onerror=alert(1)', "<img alt='x>y>z' ONERROR = alert(1)", '<img {x alt="a>b" onerror=alert(1)']) {
+      const result = run(['sketch', put('q.html', raw(body)), '--json']);
+      assert.ok(kinds((JSON.parse(result.stdout) as { gaps: Gap[] }).gaps).includes('script'), `a handler after a quoted greater-than sign: ${body}`);
+    }
+    assert.equal(sketch(page('', `${'<p>x</p>'.repeat(100)}<p>1 < 2 and onion = tasty, base camp, objective, scripture, framework</p>`)).code, 0, 'words that only start like banned names are fine');
+  });
+
+  test('the strict reader follows the HTML rules for attributes, not JSX or template strings', () => {
+    const first = sketch(page('', '<img {x alt="a>b" onerror=alert(1) src=x>')).gaps;
+    assert.ok(first.some((g) => g.kind === 'script' && g.message.includes('inline onerror handler')), JSON.stringify(first));
+    const second = sketch(page('', '<img alt="x>y" title=`z onerror=alert(1) src=x`>')).gaps;
+    assert.ok(second.some((g) => g.kind === 'script' && g.message.includes('inline onerror handler')), JSON.stringify(second));
+    const tags = scanTags('<img {x alt="a>b" onerror=alert(1) src=x>', true);
+    assert.deepEqual(tags[0]!.attrs.map((a) => a.name), ['{x', 'alt', 'onerror', 'src']);
+    assert.equal(tags[0]!.attrs[1]!.value, '"a>b"');
+    const tick = scanTags('<img title=`a b` data-x=1>', true)[0]!;
+    assert.deepEqual(tick.attrs.map((a) => a.name), ['title', 'b`', 'data-x']);
+    assert.deepEqual(scanTags('<a/b/d>', true)[0]!.attrs.map((a) => a.name), ['b', 'd']);
+    assert.deepEqual(scanTags('<a/b=c/d>', true)[0]!.attrs, [{ name: 'b', value: 'c/d' }]);
+    assert.deepEqual(scanTags('<a b = "c" d>', true)[0]!.attrs.map((a) => a.name), ['b', 'd']);
+    // a TSX file keeps its reading: braces hold expressions
+    const jsx = scanTags('<div onClick={() => a > b} className="x">', false)[0]!;
+    assert.deepEqual(jsx.attrs.map((a) => a.name), ['onClick', 'className']);
+  });
+
+  test('a handler is found whatever the quotes hide, by the structural and by the second reading', () => {
+    const tangle = '<a '.repeat(60000);
+    const payloads = [
+      '<img {x alt="a>b" onerror=alert(1) src=x>',
+      '<img alt="x>y" title=`z onerror=alert(1) src=x`>',
+      '<img alt="a>b>c>d>e" onerror=alert(1)>',
+      "<img alt='a>b' ONERROR=alert(1)>",
+      '<img title=`a onerror=alert(1)>',
+      '<div {a onclick = alert(1)>',
+      '<svg/onload=alert(1)>',
+      '<p>&amp;lt;img onerror=alert(1)&amp;gt;</p>',
+    ];
+    for (const payload of payloads) {
+      subtest(payload, () => {
+        assert.equal(sketch(page('', payload)).code, 1, 'alone');
+        const result = sketch(page('', `${tangle}${payload}`));
+        assert.equal(result.code, 1, 'after a run of odd tags');
+        assert.ok(kinds(result.gaps).includes('script'), JSON.stringify(kinds(result.gaps)));
+      });
+    }
+    // the words after a quoted greater-than sign are the tag's own, and words in text are text
+    assert.equal(sketch(page('', '<p title="a>b onerror=x" class="c">text onerror=1 and 1 > 0</p>')).code, 0);
+    assert.equal(sketch(page('', "<p title='a>b' data-a=`b onload=x`>x</p>")).code, 1, 'a backtick is not a quote, so onload is an attribute');
   });
 
   test('what the extra reading finds is named', () => {
@@ -674,6 +818,23 @@ describe('the readers stay linear on hostile input and report what they cannot r
       run(['sketch', put('h.html', `<!doctype html>${text}`)]);
     }
     assert.ok(Date.now() - started < 10000);
+  });
+
+  test('lint says when it could not read a file to the end, and still exits by its findings', () => {
+    const tangled = put('tangled.html', `${'<a '.repeat(60000)}<p class="bg-clip-text bg-gradient-to-r">x</p>\n`);
+    const text = run(['lint', tangled]);
+    assert.equal(text.code, 0, text.stdout);
+    assert.match(text.stdout, /note: .*tangled\.html: not read to the end/);
+    const json = JSON.parse(run(['lint', tangled, '--json']).stdout) as { notes: string[]; blocking: number };
+    assert.ok(json.notes.some((n) => n.includes('not read to the end')));
+    assert.equal(json.blocking, 0);
+    const withFinding = put('tangled2.html', `<p>Lorem ipsum dolor sit amet</p>\n${'<a '.repeat(60000)}`);
+    const both = run(['lint', withFinding]);
+    assert.equal(both.code, 1, 'a finding before the unread part still blocks');
+    assert.match(both.stdout, /not read to the end/);
+    const clean = put('fine.html', '<p>Plain copy.</p>\n');
+    assert.doesNotMatch(run(['lint', clean]).stdout, /not read to the end/);
+    assert.deepEqual((JSON.parse(run(['lint', clean, '--json']).stdout) as { notes: string[] }).notes, []);
   });
 
   test('a folder that cannot be read is bad input, not a crash', () => {

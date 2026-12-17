@@ -72,10 +72,12 @@ function skipBraces(text: string, from: number, limit: number): number {
   return -1;
 }
 
-function readTagInner(text: string, start: number, budget: { left: number }): Tag | null {
+type Budget = { left: number; failedAt: number };
+
+function readTagInner(text: string, start: number, budget: Budget): Tag | null {
   const limit = Math.min(text.length, start + MAX_TAG);
   const head = /^<(\/?)([A-Za-z][A-Za-z0-9_.:-]*)/.exec(text.slice(start, start + 200));
-  if (!head) return null;
+  if (!head) { budget.failedAt = start + 1; return null; }
   const closing = head[1] === '/';
   const name = head[2]!;
   let at = start + head[0].length;
@@ -94,11 +96,11 @@ function readTagInner(text: string, start: number, budget: { left: number }): Ta
       at += 1; // a slash between attributes separates them, as a space does
     } else if (ch === '{') {
       const next = skipBraces(text, at, limit);
-      if (next === -1) return null;
+      if (next === -1) { budget.failedAt = limit; return null; }
       at = next;
     } else {
       const word = /^[^\s=/>{]+/.exec(text.slice(at, at + 200));
-      if (!word) return null;
+      if (!word) { budget.failedAt = at; return null; }
       at += word[0].length;
       let value = '';
       if (text[at] === '=') {
@@ -107,12 +109,12 @@ function readTagInner(text: string, start: number, budget: { left: number }): Ta
         const open = text[at];
         if (open === '"' || open === "'" || open === '`') {
           const close = text.indexOf(open, at + 1);
-          if (close === -1 || close >= limit) return null;
+          if (close === -1 || close >= limit) { budget.failedAt = limit; return null; }
           value = text.slice(at, close + 1);
           at = close + 1;
         } else if (open === '{') {
           const next = skipBraces(text, at, limit);
-          if (next === -1) return null;
+          if (next === -1) { budget.failedAt = limit; return null; }
           value = text.slice(at, next);
           at = next;
         } else {
@@ -124,22 +126,133 @@ function readTagInner(text: string, start: number, budget: { left: number }): Ta
       attrs.push({ name: word[0], value });
     }
   }
+  budget.failedAt = limit;
   return null;
 }
 
-/** Reads the tag at `start`. A tag that cannot be read is charged the longest stretch it could have scanned, so hostile text runs out of budget. */
-function readTag(text: string, start: number, budget: { left: number }): Tag | null {
-  const tag = readTagInner(text, start, budget);
-  if (tag === null) budget.left -= Math.min(MAX_TAG, text.length - start);
+const SPACE = /[\t\n\f\r ]/;
+
+/**
+ * Reads the tag at `start` the way an HTML tokenizer does: after the name, attributes are separated by whitespace and
+ * `/`; a name runs up to whitespace, `/`, `>` or `=`; a value is in `"` or `'` quotes, or bare up to whitespace or
+ * `>`. Braces and backticks mean nothing here (`{x` is a name, a backtick is a letter), and a `>` inside quotes is
+ * part of the value. A quote that never closes, or no `>`, means no tag.
+ */
+function readTagHtml(text: string, start: number, budget: Budget): Tag | null {
+  const head = /^<(\/?)([A-Za-z][^\s/>]*)/.exec(text.slice(start, start + 200));
+  if (!head) {
+    budget.failedAt = start + 1;
+    return null;
+  }
+  const name = head[2]!;
+  let at = start + head[0].length;
+  const attrs: Attr[] = [];
+  for (;;) {
+    while (at < text.length && (SPACE.test(text[at]!) || (text[at] === '/' && text[at + 1] !== '>'))) at += 1;
+    if (at >= text.length) {
+      budget.failedAt = text.length;
+      return null;
+    }
+    if (text[at] === '>') {
+      budget.left -= at - start;
+      return { name, closing: head[1] === '/', selfClosing: false, attrs, start, end: at + 1 };
+    }
+    if (text[at] === '/') {
+      budget.left -= at - start;
+      return { name, closing: head[1] === '/', selfClosing: true, attrs, start, end: at + 2 };
+    }
+    const nameFrom = at;
+    at += 1; // a first `=` is part of the name, as in the specification
+    while (at < text.length && !SPACE.test(text[at]!) && text[at] !== '/' && text[at] !== '>' && text[at] !== '=') at += 1;
+    const attrName = text.slice(nameFrom, at);
+    let probe = at;
+    while (probe < text.length && SPACE.test(text[probe]!)) probe += 1;
+    let value = '';
+    if (text[probe] === '=') {
+      at = probe + 1;
+      while (at < text.length && SPACE.test(text[at]!)) at += 1;
+      const open = text[at];
+      if (open === '"' || open === "'") {
+        const close = text.indexOf(open, at + 1);
+        if (close === -1) {
+          budget.failedAt = text.length;
+          return null;
+        }
+        value = text.slice(at, close + 1);
+        at = close + 1;
+      } else {
+        const from = at;
+        while (at < text.length && !SPACE.test(text[at]!) && text[at] !== '>') at += 1;
+        value = text.slice(from, at);
+      }
+    }
+    attrs.push({ name: attrName, value });
+  }
+}
+
+/**
+ * Whether any tag of the text carries an inline event handler (an attribute named `on...`), reading each tag the HTML
+ * way (quoted values are skipped, so a `>` or the word `onerror` inside quotes is not a tag end or a handler). One
+ * pass over the text with no work budget: it is the check that still works when the tag reader gave up.
+ */
+export function hasInlineHandler(text: string): boolean {
+  const n = text.length;
+  let at = text.indexOf('<');
+  while (at !== -1) {
+    if (!/[A-Za-z]/.test(text[at + 1] ?? '')) {
+      at = text.indexOf('<', at + 1);
+      continue;
+    }
+    let i = at + 1;
+    while (i < n && !SPACE.test(text[i]!) && text[i] !== '/' && text[i] !== '>') i += 1;
+    for (;;) {
+      while (i < n && (SPACE.test(text[i]!) || text[i] === '/')) i += 1;
+      if (i >= n) return false;
+      if (text[i] === '>') break;
+      const from = i;
+      i += 1;
+      while (i < n && !SPACE.test(text[i]!) && text[i] !== '/' && text[i] !== '>' && text[i] !== '=') i += 1;
+      if (/^on[a-z]+$/i.test(text.slice(from, i))) return true;
+      let probe = i;
+      while (probe < n && SPACE.test(text[probe]!)) probe += 1;
+      if (text[probe] !== '=') continue;
+      i = probe + 1;
+      while (i < n && SPACE.test(text[i]!)) i += 1;
+      const open = text[i];
+      if (open === '"' || open === "'") {
+        const close = text.indexOf(open, i + 1);
+        if (close === -1) return false;
+        i = close + 1;
+      } else {
+        while (i < n && !SPACE.test(text[i]!) && text[i] !== '>') i += 1;
+      }
+    }
+    at = text.indexOf('<', i + 1);
+  }
+  return false;
+}
+
+/** Reads the tag at `start`. A tag that cannot be read is charged the characters it really made the reader look at. */
+function readTag(text: string, start: number, budget: Budget, strict: boolean): Tag | null {
+  const tag = strict ? readTagHtml(text, start, budget) : readTagInner(text, start, budget);
+  if (tag === null) budget.left -= Math.max(1, Math.min(budget.failedAt, text.length) - start);
   return tag;
 }
 
-/** Every opening, closing and self-closing tag, in order. `<script>` and `<style>` contents are skipped. */
-export function scanTags(text: string): Tag[] {
+export type ScanResult = { tags: Tag[]; complete: boolean };
+
+/**
+ * Every opening, closing and self-closing tag, in order. `<script>` and `<style>` contents are skipped.
+ * `strict` reads the way an HTML tokenizer does: a `<` followed by a letter, `/`, `!` or `?` always starts a tag, even
+ * right after a letter or a dollar sign. Without it a `<` right after an identifier character is taken for the type
+ * argument of source code (`Array<string>`), which lint needs and a sketch must not allow.
+ * `complete` is false when the reading work ran out of its budget and the rest of the text was left unread.
+ */
+export function scanTagsChecked(text: string, strict = false): ScanResult {
   const tags: Tag[] = [];
   // A tag that never ends is read up to MAX_TAG characters before it is given up; text made of such tags would
   // make that quadratic, so the reading work is capped in proportion to the length and the rest is left unread.
-  const budget = { left: text.length * 2 + 20000 };
+  const budget: Budget = { left: text.length * 2 + 20000, failedAt: 0 };
   const start = budget.left;
   const lower = text.toLowerCase();
   const neverClosed = new Set<string>();
@@ -147,11 +260,12 @@ export function scanTags(text: string): Tag[] {
   while (at !== -1 && budget.left > 0) {
     const prev = at > 0 ? text[at - 1]! : ' ';
     const next = text[at + 1] ?? '';
-    if ((next !== '/' && /[A-Za-z0-9_$]/.test(prev)) || !/[A-Za-z/]/.test(next)) {
+    const starts = strict ? /[A-Za-z/]/.test(next) : (next === '/' || !/[A-Za-z0-9_$]/.test(prev)) && /[A-Za-z/]/.test(next);
+    if (!starts) {
       at = text.indexOf('<', at + 1);
       continue;
     }
-    const tag = readTag(text, at, budget);
+    const tag = readTag(text, at, budget, strict);
     if (tag === null) {
       at = text.indexOf('<', at + 1);
       continue;
@@ -168,7 +282,11 @@ export function scanTags(text: string): Tag[] {
     at = text.indexOf('<', at);
   }
   scanWork.steps += start - budget.left;
-  return tags;
+  return { tags, complete: at === -1 || budget.left > 0 };
+}
+
+export function scanTags(text: string, strict = false): Tag[] {
+  return scanTagsChecked(text, strict).tags;
 }
 
 /** The string literals inside an attribute value, joined by spaces: a class string and every `cn("a", "b")` part. */
@@ -326,11 +444,12 @@ const NAMED_ENTITIES: Record<string, string> = {
   nbsp: ' ', period: '.', comma: ',', num: '#', excl: '!', commat: '@', semi: ';', equals: '=', quest: '?', percnt: '%', lowbar: '_', hyphen: '-',
 };
 
-/** Decodes the character references of an attribute value: numeric ones with or without the semicolon, a short list of named ones. */
+/** Decodes the character references of an attribute value: numeric ones of any length with or without the semicolon, a short list of named ones. */
 export function decodeEntities(text: string): string {
-  return text.replace(/&(?:#x([0-9a-f]{1,6});?|#(\d{1,7});?|([a-z][a-z0-9]{1,9});)/gi, (whole, hex: string | undefined, dec: string | undefined, name: string | undefined) => {
+  return text.replace(/&(?:#x([0-9a-f]+);?|#(\d+);?|([a-z][a-z0-9]{1,9});)/gi, (whole, hex: string | undefined, dec: string | undefined, name: string | undefined) => {
     if (name !== undefined) return NAMED_ENTITIES[name.toLowerCase()] ?? whole;
     const code = hex !== undefined ? Number.parseInt(hex, 16) : Number(dec);
-    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    // Any number of digits is one number; zero, a surrogate and anything past U+10FFFF read as the replacement character.
+    return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : '\ufffd';
   });
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.1 — 2026-12-17
+
+### ui
+
+- The sketch check (`design-check sketch`) closes three ways around it that a security review found.
+  - A `<` right after a letter, a digit, an underscore or a dollar sign was not read as a tag (`<p>a<img src=x onerror=alert(1)></p>`), because the reader took it for the type argument of source code. The reader that checks a sketch is now strict, as an HTML tokenizer is: a `<` before a letter, `/`, `!` or `?` always starts a tag. Lint keeps the heuristic, which it needs for TSX.
+  - When the tag reader ran out of its work budget (tens of thousands of unfinished tags) it stopped and the rest passed unread. A sketch whose reading is incomplete is now refused with the gap `not-readable`, a tag that cannot be read costs only the characters it really made the reader look at, and the whole-text check also looks for banned elements (`<script`, `<iframe`, `<frame`, `<object`, `<embed`, `<base`, `<portal`, `<applet`, `<meta http-equiv="refresh"`) and inline event handlers anywhere in the decoded text.
+  - The strict reader still read a brace as the start of a JSX expression and a backtick as a quote, so `<img {x alt="a>b" onerror=alert(1) src=x>` and ``<img alt="x>y" title=`z onerror=alert(1) src=x`>`` hid their handler. It now reads attributes as an HTML tokenizer does: only `"` and `'` quote a value, a brace and a backtick are ordinary characters, a bare value ends at a space or `>`, and a name ends at a space, `/`, `>` or `=`. The second reading looks for handlers with a small scanner that skips quoted values, so a quoted `>` no longer ends the tag early.
+  - `design-check lint` could stop reading a file when the tag reader ran out of budget and say nothing. It now adds a note (`<file>: not read to the end ...`, also in `--json`) and keeps its exit code.
+  - A numeric character reference with many leading zeros (`javascript&#x000000000003a;alert(1)`) was not decoded, because the digits were limited to six or seven. A numeric character reference is now read at any length; zero, a surrogate and a number past U+10FFFF read as U+FFFD.
+
 ## 1.4.0 — 2026-12-17
 
 ### ui (new pack)

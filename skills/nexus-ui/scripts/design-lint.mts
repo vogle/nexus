@@ -4,7 +4,7 @@
 
 import { MIN_TEXT_CONTRAST, contrastRatio, parseColor, ratioText } from './design-color.mts';
 import {
-  Lines, buildTree, classesOf, cssOf, maskComments, scanTags, textRuns, type Block, type Node, type Tag,
+  Lines, buildTree, classesOf, cssOf, maskComments, scanTagsChecked, textRuns, type Block, type Node, type Tag,
 } from './design-markup.mts';
 import { tierOf, type Tier } from './design-rules.mts';
 
@@ -406,13 +406,16 @@ function extensionOf(path: string): string {
 }
 
 /** Runs every rule over the files; the typeface count is the one rule that reads all of them together. */
-export function lintFiles(files: readonly SourceFile[]): Finding[] {
+export function lintFiles(files: readonly SourceFile[]): { findings: Finding[]; unread: string[] } {
   const out: Finding[] = [];
+  const unread: string[] = [];
   const fonts = new Map<string, { file: string; line: number }>();
   for (const file of files) {
     const ext = extensionOf(file.path);
     const masked = maskComments(file.text);
-    const tags = ext === '.css' || ext === '.scss' ? [] : scanTags(masked);
+    const scanned = ext === '.css' || ext === '.scss' ? { tags: [], complete: true } : scanTagsChecked(masked);
+    const tags = scanned.tags;
+    if (!scanned.complete) unread.push(file.path);
     const ctx: Ctx = {
       file: file.path,
       text: file.text,
@@ -438,5 +441,5 @@ export function lintFiles(files: readonly SourceFile[]): Finding[] {
     });
   }
   out.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line || (a.rule < b.rule ? -1 : 1)));
-  return out;
+  return { findings: out, unread };
 }

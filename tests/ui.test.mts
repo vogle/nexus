@@ -487,7 +487,7 @@ describe('the formats, the rubric and the rules say what the requirements say (R
   });
 
   test('the sketch rules say that no real external address is allowed and why the check is blunt', () => {
-    assertAllIn(['No real external address anywhere', 'comments and copy included', '`javascript:`', 'blunt on purpose', '`mailto:`'], formats);
+    assertAllIn(['`not-readable`', 'quoted `>`', 'No real external address anywhere', 'comments and copy included', '`javascript:`', 'blunt on purpose', '`mailto:`'], formats);
     assertAllIn(['No real external address', 'a reader cannot tell a comment from a request', '`javascript:`'], workflow('direction'));
   });
 
@@ -610,11 +610,13 @@ describe('the README rows, the design note, the catalog and the plugin version n
       'Floor는 항상 막고'], text);
   });
 
-  test('the plugin is at 1.4.0 and the changelog has the entry', () => {
-    assert.equal(readJson(repoPath('.claude-plugin', 'plugin.json')).version, '1.4.0');
+  test('the plugin is at 1.4.1 and the changelog has the entries of 1.4.1 and 1.4.0', () => {
+    assert.equal(readJson(repoPath('.claude-plugin', 'plugin.json')).version, '1.4.1');
     const changelog = read(repoPath('CHANGELOG.md'));
-    assertRegex(changelog, /^# Changelog\n\n## 1\.4\.0 — \d{4}-\d{2}-\d{2}\n/);
-    assertAllIn(['### ui (new pack)', '`scripts/design-check.mts`', '19 rules', 'ui-reviewer'], before(changelog, '\n## 1.3.3'));
+    assertRegex(changelog, /^# Changelog\n\n## 1\.4\.1 — \d{4}-\d{2}-\d{2}\n/);
+    const fix = before(after(changelog, '## 1.4.1'), '\n## 1.4.0');
+    assertAllIn(['### ui', 'sketch check', 'not-readable', 'strict', 'numeric character reference', 'backtick', 'not read to the end'], fix);
+    assertAllIn(['### ui (new pack)', '`scripts/design-check.mts`', '19 rules', 'ui-reviewer'], before(after(changelog, '## 1.4.0'), '\n## 1.3.3'));
     const manifest = read(repoPath('.claude-plugin', 'plugin.json'));
     assertIn('ui (/nexus:ui)', manifest);
   });

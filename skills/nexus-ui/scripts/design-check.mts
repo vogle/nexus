@@ -27,7 +27,7 @@ import { pathToFileURL } from 'node:url';
 
 import { checkDoc, exceptedRules, readExceptions, type Gap } from './design-doc.mts';
 import { EXTENSIONS, lintFiles, type Finding, type SourceFile } from './design-lint.mts';
-import { Lines, blankSpans, decodeEntities, scanTags } from './design-markup.mts';
+import { Lines, blankSpans, decodeEntities, hasInlineHandler, scanTagsChecked } from './design-markup.mts';
 import { tierOf } from './design-rules.mts';
 
 /** Counts the loop passes of the sketch's CSS and URL reading, so a test can show the work grows with the length. */
@@ -169,7 +169,11 @@ export function checkSketch(text: string, file: string, fontHosts: readonly stri
     }
   };
 
-  const tags = scanTags(masked);
+  // Read as an HTML tokenizer reads: a `<` before a letter is a tag wherever it stands. When the reading budget runs
+  // out the sketch is refused, since an unread rest is a rest nobody checked.
+  const scanned = scanTagsChecked(masked, true);
+  const tags = scanned.tags;
+  if (!scanned.complete) add(1, 'not-readable', 'the file is too tangled to read completely (unfinished tags in great number): a sketch is plain, finished markup');
   const lowerText = masked.toLowerCase();
   let svgDepth = 0;
   // A <style> that is never closed runs to the end of the text, so it is read once, and a <style> inside the
@@ -223,7 +227,7 @@ export function checkSketch(text: string, file: string, fontHosts: readonly stri
       }
     }
   }
-  scanWholeText(text, add, fontHosts, seenHosts, gaps.some((gap) => gap.kind === 'script'));
+  scanWholeText(text, add, fontHosts, seenHosts, new Set(gaps.map((gap) => gap.kind)));
   gaps.sort((a, b) => a.line - b.line);
   return { gaps, notes: [] };
 }
@@ -246,7 +250,7 @@ function unescapeCss(text: string): string {
  * external address in its copy is a false alarm by design: sketches use no real external address.
  */
 function scanWholeText(
-  text: string, add: (line: number, kind: string, message: string) => void, fontHosts: readonly string[], seenHosts: ReadonlySet<string>, hadScript: boolean,
+  text: string, add: (line: number, kind: string, message: string) => void, fontHosts: readonly string[], seenHosts: ReadonlySet<string>, hadKinds: ReadonlySet<string>,
 ): void {
   let decoded = text;
   for (let pass = 0; pass < 8; pass += 1) {
@@ -285,7 +289,17 @@ function scanWholeText(
   hosts(stripped, false);
   const script = /(?:javascript|vbscript|livescript):/i;
   const found = script.exec(decoded) ?? script.exec(unescaped);
-  if (hadScript) return;
+  // Banned markup and handlers anywhere in the decoded text, however the tags were or were not read above.
+  const lowered = [decoded.toLowerCase(), stripped.toLowerCase()];
+  if (!hadKinds.has('script')) {
+    const tag = lowered.some((variant) => /<script(?![a-z0-9-])/.test(variant));
+    const handler = lowered.some((variant) => hasInlineHandler(variant));
+    if (tag || handler) add(1, 'script', tag ? 'the text holds a <script: a sketch carries no script' : 'the text holds an inline event handler: a sketch carries no script');
+  }
+  if (!hadKinds.has('forbidden-element') && lowered.some((variant) => /<(?:iframe|frameset|frame|object|embed|base|portal|applet)(?![a-z0-9-])|<meta[^<>]*http-equiv\s*=\s*["']?\s*refresh/.test(variant))) {
+    add(1, 'forbidden-element', 'the text holds an <iframe>, <frame>, <object>, <embed>, <base>, <portal>, <applet> or <meta http-equiv="refresh">: a sketch embeds and redirects nothing');
+  }
+  if (hadKinds.has('script')) return;
   if (found !== null) add(new Lines(decoded).of(found.index), 'script', `the text holds ${found[0]}: a sketch carries no script`);
   else if (script.test(stripped)) add(1, 'script', 'the text holds a script URL: a sketch carries no script');
 }
@@ -415,7 +429,8 @@ function runLint(opts: Options): RunResult {
       if (tierOf(entry.id) === 'reflex' && !excepted.has(entry.id)) notes.push(`${opts.design}:${entry.line}: the exception for ${entry.id} has no reason, so it does not apply`);
     }
   }
-  const findings = lintFiles(files);
+  const { findings, unread } = lintFiles(files);
+  for (const path of unread) notes.push(`${path}: not read to the end (unfinished tags used up the reading budget), so findings after that point are missing`);
   const counts = { floor: 0, reflex: 0, finish: 0 };
   let blocking = 0;
   let exceptedCount = 0;
