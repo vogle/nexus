@@ -66,6 +66,6 @@ findings:
 - [non-blocking] ...
 ```
 
-`fail` when any blocking finding is open: go back to `build`, fix, and review again. A fix is reviewed on the new diff, not on the old verdict. For each blocking finding it fixed, the build log shows the command that reproduces the finding, failing before the fix and passing after; for a finding no command reproduces (a missing check, a claim mismatch, a wrong document), say so and show how the fix was checked.
+`fail` when any blocking finding is open: go back to `build`, fix, and review again. The exception: when the user asked only to finish and `finish` started this review, do not go back to `build` on your own; stop, show the findings and ask (`workflows/finish.md`, No pass verdict). A fix is reviewed on the new diff, not on the old verdict. For each blocking finding it fixed, the build log shows the command that reproduces the finding, failing before the fix and passing after; for a finding no command reproduces (a missing check, a claim mismatch, a wrong document), say so and show how the fix was checked.
 
 `blocked` when no independent reviewer could run: nothing goes back to `build`; review again once one can.

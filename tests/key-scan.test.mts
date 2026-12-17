@@ -198,6 +198,91 @@ describe('key-scan', () => {
     assert.equal(result.status, 0, result.stdout);
   });
 
+  // The eval sandbox lets mktemp fail. A plain "mktemp" that fails while one given a template in TMPDIR works still
+  // scans from a file; when both fail the scan reads the diff from variables and pipes instead of files.
+  describe('where mktemp fails', () => {
+    const cleanups: string[] = [];
+    afterEach(() => {
+      for (const path of cleanups.splice(0)) rmSync(path, { recursive: true, force: true });
+    });
+
+    /** A PATH whose first folder holds a mktemp that behaves as `body` says. */
+    function withMktemp(body: string): NodeJS.ProcessEnv {
+      const bin = mkdtempSync(join(tmpdir(), 'nexus-keyscan-bin-'));
+      writeFileSync(join(bin, 'mktemp'), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+      cleanups.push(bin);
+      return { ...env, PATH: `${bin}:${env.PATH ?? ''}` };
+    }
+
+    function noTempEnvs(): Array<[string, NodeJS.ProcessEnv]> {
+      const real = spawnSync('sh', ['-c', 'command -v mktemp'], { env, encoding: 'utf8' }).stdout.trim();
+      return [
+        ['mktemp always fails', withMktemp('exit 1')],
+        ['only the plain call fails', withMktemp(`[ "$#" -eq 0 ] && exit 1\nexec "${real}" "$@"`)],
+      ];
+    }
+
+    test('a key is found with file and line and masked', () => {
+      for (const [mode, scanEnv] of noTempEnvs()) {
+        subtest(mode, () => {
+          stage('conf.txt', `first line\nvalue = ${keys()['github token']}\n`);
+          const result = scan(repo, scanEnv);
+          assert.equal(result.status, 1, result.stderr);
+          assert.equal(result.stdout, 'conf.txt:2: ' + keys()['github token']!.slice(0, 10) + '...\n');
+          git('reset', '-q');
+        });
+      }
+    });
+
+    test('clean staged lines pass and only added lines count', () => {
+      for (const [mode, scanEnv] of noTempEnvs()) {
+        subtest(mode, () => {
+          stage('old.txt', `value = ${keys()['aws access key']}\n`);
+          git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'base');
+          stage('new.txt', 'clean\n');
+          const result = scan(repo, scanEnv);
+          assert.equal(result.status, 0, result.stdout + result.stderr);
+        });
+      }
+    });
+
+    test('a repository with nothing staged passes', () => {
+      for (const [mode, scanEnv] of noTempEnvs()) {
+        subtest(mode, () => {
+          assert.equal(scan(repo, scanEnv).status, 0);
+        });
+      }
+    });
+
+    test('a path with a space, a plus-sign line and a nul byte are handled as with a file', () => {
+      for (const [mode, scanEnv] of noTempEnvs()) {
+        subtest(mode, () => {
+          stage('my file.txt', `clean\n++ ${keys()['aws access key']}\n`);
+          writeFileSync(join(repo, 'raw.bin'), Buffer.concat([Buffer.from([0, 1]), Buffer.from(` value = ${keys()['github token']}\n`)]));
+          git('add', 'raw.bin');
+          const result = scan(repo, scanEnv);
+          assert.equal(result.status, 1, result.stderr);
+          assert.deepEqual(
+            result.stdout.trim().split('\n').map((line) => line.split(' ').slice(0, -1).join(' ')),
+            ['my file.txt:2:', 'raw.bin:1:'],
+          );
+          git('reset', '-q');
+        });
+      }
+    });
+
+    test('a failed diff is exit 2', () => {
+      const outside = mkdtempSync(join(tmpdir(), 'nexus-keyscan-outside-'));
+      try {
+        for (const [mode, scanEnv] of noTempEnvs()) {
+          subtest(mode, () => assert.equal(scan(outside, scanEnv).status, 2));
+        }
+      } finally {
+        rmSync(outside, { recursive: true, force: true });
+      }
+    });
+  });
+
   test('a failed diff is exit 2', () => {
     const outside = mkdtempSync(join(tmpdir(), 'nexus-keyscan-outside-'));
     try {

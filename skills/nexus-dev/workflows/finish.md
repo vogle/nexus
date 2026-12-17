@@ -4,10 +4,22 @@ Wrap up the change: summarize it, commit it after approval ② (or without it wh
 
 ## Before you start
 
-- Review verdict is `pass` (trivial changes have no review; check the build log instead).
+- Review verdict is `pass` (trivial changes have no review; check the build log instead). With no pass verdict, see **No pass verdict** below.
 - No check in the build log is `failed`. A `not_run` item is listed in the summary with its reason.
 - Large: the SPEC has `status: implemented`, and every line of its `## Result` is `met` or `withdrawn`. Otherwise go back to `build`.
 - The change fingerprint (`references/agent-contract.md`) equals the one in the review verdict. When it differs, the change moved after the review: name what moved (`git status --short`, `git diff`) and review again; a change of only docs the review asked for may be reviewed on that diff alone.
+
+## No pass verdict
+
+When the change is not trivial and there is no `pass` verdict for it (none yet, or one for another fingerprint), and the user asked only to finish (`/nexus:dev finish`, "commit this"), run `review` first (`workflows/review.md`), then go on only when it returns `pass`. Finish was asked to wrap the change up, not to rewrite it, so a review that does not pass ends here:
+
+- When the review returns `fail`, do not go back to `build` and do not change the code. Stop and show the findings (each with its rank, file and line), then ask once what to do:
+  - fix them now: go to `build` for the blocking findings, then `review` again, then finish;
+  - stop: change nothing and commit nothing.
+- Do not offer to commit anyway while a blocking finding is open. Non-blocking and pre-existing findings are listed in the summary and never hold up the commit.
+- When the review returns `blocked`, say which reviewers were tried and stop; nothing goes back to `build`.
+
+A user who asked for the whole change (plan, build, review, finish in one run) has already approved fixing what the review finds, so there `fail` goes back to `build` as `workflows/review.md` says.
 
 ## Steps
 

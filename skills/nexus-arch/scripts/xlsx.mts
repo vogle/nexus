@@ -22,7 +22,8 @@
 // because a sheet name comes from the file). It prints one line for each sheet, `sheet <n> <name>: <file> (<rows>
 // rows)`, with the name as the file gave it, characters that cannot be printed escaped as \uXXXX. Shared and inline
 // strings (rich text read as plain text), numbers, booleans, errors and dates are read; a number whose cell format is a
-// date or a time is written in ISO form (2026-12-14T09:30:00, or 09:30:00 for a time of day), a duration format as
+// date or a time (the built-in East Asian date formats, numFmtId 27-36 and 50-58, too) is written in ISO form
+// (2026-12-14T09:30:00, or 09:30:00 for a time of day), a duration format as
 // `1 day, 2:03:04`. The workbook is parsed as data only: nothing in it is evaluated or run, and nothing is fetched.
 // The CSV is bounded, and a workbook over a bound is refused with exit 2 and a message, never cut short; nothing is
 // written then, and the files of an earlier read are left as they were. The bounds are 100 sheets, 200 columns in a row,
@@ -35,7 +36,7 @@
 // the right kind in a safe place. `write` makes a file whose name ends in .xlsx (the CSV of --csv ends in .csv), `read`
 // takes an output name ending in .csv and writes only .csv files, and the folder (links followed) must be the working
 // folder, the temporary folder or below one of them. An existing file is replaced only if it is a regular file; a
-// link, a folder or another kind of file is refused. A cell reference past column XFD is bad input.
+// link, a folder or another kind of file is refused. A cell with a value in a column past XFD is bad input; one with no value (only a format) is ignored.
 //
 // Needs only Node (no packages): it has its own small zip reader and writer and reads the XML without a library.
 // Exit code: 0 done, 2 bad input or a usage error.

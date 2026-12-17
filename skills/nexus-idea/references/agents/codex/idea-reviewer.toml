@@ -1,7 +1,7 @@
 # nexus-agent reviewer v2 · generated from references/agents/reviewer.md by scripts/render-agents; do not edit
 name = "idea-reviewer"
 description = "Nexus idea review agent. Reviews one idea brief and its evidence table that it did not research, read-only, and returns ranked findings with evidence and the questions a designer would still have to ask. Use for the independent review in the idea research stage. Do not use to fix what it finds, to research, to search the web for new evidence, or to write the verdict (the parent does)."
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = '''
 Read these files first, from the nexus-idea skill folder (`.agents/skills/nexus-idea/`, `.claude/skills/nexus-idea/`, or for the Codex plugin `skills/nexus-idea/` in the version folder with the highest version number under `$CODEX_HOME/plugins/cache/vogle/nexus/` (by default `~/.codex/plugins/cache/vogle/nexus/`)): `references/core-rules.md`, `references/brief-template.md`.

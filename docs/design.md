@@ -155,7 +155,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 | slicer | opus · high | gpt-6.2-sol · high | 나누기가 build 전체를 좌우함. sol의 큰 컨텍스트가 많이 읽기에 유리 |
 | builder | sonnet · high | gpt-6.2-sol · medium | 작은 단위를 여러 번 하고 부모가 매번 확인함. 어려운 단위는 사다리로 올림 |
 | documenter | sonnet · low | gpt-6.2-sol · low | 이미 정해진 내용을 문서에 옮김 |
-| reviewer | opus · high | gpt-6.2-astra · high | builder와 다른 모델의 강한 읽는 쪽 |
+| reviewer | opus · high | gpt-6.3-astra · high | builder와 다른 모델의 강한 읽는 쪽 |
 | finisher | haiku · low | gpt-6-luna · low | 주어진 사실로 템플릿만 채움 |
 
 - Claude는 haiku·sonnet·opus·fable 네 단계이고 Codex 코딩 모델은 sol(일상)과 astra(최강) 두 단계다. 그래서 Codex는 sol · high가 opus 자리를 맡고, astra는 reviewer와 builder 사다리 꼭대기에만 쓴다.
@@ -165,7 +165,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 
 ### builder 사다리
 
-builder 단위는 세 단 중 하나에서 돈다: default(sonnet · high / gpt-6.2-sol · medium), hard(opus · high / gpt-6.2-sol · high), escalate(fable · high / gpt-6.2-astra · high). 값은 `agent-contract.md`의 사다리 표가 기준이다.
+builder 단위는 세 단 중 하나에서 돈다: default(sonnet · high / gpt-6.2-sol · medium), hard(opus · high / gpt-6.2-sol · high), escalate(fable · high / gpt-6.3-astra · high). 값은 `agent-contract.md`의 사다리 표가 기준이다.
 
 - `hard`는 slicer(작은 변경은 메인)가 코드를 읽고 확인한 이유가 있을 때만 붙인다: `concurrency`, `persisted-data`, `security`, `public-contract`, `untested-code`, `hard-to-test`. 크기, 파일 수, 낯선 언어는 이유가 아니다. 크면 나눈다.
 - `Blocked by: check`(확인이 세 번 고쳐도 실패)로 막히면 한 단 위에서 한 번 다시 맡긴다. 범위·기준 커밋·결정으로 막힌 것은 올리지 않는다. 사용자가 풀 일이고 더 센 모델이 풀 일이 아니기 때문이다. 꼭대기에서도 막히면 멈추고 사용자에게 묻는다.

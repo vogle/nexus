@@ -8,6 +8,8 @@
 //     epochs and number formats), and <name>.expected/ holds what `xlsx.py read` printed and wrote for each: the CSV
 //     files (byte for byte), the stdout lines and the exit code. cli.expected.json does the same for the command-line
 //     cases (arguments, exit codes, stdout, which files were created). table.expected.csv is `write --csv` of table.md.
+//     One deliberate difference from openpyxl: the built-in East Asian date formats (numFmtId 27-36 and 50-58) read as
+//     dates, so the rows of date_formats.expected for ids 27, 30, 36, 50 and 58 were updated; east_asian_dates is new.
 //   - Tests that need a workbook build one with tests/helpers/xlsx.mts, so they run without a spreadsheet library.
 //   - The written XLSX is read back with openpyxl under `uv run --offline` and skipped, with the reason, when uv or an
 //     offline openpyxl is not available; the same facts are also checked from the XML, which runs everywhere.
@@ -15,15 +17,15 @@
 // Run: node --test tests/xlsx.test.mts
 
 import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { closeSync, copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { crc32 } from 'node:zlib';
 import { describe, mock, test, type TestContext } from 'node:test';
 
 import { run, type RunResult } from '../skills/nexus-arch/scripts/xlsx.mts';
-import { csvLine, csvSafe, shownPath, writeCsv } from '../skills/nexus-arch/scripts/lib/xlsx-common.mts';
+import { checkTarget, confirmTemp, createTemp, csvLine, csvSafe, InputError, removeQuietly, replaceFile, shownPath, testHooks, type Temp, writeCsv } from '../skills/nexus-arch/scripts/lib/xlsx-common.mts';
 import { buildZip, ZipArchive } from '../skills/nexus-arch/scripts/lib/xlsx-zip.mts';
-import { decodeXml, parseXml } from '../skills/nexus-arch/scripts/lib/xlsx-xml.mts';
+import { decodeXml, parseXml, workCounter } from '../skills/nexus-arch/scripts/lib/xlsx-xml.mts';
 import { floatText } from '../skills/nexus-arch/scripts/lib/xlsx-cells.mts';
 import { Budget, checkUnpackedSize, DEFAULT_LIMITS, RowStream, safeSheetName, shownName, writeRows } from '../skills/nexus-arch/scripts/lib/xlsx-read.mts';
 import { buildXlsx, parseTable } from '../skills/nexus-arch/scripts/lib/xlsx-write.mts';
@@ -1347,42 +1349,6 @@ describe('hostile and odd input, found in review', () => {
     return Number(process.hrtime.bigint() - start) / 1e9;
   }
 
-  test('namespace declarations (all different) nested 40000 deep in the workbook part are handled in linear time', (t) => {
-    const made = work(t);
-    const depth = 40_000;
-    const workbook = `<workbook xmlns="${MAIN}" xmlns:r="${REL}">${Array.from({ length: depth }, (_, n) => `<x xmlns:p${n}="u${n}">`).join('')}${'</x>'.repeat(depth)}<sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>`;
-    const bytes = withParts({ 'xl/workbook.xml': workbook });
-    let result: RunResult | undefined;
-    const took = seconds(() => (result = readBack(made, bytes).result));
-    assert.equal(result!.code, 0, result!.stderr);
-    assert.ok(took < 20, `${took}s`);
-  });
-
-  test('elements nested 300000 deep inside a shared string or an inline string are read in linear time', (t) => {
-    const made = work(t);
-    const depth = 300_000;
-    const deep = `${'<a>'.repeat(depth)}x${'</a>'.repeat(depth)}`;
-    const shared = `<sst xmlns="${MAIN}"><si><t>one</t>${deep}</si></sst>`;
-    const bytes = withParts({
-      'xl/sharedStrings.xml': shared,
-      '[Content_Types].xml': (old) => old.replace('</Types>', '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>'),
-      'xl/worksheets/sheet1.xml': `<worksheet xmlns="${MAIN}"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is><t>two</t>${deep}</is></c></row></sheetData></worksheet>`,
-    });
-    let out: ReturnType<typeof readBack> | undefined;
-    const took = seconds(() => (out = readBack(made, bytes)));
-    assert.equal(out!.result.code, 0, out!.result.stderr);
-    assert.deepEqual(out!.csv, [['one', 'two']]);
-    assert.ok(took < 20, `${took}s`);
-  });
-
-  test('200000 attributes on one element are checked for repeats in linear time, and a repeat among them is still refused', () => {
-    const attributes = Array.from({ length: 200_000 }, (_, n) => `k${n}="1"`).join(' ');
-    const took = seconds(() => parseXml(`<a ${attributes}/>`, {}));
-    assert.ok(took < 20, `${took}s`);
-    assert.throws(() => parseXml(`<a ${attributes} k7="2"/>`, {}), /given twice/);
-    assert.throws(() => parseXml('<a k="1" j="1" k="2"/>', {}), /given twice/);
-  });
-
   test('a relationship to another file (TargetMode External) does not stop the sheets that are in the workbook', (t) => {
     const made = work(t);
     const bytes = withParts({
@@ -1634,5 +1600,437 @@ describe('column bounds before allocation (1.3.1)', () => {
     const row = (last: number): string => `<c r="A1" t="str"><v>a</v></c><c r="${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor((last - 1) / 26) - 1] ?? ''}${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[(last - 1) % 26]}1" t="str"><v>z</v></c>`;
     assert.equal(run(['read', made.write('in.xlsx', sheetOf(row(52))), made.path('out.csv')], { maxColumns: 52 }).code, 0);
     assertRefused(made, run(['read', made.write('in.xlsx', sheetOf(row(53))), made.path('out.csv')], { maxColumns: 52 }));
+  });
+});
+
+describe('the folder that was checked is the folder written to', () => {
+  // The place check and the write used to resolve the folder twice, so a link put in the folder's place in between
+  // could send the write elsewhere. The folder is now resolved once, the temporary file is made inside it, and the
+  // result is moved to a name inside it.
+  function sandbox(t: TestContext): Work {
+    const made = work(t);
+    for (const name of ['tmp', 'outside']) made.mkdir(name);
+    const before = process.env.TMPDIR;
+    process.env.TMPDIR = made.path('tmp');
+    t.after(() => {
+      if (before === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = before;
+    });
+    return made;
+  }
+
+  test('the temporary file is made in the resolved folder and the target is a name inside it', (t) => {
+    const made = sandbox(t);
+    made.mkdir('tmp/real');
+    if (!made.link('tmp/via', made.path('tmp/real'))) return t.skip('no symlinks here');
+    const real = realpathSync(made.path('tmp/real'));
+    const temp = createTemp(made.path('tmp/via/o.csv'));
+    try {
+      assert.equal(dirname(temp.path), real);
+      assert.equal(temp.target, join(real, 'o.csv'));
+      assert.equal(existsSync(temp.path), true);
+    } finally {
+      closeSync(temp.fd);
+      removeQuietly(temp.path);
+    }
+  });
+
+  test('a read through a linked folder puts its files in the folder the link leads to', (t) => {
+    const made = sandbox(t);
+    made.mkdir('tmp/real');
+    if (!made.link('tmp/via', made.path('tmp/real'))) return t.skip('no symlinks here');
+    const book = made.write('tmp/in.xlsx', oneSheet([['a']]));
+    const result = run(['read', book, made.path('tmp/via/out.csv')]);
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(readdirSync(made.path('tmp/real')), ['out.1-S.csv']);
+    assert.equal(result.stdout.includes('via/out.1-S.csv'), true, result.stdout);
+  });
+
+  test('a folder replaced by a link out of the allowed folders after the check is refused, and nothing is written', (t) => {
+    const made = sandbox(t);
+    made.mkdir('tmp/d');
+    const source = made.write('tmp/in.xlsx', oneSheet([['a']]));
+    const target = made.path('tmp/d/o.csv');
+    checkTarget(target, source, '.csv');
+    rmSync(made.path('tmp/d'), { recursive: true });
+    if (!made.link('tmp/d', made.path('outside'))) return t.skip('no symlinks here');
+    assert.throws(() => createTemp(target), (error: unknown) => error instanceof InputError && /refusing to write outside/.test(error.message));
+    assert.deepEqual(readdirSync(made.path('outside')), []);
+  });
+
+  test('a temporary file that is not in the checked folder is removed and refused', (t) => {
+    const made = sandbox(t);
+    made.mkdir('tmp/a');
+    made.mkdir('tmp/b');
+    const temp = createTemp(made.path('tmp/a/o.csv'));
+    assert.throws(() => confirmTemp(temp, realpathSync(made.path('tmp/b'))), (error: unknown) => error instanceof InputError);
+    assert.equal(existsSync(temp.path), false);
+    assert.throws(() => closeSync(temp.fd), /EBADF/, 'confirmTemp closes the file it refuses');
+  });
+});
+
+describe('what a row keeps while its cells are read', () => {
+  const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+
+  function sheetOf(cells: string): Buffer {
+    const base = ZipArchive.open(oneSheet([['a']]));
+    const parts = [...base.entries.keys()].map((name) => ({
+      name,
+      data: name === 'xl/worksheets/sheet1.xml' ? Buffer.from(`<worksheet xmlns="${MAIN}"><sheetData><row r="1">${cells}</row></sheetData></worksheet>`) : base.read(name),
+    }));
+    return buildZip(parts);
+  }
+
+  function readRow(made: Work, cells: string, limits = {}): { result: RunResult; csv: string[][] } {
+    const result = run(['read', made.write('in.xlsx', sheetOf(cells)), made.path('out.csv')], limits);
+    const csvPath = sheetCsv(made, 'out', 1, 'S');
+    return { result, csv: result.code === 0 && existsSync(csvPath) ? readCsv(csvPath) : [] };
+  }
+
+  test('a valued cell past the column limit is refused when the row ends there, with the widest column named', (t) => {
+    const made = work(t);
+    const { result } = readRow(made, '<c r="A1" t="str"><v>a</v></c><c r="E1" t="str"><v>x</v></c><c r="G1" t="str"><v>y</v></c>', { maxColumns: 3 });
+    assertRefused(made, result, ['out.1-S.csv']);
+    assert.match(result.stderr, /row 1 has 7 columns, more than the 3 allowed/);
+  });
+
+  test('a valued cell past the limit that lies right of the last cell is left out, as it always was', (t) => {
+    const made = work(t);
+    // GZ is column 208; the row ends at A1, so the row is one column wide.
+    const { result, csv } = readRow(made, '<c r="GZ1"><v>1</v></c><c r="A1"><v>2</v></c>');
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(csv, [['2']]);
+  });
+
+  test('a cell with no value past XFD still counts as the last cell of the row', (t) => {
+    const made = work(t);
+    const { result, csv } = readRow(made, '<c r="B1"><v>1</v></c><c r="A1"><v>2</v></c><c r="XFE1" s="1"/>');
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(csv, [['2', '1']]);
+  });
+
+  test('cells without a reference count their columns one by one: 300 valued cells are 300 columns', (t) => {
+    const made = work(t);
+    const { result } = readRow(made, '<c t="str"><v>x</v></c>'.repeat(300));
+    assertRefused(made, result, ['out.1-S.csv']);
+    assert.match(result.stderr, /row 1 has 300 columns, more than the 200 allowed/);
+  });
+
+  test('a million valued cells past the limit are refused at the end of the row without being kept', (t) => {
+    const made = work(t);
+    let kept = 0;
+    const set = Map.prototype.set;
+    Map.prototype.set = function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+      kept++;
+      return set.call(this, key, value);
+    } as typeof set;
+    t.after(() => {
+      Map.prototype.set = set;
+    });
+    const { result } = readRow(made, '<c t="str"><v>x</v></c>'.repeat(1_000_000));
+    Map.prototype.set = set;
+    assertRefused(made, result, ['out.1-S.csv']);
+    assert.match(result.stderr, /row 1 has 1000000 columns, more than the 200 allowed/);
+    assert.ok(kept < 1000, `${kept} cells were kept`);
+  });
+
+  test('a valued cell at the column limit is read', (t) => {
+    const made = work(t);
+    const bytes = sheetOf(`${'<c t="str"><v>x</v></c>'.repeat(200)}`);
+    const result = run(['read', made.write('in.xlsx', bytes), made.path('out.csv')]);
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(readCsv(sheetCsv(made, 'out', 1, 'S'))[0]!.length, 200);
+  });
+
+  test('empty cells are not kept: a row of two million of them is read without keeping a cell for each', (t) => {
+    const made = work(t);
+    const bytes = sheetOf(`<c r="A1" t="str"><v>a</v></c><c r="C1" t="str"><v>c</v></c>${'<c/>'.repeat(2_000_000)}`);
+    let kept = 0;
+    const push = Array.prototype.push;
+    Array.prototype.push = function (this: unknown[], ...items: unknown[]) {
+      for (const item of items) if (typeof item === 'object' && item !== null && 'column' in item) kept++;
+      return push.apply(this, items);
+    } as typeof push;
+    t.after(() => {
+      Array.prototype.push = push;
+    });
+    const result = run(['read', made.write('in.xlsx', bytes), made.path('out.csv')]);
+    Array.prototype.push = push;
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(readCsv(sheetCsv(made, 'out', 1, 'S')), [['a', '', 'c']]);
+    assert.ok(kept < 100, `${kept} cells were kept`);
+  });
+
+  test('a later empty cell in the same column still blanks an earlier value, and a cell right of the last cell is left out', (t) => {
+    const made = work(t);
+    const bytes = sheetOf('<c r="A1" t="str"><v>a</v></c><c r="B1" t="str"><v>b</v></c><c r="B1"/><c r="D1" t="str"><v>d</v></c><c r="C1" t="str"><v>c</v></c>');
+    const result = run(['read', made.write('in.xlsx', bytes), made.path('out.csv')]);
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(readCsv(sheetCsv(made, 'out', 1, 'S')), [['a', '', 'c']]);
+  });
+});
+
+describe('a formatting-only cell past XFD (follow-up 3)', () => {
+  const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+
+  function sheetOf(cells: string): Buffer {
+    const base = ZipArchive.open(oneSheet([['a']]));
+    const parts = [...base.entries.keys()].map((name) => ({
+      name,
+      data: name === 'xl/worksheets/sheet1.xml' ? Buffer.from(`<worksheet xmlns="${MAIN}"><sheetData><row r="1">${cells}</row></sheetData></worksheet>`) : base.read(name),
+    }));
+    return buildZip(parts);
+  }
+
+  test('cells with no value past XFD are ignored and the workbook is read', (t) => {
+    const made = work(t);
+    const cells =
+      '<c r="A1" t="str"><v>a</v></c><c r="XFE1" s="1"/><c r="ZZZ1" t="inlineStr"><is><t></t></is></c><c r="AAA1" t="str"><v></v></c><c r="B1" t="str"><v>b</v></c>';
+    const result = run(['read', made.write('in.xlsx', sheetOf(cells)), made.path('out.csv')]);
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(readCsv(sheetCsv(made, 'out', 1, 'S')), [['a', 'b']]);
+  });
+
+  test('a row with only such a cell is an empty row', (t) => {
+    const made = work(t);
+    const result = run(['read', made.write('in.xlsx', sheetOf('<c r="XFE1" s="1"/>')), made.path('out.csv')]);
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(readCsv(sheetCsv(made, 'out', 1, 'S')), []);
+  });
+
+  test('a cell with a value past XFD is still refused, whatever kind of value it holds', (t) => {
+    const made = work(t);
+    for (const cell of ['<c r="XFE1" t="str"><v>x</v></c>', '<c r="XFE1"><v>7</v></c>', '<c r="ZZZ1" t="inlineStr"><is><t>x</t></is></c>', '<c r="XFE1" t="b"><v>1</v></c>']) {
+      const result = run(['read', made.write('in.xlsx', sheetOf(`<c r="A1" t="str"><v>a</v></c>${cell}`)), made.path('out.csv')]);
+      assertRefused(made, result, ['out.1-S.csv']);
+      assert.match(result.stderr, /not a valid cell coordinate \(columns end at XFD\)/, cell);
+    }
+  });
+
+  test('a reference that is not a coordinate at all is refused even when the cell is empty', (t) => {
+    const made = work(t);
+    for (const reference of ['ZZZZZZZ1', '1', 'A']) {
+      const result = run(['read', made.write('in.xlsx', sheetOf(`<c r="${reference}" s="1"/>`)), made.path('out.csv')]);
+      assertRefused(made, result, ['out.1-S.csv']);
+      assert.match(result.stderr, /not a valid cell coordinate/, reference);
+    }
+  });
+});
+
+describe('East Asian built-in date formats (follow-up 4)', () => {
+  // numFmtId 27 to 36 and 50 to 58 are the built-in formats of the Chinese, Japanese and Korean locales. openpyxl read
+  // them as plain numbers; the script reads them as dates, like the other date formats.
+  const ids = [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 50, 51, 52, 53, 54, 55, 56, 57, 58];
+  const NUMBERS = ['45000.5', '45000', '0.25', '1.75', '60'];
+  const DATES = ['2023-03-15T12:00:00', '2023-03-15T00:00:00', '06:00:00', '1900-01-01T18:00:00', '1900-02-28T00:00:00'];
+
+  test('every id of both ranges reads as a date, in the Korean and the Japanese sheet of the fixture', (t) => {
+    const made = work(t);
+    copyFileSync(join(FIXTURES, 'east_asian_dates.xlsx'), made.path('in.xlsx'));
+    const result = run(['read', made.path('in.xlsx'), made.path('out.csv')]);
+    assert.equal(result.code, 0, result.stderr);
+    const sheets = [
+      ['날짜', '형식'],
+      ['日付', '書式'],
+    ] as const;
+    sheets.forEach(([name, word], index) => {
+      const rows = readCsv(made.path(`out.${index + 1}-${name}.csv`));
+      assert.deepEqual(rows[0]!.slice(0, 2), [name, word]);
+      assert.deepEqual(rows.slice(1, 1 + ids.length), ids.map((id) => [`${word} ${id}`, ...DATES]));
+      assert.deepEqual(rows[1 + ids.length], [`${word} 0`, ...NUMBERS]);
+    });
+  });
+
+  test('the neighbouring ids stay numbers', (t) => {
+    const made = work(t);
+    copyFileSync(join(FIXTURES, 'east_asian_dates.xlsx'), made.path('in.xlsx'));
+    run(['read', made.path('in.xlsx'), made.path('out.csv')]);
+    const rows = readCsv(made.path('out.1-날짜.csv'));
+    const found = new Map(rows.map((row) => [row[0], row.slice(1)]));
+    for (const id of [26, 37, 49, 59]) assert.deepEqual(found.get(`형식 ${id}`), NUMBERS, String(id));
+  });
+});
+
+describe('linear time is judged by counting work (follow-up 5)', () => {
+  const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+
+  function withParts(replace: Record<string, string | ((old: string) => string)>): Buffer {
+    const base = ZipArchive.open(oneSheet([['a']]));
+    const parts = [...base.entries.keys()].map((name) => {
+      const old = base.read(name).toString();
+      const change = replace[name];
+      return { name, data: Buffer.from(change === undefined ? old : typeof change === 'function' ? change(old) : change) };
+    });
+    for (const [name, content] of Object.entries(replace)) {
+      if (!base.has(name)) parts.push({ name, data: Buffer.from(typeof content === 'function' ? content('') : content) });
+    }
+    return buildZip(parts);
+  }
+
+  /** The units of work `body` did, as the parser and the readers count them. */
+  function steps(body: () => void): number {
+    workCounter.steps = 0;
+    body();
+    return workCounter.steps;
+  }
+
+  /** The work for `n` and for `2n`, which must grow about twice (a quadratic one would grow four times). */
+  function assertLinear(small: number, large: number, what: string): void {
+    assert.ok(small > 0, `${what}: no work was counted`);
+    const ratio = large / small;
+    assert.ok(ratio > 1.5 && ratio < 2.6, `${what}: ${small} steps for n, ${large} for 2n (x${ratio.toFixed(2)})`);
+  }
+
+  // A generous wall-time guard stays as a fallback for what the counter cannot see.
+  const GUARD_SECONDS = 60;
+
+  function readWithin(made: Work, bytes: Buffer): { result: RunResult; csv: string[][] } {
+    const start = process.hrtime.bigint();
+    const result = run(['read', made.write('in.xlsx', bytes), made.path('out.csv')]);
+    const took = Number(process.hrtime.bigint() - start) / 1e9;
+    assert.ok(took < GUARD_SECONDS, `${took}s`);
+    const csvPath = sheetCsv(made, 'out', 1, 'S');
+    return { result, csv: result.code === 0 && existsSync(csvPath) ? readCsv(csvPath) : [] };
+  }
+
+  function nestedNamespaces(depth: number): Buffer {
+    const workbook = `<workbook xmlns="${MAIN}" xmlns:r="${REL}">${Array.from({ length: depth }, (_, n) => `<x xmlns:p${n}="u${n}">`).join('')}${'</x>'.repeat(depth)}<sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+    return withParts({ 'xl/workbook.xml': workbook });
+  }
+
+  function nestedStrings(depth: number): Buffer {
+    const deep = `${'<a>'.repeat(depth)}x${'</a>'.repeat(depth)}`;
+    return withParts({
+      'xl/sharedStrings.xml': `<sst xmlns="${MAIN}"><si><t>one</t>${deep}</si></sst>`,
+      '[Content_Types].xml': (old) => old.replace('</Types>', '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>'),
+      'xl/worksheets/sheet1.xml': `<worksheet xmlns="${MAIN}"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is><t>two</t>${deep}</is></c></row></sheetData></worksheet>`,
+    });
+  }
+
+  test('namespace declarations (all different) nested deep in the workbook part cost work in proportion to the depth', (t) => {
+    const made = work(t);
+    let result: RunResult | undefined;
+    const small = steps(() => (result = readWithin(made, nestedNamespaces(20_000)).result));
+    assert.equal(result!.code, 0, result!.stderr);
+    const large = steps(() => (result = readWithin(made, nestedNamespaces(40_000)).result));
+    assert.equal(result!.code, 0, result!.stderr);
+    assertLinear(small, large, 'nested namespaces');
+  });
+
+  test('elements nested deep inside a shared string or an inline string cost work in proportion to the depth', (t) => {
+    const made = work(t);
+    let out: ReturnType<typeof readWithin> | undefined;
+    const small = steps(() => (out = readWithin(made, nestedStrings(150_000))));
+    assert.deepEqual(out!.csv, [['one', 'two']], out!.result.stderr);
+    const large = steps(() => (out = readWithin(made, nestedStrings(300_000))));
+    assert.deepEqual(out!.csv, [['one', 'two']], out!.result.stderr);
+    assertLinear(small, large, 'nested strings');
+  });
+
+  test('attributes on one element are checked for repeats in work in proportion to their number, and a repeat among them is still refused', () => {
+    const attributes = (n: number): string => Array.from({ length: n }, (_, k) => `k${k}="1"`).join(' ');
+    const small = steps(() => parseXml(`<a ${attributes(100_000)}/>`, {}));
+    const large = steps(() => parseXml(`<a ${attributes(200_000)}/>`, {}));
+    assertLinear(small, large, 'attributes');
+    assert.throws(() => parseXml(`<a ${attributes(200_000)} k7="2"/>`, {}), /given twice/);
+    assert.throws(() => parseXml('<a k="1" j="1" k="2"/>', {}), /given twice/);
+  });
+
+  test('the counter counts: a quadratic check would show as four times the work', () => {
+    assertLinear(100, 200, 'a linear count');
+    assert.throws(() => assertLinear(100, 400, 'a quadratic count'), /x4\.00/);
+  });
+});
+
+describe('the file that was written is the file that is moved into place', () => {
+  // replaceFile used to close the checked file and open its path again to write, and the sheets of a read were moved
+  // without a look; a link put in the temporary file's place in between could make the write land in another file. The
+  // content is now written through the file that was checked, and the path is looked at once more just before the move.
+  const OUTSIDE_TEXT = 'outside file, must not change';
+
+  function sandbox(t: TestContext): Work {
+    const made = work(t);
+    for (const name of ['tmp', 'outside']) made.mkdir(name);
+    made.write('outside/victim.txt', OUTSIDE_TEXT);
+    const before = process.env.TMPDIR;
+    process.env.TMPDIR = made.path('tmp');
+    t.after(() => {
+      if (before === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = before;
+      delete testHooks.beforeWrite;
+      delete testHooks.beforeMove;
+    });
+    return made;
+  }
+
+  const swaps: [string, (made: Work, temp: Temp) => void][] = [
+    ['a link to a file outside', (made, temp) => {
+      unlinkSync(temp.path);
+      symlinkSync(made.path('outside/victim.txt'), temp.path);
+    }],
+    ['another regular file', (made, temp) => {
+      unlinkSync(temp.path);
+      writeFileSync(temp.path, 'someone else');
+    }],
+  ];
+
+  function assertClean(made: Work): void {
+    assert.equal(readFileSync(made.path('outside/victim.txt'), 'utf8'), OUTSIDE_TEXT);
+    assert.deepEqual(readdirSync(made.path('outside')), ['victim.txt']);
+    assert.deepEqual(readdirSync(made.path('tmp')).filter((name) => name.endsWith('.tmp')), [], 'no temporary file is left');
+  }
+
+  for (const [what, swap] of swaps) {
+    test(`replaceFile refuses a temporary file swapped for ${what} while it is written, and writes nothing through it`, (t) => {
+      const made = sandbox(t);
+      testHooks.beforeWrite = (temp) => swap(made, temp);
+      const target = made.path('tmp/o.csv');
+      assert.throws(() => replaceFile(target, 'new content'), (error: unknown) => error instanceof InputError);
+      assert.equal(existsSync(target), false);
+      assertClean(made);
+    });
+
+    test(`write and write --csv refuse a temporary file swapped for ${what}`, (t) => {
+      const made = sandbox(t);
+      const table = made.write('tmp/t.md', TABLE);
+      testHooks.beforeWrite = (temp) => swap(made, temp);
+      for (const args of [['write', table, made.path('tmp/o.xlsx')], ['write', table, made.path('tmp/o.xlsx'), '--csv']]) {
+        const result = run(args);
+        assertRefused(made, result, ['tmp/o.xlsx', 'tmp/o.csv']);
+        assertClean(made);
+      }
+    });
+
+    test(`read refuses a sheet file swapped for ${what} just before the move, and leaves no file`, (t) => {
+      const made = sandbox(t);
+      const book = made.write('tmp/in.xlsx', oneSheet([['a']]));
+      testHooks.beforeMove = (temp) => swap(made, temp);
+      const result = run(['read', book, made.path('tmp/out.csv')]);
+      assertRefused(made, result, ['tmp/out.1-S.csv']);
+      assertClean(made);
+    });
+  }
+
+  test('without a swap the content is written and moved as before', (t) => {
+    const made = sandbox(t);
+    const target = made.path('tmp/o.csv');
+    replaceFile(target, 'one');
+    replaceFile(target, Buffer.from('two'));
+    assert.equal(readFileSync(target, 'utf8'), 'two');
+    assert.deepEqual(readdirSync(made.path('tmp')).filter((name) => name.endsWith('.tmp')), []);
+  });
+
+  test('a large content is written whole', (t) => {
+    const made = sandbox(t);
+    const target = made.path('tmp/big.csv');
+    const big = Buffer.alloc(5_000_000, 'abc');
+    replaceFile(target, big);
+    assert.ok(readFileSync(target).equals(big));
+  });
+
+  test('the output is written through the open file, never by opening its path again', () => {
+    const source = readFileSync(join(REPO, 'skills', 'nexus-arch', 'scripts', 'lib', 'xlsx-common.mts'), 'utf8');
+    assert.doesNotMatch(source, /writeFileSync/);
   });
 });

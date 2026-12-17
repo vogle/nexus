@@ -154,10 +154,10 @@ describe('render-agents', { concurrency: true }, () => {
     sandboxed(async (sb) => {
       const flow = sb.json('packs.json').packs.dev?.skills.flow;
       sb.editPack('dev', (pack) => ({ ...pack, skills: {} }));
-      sb.editPack('blog', (pack) => ({ ...pack, skills: { ...pack.skills, 'dev-flow': flow } }));
+      sb.editPack('qa', (pack) => ({ ...pack, skills: { ...pack.skills, 'dev-flow': flow } }));
       const result = await sb.run('render-agents', ['--check']);
       assert.equal(result.status, 2);
-      assert.match(result.stderr, /name must be blog-builder/);
+      assert.match(result.stderr, /name must be qa-builder/);
     }));
 
   test('Codex model names in the agent sources are checked', () =>
@@ -328,20 +328,20 @@ describe('check-names', { concurrency: true }, () => {
 
   test('a malformed skills value does not crash', () =>
     sandboxed(async (sb) => {
-      sb.editPack('blog', (pack) => ({ ...pack, skills: [] }));
-      await assertError(sb, 'packs.json: pack blog: skills must be an object');
+      sb.editPack('qa', (pack) => ({ ...pack, skills: [] }));
+      await assertError(sb, 'packs.json: pack qa: skills must be an object');
     }));
 
   test('a skill entry without a path', () =>
     sandboxed(async (sb) => {
-      sb.editPack('blog', (pack) => ({ ...pack, skills: { flow: { name: 'blog' } } }));
-      await assertError(sb, 'pack blog: skill flow needs a string name and a safe relative path');
+      sb.editPack('qa', (pack) => ({ ...pack, skills: { flow: { name: 'qa' } } }));
+      await assertError(sb, 'pack qa: skill flow needs a string name and a safe relative path');
     }));
 
   test('a skill path outside the repository', () =>
     sandboxed(async (sb) => {
-      sb.editPack('blog', (pack) => ({ ...pack, skills: { flow: { name: 'blog', path: '../outside/blog' } } }));
-      await assertError(sb, 'pack blog: skill flow needs a string name and a safe relative path');
+      sb.editPack('qa', (pack) => ({ ...pack, skills: { flow: { name: 'qa', path: '../outside/qa' } } }));
+      await assertError(sb, 'pack qa: skill flow needs a string name and a safe relative path');
     }));
 
   test('a catalog row for a missing pack', () =>

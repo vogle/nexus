@@ -34,7 +34,7 @@ Each role has a default model and effort per host, in the `claude` and `codex` l
 | Role | Claude Code | Codex | Why |
 | --- | --- | --- | --- |
 | researcher | sonnet · medium | gpt-6.2-sol · medium | reads many pages and must report each source and its limits accurately |
-| reviewer | opus · high | gpt-6.2-astra · high | a strong reader on another model than the session that did the research |
+| reviewer | opus · high | gpt-6.3-astra · high | a strong reader on another model than the session that did the research |
 <!-- render-agents:models end -->
 
 Which values to use, first match wins:

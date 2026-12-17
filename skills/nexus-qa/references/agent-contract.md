@@ -31,7 +31,7 @@ The role has a default model and effort per host, in the `claude` and `codex` li
 <!-- render-agents:models begin -->
 | Role | Claude Code | Codex | Why |
 | --- | --- | --- | --- |
-| reviewer | opus · high | gpt-6.2-astra · high | a strong reader on another model than the session that ran the tests |
+| reviewer | opus · high | gpt-6.3-astra · high | a strong reader on another model than the session that ran the tests |
 <!-- render-agents:models end -->
 
 Which values to use, first match wins:

@@ -36,7 +36,7 @@ describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => 
 
   test('the other packs are kept', () => {
     const packs = Object.keys(readJson(PACKS).packs);
-    for (const name of ['core', 'dev', 'arch', 'blog']) assertIn(name, packs);
+    for (const name of ['core', 'dev', 'arch']) assertIn(name, packs);
   });
 
   test('the skill is named nexus:qa', () => {
@@ -505,7 +505,7 @@ describe('the qa-reviewer agent source, its contract and its generated files (RE
     const contract = read(contractPath);
     assert.notEqual(region(contract, 'models'), null);
     assert.equal(region(contract, 'ladder'), null);
-    assertIn('| reviewer | opus · high | gpt-6.2-astra · high |', region(contract, 'models')!);
+    assertIn('| reviewer | opus · high | gpt-6.3-astra · high |', region(contract, 'models')!);
   });
 
   test('the contract says how the parent hands over and checks', () => {

@@ -3,7 +3,7 @@ name: idea-reviewer
 description: "Nexus idea review agent. Reviews one idea brief and its evidence table that it did not research, read-only, and returns ranked findings with evidence and the questions a designer would still have to ask. Use for the independent review in the idea research stage. Do not use to fix what it finds, to research, to search the web for new evidence, or to write the verdict (the parent does)."
 readonly: true
 claude: {"model": "opus", "effort": "high"}
-codex: {"model": "gpt-6.2-astra", "effort": "high"}
+codex: {"model": "gpt-6.3-astra", "effort": "high"}
 why: "a strong reader on another model than the session that did the research"
 order: 2
 reads: [core-rules, brief-template]

@@ -108,7 +108,7 @@ describe('the arch-reviewer agent source', () => {
     const table = region(text, 'models');
     assert.notEqual(table, null, 'no render-agents:models pair');
     assert.equal(region(text, 'ladder'), null);
-    assertIncludes(table!, '| reviewer | opus · high | gpt-6.2-astra · high |');
+    assertIncludes(table!, '| reviewer | opus · high | gpt-6.3-astra · high |');
   });
 
   test('the contract says how the parent hands over and checks', () => {

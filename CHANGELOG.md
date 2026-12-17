@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.2 — 2026-12-17
+
+### arch
+
+- `xlsx.mts` closes a race between the check of where a file goes and the write itself.
+- A row's cells are not kept when they are empty or past the column limit, so one huge row cannot exhaust memory; the limit is applied to the row's width when the row ends.
+- A cell past column XFD that has no value is ignored instead of refused; only a cell with a value there is bad input.
+- The Korean, Japanese and Chinese built-in date and time formats (ids 27-36 and 50-58) are read as dates and times.
+- The tests of linear-time reading count work (steps taken) instead of measuring time, so a slow machine no longer fails them.
+
+### dev
+
+- `finish` with no pass verdict runs the review first, and when that review fails it stops: it no longer goes back to `build` and changes the code when the user asked only to finish. It shows the findings and asks whether to fix them now or stop; committing anyway is not offered while a blocking finding is open. A change the user asked to have built, reviewed and finished in one run still goes back to `build` on a failed review.
+- `scripts/key-scan` runs where `mktemp` cannot make a file, such as the macOS sandbox the evals use. It tries `mktemp` in the folder `TMPDIR` names, and with no usable file it reads the diff from variables and pipes. The output and exit codes are the same.
+
+### Agents
+
+- The Codex reviewer and the builder's top ladder step use `gpt-6.3-astra` (was `gpt-6.2-astra`) in every agent source and contract table, so `scripts/render-agents --check` no longer warns about a newer version.
+
+### Scripts and tests
+
+- The planned `blog` pack is removed from `packs.json`, so `scripts/check-names` no longer prints a note about a planned pack. The script tests use a pack that exists for their sandboxed edits.
+- `.gitignore` drops its Python section; the repository has no Python.
+
 ## 1.3.1 — 2026-12-17
 
 ### arch

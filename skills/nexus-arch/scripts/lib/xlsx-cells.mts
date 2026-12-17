@@ -269,6 +269,20 @@ export function isDateFormat(format: string | undefined): boolean {
   return /(?<![_\\])[dmhysDMHYS]/.test(first);
 }
 
+// The built-in formats of the Chinese, Japanese and Korean locales that hold a date or a time. openpyxl knew none of
+// them and read the cells as plain numbers; they are read as dates and times here, the way ids 14-22 and 45-47 are.
+// Source: the list of implied formats in ECMA-376 (Part 4, 3.8.30 numFmt), which gives each id a code for CHT, CHS, JPN
+// and KOR. Every one of the 19 ids is a date or a time in all four locales' tables, except where noted:
+//   date in all four: 27 28 29 30 31 36 50 51 54 57 58
+//   time in all four: 32 33 (h:mm, h:mm:ss with the locale's hour and minute marks)
+//   time in CHT or CHS, a date in JPN and KOR: 34 35 52 53 55 56 (52 and 53 are a date in CHS too)
+// A file does not say which locale it was made for, and the reader writes a date and a time the same way (a value
+// under 1 is a time of day, any other a date and time, as for ids 18-21), so the ids whose meaning depends on the
+// locale come out right either way and none has to be left as a number.
+export function isEastAsianDateId(id: number): boolean {
+  return (id >= 27 && id <= 36) || (id >= 50 && id <= 58);
+}
+
 export function isDurationFormat(format: string | undefined): boolean {
   return format !== undefined && DURATION_FORMAT.test(format.split(';')[0]!);
 }
@@ -290,10 +304,11 @@ export function parseRowNumber(raw: string): number {
 }
 
 // Excel's last column, XFD.
-const MAX_SHEET_COLUMN = 16_384;
+export const MAX_SHEET_COLUMN = 16_384;
 
 /** The column of a cell reference: the letters before its first ASCII digit (before its last character when there is
- *  none, as openpyxl splits it); what follows must be a whole number. */
+ *  none, as openpyxl splits it); what follows must be a whole number. A column past XFD (up to ZZZ) is returned: what
+ *  to do with a cell there is for the caller. */
 export function referenceColumn(reference: string): number {
   const found = reference.search(/[0-9]/);
   const digit = found < 0 ? reference.length - 1 : found;
@@ -301,7 +316,5 @@ export function referenceColumn(reference: string): number {
   if (!INTEGER.test(asciiDigits(strip(reference.slice(digit)))) || !/^[A-Za-z]{1,3}$/.test(letters)) {
     throw new FormatError(`${reference} is not a valid cell coordinate`);
   }
-  const column = columnNumber(letters);
-  if (column > MAX_SHEET_COLUMN) throw new FormatError(`${reference} is not a valid cell coordinate (columns end at XFD)`);
-  return column;
+  return columnNumber(letters);
 }

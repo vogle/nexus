@@ -54,17 +54,6 @@
       "skills": {
         "flow": { "name": "nexus:idea", "path": "skills/nexus-idea" }
       }
-    },
-    "blog": {
-      "description": "Blog content: brief, draft and pre-publish review",
-      "domain": "content",
-      "version": "0.1.0",
-      "targets": ["claude-code", "codex"],
-      "settings": ".nexus/blog.yaml",
-      "requires": ["core"],
-      "skills": {
-        "flow": { "name": "nexus:blog", "path": "skills/nexus-blog" }
-      }
     }
   }
 }

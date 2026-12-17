@@ -3,7 +3,7 @@ name: qa-reviewer
 description: "Nexus qa review agent. Reviews one test's QA report against its plan and its evidence files, read-only and without a browser, and returns ranked findings with evidence. Use for the independent review in the qa review stage. Do not use to fix what it finds, to run a test, to open a browser, or to write the verdict (the parent does)."
 readonly: true
 claude: {"model": "opus", "effort": "high"}
-codex: {"model": "gpt-6.2-astra", "effort": "high"}
+codex: {"model": "gpt-6.3-astra", "effort": "high"}
 why: "a strong reader on another model than the session that ran the tests"
 order: 1
 reads: [core-rules, formats]

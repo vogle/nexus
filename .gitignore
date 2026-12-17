@@ -26,18 +26,6 @@ Desktop.ini
 *secret*
 !**/*secret*.md
 
-# ---------------------------------------------------------------- Python (repository scripts and tests)
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-.coverage.*
-htmlcov/
-.venv/
-venv/
-
 # ---------------------------------------------------------------- Node (pack scripts such as state.mjs)
 node_modules/
 npm-debug.log*

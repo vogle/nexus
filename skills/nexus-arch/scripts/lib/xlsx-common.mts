@@ -1,10 +1,10 @@
 // Shared by the parts of the Excel script: the errors, paths as the old script printed them, output files and CSV.
 // See ../xlsx.mts for what the script does.
 
-import { closeSync, existsSync, lstatSync, openSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fstatSync, fsyncSync, lstatSync, openSync, realpathSync, renameSync, statSync, unlinkSync, writeSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { dirname, parse as parsePath, resolve, sep } from 'node:path';
+import { dirname, join, parse as parsePath, resolve, sep } from 'node:path';
 
 export const PROG = 'xlsx.mts';
 const BOM = '\ufeff';
@@ -112,8 +112,12 @@ export function checkSource(path: string): void {
   if (!isFile(path)) throw new InputError(`input is not a file: ${shownPath(path)}`);
 }
 
-/** Refuse an output whose folder is not the working folder, the temporary folder or below one of them (links followed). */
-function checkPlace(target: string): void {
+/**
+ * The folder of an output with its links followed, refused when it is not the working folder, the temporary folder or
+ * below one of them. This is the folder the output is written in: the file is made inside it, and moved to a name inside
+ * it, so a link put in the folder's place after the check cannot send the write elsewhere.
+ */
+function checkPlace(target: string): string {
   const parent = realpathSync(resolve(parentOf(target)));
   const roots = [process.cwd(), tmpdir()].map((root) => {
     try {
@@ -125,6 +129,7 @@ function checkPlace(target: string): void {
   if (!roots.some((root) => parent === root || parent.startsWith(root.endsWith(sep) ? root : root + sep))) {
     throw new InputError(`refusing to write outside the working folder and the temporary folder: ${shownPath(target)}`);
   }
+  return parent;
 }
 
 /** Refuse an output that is a folder, a symlink, in a missing folder, or the input itself. */
@@ -142,10 +147,53 @@ export function checkTarget(target: string, source: string, suffix: '.csv' | '.x
   }
 }
 
-/** A new empty file next to the target, for the content that is moved into place when it is complete. */
-export function createTemp(target: string): { path: string; fd: number } {
-  const path = resolve(parentOf(target), `.xlsx-mts-${randomBytes(6).toString('hex')}.tmp`);
-  return { path, fd: openSync(path, 'wx') };
+/** A new empty file for the content that is moved to `target` when it is complete, and the name of the target next to it. */
+export interface Temp {
+  path: string;
+  fd: number;
+  /** The target inside the folder the temporary file is in (the folder with its links followed). */
+  target: string;
+  /** Which file the open `fd` is, to see that the path still leads to it before the file is moved. */
+  dev: number;
+  ino: number;
+}
+
+/** Points where a test can change the temporary file between the steps of a write; nothing sets them in the script. */
+export const testHooks: { beforeWrite?: (temp: Temp) => void; beforeMove?: (temp: Temp) => void } = {};
+
+/**
+ * A new empty file next to the target. The folder is resolved once and checked as a place to write; the file is made
+ * inside it, and a check afterwards that it is there. The target to move it to is a name in the same folder.
+ */
+export function createTemp(target: string): Temp {
+  const dir = checkPlace(target);
+  const path = join(dir, `.xlsx-mts-${randomBytes(6).toString('hex')}.tmp`);
+  const fd = openSync(path, 'wx');
+  const made = fstatSync(fd);
+  const temp: Temp = { path, fd, target: join(dir, nameOf(target)), dev: made.dev, ino: made.ino };
+  confirmTemp(temp, dir);
+  return temp;
+}
+
+/** Make sure the temporary file is in `dir` (its links followed) and is the file made; if not, remove it and refuse. */
+export function confirmTemp(temp: Temp, dir: string): void {
+  let problem: string | null = null;
+  try {
+    const here = lstatSync(temp.path);
+    const made = fstatSync(temp.fd);
+    if (here.ino !== made.ino || here.dev !== made.dev) problem = 'the temporary file is not the file that was made';
+    else if (dirname(realpathSync(temp.path)) !== dir) problem = 'the folder of the output changed while it was being written';
+  } catch {
+    problem = 'the temporary file cannot be checked';
+  }
+  if (problem === null) return;
+  try {
+    closeSync(temp.fd);
+  } catch {
+    // already closed
+  }
+  removeQuietly(temp.path);
+  throw new InputError(`refusing to write: ${problem}: ${shownPath(temp.target)}`);
 }
 
 export function removeQuietly(path: string): void {
@@ -156,13 +204,53 @@ export function removeQuietly(path: string): void {
   }
 }
 
+/**
+ * Move the finished temporary file (its `fd` already closed) to its target. First look at the path once more: it must
+ * still be a regular file that is the file that was written, not a link or another file put there since. A file that
+ * is not is removed (a link is removed, not what it leads to) and the move is refused.
+ */
+export function moveIntoPlace(temp: Temp): void {
+  testHooks.beforeMove?.(temp);
+  let same = false;
+  try {
+    const here = lstatSync(temp.path);
+    same = here.isFile() && here.dev === temp.dev && here.ino === temp.ino;
+  } catch {
+    same = false;
+  }
+  if (!same) {
+    removeQuietly(temp.path);
+    throw new InputError(`refusing to write: the temporary file was replaced while it was being written: ${shownPath(temp.target)}`);
+  }
+  renameSync(temp.path, temp.target);
+}
+
+/** Write all of `content` to the open file `fd`, then flush it to disk. */
+export function writeAll(fd: number, content: Buffer | string): void {
+  const bytes = typeof content === 'string' ? Buffer.from(content, 'utf8') : content;
+  let offset = 0;
+  while (offset < bytes.length) offset += writeSync(fd, bytes, offset, bytes.length - offset);
+  fsyncSync(fd);
+}
+
 /** Write bytes to a temp file next to target, then move it into place; leave nothing behind on a failure. */
 export function replaceFile(target: string, content: Buffer | string): void {
   const temp = createTemp(target);
   try {
+    testHooks.beforeWrite?.(temp);
+    writeAll(temp.fd, content);
     closeSync(temp.fd);
-    writeFileSync(temp.path, content);
-    renameSync(temp.path, target);
+  } catch (error) {
+    try {
+      closeSync(temp.fd);
+    } catch {
+      // already closed
+    }
+    removeQuietly(temp.path);
+    throw error;
+  }
+  try {
+    moveIntoPlace(temp);
   } catch (error) {
     removeQuietly(temp.path);
     throw error;

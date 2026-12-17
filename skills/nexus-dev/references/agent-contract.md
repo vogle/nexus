@@ -40,7 +40,7 @@ Every role has a default model and effort per host, in the `claude` and `codex` 
 | slicer | opus · high | gpt-6.2-sol · high | slicing decides the whole build; sol's larger context fits reading many files |
 | builder | sonnet · high | gpt-6.2-sol · medium | many small slices; the parent rechecks each, and harder slices climb the ladder below |
 | documenter | sonnet · low | gpt-6.2-sol · low | edits text the change already settled |
-| reviewer | opus · high | gpt-6.2-astra · high | a strong reader on another model than the builder's |
+| reviewer | opus · high | gpt-6.3-astra · high | a strong reader on another model than the builder's |
 | finisher | haiku · low | gpt-6-luna · low | fills templates from facts it is given |
 <!-- render-agents:models end -->
 
@@ -61,7 +61,7 @@ A builder slice runs on one of three rungs:
 | --- | --- | --- | --- |
 | default | sonnet · high | gpt-6.2-sol · medium | `agents.builder.<host>.model` / `.effort` |
 | hard | opus · high | gpt-6.2-sol · high | `agents.builder.<host>.hard` (`model`, `effort`) |
-| escalate | fable · high | gpt-6.2-astra · high | `agents.builder.<host>.escalate` (`model`, `effort`) |
+| escalate | fable · high | gpt-6.3-astra · high | `agents.builder.<host>.escalate` (`model`, `effort`) |
 <!-- render-agents:ladder end -->
 
 - A slice marked `hard` (by `slicer`, or by the parent for a small change) starts on `hard`; every other slice starts on `default`.

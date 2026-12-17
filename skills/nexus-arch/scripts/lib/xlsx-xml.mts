@@ -3,6 +3,12 @@
 import { FormatError, strip } from './xlsx-common.mts';
 export type Attribute = readonly [name: string, value: string];
 
+/**
+ * The units of work the readers have done (tokens, attributes, checks), for the tests that judge linear time by
+ * counting instead of by the clock. Nothing reads it in the script.
+ */
+export const workCounter = { steps: 0 };
+
 interface XmlHandler {
   /** `name` is the local name; `attributes` keep their qualified names. */
   start?(name: string, attributes: readonly Attribute[]): void;
@@ -63,6 +69,7 @@ export function parseXml(xml: string, handler: XmlHandler): void {
       if (strip(raw) !== '') fail('text outside the root element');
       return;
     }
+    workCounter.steps++;
     if (handler.text) handler.text(decodeText(raw));
   };
   while (at < length) {
@@ -121,6 +128,7 @@ export function parseXml(xml: string, handler: XmlHandler): void {
       const name = strip(xml.slice(at + 2, close));
       const expected = open.pop();
       if (expected !== name) fail(`</${name}> closes ${expected === undefined ? 'nothing' : `<${expected}>`}`);
+      workCounter.steps++;
       if (handler.end) handler.end(localName(name));
       at = close + 1;
       continue;
@@ -163,6 +171,7 @@ export function parseXml(xml: string, handler: XmlHandler): void {
       if (close === -1) fail(`the value of ${attributeName} is not closed`);
       const raw = xml.slice(cursor + 1, close);
       if (raw.includes('<')) fail(`the value of ${attributeName} holds a <`);
+      workCounter.steps += seen !== null ? 1 : attributes.length + 1;
       if (seen !== null ? seen.has(attributeName) : attributes.some(([existing]) => existing === attributeName)) fail(`${attributeName} is given twice in <${name}>`);
       attributes.push([attributeName, decodeAttribute(raw)]);
       // a long list is checked through a set, so that the checks stay linear
@@ -171,6 +180,7 @@ export function parseXml(xml: string, handler: XmlHandler): void {
       cursor = close + 1;
     }
     sawRoot = true;
+    workCounter.steps++;
     if (handler.start) handler.start(localName(name), attributes);
     if (selfClosing) {
       if (handler.end) handler.end(localName(name));

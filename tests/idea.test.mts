@@ -35,7 +35,7 @@ describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => 
 
   test('the other packs are kept', () => {
     const packs = Object.keys(readJson(PACKS).packs);
-    for (const name of ['core', 'dev', 'arch', 'qa', 'blog']) assertIn(name, packs);
+    for (const name of ['core', 'dev', 'arch', 'qa']) assertIn(name, packs);
   });
 
   test('the skill is named nexus:idea', () => {
@@ -442,7 +442,7 @@ describe('the idea-researcher and idea-reviewer sources, their contract and thei
     assert.equal(region(contract, 'ladder'), null);
     const models = region(contract, 'models')!;
     assertIn('| researcher | sonnet · medium | gpt-6.2-sol · medium |', models);
-    assertIn('| reviewer | opus · high | gpt-6.2-astra · high |', models);
+    assertIn('| reviewer | opus · high | gpt-6.3-astra · high |', models);
     assertBefore(models, '| researcher |', '| reviewer |');
   });
 

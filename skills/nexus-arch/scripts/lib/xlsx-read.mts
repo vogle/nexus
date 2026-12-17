@@ -1,12 +1,12 @@
 // Reading a workbook: its parts, its sheets as rows of text, and the CSV files of a read within their bounds.
 // See ../xlsx.mts.
 
-import { closeSync, openSync, readFileSync, renameSync, statSync, writeSync } from 'node:fs';
+import { closeSync, fsyncSync, openSync, readFileSync, statSync, writeSync } from 'node:fs';
 import { posix } from 'node:path';
 import { ZipArchive } from './xlsx-zip.mts';
-import { type Attribute, parseXml, decodeXml } from './xlsx-xml.mts';
-import { castNumber, parseInt10, storedText, durationFromExcel, dateFromExcel, isoCellText, BUILTIN_FORMATS, isDateFormat, isDurationFormat, parseRowNumber, referenceColumn } from './xlsx-cells.mts';
-import { InputError, FormatError, shownPath, nameOf, stemOf, withName, checkSource, checkTarget, createTemp, removeQuietly, csvLine } from './xlsx-common.mts';
+import { type Attribute, parseXml, decodeXml, workCounter } from './xlsx-xml.mts';
+import { castNumber, parseInt10, storedText, durationFromExcel, dateFromExcel, isoCellText, BUILTIN_FORMATS, isDateFormat, isDurationFormat, parseRowNumber, MAX_SHEET_COLUMN, referenceColumn, isEastAsianDateId } from './xlsx-cells.mts';
+import { InputError, FormatError, shownPath, nameOf, stemOf, withName, checkSource, checkTarget, createTemp, moveIntoPlace, removeQuietly, csvLine, type Temp } from './xlsx-common.mts';
 export interface Limits {
   /** What the parts of a workbook unpack to, all together. */
   maxUnpackedBytes: number;
@@ -73,6 +73,7 @@ class RichText {
   }
 
   start(depth: number, name: string, parent: string): void {
+    workCounter.steps++;
     const kind = this.kind(depth, name, parent);
     if (kind === null) return;
     this.capturing = kind;
@@ -84,6 +85,7 @@ class RichText {
   }
 
   end(depth: number, name: string, parent: string): void {
+    workCounter.steps++;
     if (this.capturing === null || this.kind(depth, name, parent) !== this.capturing) return;
     if (this.capturing === 'plain') this.plain = this.captured;
     else if (this.captured !== null) this.runs.push(this.captured);
@@ -153,7 +155,8 @@ function readStyles(xml: string): { date: Set<number>; duration: Set<number> } {
   const duration = new Set<number>();
   formats.forEach((id, index) => {
     const code = id === null ? undefined : (custom.get(id) ?? BUILTIN_FORMATS[id]);
-    if (isDateFormat(code)) date.add(index);
+    // the built-in formats of the Chinese, Japanese and Korean locales (27 to 36, 50 to 58) are dates, unless the file defines the id itself
+    if (isDateFormat(code) || (id !== null && !custom.has(id) && isEastAsianDateId(id))) date.add(index);
     if (isDurationFormat(code)) duration.add(index);
   });
   return { date, duration };
@@ -178,6 +181,7 @@ function readWorkbookPart(xml: string): { epoch1904: boolean; sheets: { name: st
   parseXml(xml, {
     start(name, attributes) {
       let saved: [string, string | undefined][] | null = null;
+      workCounter.steps += 1 + attributes.length;
       for (const [key, value] of attributes) {
         if (!key.startsWith('xmlns:')) continue;
         const prefix = key.slice(6);
@@ -185,6 +189,7 @@ function readWorkbookPart(xml: string): { epoch1904: boolean; sheets: { name: st
         prefixes.set(prefix, value);
       }
       undo.push(saved);
+      workCounter.steps += saved?.length ?? 0;
       if (name === 'workbookPr') {
         const flag = attribute(attributes, 'date1904');
         epoch1904 = flag !== undefined && flag !== '' && !['false', 'f', '0'].includes(flag);
@@ -197,6 +202,7 @@ function readWorkbookPart(xml: string): { epoch1904: boolean; sheets: { name: st
     end() {
       const saved = undo.pop();
       if (!saved) return;
+      workCounter.steps += saved.length;
       for (let n = saved.length - 1; n >= 0; n--) {
         const [prefix, before] = saved[n]!;
         if (before === undefined) prefixes.delete(prefix);
@@ -313,6 +319,8 @@ interface CellState {
   style: number;
   value: string | null;
   inline: string | null;
+  /** A cell whose column is past XFD: its reference and column. It is ignored when it holds no value, else refused. */
+  pastEnd: { reference: string; column: number } | null;
 }
 
 /** The text of one cell, from its type, style and stored value. */
@@ -345,14 +353,21 @@ function cellValueText(book: Workbook, cell: CellState): string {
   }
 }
 
-/** Read one sheet part, handing each row (up to its last value) to `emit`. */
-function readSheet(book: Workbook, path: string, emit: (row: string[]) => void, checkWidth: (width: number) => void): void {
+/** Read one sheet part, handing each row (up to its last value) to `emit`. `checkWidth` refuses a row wider than `columnLimit`. */
+function readSheet(book: Workbook, path: string, emit: (row: string[]) => void, checkWidth: (width: number) => void, columnLimit: number): void {
   const rows = new RowStream(emit);
   const elements: string[] = [];
   let rowNumber = 0;
   let columnCounter = 0;
   let expected = 1;
-  let cells: { column: number; text: string }[] = [];
+  // What the row holds so far, kept as the cells are read: the value of each column that has one (a later cell of the
+  // same column replaces it, an empty one blanks it), and the column of the last cell. A cell with no value is never
+  // kept, and nor is one past the column limit (only the widest such column is remembered), so a row of millions of
+  // cells costs no memory; the row is refused at its end if it turns out to be wider than the limit.
+  let values = new Map<number, string>();
+  let lastColumn = 0;
+  let overColumn = 0;
+  let skipRow = false;
   let inRow = false;
   let cell: CellState | null = null;
   let cellAt = -1;
@@ -362,28 +377,31 @@ function readSheet(book: Workbook, path: string, emit: (row: string[]) => void, 
   let inlineAt = -1;
   let inlineDone = false;
 
-  function finishRow(index: number, found: readonly { column: number; text: string }[]): void {
+  function addCell(column: number, text: string): void {
+    lastColumn = column;
+    if (text !== '') {
+      if (column > columnLimit) overColumn = Math.max(overColumn, column);
+      else values.set(column, text);
+    } else if (values.has(column)) {
+      values.set(column, '');
+    }
+  }
+
+  function finishRow(index: number): void {
     if (expected < index) {
       rows.addBlank(index - expected);
       expected = index;
     }
     if (expected > index) return;
     expected += 1;
-    if (found.length === 0) {
-      rows.add([]);
-      return;
-    }
-    // A row is as wide as its last cell: a cell further right than that one is left out, and a column given twice
-    // keeps the later cell.
-    const last = found[found.length - 1]!.column;
-    const byColumn = new Map<number, string>();
-    for (const { column, text } of found) if (column >= 1 && column <= last) byColumn.set(column, text);
+    // A row is as wide as its last cell: a cell further right than that one is left out.
     let width = 0;
-    for (const [column, text] of byColumn) if (text !== '' && column > width) width = column;
+    for (const [column, text] of values) if (text !== '' && column <= lastColumn && column > width) width = column;
+    if (overColumn > 0 && overColumn <= lastColumn && overColumn > width) width = overColumn;
     checkWidth(width);
-    const values = Array<string>(width).fill('');
-    for (const [column, text] of byColumn) if (column <= width) values[column - 1] = text;
-    rows.add(values);
+    const row = Array<string>(width).fill('');
+    for (const [column, text] of values) if (column >= 1 && column <= width) row[column - 1] = text;
+    rows.add(row);
   }
 
   parseXml(decodeXml(book.archive.read(path)), {
@@ -394,17 +412,24 @@ function readSheet(book: Workbook, path: string, emit: (row: string[]) => void, 
         const given = attribute(attributes, 'r');
         rowNumber = given === undefined ? rowNumber + 1 : parseRowNumber(given);
         columnCounter = 0;
-        cells = [];
+        values = new Map();
+        lastColumn = 0;
+        overColumn = 0;
+        // a row that comes after a later row number is left out whole, so its width is not looked at
+        skipRow = rowNumber < expected;
         inRow = true;
       } else if (name === 'c' && inRow && cell === null) {
         const reference = attribute(attributes, 'r');
+        let pastEnd: { reference: string; column: number } | null = null;
         if (reference) {
-          columnCounter = referenceColumn(reference);
+          const column = referenceColumn(reference);
+          if (column > MAX_SHEET_COLUMN) pastEnd = { reference, column };
+          else columnCounter = column;
         } else {
           columnCounter += 1;
         }
         const style = attribute(attributes, 's');
-        cell = { column: columnCounter, type: attribute(attributes, 't') ?? 'n', style: style ? Number(parseInt10(style, 'a style index')) : 0, value: null, inline: null };
+        cell = { column: columnCounter, type: attribute(attributes, 't') ?? 'n', style: style ? Number(parseInt10(style, 'a style index')) : 0, value: null, inline: null, pastEnd };
         cellAt = depth;
         valueSeen = false;
         capturingValue = false;
@@ -432,7 +457,16 @@ function readSheet(book: Workbook, path: string, emit: (row: string[]) => void, 
       if (cell !== null) {
         if (depth === cellAt) {
           cell.inline = inline === null ? null : inline.content();
-          cells.push({ column: cell.column, text: cellValueText(book, cell) });
+          if (cell.pastEnd !== null) {
+            // past the last column of a sheet: formatting only is ignored, a value is bad input
+            const empty = cell.type === 'inlineStr' ? (cell.inline ?? '') === '' : cell.value === null;
+            if (!empty) throw new FormatError(`${cell.pastEnd.reference} is not a valid cell coordinate (columns end at XFD)`);
+            // with no value it is not a column of the row, but it is still the row's last cell
+            if (!skipRow) lastColumn = cell.pastEnd.column;
+          } else {
+            const text = cellValueText(book, cell);
+            if (!skipRow) addCell(cell.column, text);
+          }
           cell = null;
         } else if (name === 'v' && capturingValue && depth === cellAt + 1) {
           capturingValue = false;
@@ -444,7 +478,7 @@ function readSheet(book: Workbook, path: string, emit: (row: string[]) => void, 
       }
       if (name === 'row' && inRow && cell === null) {
         inRow = false;
-        finishRow(rowNumber, cells);
+        finishRow(rowNumber);
       }
       elements.pop();
     },
@@ -512,7 +546,7 @@ export class Budget {
 const FLUSH_AT = 1 << 20;
 
 /** Write the rows that `feed` hands over to the open file `fd` as CSV within the budget; return the number of rows. */
-function streamRows(fd: number, label: string, budget: Budget, feed: (emit: (row: string[]) => void, checkWidth: (width: number) => void) => void): number {
+function streamRows(fd: number, label: string, budget: Budget, feed: (emit: (row: string[]) => void, checkWidth: (width: number) => void, columnLimit: number) => void): number {
   let count = 0;
   let pending: string[] = [];
   let pendingSize = 0;
@@ -530,7 +564,7 @@ function streamRows(fd: number, label: string, budget: Budget, feed: (emit: (row
     pendingSize += line.length;
     count += 1;
     if (pendingSize >= FLUSH_AT) flush();
-  }, checkWidth);
+  }, checkWidth, budget.maxColumns);
   flush();
   return count;
 }
@@ -554,7 +588,7 @@ function sheetTarget(requested: string, number: number, title: string): string {
 /** Write each sheet of the plan to a temp file next to its target, then move them all into place. A failure leaves no
  *  temp file and no new target. Returns (title, target, rows written) for each sheet. */
 function writeSheets(book: Workbook, plan: { title: string; path: string; target: string }[], budget: Budget): { title: string; target: string; count: number }[] {
-  const written: { temp: string; target: string }[] = [];
+  const written: Temp[] = [];
   const results: { title: string; target: string; count: number }[] = [];
   // Sheets that point to the same part read it once; the rows are kept for the later ones (they are within the budget,
   // as every row is counted when it is first written).
@@ -565,10 +599,10 @@ function writeSheets(book: Workbook, plan: { title: string; path: string; target
     plan.forEach((sheet, index) => {
       const number = index + 1;
       const temp = createTemp(sheet.target);
-      written.push({ temp: temp.path, target: sheet.target });
+      written.push(temp);
       const label = `sheet ${number} (${shownName(sheet.title)})`;
       try {
-        const count = streamRows(temp.fd, label, budget, (emit, checkWidth) => {
+        const count = streamRows(temp.fd, label, budget, (emit, checkWidth, columnLimit) => {
           const again = kept.get(sheet.path);
           if (again) {
             for (const row of again) emit(row);
@@ -579,9 +613,10 @@ function writeSheets(book: Workbook, plan: { title: string; path: string; target
           readSheet(book, sheet.path, (row) => {
             emit(row);
             if (share) rows.push(row);
-          }, checkWidth);
+          }, checkWidth, columnLimit);
           if (share) kept.set(sheet.path, rows);
         });
+        fsyncSync(temp.fd);
         results.push({ title: sheet.title, target: sheet.target, count });
       } catch (error) {
         if (error instanceof InputError) throw error;
@@ -590,10 +625,10 @@ function writeSheets(book: Workbook, plan: { title: string; path: string; target
         closeSync(temp.fd);
       }
     });
-    for (const { temp, target } of written) renameSync(temp, target);
+    for (const temp of written) moveIntoPlace(temp);
     return results;
   } catch (error) {
-    for (const { temp } of written) removeQuietly(temp);
+    for (const temp of written) removeQuietly(temp.path);
     throw error;
   }
 }

@@ -3,7 +3,7 @@ name: arch-reviewer
 description: "Nexus arch review agent. Reviews one project's requirements register, design document and traceability matrix against the RFP files, read-only, and returns ranked findings with evidence. Use for the independent review in the arch review stage. Do not use to fix what it finds, to write the design, or to write the verdict (the parent does)."
 readonly: true
 claude: {"model": "opus", "effort": "high"}
-codex: {"model": "gpt-6.2-astra", "effort": "high"}
+codex: {"model": "gpt-6.3-astra", "effort": "high"}
 why: "a strong reader on another model than the session that wrote the design"
 order: 1
 reads: [core-rules, formats, design-template, rfp-kinds]

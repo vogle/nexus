@@ -3,7 +3,7 @@ name: dev-reviewer
 description: "Nexus review agent. Reviews one uncommitted or committed change it did not write, read-only, and returns ranked findings with evidence. Use for the independent review in the dev review stage. Do not use to fix what it finds, to plan, or to write the verdict (the parent does)."
 readonly: true
 claude: {"model": "opus", "effort": "high"}
-codex: {"model": "gpt-6.2-astra", "effort": "high"}
+codex: {"model": "gpt-6.3-astra", "effort": "high"}
 why: "a strong reader on another model than the builder's"
 order: 5
 reads: [core-rules, test-design, check-completeness, change-claims]
