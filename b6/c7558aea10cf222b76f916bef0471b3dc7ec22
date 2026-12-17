@@ -1,0 +1,300 @@
+AGENTS.md
+  s_4d5978c4794109::t_9f9164600a0640 21
+tests/fixtures/arch/xlsx/date1904.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.2-a_b_c.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+skills/nexus-arch/SKILL.md
+  s_4d5978c4794109::t_7337c962fdf754 5
+  s_4d5978c4794109::t_24860f4652c44f 72,145
+tests/fixtures/arch/xlsx/layout_raw.expected/out.2-OutOfOrder.csv
+  s_4d5978c4794109::t_482784bca7436d 1-8
+tests/fixtures/arch/xlsx/layout_raw.expected/out.6-FarDimension.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.8-x.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/date1904_raw.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+skills/nexus-arch/references/rfp-kinds.md
+  s_4d5978c4794109::t_0f45ff30619051 57
+tests/fixtures/arch/xlsx/wide_200.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/layout_raw.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1-6
+skills/nexus-arch/scripts/lib/xlsx-common.mts
+  s_4d5978c4794109::t_9f41ce61f0edd1 9
+  s_4d5978c4794109::t_18f4949d44c147 8,17,20,22,46,56,61,67,109,115,126,131,140
+  s_4d5978c4794109::t_ff165fbf39643a 25-26
+  s_4d5978c4794109::t_08062de80c332c 1-7,10-16,18-19,21,23-24,27-45,47-55,57-60,62-66,68-108,110-114,116-125,127-130,132-139,141-174
+README.md
+  s_4d5978c4794109::t_9f9164600a0640 99
+skills/nexus-arch/scripts/lib/xlsx-write.mts
+  s_4d5978c4794109::t_9f41ce61f0edd1 1-2,7-208,210-233
+  s_4d5978c4794109::t_18f4949d44c147 3-6,209
+tests/fixtures/arch/xlsx/sheetnames.expected/out.14-dup.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/onecolumn_blank.expected/out.1-OneColumnBlank.csv
+  s_4d5978c4794109::t_482784bca7436d 1-5
+tests/fixtures/arch/xlsx/sheetnames.expected/out.7-Q1_Plan_draft.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/table.expected.csv
+  s_4d5978c4794109::t_482784bca7436d 1-5
+skills/nexus-arch/workflows/export.md
+  s_4d5978c4794109::t_563d9a7dd579aa 3,15,33,35,37,41-43,45,47,49,51,54-55,61,64,70
+tests/fixtures/arch/xlsx/numbers_raw.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/richtext_inline.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.16-été.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/far_format.expected/out.1-FarFormat.csv
+  s_4d5978c4794109::t_482784bca7436d 1-2
+skills/nexus-arch/workflows/intake.md
+  s_4d5978c4794109::t_84bc09a89fd78f 45
+  s_4d5978c4794109::t_0196599d8b14be 83
+tests/fixtures/arch/xlsx/date_formats.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.3-x_sheet_9_forged_etc_passwd_1_rows.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/formulas_cached.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+skills/nexus-arch/scripts/xlsx.mts
+  s_4d5978c4794109::t_889500aecd7c34 38-41
+  s_4d5978c4794109::t_ff165fbf39643a 56
+  s_4d5978c4794109::t_09c47d5c9cb9c9 1-37,42-45,48-49,51-55,57-96,98-122,124-149
+  s_4d5978c4794109::t_357931bc1fec07 46-47,50,97,123
+tests/fixtures/arch/xlsx/ragged.expected/out.1-Ragged.csv
+  s_4d5978c4794109::t_482784bca7436d 1-9
+tests/fixtures/arch/xlsx/multisheet.expected/out.1-First.csv
+  s_4d5978c4794109::t_482784bca7436d 1-3
+tests/arch.test.mts
+  s_4d5978c4794109::t_2d27156d8c884a 19,70-81
+  s_4d5978c4794109::t_7337c962fdf754 66,68-69
+  s_4d5978c4794109::t_0f066290b5e0e2 617-618,635-643
+  s_4d5978c4794109::t_5062f39b3bf4a3 18
+skills/nexus-arch/scripts/lib/xlsx-zip.mts
+  s_4d5978c4794109::t_474af671b212dc 55-58,63,70-71,113,128-133,136-137
+  s_4d5978c4794109::t_9f41ce61f0edd1 1-4,6-54,59-62,64-69,72-112,114-127,134-135,138-201
+  s_4d5978c4794109::t_18f4949d44c147 5
+tests/fixtures/arch/xlsx/dates.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+.nexus/dev.yaml
+  s_4d5978c4794109::t_9f9164600a0640 14,74
+tests/xlsx.test.mts
+  s_4d5978c4794109::t_bdeac5009250ba 20,31-32,143-144,956,968,1018-1019,1025,1027-1028,1236,1245-1246,1250,1252-1262,1264-1265,1267-1278
+  s_4d5978c4794109::t_5c05247583ce55 23-29,848-857
+  s_4d5978c4794109::t_43fc8138232c51 1396-1398,1451-1472
+  s_4d5978c4794109::t_40585ffc365d7b 1-19,22,30,33-35,45-142,145-847,858-955,957-967,969-1017,1020-1024,1026,1029-1235,1237-1244,1247-1249,1251,1266,1279-1313,1474
+  s_4d5978c4794109::t_830e054736b5e2 21,1314-1344,1346-1347,1349-1395,1399-1450,1473
+  s_4d5978c4794109::t_09b45884839c46 1345,1348
+tests/trace-check.test.mts
+  s_4d5978c4794109::t_c2f9dfb0e4cc6b 23,877,898-899,903,909,917,923,934,941
+tests/fixtures/arch/xlsx/booleans.expected/out.1-Bool.csv
+  s_4d5978c4794109::t_482784bca7436d 1-5
+skills/nexus-arch/scripts/lib/xlsx-read.mts
+  s_4d5978c4794109::t_9f41ce61f0edd1 1-3,10-54,56-58,60-66,72-74,77-85,88-109,111-121,123-173,178-179,181,186,188-193,195-197,205-217,219-221,225-419,421-440,442-551,557-563,578-605,607-616,618-642
+  s_4d5978c4794109::t_18f4949d44c147 4-6,8-9,55,606
+  s_4d5978c4794109::t_0edbee9bbe6e16 59,67-71,75-76,86-87,110,122,174-177,180,182-185,187,194,198-204,218,222-224,420,441,552-556,564-577,617
+  s_4d5978c4794109::t_801c087f95eabe 7
+tests/fixtures/arch/xlsx/numbers.expected/out.1-Numbers.csv
+  s_4d5978c4794109::t_482784bca7436d 1-25
+tests/helpers/arch.mts
+  s_4d5978c4794109::t_c2f9dfb0e4cc6b 70-72,74,77-78
+tests/fixtures/arch/xlsx/ragged.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+skills/nexus-arch/references/arch-schema.json
+  s_4d5978c4794109::t_24860f4652c44f 27
+  s_4d5978c4794109::t_3226390435fe34 28
+tests/fixtures/arch/xlsx/merged.expected/out.1-Merged.csv
+  s_4d5978c4794109::t_482784bca7436d 1-5
+tests/fixtures/arch/xlsx/sheetnames.expected/out.10-sheet.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/.gitattributes
+  s_4d5978c4794109::t_7bed98910369bd 1-2
+tests/fixtures/arch/xlsx/sheetnames.expected/out.6-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/richtext_inline.expected/out.1-Rich.csv
+  s_4d5978c4794109::t_482784bca7436d 1-3
+docs/specs/SPEC-20261216-xlsx-ts.md
+  s_4d5978c4794109::t_8153c4ae331de3 38
+  s_4d5978c4794109::t_e3ef4d116e718e 1-17,19-37,39-60
+  s_4d5978c4794109::t_643137336b112d 18
+  s_4d5978c4794109::t_b556af9b87c726 61-73
+tests/fixtures/arch/xlsx/sheetnames.expected/out.11-smile.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.9-한글_시트.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/ragged.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+README.ja.md
+  s_4d5978c4794109::t_9f9164600a0640 99
+tests/fixtures/arch/xlsx/layout_raw.expected/out.1-NoRefs.csv
+  s_4d5978c4794109::t_482784bca7436d 1-6
+CHANGELOG.md
+  s_4d5978c4794109::t_9f9164600a0640 3-6,8-12,14
+  s_4d5978c4794109::t_5adfdb6d884be0 7,13
+tests/run-tests.test.mts
+  s_4d5978c4794109::t_28ca28e0a80b4a 86,88,94,96,181,183,188,195
+tests/fixtures/arch/xlsx/date1904_raw.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/far_format.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/date1904_raw.expected/out.1-M.csv
+  s_4d5978c4794109::t_482784bca7436d 1-6
+tests/fixtures/arch/xlsx/quoting.expected/out.1-Quoting.csv
+  s_4d5978c4794109::t_482784bca7436d 1-10
+tests/fixtures/arch/xlsx/quoting.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.12-a_b_c.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+skills/nexus-arch/scripts/lib/xlsx-cells.mts
+  s_4d5978c4794109::t_0edbee9bbe6e16 292-293,295-298
+  s_4d5978c4794109::t_9f41ce61f0edd1 1-2,4-8,20-45,60-64,66-68,71,73-74,76-161,163-181,183-219,221-251,253-265,267-271,273-284,287-291,299-302
+  s_4d5978c4794109::t_18f4949d44c147 3,58,69,75,162,182,220,252,266,272,285,294
+  s_4d5978c4794109::t_474af671b212dc 9-19,59,70,286
+  s_4d5978c4794109::t_d779a5549a4a07 46-57,65,72
+tests/fixtures/arch/xlsx/wide_200.expected/out.1-Wide.csv
+  s_4d5978c4794109::t_482784bca7436d 1-2
+tests/fixtures/arch/xlsx/table.md
+  s_4d5978c4794109::t_482784bca7436d 1-10
+tests/fixtures/arch/xlsx/strings_raw.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+scripts/run-tests.mts
+  s_4d5978c4794109::t_d740921ae00244 13,116,119,123,152-153,164,166,224,230,274
+  s_4d5978c4794109::t_dc2e135d26797e 3-4
+tests/fixtures/arch/xlsx/booleans.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/multisheet.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1-3
+tests/fixtures/arch/xlsx/strings_raw.expected/out.1-S.csv
+  s_4d5978c4794109::t_482784bca7436d 1-6
+tests/fixtures/arch/xlsx/sheetnames.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/arch-workflows.test.mts
+  s_4d5978c4794109::t_c2f9dfb0e4cc6b 47
+  s_4d5978c4794109::t_d7161eae333390 316-320
+  s_4d5978c4794109::t_cf68b42b72467c 11,54-61,299,304-305,308-310,312,314
+  s_4d5978c4794109::t_37b187549f694b 315
+tests/fixtures/arch/xlsx/cli.expected.json
+  s_4d5978c4794109::t_482784bca7436d 1-894
+tests/fixtures/arch/xlsx/merged.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/date1904.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/written_by_python.expected/out.1-Sheet.csv
+  s_4d5978c4794109::t_8d38db3761ea9a 1-5
+tests/helpers/xlsx.mts
+  s_4d5978c4794109::t_1ca365faef6400 1-14,16-46,51-296
+  s_4d5978c4794109::t_5c05247583ce55 15
+  s_4d5978c4794109::t_bdeac5009250ba 47-50
+tests/fixtures/arch/xlsx/far_format.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/multisheet.expected/out.2-Second.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.5-t_exe.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+README.ko.md
+  s_4d5978c4794109::t_9f9164600a0640 99
+tests/fixtures/arch/xlsx/onecolumn_blank.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/numbers.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.15-sheet.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+skills/nexus-arch/workflows/setup.md
+  s_4d5978c4794109::t_3226390435fe34 19,25
+  s_4d5978c4794109::t_24860f4652c44f 32,34
+tests/fixtures/arch/xlsx/multisheet.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/strings_raw.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/numbers_raw.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/cjk.expected/out.1-CJK.csv
+  s_4d5978c4794109::t_482784bca7436d 1-5
+tests/fixtures/arch/xlsx/date1904.expected/out.1-Mac.csv
+  s_4d5978c4794109::t_482784bca7436d 1-4
+tests/fixtures/arch/xlsx/numbers.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/layout_raw.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+docs/design.md
+  s_4d5978c4794109::t_9f9164600a0640 47,217
+  s_4d5978c4794109::t_909ec073b8c4c0 243,248-250
+  s_4d5978c4794109::t_cf36e0275f6841 251
+tests/fixtures/arch/xlsx/dates.expected/out.1-Dates.csv
+  s_4d5978c4794109::t_482784bca7436d 1-42
+tests/fixtures/arch/xlsx/wide_200.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/dates.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1-16
+tests/fixtures/arch/xlsx/sheetnames.expected/out.1-evil.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/date_formats.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/arch-agents.test.mts
+  s_4d5978c4794109::t_ec64ba73faec7c 437,444-448,451,453
+tests/fixtures/arch/xlsx/far_value.expected/exit.txt
+  s_4d5978c4794109::t_e89b89a3be8d4e 1
+tests/fixtures/arch/xlsx/formulas_cached.expected/out.1-F.csv
+  s_4d5978c4794109::t_482784bca7436d 1-5
+tests/fixtures/arch/xlsx/formulas_cached.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/merged.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/booleans.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/cjk.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/sheetnames.expected/out.13-dup.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/richtext_inline.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/workflow.test.mts
+  s_4d5978c4794109::t_c64c80c2355b3b 174-177
+  s_4d5978c4794109::t_b3d55ea7af9d30 178-179
+tests/fixtures/arch/xlsx/date_formats.expected/out.1-D.csv
+  s_4d5978c4794109::t_482784bca7436d 1-52
+tests/fixtures/arch/xlsx/onecolumn_blank.expected/stdout.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/wide_201.expected/exit.txt
+  s_4d5978c4794109::t_e89b89a3be8d4e 1
+tests/fixtures/arch/xlsx/written_by_python.expected/stdout.txt
+  s_4d5978c4794109::t_8d38db3761ea9a 1
+tests/fixtures/arch/xlsx/written_by_python.expected/exit.txt
+  s_4d5978c4794109::t_8d38db3761ea9a 1
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_9f9164600a0640 3
+tests/fixtures/arch/xlsx/cjk.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+skills/nexus-arch/scripts/lib/xlsx-xml.mts
+  s_4d5978c4794109::t_18f4949d44c147 3-4
+  s_4d5978c4794109::t_474af671b212dc 81-82,136,166,168-170,186,201-211
+  s_4d5978c4794109::t_9f41ce61f0edd1 1-2,5-80,83-135,137-165,167,171-185,187-200,212
+tests/fixtures/arch/xlsx/layout_raw.expected/out.3-Spans.csv
+  s_4d5978c4794109::t_482784bca7436d 1-4
+tests/fixtures/arch/xlsx/numbers_raw.expected/out.1-N.csv
+  s_4d5978c4794109::t_482784bca7436d 1-34
+tests/fixtures/arch/xlsx/sheetnames.expected/out.4-sheet.csv
+  s_4d5978c4794109::t_482784bca7436d 1
+tests/fixtures/arch/xlsx/quoting.expected/exit.txt
+  s_4d5978c4794109::t_482784bca7436d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b6c7558aea10cf222b76f916bef0471b3dc7ec22",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
