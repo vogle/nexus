@@ -1,0 +1,109 @@
+skills/nexus-arch/scripts/lib/xlsx-read.mts
+  s_4d5978c4794109::t_ed3619aab4114c 184,322-323,356-357,363-370,380-390,397,399-400,402-404,415-419,423,425-427,432,460
+  s_4d5978c4794109::t_4188540fa39f80 8
+  s_4d5978c4794109::t_6e58a6fa42cee0 619
+  s_4d5978c4794109::t_a3eeee625735ef 4,9
+  s_4d5978c4794109::t_f9c586c0f40521 7,76,88,158-159,192,205
+  s_4d5978c4794109::t_37d4b9f6f48a1d 461-469,481,549,567,591,602,605,616,628,631
+skills/nexus-dev/workflows/review.md
+  s_4d5978c4794109::t_44a7064f8d97e1 69
+skills/nexus-dev/references/agents/reviewer.md
+  s_4d5978c4794109::t_ddf0cb95230b00 6
+tests/fixtures/arch/xlsx/east_asian_dates.expected/stdout.txt
+  s_4d5978c4794109::t_4188540fa39f80 1-2
+tests/qa.test.mts
+  s_4d5978c4794109::t_0dcb44d783d663 39
+  s_4d5978c4794109::t_ddf0cb95230b00 508
+skills/nexus-dev/references/agents/builder.md
+  s_4d5978c4794109::t_ddf0cb95230b00 9
+skills/nexus-qa/references/agents/codex/qa-reviewer.toml
+  s_4d5978c4794109::t_ddf0cb95230b00 4
+tests/arch-agents.test.mts
+  s_4d5978c4794109::t_ddf0cb95230b00 111
+skills/nexus-dev/workflows/finish.md
+  s_4d5978c4794109::t_44a7064f8d97e1 7,12-22
+  s_4d5978c4794109::t_41a76928c9a0cd 23
+skills/nexus-arch/references/agents/reviewer.md
+  s_4d5978c4794109::t_ddf0cb95230b00 6
+skills/nexus-idea/references/agents/reviewer.md
+  s_4d5978c4794109::t_ddf0cb95230b00 6
+skills/nexus-arch/references/agents/codex/arch-reviewer.toml
+  s_4d5978c4794109::t_ddf0cb95230b00 4
+skills/nexus-idea/references/agent-contract.md
+  s_4d5978c4794109::t_ddf0cb95230b00 37
+CHANGELOG.md
+  s_4d5978c4794109::t_d0bfb84885d532 3-6,9,11-26
+  s_4d5978c4794109::t_856f74bc7eb553 7
+  s_4d5978c4794109::t_7229a420488742 8,10
+tests/idea.test.mts
+  s_4d5978c4794109::t_0dcb44d783d663 38
+  s_4d5978c4794109::t_ddf0cb95230b00 445
+skills/nexus-arch/scripts/lib/xlsx-common.mts
+  s_4d5978c4794109::t_6e58a6fa42cee0 4,7,115-120,132,150-196,207-235,240-241,243-253
+skills/nexus-dev/references/agents/codex/dev-reviewer.toml
+  s_4d5978c4794109::t_ddf0cb95230b00 4
+tests/scripts.test.mts
+  s_4d5978c4794109::t_0dcb44d783d663 157,160,331-332,337-338,343-344
+tests/fixtures/arch/xlsx/date_formats.expected/out.1-D.csv
+  s_4d5978c4794109::t_618d7b01466ce7 18-20,27-28
+tests/dev-finish.test.mts
+  s_4d5978c4794109::t_44a7064f8d97e1 54
+  s_4d5978c4794109::t_8588183c597314 1-34,36-53,55-62
+  s_4d5978c4794109::t_fb50743ca7e241 35
+skills/nexus-arch/scripts/lib/xlsx-cells.mts
+  s_4d5978c4794109::t_ed3619aab4114c 282-285,307,319
+  s_4d5978c4794109::t_4c74eb887229da 272-281
+  s_4d5978c4794109::t_4202b531121dc0 310-311
+tests/xlsx.test.mts
+  s_4d5978c4794109::t_2a9b579f433a06 20,26,1672,1943-2036
+  s_4d5978c4794109::t_2ded2357241d0d 11-12
+  s_4d5978c4794109::t_3f90bae7bffef6 1668
+  s_4d5978c4794109::t_484456e99d8e83 1684-1688,1690,1692,1694,1697,1699-1731,1733-1734
+  s_4d5978c4794109::t_04e62bc2af5cd6 21,28,1605-1667,1669-1671,1673-1683,1689,1691,1693,1695-1696,1698,1732,1735-1942
+docs/design.md
+  s_4d5978c4794109::t_ddf0cb95230b00 158,168
+skills/nexus-qa/references/agents/reviewer.md
+  s_4d5978c4794109::t_ddf0cb95230b00 6
+skills/nexus-arch/scripts/lib/xlsx-xml.mts
+  s_4d5978c4794109::t_ed3619aab4114c 6-11,72,131,174,183
+skills/nexus-idea/references/agents/codex/idea-reviewer.toml
+  s_4d5978c4794109::t_ddf0cb95230b00 4
+tests/fixtures/arch/xlsx/east_asian_dates.expected/out.2-日付.csv
+  s_4d5978c4794109::t_4188540fa39f80 1-25
+skills/nexus-dev/scripts/key-scan
+  s_4d5978c4794109::t_3fe64557bf0d9a 14-20,25-28,30-33,38-99,104,111
+skills/nexus-arch/scripts/xlsx.mts
+  s_4d5978c4794109::t_d5cb8ecae2b019 39
+  s_4d5978c4794109::t_eaae3576cd9713 25-26
+skills/nexus-arch/references/agent-contract.md
+  s_4d5978c4794109::t_ddf0cb95230b00 34
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_d0bfb84885d532 3
+tests/fixtures/arch/xlsx/east_asian_dates.expected/exit.txt
+  s_4d5978c4794109::t_4188540fa39f80 1
+tests/fixtures/arch/xlsx/east_asian_dates.expected/out.1-날짜.csv
+  s_4d5978c4794109::t_4188540fa39f80 1-25
+skills/nexus-qa/references/agent-contract.md
+  s_4d5978c4794109::t_ddf0cb95230b00 34
+skills/nexus-dev/references/agent-contract.md
+  s_4d5978c4794109::t_ddf0cb95230b00 43,64
+tests/key-scan.test.mts
+  s_4d5978c4794109::t_9ca6305bacd499 204-208,211,213,219,222-285
+  s_4d5978c4794109::t_3fe64557bf0d9a 201-203,209-210,212,214-218,220-221
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4ddea92b6370c0dd4d6d763ce7a409662f6cfca2",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
