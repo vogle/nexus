@@ -4,7 +4,7 @@ Size the change, find what already exists, and get the plan approved before any 
 
 ## Input
 
-The task as the user wrote it, the repository, `.nexus/project.yaml` (`purpose`, `language.docs`, `protected`) and `.nexus/dev.yaml` (`plans_dir`).
+The task as the user wrote it, the repository, `.nexus/project.yaml` (`purpose`, `language.docs`, `protected`) and `.nexus/dev.yaml` (`plans_dir`, `approvals.plan`).
 
 ## Steps
 
@@ -20,6 +20,16 @@ The task as the user wrote it, the repository, `.nexus/project.yaml` (`purpose`,
    - standard: add the one design choice, the options considered, and the reason for the pick.
    - large: stop here and go to `spec` instead of writing a full plan; the SPEC is the plan.
 6. **Approval ①** (standard). Show the tier, the plan and the open questions. Do not write implementation code until the user approves. For small, show the plan and continue unless the user objects.
+   - `approvals.plan` in `.nexus/dev.yaml` (default `ask`) decides whether standard waits. With `ask`, wait as above.
+   - With `auto`, when every condition below holds, show the tier, the plan and the line `approval ①: auto (approvals.plan)`, then go on to build without waiting:
+     - the tier is standard;
+     - no open question is left, including research answers that stayed `Unconfirmed` or in `Conflicts`;
+     - the plan adds no dependency;
+     - no file the plan names matches a `protected` pattern or is a file that configures or runs checks (the list in `guard.md`, "What it asks", in the `nexus` skill folder);
+     - no security or public-API signal of the size tiers is present;
+     - the user has not asked in this session to approve the plan first.
+   - When a condition fails, name it in one line and ask for approval ① as with `ask`.
+   - With `auto`, the small and trivial tiers, the SPEC approval of a large change and every "approval ① again" (build step 0, `workflows/spec.md` (Changes after approval), `references/run-record.md` (Resuming)) stay as they are.
 
 ## Input from a QA report
 

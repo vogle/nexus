@@ -20,12 +20,15 @@ commands:                        # null = the project has none.
 method: tdd                      # tdd | preserve-then-change
 
 git:
-  flow: trunk                    # github-flow | trunk | git-flow | other
+  flow: github-flow              # github-flow | trunk | git-flow | other
   default_branch: main
   branch_per_change: never       # ask | always | never
   commit: auto                   # ask | auto   (auto: commit without approval ② after a passing review; no last look at the message)
   push: auto                     # ask | never | auto   (auto: push right after the commit, never forced; a pushed commit is hard to take back)
-  pr: never                      # ask | never   (a PR always needs its own confirmation)
+  pr: ask                        # ask | never   (a PR always needs its own confirmation)
+
+approvals:
+  plan: auto                     # ask | auto   (auto: a standard plan goes on to build without approval ① when nothing in it needs your call; large still asks)
 
 commits:
   style: conventional            # conventional | detect
@@ -78,6 +81,9 @@ decisions:                       # Source of each value: detected | user | defau
   git.branch_per_change: { source: user, from: "trunk; commit on main without asking", at: "2026-12-13" }
   git.commit:           { source: user, from: "commit and push without asking after a passing review", at: "2026-12-13" }
   git.push:             { source: user, from: "commit and push without asking after a passing review", at: "2026-12-13" }
+  approvals.plan:       { source: user, from: "run a standard change end to end in a worktree; SPEC-20261218-plan-auto-approval", at: "2026-12-18" }
+  git.flow:             { source: user, from: "feature worktrees merged through pull requests", at: "2026-12-18" }
+  git.pr:               { source: user, from: "feature worktrees merged through pull requests", at: "2026-12-18" }
   commits:              { source: detected, from: git log -20, at: "2026-12-11" }
   specs_dir:            { source: default, at: "2026-12-11" }
   plans_dir:            { source: default, at: "2026-12-11" }

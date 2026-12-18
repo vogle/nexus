@@ -66,6 +66,40 @@ describe('the git settings', () => {
   });
 });
 
+// SPEC-20261218-plan-auto-approval AC-1.
+describe('the approvals settings', () => {
+  test('plan is ask or auto', () => {
+    const approvals = schemaOf().properties.approvals;
+    assert.ok(approvals, 'approvals is not in the schema');
+    assert.deepEqual(approvals.properties.plan.enum, ['ask', 'auto']);
+  });
+
+  test('approvals takes no other keys', () => {
+    const approvals = schemaOf().properties.approvals;
+    assert.ok(approvals, 'approvals is not in the schema');
+    assert.equal(approvals.additionalProperties, false);
+  });
+
+  test('the template asks by default', () => {
+    assert.equal(templateBlock(read('dev-template.yaml'), 'approvals').plan, 'ask');
+  });
+
+  test('every template approvals key is in the schema', () => {
+    const approvals = schemaOf().properties.approvals;
+    assert.ok(approvals, 'approvals is not in the schema');
+    const allowed = approvals.properties as Schema;
+    const template = templateBlock(read('dev-template.yaml'), 'approvals');
+    assert.ok(Object.keys(template).length > 0);
+    for (const [key, value] of Object.entries(template)) {
+      subtest(key, () => {
+        assert.ok(key in allowed, `${key} is not in the schema`);
+        const values = allowed[key].enum as string[] | undefined;
+        if (values) assert.ok(values.includes(value), `${value} is not one of ${values.join(', ')}`);
+      });
+    }
+  });
+});
+
 // SPEC-20261213-other-host-review AC-1.
 describe('the review settings', () => {
   test('other_host is a boolean that defaults to false', () => {

@@ -27,6 +27,9 @@ git:
   push: ask                      # ask | never | auto   (auto: push right after the commit, never forced; a pushed commit is hard to take back)
   pr: ask                        # ask | never   (a PR always needs its own confirmation)
 
+approvals:
+  plan: ask                      # ask | auto   (auto: a standard plan goes on to build without approval ① when nothing in it needs your call; large still asks)
+
 commits:
   style: conventional            # conventional | detect
   scope_required: false

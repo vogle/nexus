@@ -68,7 +68,7 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 
 セキュリティや公開 API に関わる変更は最低でも standard です。データの削除や、権限、デプロイ設定、決済を変える変更は large です。
 
-standard と large の変更は二回止まって承認を求めます。コードを書く前に plan（または SPEC）を、そしてコミットを承認してもらいます。small の変更は plan を示した後、異論がなければ続け、trivial の変更はそのまま build に進みます。すべてのコミットは承認を待ち、push と pull request は常に別途確認します。
+standard と large の変更は二回止まって承認を求めます。コードを書く前に plan（または SPEC）を、そしてコミットを承認してもらいます。small の変更は plan を示した後、異論がなければ続け、trivial の変更はそのまま build に進みます。すべてのコミットは承認を待ち、push と pull request は常に別途確認します。`.nexus/dev.yaml` に `approvals.plan: auto` を設定すると、standard の plan に人が判断すべきこと（未解決の質問、新しい依存、保護パスやチェック設定ファイル、セキュリティや公開 API の変更）がない場合、待たずに build に進みます。large の変更は従来どおり SPEC の承認で止まります。
 
 範囲の狭い作業はエージェントが担い、`/nexus:dev` を実行したセッションが順序、承認、判定を受け持ちます。
 

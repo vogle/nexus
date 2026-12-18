@@ -127,6 +127,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 
 - **SPEC과 계획은 메인이 쓴다.** 사용자가 대화에서 고른 선택과 승인이 들어가서 대화 맥락이 없는 에이전트는 쓸 수 없다. slicer는 승인된 내용을 builder 단위로 쪼개는 일만 하고, 열린 질문이 나오면 메인이 사용자에게 묻는다.
 - **문서 작업은 review 앞에 둔다.** 문서도 리뷰를 거쳐 커밋되게 하기 위해서다.
+- **승인 ①은 기본으로 메인이 받는다.** `approvals.plan`의 기본값은 `ask`다. `approvals.plan: auto`이면 standard 계획에 사람이 판단할 것(열린 질문, 확인되지 않은 가정, 새 의존성, 보호 경로나 검사 설정 파일, 보안·공개 API)이 없을 때 계획을 보여 주고 build로 넘어간다. large의 SPEC 승인과 다시 받는 승인 ①은 그대로다. worktree에서 요청 하나를 끝까지 이어 가기 위해서다. 가드 완화는 하지 않았다. 완화할 범위가 Claude가 쓰는 run record에 있기 때문이다.
 - **승인 ②, 커밋, push·PR 확인은 메인이 한다.** 에이전트는 사용자에게 물을 수 없고 바깥으로 나가는 일은 별도 확인이 필요하기 때문이다. `git.commit`·`git.push`를 `auto`로 고른 경우만 예외이고, 조건은 `dev-schema.json`과 finish 워크플로에 있다. 기본값은 둘 다 `ask`다. PR·merge·배포·force push는 항상 별도 확인이다.
 - **trivial 변경은 에이전트를 거치지 않는다.** 넘기는 비용이 일보다 크다.
 - **worktree를 만들지 않는다.** 모든 단계와 에이전트는 사용자가 세션을 시작한 checkout에서 일한다. 이미 worktree 안에서 시작했으면 그 안에서만 한다. `isolation: worktree`는 새 worktree가 지금 HEAD가 아니라 기본 브랜치에서 갈라지고 절대 경로로 원래 checkout에 쓰는 문제가 보고되어(anthropics/claude-code#56137) 쓰지 않는다.

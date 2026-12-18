@@ -25,7 +25,7 @@ Write it in `language.docs`. Start it at the end of build step 0, append one ent
 - tier: <tier> · base: <git rev-parse HEAD at the start>
 - dirty at start: <the raw paths in `git status --porcelain=v1 -z -uall` before build began, or "none">
 - plan: <SPEC or plan file path> · sha <git hash-object of that file>, or `inline` (the plan lived only in the conversation; copied below)
-- approved: <date>, <the user's words>
+- approved: <date>, <the user's words>, or `auto (approvals.plan)` when the setting gave approval ①
 
 ## Slices
 <the approved slice list, with each slice's write scope and check; an inline plan in full>

@@ -60,6 +60,7 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 | --- | --- |
 | `language.conversation` | every reply to the user, and the `language` field of every agent handoff |
 | `language.docs`, `plans_dir`, `specs_dir` | plan, spec |
+| `approvals.plan` | plan |
 | `commands.*`, `method`, `protected` | build |
 | `review_blocks`, `review.other_host`, `protected` | review |
 | `language.commits`, `commits.*`, `git.*`, `versioning`, `templates.*` | finish |
@@ -82,7 +83,7 @@ Precedence: the user's request in this session > `CLAUDE.md` / `AGENTS.md` / `CO
 | --- | --- | --- |
 | trivial | 1 file, a few lines, obvious change | build → finish |
 | small | 1 file or 1 function, clear once the code is read | plan (short) → build → review → finish |
-| standard | 2–5 files, or one real design choice | plan (approval ①) → build → review → finish |
+| standard | 2–5 files, or one real design choice | plan (approval ①, or `approvals.plan: auto`) → build → review → finish |
 | large | many files, a new external dependency, a public API, or several open questions | plan → spec (approval ①) → build → review → finish |
 
 - A change that touches security (authentication, authorization, user input, queries, file paths, external calls, cryptography, secrets) or a public API is at least **standard**.
@@ -108,7 +109,7 @@ A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` insta
 
 - Read `references/core-rules.md` once per session before the first stage.
 - Present the work as the Nexus output style says: `references/output-style.md` in the `nexus` skill folder (see the core skill, below): banner on each stage change, progress board for three or more steps, checks with their results. When the `nexus` skill is not installed, show the checks with their results and track multi-step work as a plain numbered list. Inside a stage these rules apply even when another output style is active; outside the workflow, the active output style decides.
-- Two approvals only: ① the plan (or SPEC) before any code is written, ② the commit. Everything between them runs without stopping, unless a blocker or an open question appears. With `git.commit: auto`, finish commits without approval ② when its conditions hold (`workflows/finish.md` step 6).
+- Two approvals only: ① the plan (or SPEC) before any code is written, ② the commit. Everything between them runs without stopping, unless a blocker or an open question appears. With `approvals.plan: auto`, a standard plan goes on to build without approval ① when the conditions in `workflows/plan.md` step 6 hold. With `git.commit: auto`, finish commits without approval ② when its conditions hold (`workflows/finish.md` step 6).
 - Never open a pull request, merge, deploy or force-push without a separate explicit confirmation. Never push without one unless `git.push` is `auto`.
 - Never report a check as passed unless its command ran in this session and its exit code was seen. Record each check as `passed`, `failed`, `not_run` (with the reason) or `blocked`.
 - The session that wrote the change does not review it. See `workflows/review.md`.

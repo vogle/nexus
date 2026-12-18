@@ -51,6 +51,16 @@
         }
       }
     },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plan": {
+          "description": "ask: stop for approval ① of a standard plan. auto: show the plan and go on to build without waiting when plan's auto conditions hold (workflows/plan.md step 6). A large change, an open question, a new dependency, a protected path or a file that configures or runs checks, or a security or public-API signal still asks.",
+          "enum": ["ask", "auto"]
+        }
+      }
+    },
     "commits": {
       "type": "object",
       "additionalProperties": false,

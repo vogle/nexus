@@ -68,7 +68,7 @@ Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`
 
 보안이나 공개 API를 건드리는 변경은 최소 standard입니다. 데이터를 지우거나 권한, 배포 설정, 결제를 바꾸는 변경은 large입니다.
 
-standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰기 전에 plan(또는 SPEC)을, 그리고 커밋을 승인받습니다. small 변경은 plan을 보여 준 뒤 반대가 없으면 계속하고, trivial 변경은 바로 build로 갑니다. 모든 커밋은 승인을 기다리며, push와 pull request는 항상 따로 묻습니다.
+standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰기 전에 plan(또는 SPEC)을, 그리고 커밋을 승인받습니다. small 변경은 plan을 보여 준 뒤 반대가 없으면 계속하고, trivial 변경은 바로 build로 갑니다. 모든 커밋은 승인을 기다리며, push와 pull request는 항상 따로 묻습니다. `.nexus/dev.yaml`에 `approvals.plan: auto`를 두면, standard 계획에 사람이 판단할 것(열린 질문, 새 의존성, 보호 경로나 검사 설정 파일, 보안·공개 API 변경)이 없을 때 기다리지 않고 build로 넘어갑니다. large 변경은 그대로 SPEC 승인에서 멈춥니다.
 
 범위가 좁은 일은 에이전트가 맡고, `/nexus:dev`를 실행한 세션은 순서와 승인, 판정을 맡습니다.
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.0 — 2026-12-18
+
+### dev
+
+- `.nexus/dev.yaml` has a new setting, `approvals.plan: ask | auto`. The default is `ask`, so a project without it behaves as before. With `auto`, `plan` shows a standard plan with the line `approval ①: auto (approvals.plan)` and goes on to build without waiting, when every condition holds:
+  - no question is open, including research answers left `Unconfirmed` or in `Conflicts`;
+  - the plan adds no dependency;
+  - no planned file is `protected` or configures or runs checks (the list the guard uses);
+  - no security or public-API signal is present;
+  - the user did not ask to approve the plan first.
+- When a condition fails, `plan` names it in one line and asks for approval ① as before.
+- Large changes, the small and trivial tiers, and every "approval ① again" stay as they were. The run record's `approved:` line says `auto (approvals.plan)` when the setting gave the approval.
+- `setup` asks the setting together with `git.commit` and `git.push`, recommends `ask`, and says in one line what `auto` gives up.
+- `SKILL.md`, the design notes and the three READMEs describe the setting in the same terms.
+
 ## 1.4.1 — 2026-12-17
 
 ### ui
