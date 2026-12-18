@@ -1,0 +1,60 @@
+README.ko.md
+  s_7bd32220e0a16b::t_91ff4b73e175e7 71
+CHANGELOG.md
+  s_7bd32220e0a16b::t_364f1d36b10c3f 3-17
+docs/specs/SPEC-20261218-plan-auto-approval.md
+  s_7bd32220e0a16b::t_8cafbf2ef5fde7 1-3,6-14,16-45,47-84
+  s_7bd32220e0a16b::t_243dfb94ab7560 5,46
+  s_7bd32220e0a16b::t_313d4dfbfe3b47 15
+  s_7bd32220e0a16b::t_4aa97da659af1f 4,85-95,97-98
+  s_7bd32220e0a16b::t_f135b7bf569b60 96
+skills/nexus-dev/references/dev-schema.json
+  s_7bd32220e0a16b::t_9f274be531c0ae 54-63
+tests/dev-approvals.test.mts
+  s_7bd32220e0a16b::t_7fe4c9ea68d0fc 14-15,83-109,111-113,115-122
+  s_7bd32220e0a16b::t_4dd919a8d645bb 125-141
+  s_7bd32220e0a16b::t_546d610eaccad8 1-13,16-82,123-124
+  s_7bd32220e0a16b::t_e37af477f42e65 110,114
+skills/nexus-dev/references/run-record.md
+  s_7bd32220e0a16b::t_d2308293eeded8 28
+docs/design.md
+  s_7bd32220e0a16b::t_3c5b36bdb21ed7 130
+tests/dev-settings.test.mts
+  s_7bd32220e0a16b::t_9b050e5ba2d432 69-102
+skills/nexus-dev/workflows/setup.md
+  s_7bd32220e0a16b::t_4e216619ceaf6f 45
+README.ja.md
+  s_7bd32220e0a16b::t_91ff4b73e175e7 71
+.claude-plugin/plugin.json
+  s_7bd32220e0a16b::t_b37c3e90e0a643 3
+README.md
+  s_7bd32220e0a16b::t_91ff4b73e175e7 71
+tests/ui.test.mts
+  s_7bd32220e0a16b::t_477080cb70ce0d 613
+skills/nexus-dev/references/dev-template.yaml
+  s_7bd32220e0a16b::t_a597c9bf44173c 30-32
+.nexus/dev.yaml
+  s_7bd32220e0a16b::t_5a80496377f2cd 28-31
+  s_7bd32220e0a16b::t_383d0d53c74fb3 84-86
+  s_7bd32220e0a16b::t_82c2f3eb91b75d 23
+skills/nexus-dev/SKILL.md
+  s_7bd32220e0a16b::t_4e216619ceaf6f 63,86,112
+skills/nexus-dev/workflows/plan.md
+  s_7bd32220e0a16b::t_d2308293eeded8 7,23-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d55962632f3bac3d3d75b95bb1c293b0b5a5e0b6",
+  "prompts": {},
+  "sessions": {
+    "s_7bd32220e0a16b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da607be5-e211-43fc-b089-8f78df3a0339",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
