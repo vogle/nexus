@@ -13,7 +13,7 @@ The approved plan (standard), the approved SPEC (large), or the task itself (tri
 - Take the commands from `.nexus/dev.yaml` `commands`. A level whose command is `null` or missing is `not_run (no command)`, unless the user names one; never invent a command the project does not have. A configured tool that is missing on the machine is `blocked: <tool> not installed`, never a pass; do not install it or put it on PATH for the run.
 - Do not change a `protected` path without asking first.
 - A new dependency is added only when the plan names it with its registry lookup. The user installs it, or you do after their yes, before the slice that needs it starts; builders never install. Lockfiles change only through the package manager, never by hand.
-- Large: read the SPEC. If any `[NEEDS CLARIFICATION]` is left or `status` is not `approved`, stop and go back to `spec`.
+- Large: read the SPEC. If any `[NEEDS CLARIFICATION]` is left or `status` is not `approved`, stop and go back to `spec`. Then run the SPEC check before slicing: `node "${CLAUDE_SKILL_DIR}/scripts/spec-check.mts" <spec file>` (`SKILL.md`, The core skill). An error stops the build: `approval-stale` means the approved content changed after approval, so go back to `spec` for approval ① again (`workflows/spec.md`, Approval digest); any other error is a SPEC to fix there first. A `warning:` line goes into the report; `approval-unbound` means the SPEC has no recorded digest, so ask the user whether to record one now.
 - Stay inside the plan's files or the SPEC's `write` scope. A needed change outside it is a stop: report it, do not make it.
 - Work in the checkout this session runs in. Never create a git worktree; if the session already runs in one, stay in it.
 

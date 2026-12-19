@@ -2,7 +2,7 @@
 name: nexus:dev
 description: "Nexus development workflow for code changes: setup, plan, spec, build, review and finish. Sizes the change first and runs only the stages it needs, with two user approvals (the plan, then the commit, which a setting can make automatic). Use when the user types /nexus:dev or $nexus:dev (in Claude Code /dev also works), or asks to set up, plan, specify, implement, review or wrap up a code change with this workflow."
 argument-hint: "[setup|plan|spec|build|review|finish] <task>"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(sh "${CLAUDE_SKILL_DIR}/scripts/key-scan")
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(sh "${CLAUDE_SKILL_DIR}/scripts/key-scan"), Bash(node "${CLAUDE_SKILL_DIR}/scripts/spec-check.mts" *)
 ---
 
 # dev
@@ -123,6 +123,8 @@ This skill's own folder is `${CLAUDE_SKILL_DIR}` (in Codex, the folder that hold
 The `nexus` skill (the core pack) sits next to this one: its folder is `${CLAUDE_SKILL_DIR}/../nexus/`, both for a Claude Code plugin install and for `npx skills`. In Codex, which fills in nothing, it is the `nexus` folder next to this skill's folder. The workflows say "the `nexus` skill folder" for this path. It counts as installed when `workflows/status.md` exists there; a `nexus` folder without that file is the dev workflow of an older Nexus.
 
 The writing check in that folder runs as `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" --lang <lang> <file>`. In Claude Code write the command with exactly this path, not a shortened or resolved one: `allowed-tools` allows this prefix as written, so the check runs without a prompt each time.
+
+The SPEC check (`workflows/spec.md`, `workflows/build.md`, `workflows/finish.md`) runs as `node "${CLAUDE_SKILL_DIR}/scripts/spec-check.mts" [--closure] <spec file or folder>`, and the approval digest as `node "${CLAUDE_SKILL_DIR}/scripts/spec-check.mts" digest <spec file>`. In Claude Code write the command with exactly this path, as for the writing check. It reads the SPEC and writes nothing. Exit 0: no error (a `warning:` line is advice); exit 1: each error on a line `<path>:<line> <rule-id> <message>`; exit 2: bad input. Its rules and the digest are listed in the script's header.
 
 The agent check (`references/agent-contract.md`) runs as `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" "${CLAUDE_PROJECT_DIR}" --host claude --fail-on-older`. Claude Code fills in `${CLAUDE_PROJECT_DIR}` here, in `SKILL.md`, and nowhere else, and a shell can inherit another value for it, so the contract and the workflows point to this command instead of writing the variable themselves. In Codex, write the project folder in place of `${CLAUDE_PROJECT_DIR}` and `--host codex` in place of `--host claude`.
 

@@ -2,7 +2,7 @@
 id: SPEC-YYYYMMDD-slug
 title: <title>
 status: draft            # draft → approved → implemented → completed
-approved:                # <YYYY-MM-DD>, by user
+approved:                # <YYYY-MM-DD>, by user (<basis>); digest: <hex>, set on approval ①
 completed:               # <YYYY-MM-DD>, <commit subject>
 ---
 
@@ -16,7 +16,7 @@ completed:               # <YYYY-MM-DD>, <commit subject>
 
 ## Requirements
 
-<!-- One shall per line. Every When requirement has an IF…THEN failure path, or ends with "· failure: none — <reason>". -->
+<!-- One shall per line. Every When requirement has an IF…THEN failure path, or ends with "· failure: none — <reason>". Run `spec-check.mts` on the SPEC before showing it; on approval ① record the digest that `spec-check.mts digest <file>` prints in the `approved` line (workflows/spec.md, Approval digest). -->
 
 - REQ-1: When <event>, the <subject> shall <behavior>.
 - REQ-2 (REQ-1): IF <condition>, THEN the <subject> shall <behavior>.

@@ -127,6 +127,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 
 - **SPEC과 계획은 메인이 쓴다.** 사용자가 대화에서 고른 선택과 승인이 들어가서 대화 맥락이 없는 에이전트는 쓸 수 없다. slicer는 승인된 내용을 builder 단위로 쪼개는 일만 하고, 열린 질문이 나오면 메인이 사용자에게 묻는다.
 - **문서 작업은 review 앞에 둔다.** 문서도 리뷰를 거쳐 커밋되게 하기 위해서다.
+- **SPEC 형식은 스크립트가 검사하고, 승인은 SPEC의 내용에 묶는다.** 같은 세션이 쓰고 같은 세션이 눈으로 확인하는 점검 목록은 REQ 한 줄에 `shall`이 둘 있는 실수를 놓쳤다. 그래서 `spec-check.mts`가 형식을 확인하고(오류는 exit 1, 경고는 exit 0), 승인 ①에서 요구사항·AC·`forbidden:` 경로·Decisions의 SHA-256을 `approved` 줄에 적는다. Plan·Risks·Result와 상태, `write:` 경로, `verify:` 명령은 해시에 넣지 않는다. 그것들은 build 중에 바뀌는 것이 정상이기 때문이다. 해시가 다르면 build가 `approval-stale`로 멈추고 승인 ①을 다시 받는다. 해시는 Intent, Non-goals, `write:` 경로의 변경은 알아채지 못하므로 그런 변경은 기존처럼 사용자가 승인 ①을 다시 준다. 방식은 MoAI-ADK의 `moai spec check`와 `approval_digest`에서 가져왔고 코드와 글은 새로 썼다.
 - **승인 ①은 기본으로 메인이 받는다.** `approvals.plan`의 기본값은 `ask`다. `approvals.plan: auto`이면 standard 계획에 사람이 판단할 것(열린 질문, 확인되지 않은 가정, 새 의존성, 보호 경로나 검사 설정 파일, 보안·공개 API)이 없을 때 계획을 보여 주고 build로 넘어간다. large의 SPEC 승인과 다시 받는 승인 ①은 그대로다. worktree에서 요청 하나를 끝까지 이어 가기 위해서다. 가드 완화는 하지 않았다. 완화할 범위가 Claude가 쓰는 run record에 있기 때문이다.
 - **승인 ②, 커밋, push·PR 확인은 메인이 한다.** 에이전트는 사용자에게 물을 수 없고 바깥으로 나가는 일은 별도 확인이 필요하기 때문이다. `git.commit`·`git.push`를 `auto`로 고른 경우만 예외이고, 조건은 `dev-schema.json`과 finish 워크플로에 있다. 기본값은 둘 다 `ask`다. PR·merge·배포·force push는 항상 별도 확인이다.
 - **trivial 변경은 에이전트를 거치지 않는다.** 넘기는 비용이 일보다 크다.
@@ -209,7 +210,8 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 | 2 | `qa` (완료) | 만들어진 웹 앱을 브라우저로 테스트한다. setup → plan → run → review. `docs/pack-plan.md`의 `web-qa` 중 브라우저 시험만 들어갔고, 성능 추적과 Lighthouse 감사(`perf`)는 Chrome DevTools MCP로 들어갔고, 부하 시험 같은 나머지 `web-qa` 성능 시험은 아직 없다 |
 | 3 | `idea` (완료) | 아이디어 검토·리서치, 결과는 아이디어 브리프. 두 단계(`review`, `research`)이고 `arch`가 브리프를 입력으로 받는다. 고객 인터뷰·설문, 재무 모델, 가격 연구, 구매자 패널 시뮬레이션은 넣지 않았다 |
 | 4 | `ui` (완료) | 화면 디자인. 단계는 setup → direction → build → review 넷이다. 기본 스택은 React + Tailwind + shadcn이고 다른 스택은 CSS 사용자 속성(토큰)만 지원한다. 시안은 HTML 스케치이고 이미지 생성, Figma, 유료 컴포넌트 서비스, 로고·일러스트 제작은 넣지 않았다 |
-| 이후 | `blog`, `video`, `marketing`, SPEC 형식 검사 도구(`nexus tool spec check`, 지금은 점검 목록으로 대신함), 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
+| 5 | SPEC 형식 검사 (완료) | `dev`의 `scripts/spec-check.mts`. REQ마다 `shall` 하나, `When` REQ의 실패 경로, AC마다 `verify:`, Scope, 12개·400줄 기준을 읽기만 하는 스크립트가 확인하고, spec·build·finish 단계가 그것을 돌린다. 승인은 요구사항·AC·금지 경로·Decisions의 해시(digest)에 묶어서 승인 뒤에 그 내용이 바뀌면 build가 멈춘다(`SPEC-20261219-spec-check`). `nexus tool spec check`라는 별도 명령은 만들지 않았다 |
+| 이후 | `blog`, `video`, `marketing`, 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
 
 모든 새 팩은 core의 글쓰기 규칙과 `prose-check`를 그대로 쓴다.
 

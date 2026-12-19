@@ -158,6 +158,13 @@ Ideas and structure only:
         from skills/moai/references/internal/sdd.md and
         skills/moai/workflows/plan.md: GEARS requirements, acceptance with
         verify:, scope, NEEDS CLARIFICATION, approval
+  - skills/nexus-dev/scripts/spec-check.mts
+        new code, with new text; the idea of a read-only SPEC format check
+        (one shall per requirement, a failure path, verify: per acceptance
+        criterion, scope, size) and of binding the approval to a digest of
+        the requirements, acceptance criteria, forbidden paths and
+        decisions, from `moai spec check` and approval_digest in
+        skills/moai/references/internal/sdd.md
   - skills/nexus-dev/workflows/plan.md
         restating the task with a testable done-condition, asking when it
         is unclear, and the cheapest-source-first order, from

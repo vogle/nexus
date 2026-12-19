@@ -19,14 +19,27 @@ Tier large, or when the user asks for a SPEC. For other tiers the plan is the de
 6. Write **Risks** by walking the "Before the change" part of `references/risk-checklist.md`. When the change deletes, moves, overwrites or migrates data or files, or changes a public interface, permissions or deployment, name its rollback and every irreversible effect, or leave a `[NEEDS CLARIFICATION]` for them.
 7. Write **Decisions** (choice, options, reason, and how to undo it) and **Non-goals**.
 8. Mark every missing answer as `[NEEDS CLARIFICATION: <question>]`. Ask the user those questions together.
-9. Check the SPEC yourself before showing it:
-   - every REQ has one `shall`;
-   - every `When` REQ has a failure path;
-   - every AC names its REQs and has a `verify:` line, or a `withdrawn:` line after a withdrawal (Changes after approval);
+9. Check the SPEC before showing it. First run the SPEC check (`SKILL.md`, The core skill): `node "${CLAUDE_SKILL_DIR}/scripts/spec-check.mts" <spec file>`. Fix every error it prints and run it again until it exits 0. It covers: one `shall` per REQ, a failure path for every `When` REQ, every AC naming existing REQs and holding a `verify:` or `withdrawn:` line, a Scope whose `write` paths stay inside the repository, the required sections, a valid `status`, and no `[NEEDS CLARIFICATION` outside a draft. A `warning:` line is advice: `size` (more than 12 requirements or 400 lines) means propose splitting the SPEC, and `needs-clarification` means the questions of step 8 are still open. Then check by eye what the script cannot read:
    - **Risks** names a rollback and the irreversible effects when the change deletes, moves, overwrites or migrates data or files, or changes a public interface, permissions or deployment;
-   - no `[NEEDS CLARIFICATION]` is left;
-   - more than 12 requirements or 400 lines: propose splitting the SPEC.
-10. **Approval ①.** Show the SPEC. When the user approves, set the frontmatter `status: approved` and `approved: <YYYY-MM-DD>, by user`.
+   - every acceptance criterion can be decided by its command (step 4).
+10. **Approval ①.** Show the SPEC. When the user approves, set the frontmatter `status: approved` and bind the approval to the content: run `node "${CLAUDE_SKILL_DIR}/scripts/spec-check.mts" digest <spec file>` and write `approved: <YYYY-MM-DD>, by user (<basis>); digest: <hex>`, where `<basis>` is the user's words and `<hex>` is the 64 digits it printed. Run the check once more: it must exit 0 with no `approval-stale` and no `approval-unbound` line.
+
+## Approval digest
+
+The digest binds approval ① to what was approved. `build` recomputes it before slicing, and the check reports `approval-stale` when it no longer matches. It is the SHA-256 (hex, lower case) of the text `nexus-spec-digest-v1`, then, in this order, for each of four groups a line `<name> <count>` and the group's lines, each followed by a line end:
+
+| Group | Its lines |
+| --- | --- |
+| `requirements` | every requirement of `## Requirements`: its requirement item (`- REQ-<n>`, or a `*`, `+` or `1.` item) and the lines that run on: the indented lines and the unindented lines right after it, up to a blank line or a heading |
+| `acceptance` | the acceptance criteria of `## Acceptance`, each its item and the lines that run on (indented, or unindented up to a blank line or a heading), without its `verify:` line (and what runs on after it); a `withdrawn:` line is part of it |
+| `forbidden` | the `forbidden:` entry of `## Scope` (`- forbidden: ...`), with its nested lines |
+| `decisions` | every line of `## Decisions` |
+
+Each line is normalized first: line ends become `\n`, trailing whitespace is removed, and blank lines (those that are empty after that) are left out. Nothing else is changed, so the case, the inner spacing and the indentation count.
+
+Left out, so they may change without changing the digest: the front matter (`status`, `completed`, the `approved` line itself), Intent, the `write:` and `read-only:` entries, the `verify:` commands, Risks, Non-goals, Plan, Result, and any other section. Plan, Risks, Result and the status change while building, as they should. The digest cannot notice a change of Intent, Non-goals or a `write:` path: such a change still needs approval ① again (Changes after approval), and the user decides.
+
+A SPEC approved before the digest existed has none: the check only warns (`approval-unbound`), and the next approval ① records one. A SPEC whose status is `completed` is a record and is kept as written: the check reads its sentences as they are and reports a second `shall` or a missing failure path as a warning, never as an error.
 
 ## Input from an arch design
 
@@ -44,6 +57,6 @@ An approved SPEC file. Next stage: `build`.
 
 ## Changes after approval
 
-If build finds the SPEC wrong or incomplete, it stops and comes back here. Change the SPEC and list what changed. A change to Intent, Requirements, Acceptance, Scope, Non-goals or Decisions needs approval ① again before build continues; a change to Plan, Risks or Result does not, but is listed in the build report.
+If build finds the SPEC wrong or incomplete, it stops and comes back here. Change the SPEC and list what changed. A change to Intent, Requirements, Acceptance, Scope, Non-goals or Decisions needs approval ① again before build continues; a change to Plan, Risks or Result does not, but is listed in the build report. A change to a requirement, an acceptance criterion, a `forbidden:` entry or a Decisions line also shows as `approval-stale` in the check (Approval digest). On approval ① again, add `; re-approved <YYYY-MM-DD> (<what changed>), by user (<basis>)` to the `approved` line before the `digest:` and replace the old digest hex with the new digest from `spec-check.mts digest`.
 
 To withdraw an AC (the user agrees it no longer applies), keep its line in **Acceptance**, replace its `verify:` line with `withdrawn: <reason>`, and get approval ① again. Build then runs no command for it, and its Result line is `- AC-<n>: withdrawn — <reason>, approved by the user <YYYY-MM-DD>`.
