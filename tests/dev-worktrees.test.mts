@@ -67,9 +67,10 @@ describe('references/worktrees.md', () => {
   test('.worktreeinclude applies to Claude Code worktrees and Codex app worktrees, not to git worktree add; .env is the user\'s decision', () => {
     const files = section(GUIDE, 'Local files in a new worktree');
     assertAllIn(files, 'applies to worktrees Claude Code creates and to worktrees the Codex app manages',
-      'does not apply to a worktree made with `git worktree add` on the command line, nor to a remote one', 'overwrites a file that already exists', 'skips a link',
+      'does not apply to a worktree made with `git worktree add` on the command line, nor to a remote one', 'does not overwrite a file that already exists', 'skips a link',
       'Nexus never lists `.env` or other secret files; copying one into every worktree is your decision');
     assert.ok(!files.includes('only to worktrees Claude Code creates'), 'the Claude-only claim is back');
+    assert.ok(!files.includes('neither overwrites'), 'the overwrite claim names Claude Code without a source');
   });
 
   test('the sources are the Claude Code and the Codex documentation, with the read date', () => {
