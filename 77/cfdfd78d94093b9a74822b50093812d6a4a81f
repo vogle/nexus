@@ -1,0 +1,45 @@
+tests/dev-worktrees.test.mts
+  s_4d5978c4794109::t_64e34ff5370af9 3-6,10-12,49,54-55,61-62,68,73-74,80-86,91-94,99,118,135-139,142-143,150,156-202,217-218,220-223
+  s_4d5978c4794109::t_19efee011c2e4c 51,58
+  s_4d5978c4794109::t_bbc270c85e44af 1-2,7-9,13-48,52-53,59-60,65-66,87-90,95-98,100-117,119-134,140-141,144-149,151-155,203-216,224-225
+  s_4d5978c4794109::t_38c8518b52f89e 50
+  s_4d5978c4794109::t_68494533f7ba7b 70,77,219
+  s_4d5978c4794109::t_61ac2d1af659c7 56-57,63-64,67,69,71-72,75-76,78-79
+skills/nexus-dev/workflows/finish.md
+  s_4d5978c4794109::t_dc5a3f0da8cb53 50
+  s_4d5978c4794109::t_a75b5ecae0af8b 51,58
+CHANGELOG.md
+  s_4d5978c4794109::t_a75b5ecae0af8b 3-6,9-13
+  s_4d5978c4794109::t_61ac2d1af659c7 7
+  s_4d5978c4794109::t_dc5a3f0da8cb53 8
+docs/design.md
+  s_4d5978c4794109::t_dc5a3f0da8cb53 134
+skills/nexus-dev/references/worktrees.md
+  s_4d5978c4794109::t_61ac2d1af659c7 5,18,20-22
+  s_4d5978c4794109::t_a75b5ecae0af8b 1-4,6-9,11-13,23-29,31-52
+  s_4d5978c4794109::t_dc5a3f0da8cb53 14-17,19,30,53
+  s_4d5978c4794109::t_f6c1596d3c20cb 10
+skills/nexus/workflows/status.md
+  s_4d5978c4794109::t_dc5a3f0da8cb53 15
+  s_4d5978c4794109::t_a75b5ecae0af8b 16
+skills/nexus-dev/SKILL.md
+  s_4d5978c4794109::t_a75b5ecae0af8b 117
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_a75b5ecae0af8b 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "77cfdfd78d94093b9a74822b50093812d6a4a81f",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
