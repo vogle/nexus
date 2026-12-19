@@ -1,0 +1,23 @@
+docs/design.md
+  s_4d5978c4794109::t_00dde6600b641b 197
+AGENTS.md
+  s_4d5978c4794109::t_00dde6600b641b 27-39
+.claude-plugin/marketplace.json
+  s_4d5978c4794109::t_00dde6600b641b 10-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "eb18d3ce3b3bfcd3a65a1b08e98bf74a21407cde",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
