@@ -2,7 +2,7 @@
 name: nexus
 description: "Nexus hub: the settings every Nexus pack shares (purpose, languages, protected paths, the Nexus output style), which Nexus packs are installed, and what to run next. Use when the user types /nexus or $nexus, asks which Nexus packs or workflows the project has, or wants to set the project's purpose, languages or protected paths."
 argument-hint: "[setup|status]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/agent-check.mts" *)
 ---
 
 # nexus
@@ -53,3 +53,9 @@ This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}`
 Follow `references/output-style.md`. Every Nexus pack reads the same file from this skill's folder.
 
 The writing rules for Korean, Japanese and English are in `references/writing/` (`ko.md`, `ja.md`, `en.md`). `scripts/prose-check.mts --lang <ko|ja|en> [--json] [file...]` checks a text against them (stdin when no file is given); exit 1 means a `hard` finding or a `count` pattern past its threshold, 2 a bad call.
+
+## Installed agent copies
+
+On a skill-folder install each pack's setup copies its generated agent files into the project (`.claude/agents/`, `.codex/agents/`), and the copies fall behind when the skill updates. `scripts/agent-check.mts <project> [--host <claude|codex>] [--json] [--fail-on-older]` compares each generated file of every pack folder next to this skill with the project's copy and prints its state: `missing`, `up to date`, `older version`, `newer version`, `edited`, `no marker` or `unreadable`. A host whose agent folder does not exist in the project is skipped and named at the end of the count line; `--host` limits the check to one host. It writes nothing and exits 0 whatever the states (1 with `--fail-on-older` when a copy is `older version`, 2 for a bad call).
+
+In this skill's workflows, `<agent-check>` means `node "${CLAUDE_SKILL_DIR}/scripts/agent-check.mts" "${CLAUDE_PROJECT_DIR}"` (in Codex, the project folder in place of `${CLAUDE_PROJECT_DIR}`). Claude Code fills in `${CLAUDE_PROJECT_DIR}` in `SKILL.md` only, and a shell can inherit another value for it, so a workflow never writes the variable itself. `workflows/status.md` runs it, and each pack's `references/agent-contract.md` has the parent run the check in the pack's own `SKILL.md` once before the first handoff of a session.

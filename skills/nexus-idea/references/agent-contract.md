@@ -26,6 +26,8 @@ Use the first that works, and say in one line which one ran:
 
 Plugin agents always match the plugin's version. When a project agent file's marker line (`<!-- nexus-agent <role> v<n> · ... -->` after the frontmatter in Claude Code, `# nexus-agent <role> v<n> · ...` on the first line in Codex) names an older version than the `version` in the source's frontmatter, say once that `/nexus:idea setup` can update it, and continue.
 
+Unless this is Claude Code with the plugin (it ships the agents itself), the parent runs the agent check once, before the first handoff of a session: the command in `SKILL.md` that ends in `--fail-on-older`, which has the project folder filled in. On exit 1, say in one line which packs have a copy older than the skill's (the table names them) and recommend `/nexus:<pack> setup` for each; then go on. A missing script or `node` skips the check. The agent never runs it.
+
 ## Model
 
 Each role has a default model and effort per host, in the `claude` and `codex` lines of its source frontmatter (`references/agents/<role>.md`). The table below is generated from those lines by `scripts/render-agents`; change the frontmatter, not the table. The installed agent file carries the same values, so an installed agent runs on them with nothing passed.

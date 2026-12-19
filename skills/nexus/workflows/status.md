@@ -9,11 +9,14 @@ Show what Nexus has in this project and what to run next. Reads only; writes not
 
 1b. **Packs.** For each pack in `references/packs.md`, check whether its settings file exists in `.nexus/` and whether it is installed: under a plugin install every pack whose entry skill is in the plugin is installed; otherwise check whether its entry skill's install folder exists (the name with `:` replaced by `-`, so `nexus` and `nexus-dev`) in the project (`.agents/skills/`, `.claude/skills/`) or globally (`~/.agents/skills/`, `~/.claude/skills/`), and whether its settings file exists in `.nexus/`. A `dev` folder with no `nexus-dev` beside it is the dev workflow of an older Nexus, and so is a `nexus` folder without `workflows/status.md`: show it as `older Nexus` and recommend installing `nexus` and `nexus:dev` (the install lines in `references/packs.md` for this host: the plugin lines when Nexus is installed as a plugin, otherwise the `npx skills` line).
 
+1c. **Agent copies.** Run `<agent-check>` (`SKILL.md` → Installed agent copies); it prints the state of each agent file the packs ship against the project's copy and writes nothing. Under a plugin install the plugin ships the Claude Code agents, so run `<agent-check> --host codex` instead; the Codex agents are never in the plugin. For each pack with an `older version` or `edited` row, show the rows and recommend `/nexus:<pack> setup`: it shows the state of each file and replaces a copy only after approval, an `edited` one only when the user says so. A host whose agent folder (`.claude/agents/` or `.codex/agents/`) does not exist in the project is skipped and named at the end of the count line (`skipped: codex (no .codex/agents)`), not listed. A `missing` row, which means the folder exists but the file does not, is not a fault (the agents are optional and setup offers them), and a `newer version`, `no marker` or `unreadable` row is shown but not acted on. Skip this step when the script or `node` is missing.
+   Under a plugin install, also look for Claude Code copies: when `.claude/agents/<pack>-<role>.md` files with a `nexus-agent` marker line exist in the project (the roles are in each pack's `references/agent-contract.md`), list them and say the plugin agents are used first and the copies only confuse; `/nexus:<pack> setup` offers to delete them. Do not run the Claude Code rows of the script there.
+
 2. **Older layout.** If `.nexus/project.yaml` holds keys that belong to a pack's file (`commands`, `method`, `git`, `commits`, `specs_dir`, `plans_dir`, `versioning`, `agents`, `templates`, `review_blocks`), an older Nexus wrote everything to one file: `/nexus:dev setup` moves those keys to `.nexus/dev.yaml`.
 
 3. **Name clashes.** In Claude Code a personal skill with the same name runs instead of the project's. For each entry skill installed in the project, check its install folder (the name with `:` replaced by `-`) under `~/.claude/skills/` and `~/.agents/skills/`, for example `~/.claude/skills/nexus-dev/`. Name any whose `SKILL.md` differs from the project's; the same file is a global install of the same skill, not a clash. Never change them.
 
-4. **Show one table**: pack, installed (`plugin`, `project`, `global` or `no`), settings (`saved` / `missing`), and a note (older Nexus, older layout, name clash).
+4. **Show one table**: pack, installed (`plugin`, `project`, `global` or `no`), settings (`saved` / `missing`), and a note (older Nexus, older layout, name clash, older agent copies).
 
    **Work in progress** (Claude Code): run `<state> list` (`<state>` as `SKILL.md` defines it). For each line under 12 hours old (`age_minutes` below 720), show pack, stage, title, progress, checks and age, and mark the row with `this_session: true`, or, when no row has it, the one whose `session` is this session's id (`SKILL.md` → Session state), as `this session`. Skip this part in Codex, or when the script or `node` is missing.
 
@@ -21,6 +24,7 @@ Show what Nexus has in this project and what to run next. Reads only; writes not
    - older layout: `/nexus:dev setup` (it moves the keys, then `/nexus setup` confirms the shared ones);
    - no `.nexus/project.yaml`: `/nexus setup`;
    - an installed pack without its settings file: `/<entry skill> setup`;
+   - a pack whose agent copies are `older version` or `edited` (step 1c): `/nexus:<pack> setup`;
    - otherwise: the installed pack skill that fits the user's request, or its stage picker (`/nexus:dev`).
 
    For a pack that is not installed and fits the request, show the install lines from `references/packs.md` for this host (a plugin install already holds every pack).

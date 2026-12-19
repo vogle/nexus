@@ -2,7 +2,7 @@
 name: nexus:arch
 description: "Nexus architecture workflow for an awarded project: setup, intake, design, review and export. Reads RFP files (PDF, DOCX, Excel) into a requirements register that keeps the RFP's own ids, writes a design document and a requirements traceability matrix from the approved register, has an independent agent review them, and exports DOCX and XLSX. One user approval: the register, before design starts. Use when the user types /nexus:arch or $nexus:arch, or asks to turn an RFP or requirements documents into a design document or a traceability matrix with this workflow."
 argument-hint: "[setup|intake|design|review|export] <rfp files or project id>"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts" *)
 ---
 
 # arch
@@ -109,6 +109,8 @@ This skill's own folder is `${CLAUDE_SKILL_DIR}` (in Codex, the folder that hold
 The `nexus` skill (the core pack) sits next to this one: its folder is `${CLAUDE_SKILL_DIR}/../nexus/`, both for a Claude Code plugin install and for `npx skills`. In Codex, which fills in nothing, it is the `nexus` folder next to this skill's folder. The workflows say "the `nexus` skill folder" for this path. It counts as installed when `workflows/status.md` exists there.
 
 The writing check in that folder runs as `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" --lang <lang> <file>`, and the trace check in this one as `node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" <docs_dir>/<id>`. In Claude Code write each command with exactly this path, not a shortened or resolved one: `allowed-tools` allows these prefixes as written, so the checks run without a prompt each time.
+
+The agent check (`references/agent-contract.md`) runs as `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" "${CLAUDE_PROJECT_DIR}" --host claude --fail-on-older`. Claude Code fills in `${CLAUDE_PROJECT_DIR}` here, in `SKILL.md`, and nowhere else, and a shell can inherit another value for it, so the contract and the workflows point to this command instead of writing the variable themselves. In Codex, write the project folder in place of `${CLAUDE_PROJECT_DIR}` and `--host codex` in place of `--host claude`.
 
 This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path; the plugin then ships the Claude Code agent itself (`nexus:arch-reviewer`), and `setup` installs only the Codex agent file. In Claude Code, left as written means this skill was installed from skill folders (`npx skills`, or links); Codex never fills it in, so there it says nothing about how Nexus is installed.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1 — 2026-12-19
+
+### core
+
+- On a skill-folder install (`npx skills`, or links), each pack's setup copies its generated agent files into the project, and the copies fall behind when the skill updates. A new script, `skills/nexus/scripts/agent-check.mts <project> [--host <claude|codex>] [--json] [--fail-on-older]`, compares every generated agent file of the pack folders next to the core skill with the project's copy in `.claude/agents/` and `.codex/agents/`, and prints one state per file: `missing`, `up to date` (the same bytes, or a link to the generated file), `older version`, `newer version`, `edited` (the same version, different bytes), `no marker` or `unreadable` (the copy cannot be read; the run goes on). A host whose folder (`.claude/agents/` or `.codex/agents/`) does not exist in the project is not checked and is named in the count line (`skipped: codex (no .codex/agents)`); `missing` means the folder exists and the file does not; `--host` limits the check to one host. It reads the marker line of each file (`<!-- nexus-agent <role> v<n> · ... -->`, or `# nexus-agent ...` in a Codex file), writes nothing and makes no network call. It exits 0 whatever the states, 1 with `--fail-on-older` when a copy is `older version`, and 2 for a bad call.
+- `status` has a new step, 1c: it runs the script and recommends `/nexus:<pack> setup` for each pack with an `older version` or `edited` copy. Under a plugin install the plugin ships the Claude Code agents, so the script runs with `--host codex` (the plugin never ships Codex agents) and leftover Claude Code copies in `.claude/agents/` are listed, as setup does.
+- Each pack's `references/agent-contract.md` has one line: before the first handoff of a session, unless Claude Code runs the plugin, the parent runs the script once with `--fail-on-older`, with the command written in the pack's `SKILL.md`, which is where Claude Code fills in the project folder. When a copy is older it says so once, in one line, recommends the pack's setup and goes on. The agents never run it, and the five pack skills and the core skill list the script in `allowed-tools`.
+
 ## 1.5.0 — 2026-12-18
 
 ### dev
