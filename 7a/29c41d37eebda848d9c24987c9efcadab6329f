@@ -1,0 +1,148 @@
+tests/fixtures/ui/import/stitch-design.md
+  s_4d5978c4794109::t_395f46cb4e36c1 1-60
+tests/fixtures/ui/sample/sketch-c.html
+  s_4d5978c4794109::t_ce177b1339d807 11-17,19
+skills/nexus-ui/scripts/sketch-import.mts
+  s_4d5978c4794109::t_64561cb5f1991d 1-178,189-218
+  s_4d5978c4794109::t_8a7d313bc43f3b 179-188
+tests/fixtures/ui/import/exported-screen.html
+  s_4d5978c4794109::t_395f46cb4e36c1 1-28
+docs/specs/SPEC-20261219-ui-refine.md
+  s_4d5978c4794109::t_b106ab11deb70f 23,28,31-32,40,42
+  s_4d5978c4794109::t_ebe6ac6ceffca1 4,6
+  s_4d5978c4794109::t_80f28dff20853a 1-3,7-22,24-27,29-30,33-39,41,43-89
+  s_4d5978c4794109::t_ab32e6c4c9b7b9 5
+  s_4d5978c4794109::t_f3251ff5a5808d 95
+  s_4d5978c4794109::t_3b8478e26568a2 90-94,96-98
+skills/nexus-ui/scripts/design-zip.mts
+  s_4d5978c4794109::t_93f82eb39c1650 1-156
+skills/nexus-ui/references/formats.md
+  s_4d5978c4794109::t_f3251ff5a5808d 66-67,76
+  s_4d5978c4794109::t_3e9502dce97098 8-11,55-65,68-75,77-89,180,206
+  s_4d5978c4794109::t_ebe6ac6ceffca1 53
+evals/ui-direction-refine/graders/no-design-write.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-8
+tests/design-check.test.mts
+  s_4d5978c4794109::t_ce177b1339d807 413,879
+  s_4d5978c4794109::t_7c4c5660227e59 522-561
+  s_4d5978c4794109::t_38160a7cd3b185 23-26,356,587,1060
+  s_4d5978c4794109::t_3b7bea633dbea9 454-462
+  s_4d5978c4794109::t_cf8ffe8925db3b 1216-1218,1220-1222
+  s_4d5978c4794109::t_8f1cad27509a6e 430-453,463-521,562-585
+skills/nexus-ui/scripts/design-import.mts
+  s_4d5978c4794109::t_64561cb5f1991d 112
+  s_4d5978c4794109::t_fabc2e42ee7705 1-40,42-111,113-324,326-340,343-355
+  s_4d5978c4794109::t_3a99b0adca2bf3 41
+  s_4d5978c4794109::t_23c938a6838592 325,341-342
+tests/fixtures/ui/sample/sketch-a.html
+  s_4d5978c4794109::t_ce177b1339d807 11-17,19
+skills/nexus-ui/references/ui-template.yaml
+  s_4d5978c4794109::t_3e9502dce97098 39-44
+evals/ui-direction-refine/graders/shows-change-table.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-6
+evals/ui-direction-refine/prompt.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-9
+tests/helpers/ui.mts
+  s_4d5978c4794109::t_90718372d46e33 17-19
+evals/README.md
+  s_4d5978c4794109::t_c2108d0be6e0b1 36
+README.ko.md
+  s_4d5978c4794109::t_aeb4c63cf46ac6 16,53
+tests/ui.test.mts
+  s_4d5978c4794109::t_d2270daf1f50bd 226-230
+  s_4d5978c4794109::t_31f42275307638 11,18-19,21,653-654
+  s_4d5978c4794109::t_ce27605eb219a0 550,562
+  s_4d5978c4794109::t_90718372d46e33 7-8,649-652,655-809,811-834,852-887
+  s_4d5978c4794109::t_93f82eb39c1650 810
+  s_4d5978c4794109::t_f460b9dcadbf6d 835-851
+  s_4d5978c4794109::t_b621d2150f9f47 888
+tests/fixtures/ui/sample/sketch-b.html
+  s_4d5978c4794109::t_ce177b1339d807 11-17,19
+docs/design.md
+  s_4d5978c4794109::t_aeb4c63cf46ac6 253
+skills/nexus-ui/scripts/design-tokens.mts
+  s_4d5978c4794109::t_ed1b7cbae05586 1-18,23-35,42-77,79-81,89-110,124-195,197-234,239-241
+  s_4d5978c4794109::t_e2459a5b3598b3 19-22,36-41,84-88,111-123,196,235-238
+  s_4d5978c4794109::t_1f197f09c026c0 78
+  s_4d5978c4794109::t_71c64774671e3b 82-83
+evals/ui-direction-refine/graders/sketch-b-not-rewritten.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-8
+evals/ui-direction-refine/graders/edits-sketch-b.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-7
+skills/nexus-ui/references/ui-schema.json
+  s_4d5978c4794109::t_3e9502dce97098 275-277
+evals/ui-direction-refine/graders/other-sketches-edit.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-8
+tests/ui-workflows.test.mts
+  s_4d5978c4794109::t_f460b9dcadbf6d 136
+  s_4d5978c4794109::t_1da6fa0e793057 189,215
+  s_4d5978c4794109::t_939410fd12db78 7,13,140,144,148,154,162-188,190-214,216-281
+evals/ui-direction-refine/graders/skill-used.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-6
+evals/ui-direction-refine/case.yaml
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-6
+evals/ui-direction-refine/graders/edit-in-root-block.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-7
+README.ja.md
+  s_4d5978c4794109::t_aeb4c63cf46ac6 16,53
+skills/nexus-ui/references/browsers.md
+  s_4d5978c4794109::t_1d070bb33a5871 15-16
+evals/ui-direction-refine/graders/saved-v1.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-7
+CHANGELOG.md
+  s_4d5978c4794109::t_f3251ff5a5808d 8-9
+  s_4d5978c4794109::t_aeb4c63cf46ac6 3-7,10-12
+skills/nexus-ui/scripts/sketch-gallery.mts
+  s_4d5978c4794109::t_504609f9865239 1-11,14-15,17-228,230-283,288-326,332-475
+  s_4d5978c4794109::t_8a7d313bc43f3b 12-13,16,229,284-287,327-331
+  s_4d5978c4794109::t_cab6c53372defc 476
+evals/ui-direction-refine/fixture.sh
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-205
+evals/ui-direction-refine/graders/no-design-edit.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-8
+evals/ui-direction-refine/graders/other-sketches-write.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-8
+README.md
+  s_4d5978c4794109::t_aeb4c63cf46ac6 16,53
+skills/nexus-ui/scripts/design-check.mts
+  s_4d5978c4794109::t_1f197f09c026c0 184-185,211,219-223
+  s_4d5978c4794109::t_e2459a5b3598b3 33,186,216,242
+  s_4d5978c4794109::t_30bb8802c785da 14-15
+skills/nexus-ui/workflows/direction.md
+  s_4d5978c4794109::t_8a7d313bc43f3b 30
+  s_4d5978c4794109::t_b809fab2ac8089 3,8,20,27-29,31-39
+  s_4d5978c4794109::t_06f970ef327260 22
+  s_4d5978c4794109::t_ffb904ff3e809a 40-41,45-47
+evals/ui-direction-refine/graders/asks-next.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-6
+skills/nexus-ui/SKILL.md
+  s_4d5978c4794109::t_1da6fa0e793057 3-5,23-26,36,112-113,134,168
+evals/ui-direction-refine/graders/ran-sketch-check.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-7
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_aeb4c63cf46ac6 3
+evals/ui-direction-refine/graders/table-row-has-values.md
+  s_4d5978c4794109::t_171f7bd1c2dfa1 1-6
+tests/sketch-gallery.test.mts
+  s_4d5978c4794109::t_0e8e0aad280672 340,342-345
+  s_4d5978c4794109::t_0c75d671f30d9c 50,173-174,341
+  s_4d5978c4794109::t_f460b9dcadbf6d 177,427-457,524,528
+  s_4d5978c4794109::t_7bedb35d368fb7 1-6,8-49,51-60,64-172,175-176,178-235,237-260,262-274,276-288,290-309,311-339,346-373,375-426,458-523,525-527,529-532
+  s_4d5978c4794109::t_cab6c53372defc 7,61-63,236,261,275,289,310,374
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7a29c41d37eebda848d9c24987c9efcadab6329f",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
