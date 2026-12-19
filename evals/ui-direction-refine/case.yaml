@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ui-direction-refine
+description: "UI: after a pick, direction refines the picked sketch in place: it saves the previous state as history/sketch-b.v1.html before the edit, changes the token in the :root block with an edit instead of rewriting the file, leaves the other sketches and DESIGN.md alone, shows a table of the changed token values, and asks for the next change, a way back, or done."
+tags: [ui, tuning]
+context:
+  scaffold_script: fixture.sh

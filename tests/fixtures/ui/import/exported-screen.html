@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tide Table | Ferry times</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Work+Sans&display=swap">
+  <link rel="stylesheet" href="assets/app.css">
+  <style>
+    :root { --primary: #1F5F7A; --accent: #D9822B; --surface: #F4F1EA; --on-surface: #16202A; }
+    body { background: #F4F1EA; color: #16202A; font-family: 'Work Sans', sans-serif; margin: 0; }
+    h1 { font-family: "Playfair Display", serif; font-size: 3.5rem; }
+    .cta { background: var(--primary); color: #FFFFFF; border-radius: 6px; padding: 12px 20px; }
+    .card { border-radius: 6px; background: url(https://lh3.googleusercontent.com/aida/tide.png); }
+    .badge { background: #1F5F7A; border-radius: 12px; }
+  </style>
+  <script>window.dataLayer = window.dataLayer || []; fetch('https://tracker.example/hit');</script>
+</head>
+<body onload="init()">
+  <header><img src="https://lh3.googleusercontent.com/aida/logo.png" alt="logo" onerror="alert(1)"></header>
+  <main>
+    <h1>Every crossing, on the minute</h1>
+    <p>The ferry timetable for the island, kept short enough to read on the pier.</p>
+    <a class="cta" href="https://example.org/book">See the crossings</a>
+    <iframe src="https://evil.example/frame"></iframe>
+  </main>
+</body>
+</html>

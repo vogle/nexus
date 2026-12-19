@@ -13,7 +13,7 @@ Claude Code と Codex で使うハブスキルとワークフローパックで�
 | `arch` | `/nexus:arch` | RFP から要件一覧、設計書、トレーサビリティ表を作り、DOCX と Excel に書き出す |
 | `qa` | `/nexus:qa` | 作成済みの Web アプリのブラウザーテスト：SPEC やトレーサビリティ表から計画を作り、実際のブラウザーで実行してスクリーンショットを証拠に残し、報告書をレビューする |
 | `idea` | `/nexus:idea` | 作る前のアイデアの検討とリサーチ：ユーザーが確認した前提、レッドチーム、未解決の質問ごとの出典付きの根拠を経て、`arch` が入力にできるアイデアブリーフで終わる |
-| `ui` | `/nexus:ui` | AI が作った感じのしない画面デザイン：互いに違う HTML のスケッチ 3 つ、ユーザーが承認する `DESIGN.md`、そのトークンで作る最初の画面、スクリーンショットと決定論的なリントと独立したレビュアーによるレビュー |
+| `ui` | `/nexus:ui` | AI が作った感じのしない画面デザイン：互いに違う HTML のスケッチ 3 つ、選んだスケッチをバージョン履歴つきで少しずつ磨くこと、ユーザーが承認する `DESIGN.md`、そのトークンで作る最初の画面、スクリーンショットと決定論的なリントと独立したレビュアーによるレビュー |
 
 Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:idea`、`/nexus:ui` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa`、`$nexus:idea`、`$nexus:ui` と入力します。
 
@@ -50,7 +50,7 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 /nexus:idea review <idea>            # アイデアを検討する。先に前提を確認してもらう
 /nexus:idea research <id>            # ブリーフの未解決の質問ごとに出典を探す
 /nexus:ui setup                      # ui の設定、スタック、ブラウザーツール：.nexus/ui.yaml
-/nexus:ui direction <id>             # ブリーフ、スケッチ 3 つ、承認する DESIGN.md
+/nexus:ui direction <id>             # ブリーフ、スケッチ 3 つ、選んだ案を磨く、承認する DESIGN.md
 ```
 
 `/nexus:dev` を何も付けずに実行すると、次のステージを選べます。

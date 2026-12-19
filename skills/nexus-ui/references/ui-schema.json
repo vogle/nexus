@@ -272,13 +272,9 @@
           "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
         },
         "what": {
-          "description": "The thing judged: sketch-a, sketch-b, sketch-c or first-screen.",
-          "enum": [
-            "sketch-a",
-            "sketch-b",
-            "sketch-c",
-            "first-screen"
-          ]
+          "description": "The thing judged: sketch-a, sketch-b, sketch-c, sketch-d (the imported one) or first-screen, or one version of a sketch while it is refined, sketch-b@v3 (@v<n> counts from 1; the file is history/sketch-b.v3.html).",
+          "type": "string",
+          "pattern": "^(?:sketch-[a-d](?:@v[1-9][0-9]{0,3})?|first-screen)$"
         },
         "verdict": {
           "enum": [

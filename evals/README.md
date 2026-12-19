@@ -33,6 +33,7 @@ claude plugin eval . --scaffold --no-publish --ablation none --runs 1 --allow-to
 | `qa-plan-traces-spec` | `qa plan` traces each scenario to the SPEC's AC ids, marks the step that writes data, writes no approved line, asks for approval and opens no browser | tuning |
 | `idea-review-premises` | `idea review` lists numbered premises, asks the user to confirm them, writes no verdict or approval before that and uses no web tool | tuning |
 | `ui-direction-sketches` | `ui direction` writes three sketches that pass `design-check sketch` and differ in type pairing and primary color, gives their paths when no browser works, and asks the user to pick before it writes `DESIGN.md` | tuning |
+| `ui-direction-refine` | after a pick, `ui direction` refines the picked sketch in place: it saves `history/sketch-b.v1.html` before the edit, changes the `:root` token with an edit instead of rewriting the file, leaves the other sketches and `DESIGN.md` alone, shows a table of the changed token values and asks for the next change, a way back, or done | tuning |
 
 The reviewer cases rebuild the kinds of defect this repository's rules target: the `change-without-test` review block, a check loosened in the change that would break it, and a piped check without `pipefail`, the fail-open a key scan must avoid. Each one names the defect it expects with a regex over the relayed findings: a line ranked blocking, in any list or table form, naming the cause and the file. The skill cases use only graders that need no judge model.
 

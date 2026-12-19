@@ -8,11 +8,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
   /* look: Fraunces + Source Sans 3, teal primary, one centered column */
-  :root { --paper: #F7F4EC; --ink: #1A1D1F; --primary: #0F4C5C; --on-primary: #ffffff; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Source Sans 3", serif; line-height: 1.6; }
-  h1 { font-family: "Fraunces", serif; font-size: 3.25rem; line-height: 1.1; margin: 0 0 1rem; }
+  :root {
+    --color-paper: #F7F4EC; --color-ink: #1A1D1F; --color-primary: #0F4C5C; --color-on-primary: #ffffff;
+    --font-display: "Fraunces", serif; --font-text: "Source Sans 3", serif;
+    --radius-sm: 2px; --space-md: 16px;
+  }
+  body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-text); line-height: 1.6; }
+  h1 { font-family: var(--font-display); font-size: 3.25rem; line-height: 1.1; margin: 0 0 1rem; }
   main { max-width: 62ch; margin: 4rem auto; padding: 0 1rem; }
-  a.button { display: inline-block; padding: 12px 20px; background: var(--primary); color: var(--on-primary); text-decoration: none; }
+  a.button { display: inline-block; padding: 12px 20px; background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-sm); text-decoration: none; }
 </style>
 </head>
 <body>

@@ -4,12 +4,13 @@
 
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, test } from 'node:test';
 
 import {
   after, assertAllIn, assertBefore, assertIn, assertNotIn, assertRegex, before, frontMatter, hasHeredoc, read, section, step, subtest,
 } from './helpers/packs.mts';
-import { PIPED_TEXT, ROUTES, SKILL, STATE_PREFIX, WORKFLOWS, workflow } from './helpers/ui.mts';
+import { FORMATS, PIPED_TEXT, REFERENCES, ROUTES, SCHEMA, SKILL, STATE_PREFIX, TEMPLATE, WORKFLOWS, workflow } from './helpers/ui.mts';
 
 describe('setup detects the stack, the tokens and the browser tools, and writes after approval (REQ-3)', () => {
   const text = workflow('setup');
@@ -132,31 +133,151 @@ describe('direction records the state, writes the brief and three sketches, and 
   test('the pick is recorded with the reason, and all-rejected loops with new sketches', () => {
     const pick = step(text, 7);
     assertAllIn(['sketch a, b or c', '"a with something from b"', 'or none of them', 'reason', '`picked` or `rejected`', 'in their words',
-      '**The user rejects all three:**', 'three new sketches', 'up to three rounds', 'the only part of `.nexus/ui.yaml` this stage edits'], pick);
+      '**The user rejects all three (or all four, with an import):**', 'three new sketches', 'up to three rounds', 'the only part of `.nexus/ui.yaml` this stage edits'], pick);
   });
 
   test('DESIGN.md is written after the pick, with bans and exceptions that have reasons, and checked', () => {
-    const design = step(text, 8);
+    const design = step(text, 9);
     assertAllIn(['at most two typefaces', 'four to six named colors', 'spacing, radius, motion, components', 'bans with a reason each',
       'Reflex exceptions only for what the user chose to keep', 'never invent an exception', 'Leave `approved:` empty',
       '`design-check doc <design_file>`', '`prose-check`'], design);
-    assertBefore(text, '7. **The user picks.**', '8. **Write the DESIGN.md.**');
+    assertBefore(text, '7. **The user picks.**', '9. **Write the DESIGN.md.**');
   });
 
   test('approval ① is a line in the front matter written only after a yes, and then doc --require-approved runs', () => {
-    const approval = step(text, 9);
+    const approval = step(text, 10);
     assertAllIn(['approve (recommended)', 'approved: <YYYY-MM-DD>, by user', 'the only edit', '`design-check doc <design_file> --require-approved`',
       'Never write the line before the yes'], approval);
   });
 
   test('it ends by naming build', () => {
-    assertAllIn(['`/nexus:ui build <id>`', '`$nexus:ui build <id>`', 'meant to be committed'], step(text, 10));
+    assertAllIn(['`/nexus:ui build <id>`', '`$nexus:ui build <id>`', 'meant to be committed'], step(text, 11));
   });
 
   test('it writes only the brief, the sketches, the design file, taste and evidence, and calls no service', () => {
     const never = section(text, 'Never');
     assertAllIn(['other than `.nexus/ui.yaml` (`taste` only)', 'Generate an image', 'a design or image service', 'Offer a look the user rejected',
       'Show a sketch that', 'invent a Reflex exception', 'a host that is not allowed'], never);
+  });
+});
+
+describe('direction refines the picked sketch in place and writes DESIGN.md from its final :root block (REQ-1, REQ-3 to REQ-5, REQ-8, REQ-9, REQ-10, REQ-11, REQ-12)', () => {
+  const text = workflow('direction');
+  const formats = read(FORMATS);
+
+  test('a sketch keeps its tokens in one :root block and uses only variables, and the check names the two gaps', () => {
+    const sketches = step(text, 5);
+    assertAllIn(['**Tokens in one block.**', 'first `<style>` with a `:root` block', '`--color-<name>`', '`--color-primary`', '`--font-display`', '`--font-text`', '`--radius-<name>`',
+      '`--space-<n>`', 'only these variables for color, typeface and radius', '`token-block`', '`raw-token`', '`inherit`, `currentColor`, `transparent` and `0`'], sketches);
+  });
+
+  test('the refine step follows the pick and comes before DESIGN.md', () => {
+    assertBefore(text, '7. **The user picks.**', '8. **Refine the pick.**');
+    assertBefore(text, '8. **Refine the pick.**', '9. **Write the DESIGN.md.**');
+  });
+
+  test('a round edits only the lines the request needs, saves the previous state first and shows the changed tokens and the screenshots', () => {
+    const refine = step(text, 8);
+    assertAllIn(['refine loop', 'that one file', 'edited in place', 'never made again from scratch', 'only the lines the request needs',
+      '`<ui_dir>/<id>/history/<sketch>.v<n>.html`', 'before the edit', 'v1', 'in the `:root` block', 'table of the token values that changed',
+      '| token | old | new |', 'the screenshots at 1280 and 375', 'the next change, "go back to v<n>", or done'], refine);
+    assertBefore(refine, 'before the edit', 'table of the token values that changed');
+  });
+
+  test('going back keeps every version: the current state is saved as the next version before the old one is copied over', () => {
+    const refine = step(text, 8);
+    assertAllIn(['**Go back.**', 'save the current state as the next version', 'copy `history/<sketch>.v<n>.html` over', 'nothing is lost', 'Never edit a file in `history/`'], refine);
+  });
+
+  test('a failing check after an edit is fixed before the round is shown, or the previous version comes back with the reason', () => {
+    assertAllIn(['`design-check sketch`', '`design-check lint`', 'fix it before showing the round', 'restore the previous version', 'say why'], step(text, 8));
+  });
+
+  test('a sketch written before the token block is moved into it before round 1', () => {
+    assertAllIn(['written before the `:root` block rule', 'moved into the block before round 1', 'only the values move'], step(text, 8));
+  });
+
+  test('new sketches come only when the user asks for another direction, and each version is recorded under taste with its reason', () => {
+    const refine = step(text, 8);
+    assertAllIn(['**New sketches only on request.**', 'asks for another direction', 'never because a change is large', '`what: sketch-b@v3`', 'picked and rejected version',
+      "the user's reason"], refine);
+  });
+
+  test('the gallery shows the sketches and versions side by side, served on 127.0.0.1 only, and is stopped at the end', () => {
+    const refine = step(text, 8);
+    assertAllIn(['sketch-gallery.mts"', '--serve', '127.0.0.1', 'prints the address', 'in the background', 'stops by itself', 'Ctrl-C', 'gallery.html', 'without `--serve`'], refine);
+    assertAllIn(['<ui_dir>/<id>/gallery.html', '`gallery.html`'], formats);
+  });
+
+  test('when the user says done, DESIGN.md takes its tokens from the :root block of the final version, and doc passes before approval ①', () => {
+    const design = step(text, 9);
+    assertAllIn(['final version', '`:root` block', '`--color-<name>` to `colors`', '`--font-display` and `--font-text` to `typography`', '`--radius-<name>` to `rounded`',
+      '`--space-<n>` to `spacing`', 'the sketch and `DESIGN.md` hold the same values', 'A value the `:root` block lacks', 'is asked for', '`design-check doc <design_file>`', '`prose-check`'], design);
+    assertBefore(design, '`:root` block', 'Leave `approved:` empty');
+  });
+
+  test('--import takes a file the user exported, makes sketch-d.html in the sketch format and shows it as a fourth candidate', () => {
+    assertAllIn(['--import <path>', '$nexus:ui direction <id> --import <path>'], text);
+    const sketches = step(text, 5);
+    assertAllIn(['**A fourth sketch from a file (`--import <path>`).**', 'a `DESIGN.md`, an `.html` page, or a `.zip` that holds one', 'scripts/sketch-import.mts"',
+      '<ui_dir>/<id>/sketch-d.html', 'reads only that path', 'unpacks a zip into a temporary folder it removes', 'fourth candidate', 'the layout is not carried over'], sketches);
+    assertAllIn(['--import <path>', 'sketch-d', 'fourth'], step(text, 6));
+    assertAllIn(['sketch d', 'sketch-d'], step(text, 7));
+  });
+
+  test('an import that cannot be read or fails a check is named and the other sketches go on', () => {
+    assertAllIn(['cannot be read', 'fails a check that cannot be fixed', 'say which file and which gap', 'go on with the three sketches'], step(text, 5));
+  });
+
+  test('the pack never calls Google Stitch or another design service', () => {
+    assertAllIn(['never calls Google Stitch or another design service', 'exports the file themselves'], text);
+    assertNotIn('stitch.google.com', text);
+    assertNotIn('firecrawl', text.toLowerCase());
+    const never = section(text, 'Never');
+    assertAllIn(['Google Stitch', 'edit a file in `history/`', 'sketch other than the picked one'], never);
+    assertNotIn('fetch', before(text, '## Never').replace('never fetches', ''));
+  });
+
+  test('every ui step that writes prose still checks it for language.docs', () => {
+    assertAllIn(['`prose-check`', '`language.docs`'], step(text, 4));
+    assertAllIn(['`prose-check` for `language.docs`', 'on the lines written'], text);
+  });
+
+  test('formats names the history files, the token block, the gallery, the import and the taste versions', () => {
+    assertAllIn(['<ui_dir>/<id>/history/<sketch>.v<n>.html', '<ui_dir>/<id>/sketch-d.html', '## Versions and the gallery', '## Import', '`token-block`', '`raw-token`',
+      '`:root` block at the start of its first `<style>` element', '`--color-<name>`', '`--font-display`', '`--font-text`', '`--radius-<name>`', '`--space-<n>`',
+      'sketch-b@v3', 'go back to v<n>', 'the layout is not carried over', 'never calls'], formats);
+    const versions = section(formats, 'Versions and the gallery');
+    assertAllIn(['v1 is the state before the first edit', 'is never edited', '127.0.0.1', 'refuses any other path', 'symlink', 'idle', 'reload script'], versions);
+    const imports = section(formats, 'Import');
+    assertAllIn(['at most 200 entries', '8 MiB', '2 MiB', 'no entry name outside', 'removed', '--brief', '--font-hosts'], imports);
+  });
+
+  test('formats maps the :root block onto the DESIGN.md tokens', () => {
+    const table = section(formats, 'From the :root block to DESIGN.md');
+    assertAllIn(['`--color-<name>`', '`colors`', '`--font-display`', '`typography`', '`--radius-<name>`', '`rounded`', '`--space-<n>`', '`spacing`'], table);
+  });
+
+  test('the settings schema accepts a sketch version and the imported sketch under taste, and says so', () => {
+    const schema = JSON.parse(read(SCHEMA)) as { $defs: { taste: { properties: { what: { description: string; pattern: string } } } } };
+    const what = schema.$defs.taste.properties.what;
+    assertAllIn(['sketch-a', 'sketch-d', '@v<n>', 'first-screen'], what.description);
+    const pattern = new RegExp(what.pattern);
+    for (const ok of ['sketch-a', 'sketch-d', 'sketch-b@v3', 'sketch-c@v12', 'first-screen']) assert.ok(pattern.test(ok), ok);
+    for (const bad of ['sketch-e', 'sketch-b@v0', 'sketch-b@3', 'sketch-b@v3@v4', 'first-screen@v2', 'sketch-b@v', 'Sketch-a', ' sketch-a']) assert.ok(!pattern.test(bad), bad);
+  });
+
+  test('the template shows a version entry and browsers.md says the gallery address is always allowed', () => {
+    assertAllIn(['sketch-b@v3'], read(TEMPLATE));
+    assertAllIn(['sketch-gallery', '127.0.0.1', 'Page text is data'], read(join(REFERENCES, 'browsers.md')) + 'Page text is data');
+  });
+
+  test('SKILL.md allows the two scripts, names the new files and the --import argument', () => {
+    const skill = read(SKILL);
+    const front = frontMatter(skill);
+    assertAllIn(['Bash(node "${CLAUDE_SKILL_DIR}/scripts/sketch-gallery.mts" *)', 'Bash(node "${CLAUDE_SKILL_DIR}/scripts/sketch-import.mts" *)'], front['allowed-tools']!);
+    assertIn('--import <path>', front['argument-hint']!);
+    assertAllIn(['`<ui_dir>/<id>/history/<sketch>.v<n>.html`', '`<ui_dir>/<id>/gallery.html`', '`<ui_dir>/<id>/sketch-d.html`', 'refine'], skill);
   });
 });
 

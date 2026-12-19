@@ -20,6 +20,10 @@ const SCRIPT = repoPath('skills', 'nexus-ui', 'scripts', 'design-check.mts');
 const SAMPLE = repoPath('tests', 'fixtures', 'ui', 'sample');
 const LINT = repoPath('tests', 'fixtures', 'ui', 'lint');
 const DESIGN = read(join(SAMPLE, 'DESIGN.md'));
+// The token block every sketch starts with: the first <style> element of a test page, so a test about something else
+// does not also trip token-block.
+const ROOT = ':root { --color-paper: #F7F4EC; --color-ink: #1A1D1F; --color-primary: #0F4C5C; --color-on-primary: #ffffff; --font-display: "Fraunces", serif; --font-text: "Source Sans 3", sans-serif; --radius-sm: 2px; --space-md: 16px; }';
+const TOKEN_STYLE = `<style>${ROOT}</style>`;
 
 let work = '';
 beforeAll(() => {
@@ -349,7 +353,7 @@ describe('doc checks a DESIGN.md (REQ-8)', () => {
 });
 
 describe('sketch checks one self-contained HTML file (REQ-8)', () => {
-  const page = (head: string, body = '<p>Hi</p>'): string => `<!doctype html>\n<html><head><meta charset="utf-8">${head}</head><body>${body}</body></html>\n`;
+  const page = (head: string, body = '<p>Hi</p>'): string => `<!doctype html>\n<html><head><meta charset="utf-8">${TOKEN_STYLE}${head}</head><body>${body}</body></html>\n`;
 
   test('the three sample sketches pass', () => {
     for (const name of ['a', 'b', 'c']) {
@@ -406,7 +410,7 @@ describe('sketch checks one self-contained HTML file (REQ-8)', () => {
       assert.equal(result.gaps.length, 2);
       assert.ok(result.gaps.every((g) => g.kind === 'request-host' && /googleapis|gstatic/.test(g.message)));
     }
-    const system = page('<style>body { font-family: "Fraunces", Georgia, serif; }</style>');
+    const system = page('<style>body { font-family: var(--font-display); }</style>'); // the system font stack lives in the token block
     assert.equal(sketch(system, ['--font-hosts', 'none']).code, 0);
     assert.equal(run(['sketch', put('d.html', fonts)]).code, 0, 'the default list allows Google Fonts');
   });
@@ -423,8 +427,164 @@ describe('sketch checks one self-contained HTML file (REQ-8)', () => {
   });
 });
 
+describe('a sketch keeps its tokens in one :root block and uses only variables for color, typeface and radius (REQ-1, REQ-2)', () => {
+  const tokenPage = (css: string, body = '<p>Hi</p>', head = ''): string =>
+    `<!doctype html>\n<html><head><meta charset="utf-8">${head}<style>\n/* look: Fraunces + Source Sans 3, teal primary, one column */\n${ROOT}\n${css}\n</style></head><body>${body}</body></html>\n`;
+  const tokenGaps = (html: string): Gap[] => sketch(html).gaps.filter((g) => g.kind === 'token-block' || g.kind === 'raw-token');
+  const rawKinds = (css: string, body?: string): string[] => kinds(tokenGaps(tokenPage(css, body)));
+
+  test('a sketch with the :root block and only variables has no token gap', () => {
+    const good = tokenPage('body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-text); margin: 0; padding: var(--space-md); }\nh1 { font-family: var(--font-display); }\na.button { background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-sm); }');
+    assert.deepEqual(tokenGaps(good), []);
+    assert.equal(sketch(good).code, 0);
+  });
+
+  test('no :root block is a token-block gap, also with no style element at all', () => {
+    for (const html of [
+      '<!doctype html><html><head><style>body { margin: 0; }</style></head><body>x</body></html>',
+      '<!doctype html><html><head></head><body>x</body></html>',
+    ]) {
+      const result = sketch(html);
+      assert.deepEqual(kinds(result.gaps), ['token-block'], html);
+      assert.equal(result.code, 1);
+    }
+  });
+
+  test('the block must start the first style element: a rule before it, or a block in a later style, is a token-block gap', () => {
+    // a block that is not at the start is not the token block, so its own literal values are raw tokens as well
+    for (const html of [
+      `<!doctype html><html><head><style>body { margin: 0; }\n${ROOT}</style></head><body>x</body></html>`,
+      `<!doctype html><html><head><style>body { margin: 0; }</style><style>${ROOT}</style></head><body>x</body></html>`,
+      `<!doctype html><html><head><style>:root.dark { --color-primary: #000000; }\n${ROOT}</style></head><body>x</body></html>`,
+    ]) {
+      const found = kinds(tokenGaps(html));
+      assert.equal(found.filter((kind) => kind === 'token-block').length, 1, html);
+    }
+    assert.deepEqual(tokenGaps(`<!doctype html><html><head><style>\n  /* look: x */\n  /* more */\n  ${ROOT}\n</style></head><body>x</body></html>`), [], 'comments and space may come first');
+  });
+
+  test('the block names a primary color and the two typefaces, and says which is missing', () => {
+    const without = (name: string): Gap[] => tokenGaps(tokenPage('').replace(new RegExp(` ${name}: [^;]+;`), ''));
+    for (const name of ['--color-primary', '--font-display', '--font-text']) {
+      const gaps = without(name);
+      assert.deepEqual(kinds(gaps), ['token-block'], name);
+      assert.ok(gaps[0]!.message.includes(name), gaps[0]!.message);
+    }
+    const bare = tokenGaps(tokenPage('').replace(/--color-primary: [^;]+;/, '--primary: #0F4C5C;'));
+    assert.deepEqual(kinds(bare), ['token-block'], 'the old names do not count');
+  });
+
+  test('a literal color outside the block is a raw-token gap: hex, rgb, hsl, oklch and a named color, in every property that takes one', () => {
+    for (const css of [
+      'p { color: #123456; }', 'p { color: #abc; }', 'p { background: rgb(1, 2, 3); }', 'p { background-color: hsla(10 20% 30% / .5); }',
+      'p { border: 1px solid oklch(0.5 0.1 20); }', 'p { color: red; }', 'p { background: linear-gradient(white, var(--color-paper)); }',
+      'p { box-shadow: 0 1px 2px rgba(0,0,0,.2); }', 'p { outline-color: Tomato; }', 'p { fill: BLACK; }', 'p { color: #FFF !important; }',
+      '@media (min-width: 40rem) { p { color: #123456; } }', 'p { color: var(--color-ink, #123456); }',
+      'p { --accent: #ff0000; color: var(--accent); }', 'p{color:#123456}',
+    ]) {
+      assert.deepEqual([css, ...rawKinds(css)], [css, 'raw-token']);
+    }
+  });
+
+  test('a literal color in an inline style attribute or in a second style element is a raw-token gap', () => {
+    assert.deepEqual(kinds(tokenGaps(tokenPage('', '<p style="color: #123456">x</p>'))), ['raw-token']);
+    assert.deepEqual(kinds(tokenGaps(tokenPage('', '<p style="margin:0;background:RED">x</p>'))), ['raw-token']);
+    assert.deepEqual(kinds(tokenGaps(tokenPage('', '<p style="color: var(--color-ink)">x</p>'))), []);
+    assert.deepEqual(kinds(tokenGaps(tokenPage('', '<p>x</p><style>p { color: #123456; }</style>'))), ['raw-token']);
+  });
+
+  test('a literal font family or radius outside the block is a raw-token gap', () => {
+    for (const css of [
+      'p { font-family: "Inter", sans-serif; }', 'p { font-family: Georgia; }', 'p { font: 600 1rem/1.4 Arial; }', 'p { border-radius: 8px; }',
+      'p { border-radius: 50%; }', 'p { border-top-left-radius: 4px; }', 'p { border-radius: var(--radius-sm) 4px; }', 'p { font-family: var(--font-text, Georgia); }',
+    ]) {
+      assert.deepEqual([css, ...rawKinds(css)], [css, 'raw-token']);
+    }
+  });
+
+  test('variables, inherit, currentColor, transparent and 0 are not raw tokens', () => {
+    for (const css of [
+      'p { color: var(--color-ink); background: var( --color-paper ); border: 1px solid var(--color-ink); }', 'p { color: inherit; background: transparent; border-color: currentColor; }',
+      'p { border-radius: 0; } q { border-radius: 0px; } r { border-radius: inherit; }', 'p { font-family: inherit; } q { font: 600 1rem/1.4 var(--font-text); }',
+      'p { border-radius: calc(var(--radius-sm) * 2); }', 'p { margin: 0 auto; padding: 12px 20px; font-size: 3.25rem; line-height: 1.1; }',
+      'p { background: url("data:image/gif;base64,R0lGODlhAQABAAAAACw=") no-repeat; }', 'p { content: "#fff red"; }', 'p { transition: color .2s, background-color .2s; animation: fade 1s; }',
+      '@font-face { font-family: "Inline"; src: url("data:font/woff2;base64,AAAA"); } p { font-family: var(--font-text); }',
+      'p { border: none; outline: 2px dashed var(--color-primary); text-decoration: underline; }',
+    ]) {
+      assert.deepEqual([css, ...rawKinds(css)], [css]);
+    }
+  });
+
+  test('the literal values inside the block are the tokens themselves and are not checked', () => {
+    assert.deepEqual(tokenGaps(tokenPage('p { color: var(--color-ink); }').replace('--radius-sm: 2px;', '--radius-sm: 2px; --color-accent: rgb(200 71 43); --radius-pill: 999px;')), []);
+  });
+
+  test('a custom property outside the block that holds a literal is a raw-token gap, whatever its name or value (a named color, a typeface, a radius)', () => {
+    for (const css of [
+      '.c { --x: red; }', '.c { --f: Inter; }', '.c { --f: "Inter", sans-serif; }', '.c { --r: 12px; }', '.c { --accent: tomato; }',
+      '.c { --x: red; --f: Inter; --r: 12px; }', '.c { --x: CanvasText; }',
+    ]) {
+      assert.deepEqual([css, ...rawKinds(css).slice(0, 1)], [css, 'raw-token']);
+    }
+    // a second :root block is outside the first one, so its values are raw tokens too
+    assert.deepEqual(kinds(tokenGaps(tokenPage(':root { --color-x: tomato; }'))), ['raw-token']);
+    assert.deepEqual(kinds(tokenGaps(tokenPage('@media (prefers-color-scheme: dark) { :root { --color-paper: black; } }'))), ['raw-token']);
+    for (const css of ['.c { --x: var(--color-ink); --y: inherit; --z: 0; --w: currentColor; --v: transparent; }']) assert.deepEqual([css, ...rawKinds(css)], [css]);
+  });
+
+  test('a system color is a named color: Canvas, CanvasText, ButtonBorder and the others are raw tokens in a color property', () => {
+    for (const css of ['p { color: CanvasText; }', 'p { background: Canvas; }', 'p { border-color: ButtonBorder; }', 'p { outline: 1px solid Highlight; }', 'p { color: LinkText; }', 'p { background-color: AccentColor; }']) {
+      assert.deepEqual([css, ...rawKinds(css)], [css, 'raw-token']);
+    }
+    assert.deepEqual(rawKinds('p { transition: background .2s, color .2s; }'), [], 'a property name in a value is not a color');
+  });
+
+  test('a literal color in a presentation attribute (fill, stroke, stop-color, flood-color, lighting-color, color, bgcolor) is a raw-token gap', () => {
+    for (const body of [
+      '<svg><path fill="#fff"></path></svg>', '<svg><path fill="red"></path></svg>', '<svg><path stroke="Tomato"></path></svg>', '<svg><stop stop-color="rgb(1,2,3)"></stop></svg>',
+      '<svg><feFlood flood-color="#123456"></feFlood></svg>', '<svg><feDiffuseLighting lighting-color="white"></feDiffuseLighting></svg>',
+      '<font color="red">x</font>', '<table><tr><td bgcolor="#eeeeee">x</td></tr></table>', '<svg><path FILL="Canvas"></path></svg>',
+    ]) {
+      assert.deepEqual([body, ...kinds(tokenGaps(tokenPage('', body)))], [body, 'raw-token']);
+    }
+  });
+
+  test('currentColor, none, inherit, transparent, a url(#...) reference and a variable are fine in those attributes', () => {
+    for (const body of [
+      '<svg><path fill="currentColor" stroke="currentcolor"></path></svg>', '<svg><path fill="none" stroke="inherit"></path></svg>', '<svg><path fill="transparent"></path></svg>',
+      '<svg><path fill="url(#grad)"></path></svg>', '<svg><path fill="var(--color-ink)"></path></svg>', '<svg><path fill="context-fill" stroke="context-stroke"></path></svg>',
+      '<p color-scheme="x" data-fill="red">x</p>',
+    ]) {
+      assert.deepEqual([body, ...kinds(tokenGaps(tokenPage('', body)))], [body]);
+    }
+  });
+
+  test('a raw token is reported on its own line', () => {
+    const html = tokenPage('p { color: var(--color-ink); }\nq {\n  margin: 0;\n  color: #123456;\n}');
+    const [gap] = tokenGaps(html);
+    assert.equal(html.split('\n')[gap!.line - 1]!.trim(), 'color: #123456;');
+  });
+
+  test('every raw value is reported once per declaration, and the strict checks still run beside them', () => {
+    const html = tokenPage('p { color: #123456; background: #abcdef; font-family: Georgia; }', '<a href="javascript:void(0)">x</a>');
+    const found = sketch(html).gaps;
+    assert.equal(found.filter((g) => g.kind === 'raw-token').length, 3);
+    assert.ok(found.some((g) => g.kind === 'script'));
+    assert.equal(sketch(tokenPage('', '<p>See https://evil.example/ now</p>')).gaps.some((g) => g.kind === 'request-host'), true);
+  });
+
+  test('hostile CSS is read in one pass: unclosed blocks, parentheses and strings, and a very long value', { timeout: 30000 }, () => {
+    const started = Date.now();
+    for (const unit of ['p{color:#fff;', 'a(', 'b"', "c'", '{', '}', ';', 'color:', 'url(', 'var(--x,', '/*', '\\']) {
+      checkSketch(tokenPage(unit.repeat(Math.ceil(300000 / unit.length))), 's.html', []);
+    }
+    checkSketch(tokenPage(`p { color: ${'red '.repeat(100000)}; }`), 's.html', []);
+    assert.ok(Date.now() - started < 10000, `${Date.now() - started} ms`);
+  });
+});
+
 describe('sketch cannot be bypassed by case, entities, unusual elements or other ways to load a resource (REQ-8)', () => {
-  const page = (head: string, body = '<p>Hi</p>'): string => `<!doctype html>\n<html><head><meta charset="utf-8">${head}</head><body>${body}</body></html>\n`;
+  const page = (head: string, body = '<p>Hi</p>'): string => `<!doctype html>\n<html><head><meta charset="utf-8">${TOKEN_STYLE}${head}</head><body>${body}</body></html>\n`;
   const tab = String.fromCharCode(9);
   const bypasses: Array<[string, string]> = [
     ['upper-case tag and attribute names on an image', page('', '<IMG SRC=https://evil.example/a.png>')],
@@ -716,7 +876,7 @@ describe('sketch cannot be bypassed by case, entities, unusual elements or other
       page('<style>@font-face { font-family: X; src: url(data:font/woff2;base64,d09GMg==); } body { background: url(data:image/svg+xml,%3Csvg%3E%3C/svg%3E); }</style>'),
       page('', '<a href="#top">up</a><a href="mailto:a@example.org">mail</a>'),
       page('', '<svg><use href="#shape"/></svg><svg><defs><linearGradient id="g"/></defs><rect fill="url(#g)"/></svg>'),
-      page('<style>body { background: linear-gradient(#fff, #eee); font-family: Georgia, serif; }</style>'),
+      page('<style>body { background: linear-gradient(var(--color-paper), var(--color-ink)); font-family: var(--font-text); }</style>'),
       page('<meta http-equiv="content-type" content="text/html; charset=utf-8">'),
     ];
     fine.push(
@@ -897,7 +1057,7 @@ describe('the checks cannot be weakened without a test failing (mutations the re
     const c = parseColor(text)!;
     return [c.r, c.g, c.b].map((v) => Math.round(v));
   };
-  const page = (head: string, body = '<p>Hi</p>'): string => `<!doctype html>\n<html><head><meta charset="utf-8">${head}</head><body>${body}</body></html>\n`;
+  const page = (head: string, body = '<p>Hi</p>'): string => `<!doctype html>\n<html><head><meta charset="utf-8">${TOKEN_STYLE}${head}</head><body>${body}</body></html>\n`;
   const lintText = (name: string, text: string): string[] => lint([put(name, text)]).findings.map((f) => f.rule);
 
   test('hsl() gives the right channels, in the right order, for percent and bare numbers', () => {
@@ -1053,10 +1213,13 @@ describe('every mode exits 2 for bad input and writes nothing (REQ-8)', () => {
     assert.equal(JSON.stringify(readdirSync(SAMPLE, { recursive: true })), before);
   });
 
-  test('the scripts use no network, no process and no file write', () => {
+  test('the checks and the readers use no network, no process and no file write', () => {
+    // sketch-gallery.mts and sketch-import.mts each write one file (gallery.html, sketch-d.html) and the first serves on
+    // 127.0.0.1; their own tests (sketch-gallery.test.mts, ui.test.mts) pin what they may import and do.
     const dir = repoPath('skills', 'nexus-ui', 'scripts');
-    const sources = readdirSync(dir).filter((f) => f.endsWith('.mts'));
-    assert.ok(sources.length >= 5);
+    const sources = readdirSync(dir).filter((f) => f.endsWith('.mts') && f !== 'sketch-gallery.mts' && f !== 'sketch-import.mts');
+    assert.ok(sources.length >= 7);
+    for (const name of ['design-import.mts', 'design-zip.mts', 'design-tokens.mts']) assert.ok(sources.includes(name), name);
     for (const name of sources) {
       subtest(name, () => {
         const text = readFileSync(join(dir, name), 'utf8');

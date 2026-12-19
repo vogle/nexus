@@ -8,11 +8,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Newsreader:wght@400&display=swap">
 <style>
   /* look: Bricolage Grotesque + Newsreader, navy primary, wide single column */
-  :root { --paper: #EEF0F4; --ink: #14161C; --primary: #243B6B; --on-primary: #ffffff; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Newsreader", serif; line-height: 1.6; }
-  h1 { font-family: "Bricolage Grotesque", serif; font-size: 3.25rem; line-height: 1.1; margin: 0 0 1rem; }
+  :root {
+    --color-paper: #EEF0F4; --color-ink: #14161C; --color-primary: #243B6B; --color-on-primary: #ffffff;
+    --font-display: "Bricolage Grotesque", serif; --font-text: "Newsreader", serif;
+    --radius-sm: 2px; --space-md: 16px;
+  }
+  body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-text); line-height: 1.6; }
+  h1 { font-family: var(--font-display); font-size: 3.25rem; line-height: 1.1; margin: 0 0 1rem; }
   main { max-width: 48rem; margin: 0 auto; padding: 6rem 1.5rem; }
-  a.button { display: inline-block; padding: 12px 20px; background: var(--primary); color: var(--on-primary); text-decoration: none; }
+  a.button { display: inline-block; padding: 12px 20px; background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-sm); text-decoration: none; }
 </style>
 </head>
 <body>

@@ -11,7 +11,8 @@
 //         `approved: <YYYY-MM-DD>, by user` in the front matter (build asks for it).
 // sketch  one self-contained HTML file: no script (tag, inline handler or javascript: URL), no request to a host
 //         other than the font hosts (default: fonts.googleapis.com and fonts.gstatic.com; `--font-hosts none` or an
-//         empty value allows no web font at all), and no file next to it.
+//         empty value allows no web font at all), and no file next to it. It also needs the tokens in one `:root` block at the
+//         start of the first <style> element (`token-block`) and no literal color, typeface or radius outside it (`raw-token`).
 // lint    the rules of references/lint-rules.md over .html .css .scss .jsx .tsx .vue .svelte .astro files (a folder
 //         is walked, skipping node_modules, build output and .git). A floor finding always blocks; a reflex finding
 //         blocks unless the --design file lists an exception for its rule id with a reason; a finish finding never
@@ -29,6 +30,7 @@ import { checkDoc, exceptedRules, readExceptions, type Gap } from './design-doc.
 import { EXTENSIONS, lintFiles, type Finding, type SourceFile } from './design-lint.mts';
 import { Lines, blankSpans, decodeEntities, hasInlineHandler, scanTagsChecked } from './design-markup.mts';
 import { tierOf } from './design-rules.mts';
+import { COLOR_ATTRS, type ColorAttr, type InlineStyle, type StyleRange, checkTokens } from './design-tokens.mts';
 
 /** Counts the loop passes of the sketch's CSS and URL reading, so a test can show the work grows with the length. */
 export const sketchWork = { steps: 0, cssCalls: 0 };
@@ -179,6 +181,9 @@ export function checkSketch(text: string, file: string, fontHosts: readonly stri
   // A <style> that is never closed runs to the end of the text, so it is read once, and a <style> inside the
   // part already read is not read again (otherwise a text of unclosed <style>s is read quadratically).
   let styleReadTo = 0;
+  const styleRanges: StyleRange[] = [];
+  const inlineStyles: InlineStyle[] = [];
+  const colorAttrs: ColorAttr[] = [];
   for (const tag of tags) {
     const lowerName = tag.name.toLowerCase();
     if (lowerName === 'svg' && !tag.selfClosing) svgDepth = Math.max(0, svgDepth + (tag.closing ? -1 : 1));
@@ -203,13 +208,19 @@ export function checkSketch(text: string, file: string, fontHosts: readonly stri
     if (name === 'style' && tag.end > styleReadTo) {
       const end = lowerText.indexOf('</style', tag.end);
       styleReadTo = end === -1 ? masked.length : end;
+      styleRanges.push({ start: tag.end, end: styleReadTo });
       checkCss(masked.slice(tag.end, styleReadTo), lines.of(tag.end));
     }
     for (const attr of attrs) {
       if (/^on[a-z]+$/.test(attr.name)) add(line, 'script', `an inline ${attr.name} handler: a sketch carries no script`);
+      if (COLOR_ATTRS.has(attr.name)) colorAttrs.push({ name: attr.name, value: decodeEntities(attr.value.replace(/^["']|["']$/g, '')), line });
       if (attr.name === 'srcdoc') add(line, 'forbidden-attribute', 'a srcdoc attribute: a sketch embeds no document');
       if (attr.name === 'action' || attr.name === 'formaction') add(line, 'form-action', `a ${attr.name} attribute: a sketch submits nowhere`);
-      if (attr.name === 'style') checkCss(decodeEntities(attr.value.replace(/^["']|["']$/g, '')), line);
+      if (attr.name === 'style') {
+        const css = decodeEntities(attr.value.replace(/^["']|["']$/g, ''));
+        inlineStyles.push({ value: css, line });
+        checkCss(css, line);
+      }
       if (/^(?:javascript|vbscript|livescript):/i.test(cleanUrl(attr.value))) {
         add(line, 'script', `${attr.name} holds a script URL: a sketch carries no script`);
         continue;
@@ -228,6 +239,7 @@ export function checkSketch(text: string, file: string, fontHosts: readonly stri
     }
   }
   scanWholeText(text, add, fontHosts, seenHosts, new Set(gaps.map((gap) => gap.kind)));
+  gaps.push(...checkTokens(masked, styleRanges, inlineStyles, colorAttrs, file, lines));
   gaps.sort((a, b) => a.line - b.line);
   return { gaps, notes: [] };
 }

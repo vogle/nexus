@@ -13,7 +13,7 @@ A hub skill and workflow packs for Claude Code and Codex. Each pack turns one ki
 | `arch` | `/nexus:arch` | RFP to a requirements register, a design document and a traceability matrix, exported to DOCX and Excel |
 | `qa` | `/nexus:qa` | Browser tests of a built web app: a plan from a SPEC or a trace matrix, a run in a real browser with screenshots as evidence, and a reviewed report |
 | `idea` | `/nexus:idea` | Idea review and research before you build: premises you confirm, a red team, then sourced evidence for each open question, ending in an idea brief that `arch` can take as its input |
-| `ui` | `/nexus:ui` | Screen design that does not look generated: three different HTML sketches, a `DESIGN.md` you approve, a first screen built with its tokens, and a review with screenshots, a deterministic lint and an independent reviewer |
+| `ui` | `/nexus:ui` | Screen design that does not look generated: three different HTML sketches, the one you pick refined in small steps with a version history, a `DESIGN.md` you approve, a first screen built with its tokens, and a review with screenshots, a deterministic lint and an independent reviewer |
 
 In Codex, write `$nexus`, `$nexus:dev`, `$nexus:arch`, `$nexus:qa`, `$nexus:idea` and `$nexus:ui` instead of `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea` and `/nexus:ui`.
 
@@ -50,7 +50,7 @@ Use one method per tool. Two methods in the same tool load every skill twice; `/
 /nexus:idea review <idea>            # judge an idea; you confirm its premises first
 /nexus:idea research <id>            # find sources for the open questions of a brief
 /nexus:ui setup                      # ui settings, stack and browser tools: .nexus/ui.yaml
-/nexus:ui direction <id>             # brief, three sketches, a DESIGN.md you approve
+/nexus:ui direction <id>             # brief, three sketches, refine the pick, a DESIGN.md you approve
 ```
 
 Run `/nexus:dev` with nothing after it to pick the next stage.

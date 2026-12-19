@@ -14,6 +14,9 @@ export const TEMPLATE = join(REFERENCES, 'ui-template.yaml');
 export const FORMATS = join(REFERENCES, 'formats.md');
 export const SAMPLE = repoPath('tests', 'fixtures', 'ui', 'sample');
 export const DESIGN_CHECK = join(SKILL_DIR, 'scripts', 'design-check.mts');
+export const SKETCH_GALLERY = join(SKILL_DIR, 'scripts', 'sketch-gallery.mts');
+export const SKETCH_IMPORT = join(SKILL_DIR, 'scripts', 'sketch-import.mts');
+export const IMPORT_FIXTURES = repoPath('tests', 'fixtures', 'ui', 'import');
 
 export const ROUTES = ['setup', 'direction', 'build', 'review'];
 export const STATE_PREFIX = 'set --pack ui --stage';

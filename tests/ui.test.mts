@@ -4,19 +4,21 @@
 // Run: node --test tests/ui.test.mts
 
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, test } from 'node:test';
+import { after as afterAll, before as beforeAll, describe, test } from 'node:test';
 
 import {
   after, agentFront, assertAllIn, assertIn, assertNotIn, assertRegex, before, escapeRegExp, frontMatter, lines, parseSettings,
   read, readBytes, readJson, region, repoPath, routeRows, runScript, schemaErrors, section, stateCommands, subtest,
   type Dict,
 } from './helpers/packs.mts';
-import { spawnScript } from './helpers/checks.mts';
+import { importedModules, Sandbox, spawnScript } from './helpers/checks.mts';
+import { buildZip } from '../skills/nexus-arch/scripts/lib/xlsx-zip.mts';
 import {
-  CATALOG, DEFAULT_ORDER, DEFAULT_VIEWPORTS, DESIGN_CHECK, FORMATS, PACKS, REFERENCES, ROUTES, SAMPLE, SCHEMA, SKILL, SKILL_DIR,
+  CATALOG, DEFAULT_ORDER, DEFAULT_VIEWPORTS, DESIGN_CHECK, FORMATS, IMPORT_FIXTURES, PACKS, REFERENCES, ROUTES, SAMPLE, SCHEMA, SKETCH_IMPORT, SKILL, SKILL_DIR,
   TEMPLATE, WORKFLOWS, workflow,
 } from './helpers/ui.mts';
 import { REQUIRED_SECTIONS } from '../skills/nexus-ui/scripts/design-doc.mts';
@@ -221,7 +223,11 @@ describe('ui settings: references/ui-schema.json and ui-template.yaml (REQ-3, RE
   test('a taste entry records the date, the design, what was judged, the verdict and the reason', () => {
     assert.deepEqual(check(taste()), noErrors);
     assert.deepEqual(check(taste({ what: 'first-screen', verdict: 'picked', look: 'Fraunces + Source Sans 3, teal, one column' })), noErrors);
-    refused(taste({ what: 'sketch-d' }));
+    assert.deepEqual(check(taste({ what: 'sketch-d' })), noErrors);
+    assert.deepEqual(check(taste({ what: 'sketch-b@v3', verdict: 'picked' })), noErrors);
+    refused(taste({ what: 'sketch-e' }));
+    refused(taste({ what: 'sketch-b@v0' }));
+    refused(taste({ what: 'sketch-b@3' }));
     refused(taste({ verdict: 'maybe' }));
     refused(taste({ reason: '' }));
     refused(taste({ date: '16-12-2026' }));
@@ -541,7 +547,7 @@ describe('the sample brief, sketches and DESIGN.md pass the checks (AC-4)', () =
       const text = read(join(SAMPLE, `sketch-${name}.html`));
       return {
         fonts: [...text.matchAll(/family=([A-Za-z+]+)/g)].map((m) => m[1]!).sort().join(','),
-        primary: /--primary: (#[0-9A-Fa-f]{6})/.exec(text)![1]!.toLowerCase(),
+        primary: /--color-primary: (#[0-9A-Fa-f]{6})/.exec(text)![1]!.toLowerCase(),
         look: /\/\* look: (.+?) \*\//.exec(text)![1]!,
       };
     });
@@ -553,7 +559,7 @@ describe('the sample brief, sketches and DESIGN.md pass the checks (AC-4)', () =
   test('the sample DESIGN.md matches its chosen sketch', () => {
     const design = read(join(SAMPLE, 'DESIGN.md'));
     const sketch = read(join(SAMPLE, 'sketch-a.html'));
-    assertIn(`primary: "${/--primary: (#[0-9A-Fa-f]{6})/.exec(sketch)![1]!}"`, design);
+    assertIn(`primary: "${/--color-primary: (#[0-9A-Fa-f]{6})/.exec(sketch)![1]!}"`, design);
     assertIn('fontFamily: Fraunces', design);
   });
 
@@ -638,5 +644,245 @@ describe('the README rows, the design note, the catalog and the plugin version n
     for (const name of files) {
       subtest(name, () => assert.ok(readFileSync(join(SKILL_DIR, name), 'utf8').split('\n').length <= 800));
     }
+  });
+});
+
+describe('import turns a DESIGN.md, an HTML file or a zip into sketch-d.html in the sketch format (REQ-8, REQ-9, REQ-12)', () => {
+  const box = new Sandbox('ui-import-');
+  const tmp = box.path('tmp');
+  beforeAll(() => mkdirSync(tmp));
+  afterAll(() => box.cleanup());
+  const fixture = (name: string): string => join(IMPORT_FIXTURES, name);
+  let counter = 0;
+  /** A fresh output path; the design folder is made, as direction has made it. */
+  const target = (): string => {
+    counter += 1;
+    mkdirSync(box.path(String(counter)));
+    return box.path(String(counter), 'sketch-d.html');
+  };
+  const leftovers = (): string[] => readdirSync(tmp).filter((name) => name.startsWith('nexus-sketch-import-'));
+  /** Runs the importer with a temporary folder of its own, so a leftover folder is seen. */
+  function runImport(args: string[]): { code: number; stdout: string; stderr: string } {
+    const result = spawnSync(process.execPath, [SKETCH_IMPORT, ...args], { encoding: 'utf8', env: { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp } });
+    if (result.error) throw result.error;
+    return { code: result.status ?? -1, stdout: result.stdout, stderr: result.stderr };
+  }
+  const passes = (out: string, hosts = ['sketch']): void => {
+    const check = spawnScript(DESIGN_CHECK, ['sketch', out, ...hosts.slice(1)]);
+    assert.equal(check.code, 0, check.stdout);
+    assert.equal(spawnScript(DESIGN_CHECK, ['lint', out]).code, 0);
+  };
+  const zipOf = (name: string, parts: Array<[string, string | Buffer]>): string => {
+    const path = box.path(`${name}.zip`);
+    writeFileSync(path, buildZip(parts.map(([entry, data]) => ({ name: entry, data: Buffer.from(data) }))));
+    return path;
+  };
+  const html = read(fixture('exported-screen.html'));
+  const design = read(fixture('stitch-design.md'));
+
+  test('a DESIGN.md becomes a sketch with the tokens in the :root block, and the sketch passes the checks', () => {
+    const out = target();
+    const result = runImport([fixture('stitch-design.md'), '--out', out]);
+    assert.equal(result.code, 0, result.stderr + result.stdout);
+    assert.match(result.stdout, /sketch-d\.html/);
+    passes(out);
+    const sketch = read(out);
+    assertAllIn(['--color-paper: #F4F1EA', '--color-ink: #16202A', '--color-primary: #1F5F7A', '--color-accent: #D9822B', '--color-on-primary: #FFFFFF',
+      '--font-display: "Playfair Display"', '--font-text: "Work Sans"', '--radius-sm: 4px', '--radius-md: 12px', '--space-md: 16px', '<h1>Tide Table</h1>',
+      'family=Playfair+Display:wght@700', '/* look: Playfair Display + Work Sans, #1F5F7A primary'], sketch);
+    assert.match(sketch, /<style>\s*\/\*[^]*?\*\/\s*:root \{/, 'the :root block starts the first style element');
+    assertNotIn('<script', sketch);
+    assert.deepEqual(leftovers(), []);
+  });
+
+  test('with --font-hosts none the sketch names the typefaces in system stacks and loads nothing', () => {
+    const out = target();
+    assert.equal(runImport([fixture('stitch-design.md'), '--out', out, '--font-hosts', 'none']).code, 0);
+    const sketch = read(out);
+    assertNotIn('googleapis', sketch);
+    assertRegex(sketch, /--font-display: "Playfair Display", [A-Za-z, -]+;/);
+    assert.equal(spawnScript(DESIGN_CHECK, ['sketch', out, '--font-hosts', 'none']).code, 0);
+  });
+
+  test('--brief puts the brief\'s real copy on the sketch, and an imported file never brings copy of its own over it', () => {
+    const out = target();
+    assert.equal(runImport([fixture('exported-screen.html'), '--out', out, '--brief', join(SAMPLE, 'brief.md')]).code, 0);
+    const sketch = read(out);
+    assertAllIn(['The ferry timetable is your reading list', 'Secondhand paperbacks, shelved by the crossing they fit.', 'See the shelves'], sketch);
+    assertNotIn('Every crossing', sketch);
+    passes(out);
+  });
+
+  test('an exported HTML page gives its colors, typefaces, radius and copy, and nothing else of it: no script, no address, no handler', () => {
+    const out = target();
+    const result = runImport([fixture('exported-screen.html'), '--out', out]);
+    assert.equal(result.code, 0, result.stderr + result.stdout);
+    passes(out);
+    const sketch = read(out);
+    assertAllIn(['--color-primary: #1F5F7A', '--color-accent: #D9822B', '--color-paper: #F4F1EA', '--color-ink: #16202A', '--font-display: "Playfair Display"',
+      '--font-text: "Work Sans"', '--radius-sm: 6px', 'Every crossing, on the minute', 'The ferry timetable for the island', 'See the crossings'], sketch);
+    for (const bad of ['<script', 'googleusercontent', 'evil.example', 'tracker.example', 'cdn.tailwindcss', 'example.org', 'onerror', 'onload', 'alert', '<iframe', 'app.css', '<img']) {
+      subtest(bad, () => assertNotIn(bad, sketch));
+    }
+    assert.deepEqual(leftovers(), []);
+  });
+
+  test('a zip holding the page or the DESIGN.md gives the same sketch as the file itself, from a temporary folder that is removed', () => {
+    const direct = target();
+    assert.equal(runImport([fixture('exported-screen.html'), '--out', direct]).code, 0);
+    const viaZip = target();
+    const zip = zipOf('screen', [['export/', ''], ['export/assets/app.css', 'p{}'], ['export/screens/home.html', html], ['export/notes.txt', 'x']]);
+    const result = runImport([zip, '--out', viaZip]);
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(read(viaZip), read(direct));
+    assert.deepEqual(leftovers(), []);
+    const fromMd = target();
+    assert.equal(runImport([zipOf('design', [['DESIGN.md', design]]), '--out', fromMd]).code, 0);
+    const plain = target();
+    assert.equal(runImport([fixture('stitch-design.md'), '--out', plain]).code, 0);
+    assert.equal(read(fromMd), read(plain));
+    const several = target();
+    assert.equal(runImport([zipOf('many', [['z/other.html', '<p>other</p>'], ['index.html', html]]), '--out', several]).code, 0);
+    assert.equal(read(several), read(direct), 'index.html is the page that is taken');
+    assert.deepEqual(leftovers(), []);
+  });
+
+  test('a zip with a path outside the folder is refused whole, whatever else it holds, and nothing is written or left behind', () => {
+    const refused: Array<[string, string]> = [
+      ['../evil.html', 'outside'], ['/etc/evil.html', 'outside'], ['a/../../evil.html', 'outside'], ['a\\..\\evil.html', 'outside'], ['C:/evil.html', 'outside'],
+      ['ok/evil\u0000.html', 'outside'], ['..', 'outside'], ['%2e%2e/evil.html', 'outside'],
+    ];
+    for (const [name, needle] of refused) {
+      subtest(name, () => {
+        const out = target();
+        const result = runImport([zipOf('bad', [['index.html', html], [name, 'x']]), '--out', out]);
+        assert.equal(result.code, 2, result.stdout);
+        assert.equal(result.stdout, '');
+        assertIn(needle, result.stderr);
+        assert.equal(existsSync(out), false);
+        assert.deepEqual(leftovers(), []);
+      });
+    }
+  });
+
+  test('a zip with too many entries, too large a total, or sizes that do not match is refused', () => {
+    const many: Array<[string, string]> = [['index.html', html], ...Array.from({ length: 200 }, (_, n): [string, string] => [`f/${n}.txt`, 'x'])];
+    const big = Buffer.alloc(5 * 1024 * 1024);
+    const lying = buildZip([{ name: 'index.html', data: Buffer.from(html) }]);
+    lying.writeUInt32LE(lying.readUInt32LE(lying.lastIndexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])) + 24) - 40, lying.lastIndexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])) + 24);
+    const lyingPath = box.path('lying.zip');
+    writeFileSync(lyingPath, lying);
+    const cases: Array<[string, string, string]> = [
+      ['entries', zipOf('many', many), 'entries'], ['total', zipOf('big', [['index.html', html], ['a.bin', big], ['b.bin', big]]), 'unpack'],
+      ['sizes', lyingPath, 'inflate'], ['one page over 2 MiB', zipOf('page', [['index.html', Buffer.alloc(2 * 1024 * 1024 + 10, 0x20)]]), '2 MiB'],
+    ];
+    for (const [label, zip, needle] of cases) {
+      subtest(label, () => {
+        const out = target();
+        const result = runImport([zip, '--out', out]);
+        assert.equal(result.code, 2, result.stdout);
+        assertIn(needle, result.stderr);
+        assert.equal(existsSync(out), false);
+        assert.deepEqual(leftovers(), []);
+      });
+    }
+  });
+
+  test('a file the importer cannot read is refused with the reason, and the other sketches are not touched', () => {
+    const out = target();
+    const notZip = box.path('plain.zip');
+    writeFileSync(notZip, 'not a zip');
+    const empty = box.path('empty.html');
+    writeFileSync(empty, '<p>no style</p>');
+    const noFront = box.path('nofront.md');
+    writeFileSync(noFront, '# Just prose\n');
+    const binary = box.path('bad.md');
+    writeFileSync(binary, Buffer.from([0xff, 0xfe, 0x00]));
+    const noPage = zipOf('nopage', [['readme.txt', 'x']]);
+    const link = box.path('link.md');
+    symlinkSync(fixture('stitch-design.md'), link);
+    const cases: Array<[string[], string]> = [
+      [[box.path('missing.md'), '--out', out], 'cannot read'], [[tmp, '--out', out], 'not a file'], [[link, '--out', out], 'not a file'],
+      [[fixture('brief.txt'), '--out', out], 'cannot read'], [[notZip, '--out', out], 'not a zip'], [[empty, '--out', out], 'no color'],
+      [[noFront, '--out', out], 'front matter'], [[binary, '--out', out], 'UTF-8'], [[noPage, '--out', out], 'holds no'],
+      [[fixture('stitch-design.md')], '--out'], [[fixture('stitch-design.md'), '--out', out, '--nope'], 'unknown option'],
+      [[fixture('stitch-design.md'), '--out', join(box.root, 'sketch-d.txt')], 'sketch-<name>.html'], [[fixture('stitch-design.md'), '--out', join(tmp, 'a', 'sketch-d.html')], 'cannot write'],
+      [[join(SAMPLE, 'brief.md'), '--out', out], 'no color'],
+    ];
+    for (const [args, needle] of cases) {
+      subtest(args.join(' '), () => {
+        const result = runImport(args);
+        assert.equal(result.code, 2, result.stdout);
+        assert.equal(result.stdout, '');
+        assertIn(needle, result.stderr);
+        assert.equal(existsSync(out), false);
+      });
+    }
+    assert.deepEqual(leftovers(), []);
+  });
+
+  test('an existing sketch is not overwritten unless --force', () => {
+    const out = target();
+    writeFileSync(out, 'mine');
+    const result = runImport([fixture('stitch-design.md'), '--out', out]);
+    assert.equal(result.code, 2);
+    assertIn('exists', result.stderr);
+    assert.equal(read(out), 'mine');
+    assert.equal(runImport([fixture('stitch-design.md'), '--out', out, '--force']).code, 0);
+    assertIn('--color-primary', read(out));
+  });
+
+  test('--force replaces a regular file only: an --out that is a link is refused, and what it points at is left alone', () => {
+    const outside = box.path('outside.txt');
+    writeFileSync(outside, 'keep me');
+    const dangling = box.path('dangling-target.txt');
+    for (const [label, point] of [['a link to a file', outside], ['a link to nothing', dangling]] as const) {
+      const out = target();
+      symlinkSync(point, out);
+      for (const extra of [[], ['--force']]) {
+        const result = runImport([fixture('stitch-design.md'), '--out', out, ...extra]);
+        assert.equal(result.code, 2, `${label} ${extra.join(' ')}: ${result.stdout}`);
+        assertRegex(result.stderr, /exists|not a regular file/);
+      }
+      assert.equal(read(outside), 'keep me', label);
+      assert.equal(existsSync(dangling), false, label);
+    }
+  });
+
+  test('a value that is not a color, a length or a plain typeface name never reaches the sketch', () => {
+    const evil = design.replace('primary: "#1F5F7A"', 'primary: "red; } body { background: url(https://evil.example/x) } p { color: blue"')
+      .replace('fontFamily: Work Sans', 'fontFamily: "Work Sans\\"; } a { color: red"').replace('sm: 4px', 'sm: "4px; } b { x: y"');
+    const file = box.path('evil.md');
+    writeFileSync(file, evil);
+    const out = target();
+    const result = runImport([file, '--out', out]);
+    assert.equal(result.code, 0, result.stderr);
+    assertNotIn('evil.example', read(out));
+    assertNotIn('blue', read(out));
+    assertNotIn('} a {', read(out));
+    assertNotIn('} b {', read(out));
+    assertAllIn(['--color-primary: #', '--font-text:'], read(out));
+    passes(out);
+  });
+
+  test('copy with an address in it fails the same check as every sketch: nothing is written and the gap is named', () => {
+    const file = box.path('address.md');
+    writeFileSync(file, design.replace('name: Tide Table', 'name: See https://evil.example/tide'));
+    const out = target();
+    const result = runImport([file, '--out', out]);
+    assert.equal(result.code, 1, result.stderr);
+    assertIn('request-host', result.stdout);
+    assert.equal(existsSync(out), false);
+  });
+
+  test('the importer imports only Node modules and the pack\'s own files, and calls no service', () => {
+    for (const name of ['sketch-import.mts', 'design-import.mts', 'design-zip.mts']) {
+      subtest(name, () => {
+        const source = read(join(SKILL_DIR, 'scripts', name));
+        for (const module of importedModules(source)) assert.ok(module.startsWith('node:') || module.startsWith('./design-'), module);
+        assert.ok(!/node:(?:https?|net|tls|dgram|dns|child_process)|\bfetch\(|XMLHttpRequest|WebSocket|stitch\.google/i.test(source), 'no network and no process');
+      });
+    }
+    assertIn('node:zlib', read(join(SKILL_DIR, 'scripts', 'design-zip.mts')));
   });
 });

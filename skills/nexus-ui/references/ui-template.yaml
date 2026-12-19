@@ -36,6 +36,12 @@ sketch:
 checks: [console, a11y]          # Evidence kept per screen. a11y runs with agent-browser only; with another tool it is recorded as not_run.
 
 taste: []                        # Written by direction and build: what the user picked or rejected, with the reason.
+#  - date: 2026-12-19              # An entry: what is sketch-a ... sketch-d, first-screen, or one version of a sketch (sketch-b@v3).
+#    id: harbor-books
+#    what: sketch-b@v3
+#    verdict: picked              # picked | rejected
+#    reason: "the darker teal reads better on a phone"
+#    look: "Space Grotesk + IBM Plex Serif, dark teal primary, two-column grid"
 
 # agents:                        # Set by setup. model / effort override the role's default.
 #   reviewer:

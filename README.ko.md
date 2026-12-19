@@ -13,7 +13,7 @@ Claude Code와 Codex에서 쓰는 허브 스킬과 워크플로 팩입니다. �
 | `arch` | `/nexus:arch` | RFP를 요구사항 대장, 설계서, 추적표로 만들고 DOCX·Excel로 내보냄 |
 | `qa` | `/nexus:qa` | 만들어진 웹 앱의 브라우저 시험: SPEC이나 추적표로 계획을 세우고, 실제 브라우저에서 실행해 스크린샷을 증거로 남기고, 보고서를 리뷰함 |
 | `idea` | `/nexus:idea` | 만들기 전의 아이디어 검토와 리서치: 사용자가 확인한 전제, 레드팀, 열린 질문마다 출처를 단 근거를 거쳐 `arch`가 입력으로 받을 수 있는 아이디어 브리프로 끝남 |
-| `ui` | `/nexus:ui` | AI가 만든 티가 나지 않는 화면 디자인: 서로 다른 HTML 시안 세 개, 사용자가 승인하는 `DESIGN.md`, 그 토큰으로 만든 첫 화면, 스크린샷과 결정론 린트와 독립 리뷰어가 하는 리뷰 |
+| `ui` | `/nexus:ui` | AI가 만든 티가 나지 않는 화면 디자인: 서로 다른 HTML 시안 세 개, 고른 시안을 버전 이력과 함께 조금씩 다듬기, 사용자가 승인하는 `DESIGN.md`, 그 토큰으로 만든 첫 화면, 스크린샷과 결정론 린트와 독립 리뷰어가 하는 리뷰 |
 
 Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`, `/nexus:ui` 대신 `$nexus`, `$nexus:dev`, `$nexus:arch`, `$nexus:qa`, `$nexus:idea`, `$nexus:ui`를 입력합니다.
 
@@ -50,7 +50,7 @@ Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`
 /nexus:idea review <idea>            # 아이디어 검토. 전제를 먼저 확인받음
 /nexus:idea research <id>            # 브리프의 열린 질문마다 출처 찾기
 /nexus:ui setup                      # ui 설정, 스택, 브라우저 도구: .nexus/ui.yaml
-/nexus:ui direction <id>             # 브리프, 시안 세 개, 승인할 DESIGN.md
+/nexus:ui direction <id>             # 브리프, 시안 세 개, 고른 시안 다듬기, 승인할 DESIGN.md
 ```
 
 `/nexus:dev`를 아무것도 붙이지 않고 실행하면 다음 단계를 고를 수 있습니다.
