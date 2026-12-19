@@ -36,4 +36,11 @@ git push origin main:stable                     # users get this version at thei
 git tag -a vX.Y.Z -m "Nexus X.Y.Z" && git push origin vX.Y.Z
 ```
 
+**Ask before every release.** Whenever a change lands on `main` (a merged pull request or a direct push), ask the user whether to release it, and push to `stable` only after a yes. The question names:
+- the version in `plugin.json`;
+- the commits `git log --oneline origin/stable..origin/main`;
+- whether the version changed since `stable`.
+
+A yes in an earlier change does not carry over. `git.push: auto` in `.nexus/dev.yaml` covers `main` only, never `stable`.
+
 Bump `.claude-plugin/plugin.json` `version` for every release: an installed plugin updates only when the version changes. `npx skills` reads the default branch (`main`), so skill-folder installs are not held back by `stable`.
