@@ -1,0 +1,81 @@
+tests/agent-check-wiring.test.mts
+  s_4d5978c4794109::t_89269b5c735955 17-20,48,54-82,86,88-89,95,107-111,114,137-138
+  s_4d5978c4794109::t_2fcbd2f85f37d0 46-47,134
+  s_4d5978c4794109::t_02d38ecbdeb3f8 1-16,21-45,49-53,83-85,87,90-94,96-97,105-106,112-113,115-133,135-136,139-148
+  s_4d5978c4794109::t_157c20a188fc73 98-104
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_1704899c5c93c4 3
+skills/nexus-ui/SKILL.md
+  s_4d5978c4794109::t_58d6d4bac580fd 5
+  s_4d5978c4794109::t_2be3749d659bac 132-133
+skills/nexus/workflows/status.md
+  s_4d5978c4794109::t_81c5279072374b 14,19,27
+  s_4d5978c4794109::t_2be3749d659bac 12-13
+skills/nexus-arch/references/agent-contract.md
+  s_4d5978c4794109::t_2be3749d659bac 27
+  s_4d5978c4794109::t_29cca6e4a70908 28
+skills/nexus-idea/references/agent-contract.md
+  s_4d5978c4794109::t_29cca6e4a70908 30
+  s_4d5978c4794109::t_2be3749d659bac 29
+skills/nexus-dev/SKILL.md
+  s_4d5978c4794109::t_2be3749d659bac 127-128
+  s_4d5978c4794109::t_58d6d4bac580fd 5
+skills/nexus/SKILL.md
+  s_4d5978c4794109::t_58d6d4bac580fd 5,56-58
+  s_4d5978c4794109::t_2be3749d659bac 59-61
+README.ja.md
+  s_4d5978c4794109::t_2be3749d659bac 101
+skills/nexus-ui/references/agent-contract.md
+  s_4d5978c4794109::t_2be3749d659bac 27
+  s_4d5978c4794109::t_29cca6e4a70908 28
+skills/nexus-arch/SKILL.md
+  s_4d5978c4794109::t_58d6d4bac580fd 5
+  s_4d5978c4794109::t_2be3749d659bac 113-114
+CHANGELOG.md
+  s_4d5978c4794109::t_1704899c5c93c4 3-6,10
+  s_4d5978c4794109::t_2be3749d659bac 7-9
+README.md
+  s_4d5978c4794109::t_2be3749d659bac 101
+README.ko.md
+  s_4d5978c4794109::t_2be3749d659bac 101
+skills/nexus/scripts/agent-check.mts
+  s_4d5978c4794109::t_11cd9d968395aa 29,209,213-214,237
+  s_4d5978c4794109::t_a0482537fdadb8 28,30-31,34,74,223,234-236,238-241,247-248
+  s_4d5978c4794109::t_f9624a735a91d0 5,19,21-23,46,56,87,94,96-97,100-105,109,149-154,156-157,203,207-208,211,221,260
+  s_4d5978c4794109::t_ea585d626f87ad 1-4,6-18,20,24-27,32-33,35-40,42-45,47-55,57-73,75-86,88-93,95,98-99,106-108,110-148,155,158-202,204-206,210,212,215-220,222,224-233,242-246,249-259,261-281
+  s_4d5978c4794109::t_7b79e365fad87c 41
+tests/agent-check.test.mts
+  s_4d5978c4794109::t_580a7f6116a61b 10,113-117,210-230,265-316,583
+  s_4d5978c4794109::t_21a5c9521d1d71 65-69,126,253,261,264,317-344,347-351,353-362,370-388,390-400,409,494,502
+  s_4d5978c4794109::t_83179b2b4a92b9 1-9,11,13-64,70-112,118-125,127-209,231-252,254-260,262-263,345,401-408,410-493,495-501,503-582,584-597,599-600
+  s_4d5978c4794109::t_a4f9e2ea079fe5 12,598
+  s_4d5978c4794109::t_11cd9d968395aa 346,352,363-369,389
+skills/nexus-qa/references/agent-contract.md
+  s_4d5978c4794109::t_29cca6e4a70908 28
+  s_4d5978c4794109::t_2be3749d659bac 27
+skills/nexus-qa/SKILL.md
+  s_4d5978c4794109::t_58d6d4bac580fd 5
+  s_4d5978c4794109::t_2be3749d659bac 124-125
+skills/nexus-dev/references/agent-contract.md
+  s_4d5978c4794109::t_2be3749d659bac 32
+  s_4d5978c4794109::t_29cca6e4a70908 33
+skills/nexus-idea/SKILL.md
+  s_4d5978c4794109::t_2be3749d659bac 125-126
+  s_4d5978c4794109::t_58d6d4bac580fd 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cc419875af77c92a5fbd250cc97f7a8404c65355",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
