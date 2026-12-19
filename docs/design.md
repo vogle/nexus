@@ -194,6 +194,7 @@ Claude Code가 주 도구이고 Codex는 비용이 거의 들지 않는 범위�
 - Codex도 같은 마켓플레이스를 받는다(`codex plugin marketplace add`, `codex plugin add nexus@vogle`). 팩을 골라 설치하거나 스킬 파일을 커밋해 두고 싶으면 `npx skills --skill`을 쓴다.
 - 한 도구에는 한 방법만 쓴다. 같은 도구에서 두 방법이 겹치면 같은 스킬이 두 번 뜬다. `/nexus status`가 설치 방법을 보여 주고 겹치면 경고한다.
 - `npx skills`는 원본을 `.agents/skills/<이름>/`에 두고 `.claude/skills/<이름>`을 그 링크로 만든다.
+- 플러그인은 `main`이 아니라 `stable` 브랜치에서 배포한다(2026-12-19). `marketplace.json`의 플러그인 출처가 `url` 형식(`https://github.com/vogle/nexus.git`, `ref: stable`)이라 `main`에 push해도 사용자에게 가지 않고, `git push origin main:stable`이 배포다. `github` 형식은 Codex 문서에 없고 Codex는 풀 수 없는 항목을 건너뛰므로 두 도구가 모두 읽는 `url` 형식을 쓴다. 절차는 `AGENTS.md`의 Releasing에 있다.
 
 ## 로드맵
 

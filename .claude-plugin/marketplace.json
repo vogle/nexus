@@ -7,7 +7,11 @@
   "plugins": [
     {
       "name": "nexus",
-      "source": "./",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/vogle/nexus.git",
+        "ref": "stable"
+      },
       "description": "Nexus agent kit: the /nexus hub and workflow packs such as /nexus:dev, /nexus:arch, /nexus:qa, /nexus:idea and /nexus:ui, with their agents."
     }
   ]

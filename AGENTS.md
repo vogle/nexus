@@ -24,3 +24,16 @@ claude plugin validate .               # the plugin and marketplace manifests (.
 ```
 
 After changing an agent source (`skills/*/references/agents/*.md`), run `scripts/render-agents` to regenerate its outputs (the skill's `claude/` and `codex/` files and the plugin's root `agents/`).
+
+## Releasing
+
+Users get the plugin from the `stable` branch, not from `main`: the plugin entry in `.claude-plugin/marketplace.json` points at `https://github.com/vogle/nexus.git` with `ref: stable` (the `url` source type, which both Claude Code and Codex read). A push to `main` releases nothing.
+
+To release, after the change is committed, pushed and tried:
+
+```bash
+git push origin main:stable                     # users get this version at their next marketplace refresh
+git tag -a vX.Y.Z -m "Nexus X.Y.Z" && git push origin vX.Y.Z
+```
+
+Bump `.claude-plugin/plugin.json` `version` for every release: an installed plugin updates only when the version changes. `npx skills` reads the default branch (`main`), so skill-folder installs are not held back by `stable`.
