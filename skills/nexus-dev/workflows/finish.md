@@ -47,9 +47,12 @@ When `versioning.scheme` is not `none` and the user asks for a release, propose 
 
 The commit sha, for a SPEC `status: completed`, and the step 8 proposal when there is one. For `finish pr`: the PR title and body, and the PR link if the branch was pushed.
 
+In a linked worktree (the two absolute paths printed by `git rev-parse --path-format=absolute --git-dir --git-common-dir` differ), the report ends with one line: the branch, and that nothing was merged, so the next step is a pull request or a local merge by the user (`references/worktrees.md`).
+
 ## Never
 
 - Push without a separate confirmation, unless `git.push` is `auto`.
 - Force-push, merge or deploy without a separate confirmation.
 - Amend or rewrite a commit that is already pushed.
 - Skip hooks (`--no-verify`) unless the user asks.
+- Merge or rebase into or onto `git.default_branch` in a linked worktree: the merge is the user's, as a pull request or a local merge.

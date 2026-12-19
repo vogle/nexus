@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.2 — 2026-12-19
+
+### dev
+
+- To work on several changes at once, a user starts one session per git worktree and runs `/nexus:dev` in each. `build` still runs one change in one checkout, in order, and Nexus still never creates a worktree. The new `references/worktrees.md` explains the manual way: creating a worktree (`claude --worktree` or `git worktree add`), its start point (`worktree.baseRef`), what a new worktree has (Claude Code's read-through of the main checkout's skills, agents and commands, so Nexus files stay out of `.worktreeinclude`: listing them turns the read-through off; two Codex lines the user may add; `.worktreeinclude` applies to Claude Code worktrees and Codex app worktrees, not to `git worktree add`), one branch per session, pushing by `git.push`, what collides at merge (SPEC slugs, versions, CHANGELOG), and cleaning up. `SKILL.md` links to it from its worktree rule.
+- In a linked worktree, `finish` ends its report with the branch and that nothing was merged, and never merges or rebases into or onto the default branch. A linked worktree is told by `git rev-parse --path-format=absolute --git-dir --git-common-dir` printing two different paths; without the flag a folder inside the main checkout looks like one.
+
+### core
+
+- `/nexus status` has a new step, 1d: in a linked worktree it shows `worktree: <name> (<branch>), main checkout: <path>` and the other worktrees with their branches.
+
 ## 1.5.1 — 2026-12-19
 
 ### core

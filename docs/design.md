@@ -131,6 +131,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 - **승인 ②, 커밋, push·PR 확인은 메인이 한다.** 에이전트는 사용자에게 물을 수 없고 바깥으로 나가는 일은 별도 확인이 필요하기 때문이다. `git.commit`·`git.push`를 `auto`로 고른 경우만 예외이고, 조건은 `dev-schema.json`과 finish 워크플로에 있다. 기본값은 둘 다 `ask`다. PR·merge·배포·force push는 항상 별도 확인이다.
 - **trivial 변경은 에이전트를 거치지 않는다.** 넘기는 비용이 일보다 크다.
 - **worktree를 만들지 않는다.** 모든 단계와 에이전트는 사용자가 세션을 시작한 checkout에서 일한다. 이미 worktree 안에서 시작했으면 그 안에서만 한다. `isolation: worktree`는 새 worktree가 지금 HEAD가 아니라 기본 브랜치에서 갈라지고 절대 경로로 원래 checkout에 쓰는 문제가 보고되어(anthropics/claude-code#56137) 쓰지 않는다.
+- **여러 변경의 병렬 실행은 사용자가 worktree마다 세션을 띄워 한다.** build 안에서 worktree로 나누지 않는다. build는 한 변경의 슬라이스를 한 checkout에서 순서대로 처리하는 단계라서, 그 안에서 worktree를 나누면 승인·리뷰·커밋의 단위인 변경과 계층이 맞지 않는다. Nexus는 이 수동 방식을 돕기만 한다: `references/worktrees.md`, `status`의 worktree 줄, worktree 안의 finish가 merge하지 않는 것. setup은 `.worktreeinclude`를 건드리지 않는다. Claude Code가 main checkout의 스킬·에이전트를 worktree로 읽어 주는데, 그 폴더를 `.worktreeinclude`에 넣으면 이 동작이 꺼지기 때문이다.
 - **MoAI의 카드 장부와 lane은 가져오지 않는다.** 여러 세션이 한 저장소에서 동시에 일할 때 충돌을 막는 장치인데, Nexus는 한 세션이 한 변경을 처리한다. 장부가 하던 일은 slicer의 쓰기 범위, builder의 `blocked`, 변경별 브랜치가 맡는다. 동시 세션이 잦아지면 Vibe Kanban 같은 기존 도구부터 검토한다.
 
 ### 계약의 핵심

@@ -114,7 +114,7 @@ A plugin install ships the agents as `nexus:dev-<role>`; otherwise `setup` insta
 - Never report a check as passed unless its command ran in this session and its exit code was seen. Record each check as `passed`, `failed`, `not_run` (with the reason) or `blocked`.
 - The session that wrote the change does not review it. See `workflows/review.md`.
 - Never edit `CLAUDE.md`, `AGENTS.md`, tool settings or MCP config as a side effect of a stage.
-- Work in the checkout the session was started in. Never create a git worktree; when the session already runs in one, stay inside it.
+- Work in the checkout the session was started in. Never create a git worktree; when the session already runs in one, stay inside it. To run several builds at once, start one session per worktree yourself: `references/worktrees.md`.
 
 ## The core skill
 
