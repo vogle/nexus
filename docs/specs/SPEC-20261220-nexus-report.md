@@ -1,9 +1,9 @@
 ---
 id: SPEC-20261220-nexus-report
 title: Nexus 버그와 기능 요청을 확인받고 vogle/nexus 이슈로 올리기
-status: implemented      # draft → approved → implemented → completed
+status: completed        # draft → approved → implemented → completed
 approved: 2026-12-20, by user ("승인하고 진행해줘"); digest: 38cfb4003e71c35c4925f675f79beae0915207b97c9afd794d5bf96c6ae3315d
-completed:               # <YYYY-MM-DD>, <commit subject>
+completed: 2026-12-20, "feat(nexus): file a bug report or a feature request on vogle/nexus after the user has seen it"
 ---
 
 # Nexus 버그와 기능 요청을 확인받고 vogle/nexus 이슈로 올리기
