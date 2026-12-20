@@ -1,0 +1,50 @@
+# Runs the checks of AGENTS.md ("Checks before a commit") on every pull request and on every push to main and stable.
+# On main a ruleset requires the job "checks" to pass before a pull request merges; on stable it is a record only.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, stable]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Git identity for tests that commit
+        run: |
+          git config --global user.name "nexus-ci"
+          git config --global user.email "nexus-ci@users.noreply.github.com"
+          git config --global init.defaultBranch main
+
+      - name: Generated agent files are current
+        run: scripts/render-agents --check
+
+      - name: Skill names and pack catalog
+        run: scripts/check-names
+
+      - name: Tests
+        run: scripts/run-tests
+
+      - name: Type check
+        run: scripts/typecheck
+
+      - name: SPEC format
+        run: node skills/nexus-dev/scripts/spec-check.mts docs/specs
+
+      - name: Plugin and marketplace manifests
+        run: npx -y @anthropic-ai/claude-code plugin validate .

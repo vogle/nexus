@@ -29,7 +29,15 @@ After changing an agent source (`skills/*/references/agents/*.md`), run `scripts
 
 Users get the plugin from the `stable` branch, not from `main`: the plugin entry in `.claude-plugin/marketplace.json` points at `https://github.com/vogle/nexus.git` with `ref: stable` (the `url` source type, which both Claude Code and Codex read). A push to `main` releases nothing.
 
-To release, after the change is committed, pushed and tried:
+Changes reach `main` through pull requests: the workflow `checks` (`.github/workflows/checks.yml`) runs the checks above on every pull request, and a ruleset on `main` requires it to pass before a merge (the repository admin may bypass it in an emergency). Merge with rebase, to keep the history linear.
+
+To release, after the change is merged into `main` and tried, first confirm that the `checks` run of `main`'s latest commit passed, and do not release when it did not:
+
+```bash
+gh run list --repo vogle/nexus --branch main --workflow checks --limit 1 --json headSha,conclusion
+```
+
+The `headSha` must be `git rev-parse origin/main` and the `conclusion` `success`. Then:
 
 ```bash
 git push origin main:stable                     # users get this version at their next marketplace refresh
@@ -41,7 +49,7 @@ git tag -a vX.Y.Z -m "Nexus X.Y.Z" && git push origin vX.Y.Z
 - the commits `git log --oneline origin/stable..origin/main`;
 - whether the version changed since `stable`.
 
-A yes in an earlier change does not carry over. `git.push: auto` in `.nexus/dev.yaml` covers `main` only, never `stable`.
+A yes in an earlier change does not carry over. `git.push: auto` in `.nexus/dev.yaml` pushes the change's own branch (`branch_per_change: always`), never `main` directly and never `stable`.
 
 Bump `.claude-plugin/plugin.json` `version` for every release: an installed plugin updates only when the version changes. `npx skills` reads the default branch (`main`), so skill-folder installs are not held back by `stable`.
 
