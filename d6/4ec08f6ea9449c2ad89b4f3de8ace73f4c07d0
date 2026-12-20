@@ -1,0 +1,21 @@
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_5b1f3587efb219 3
+CHANGELOG.md
+  s_4d5978c4794109::t_5b28ce6a9e9a39 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d64ec08f6ea9449c2ad89b4f3de8ace73f4c07d0",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
