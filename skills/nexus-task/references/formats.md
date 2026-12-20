@@ -62,7 +62,7 @@ Everything a person wrote on the tracker lives inside the block and nowhere else
 - `gh api "repos/<owner>/<repo>/pulls?state=all&per_page=100" > <task_dir>/.cache/prs.json`: the pull requests of the repository (open, merged and closed), for each repository that has a record.
 - `gh api user --jq .login` prints the login of the gh user; pass it as `--gh-user <login>`.
 - `--project` is the project folder; the default is the current folder.
-- `<command>` is the command that calls Claude Code: `claude`, or `run.command` of `.nexus/task.yaml` (`task-state.mts command .nexus/task.yaml` prints it after checking it, and reports `command-bad` for a value that is not one command name or path). Pass it as `--command <command>` so that the attach lines use it.
+- `<command>` is the command that calls Claude Code: `claude`, or `run.command` of the personal file `.nexus/.local/task.yaml` (`task-state.mts command .nexus/task.yaml --personal .nexus/.local/task.yaml --project <project>` prints it after checking it, and reports `command-bad` for a value that is not `auto`, one bare command name or an absolute path outside the project folder, and `setting-committed` for a non-default value in the committed `.nexus/task.yaml`). Pass it as `--command <command>` so that the attach lines use it.
 
 How a state is worked out, in this order, for a record that passed `check`:
 
@@ -82,7 +82,8 @@ Every call to GitHub in the pack is one of these; the user's own `gh` login is u
 | pull: the open issues | `gh api "repos/<owner>/<repo>/issues?state=open&per_page=100"`, with `&labels=<a,b>`, `&assignee=<login>` and `&milestone=<number>` when the filter has them. The list also holds pull requests: skip every entry that has a `pull_request` key. Use `author_association` and `user.login` of each entry |
 | pull: a milestone title to its number | `gh api "repos/<owner>/<repo>/milestones?state=open&per_page=100"` |
 | pull, sync: the comments of an issue | `gh api repos/<owner>/<repo>/issues/<number>/comments --paginate --slurp` (a list of pages) |
-| run: the author association of a task, read again before the plan (read-only; compared with the record's `association`) | `gh api repos/<owner>/<repo>/issues/<number> --jq .author_association` |
+| run: the author association and login of a task, read again before the plan (read-only; the association is compared with the record's `association`, the login is used only when it matches GitHub's login pattern) | `gh api repos/<owner>/<repo>/issues/<number> --jq '.author_association + " " + .user.login'` |
+| run: the repository permission of the author of an `autonomous` candidate (read-only; `admin`, `maintain` or `write` allow `autonomous`) | `gh api repos/<owner>/<repo>/collaborators/<login>/permission --jq .permission` |
 | sync: the gh user, for `--gh-user` | `gh api user --jq .login` |
 | sync: the labels of an issue | `gh api repos/<owner>/<repo>/issues/<number>` |
 | board, sync: the pull requests | `gh api "repos/<owner>/<repo>/pulls?state=all&per_page=100"` |

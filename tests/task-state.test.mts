@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
@@ -246,57 +246,90 @@ describe('the command line and bad input (REQ-8: exit 0, 1 or 2)', () => {
 // ---------------------------------------------------------------------------------------------------------------
 // command
 
-describe('command: run.command is `auto` or one command name or path (SPEC-20261220-task-run-options, AC-1, REQ-1, REQ-3)', () => {
-  test('auto, a name and a path are accepted', () => {
-    for (const value of ['auto', 'claude', 'claude-work', 'claude2.1', 'c_w', './claude-work', '.stubs/claude', '/opt/homebrew/bin/claude',
-      '/Users/me/.local/bin/claude', 'bin/claude+x', 'claude@work']) {
+/** A project folder in the sandbox with `.nexus/.local/`, as its real path. */
+function makeProject(name = 'proj'): string {
+  const project = sandbox.path(name);
+  mkdirSync(join(project, '.nexus', '.local', 'task'), { recursive: true });
+  return realpathSync(project);
+}
+
+describe('command: run.command and run.approvals are read from the personal file (SPEC-20261220-task-run-hardening, AC-1, REQ-1, REQ-2, REQ-3)', () => {
+  test('auto, a bare name and an absolute path are accepted', () => {
+    for (const value of ['auto', 'claude', 'claude-work', 'claude2.1', 'c_w', '/opt/homebrew/bin/claude', '/Users/me/.local/bin/claude', 'claude@work',
+      'claude+x']) {
       subtest(value, () => assert.equal(commandProblem(value), null));
     }
   });
 
-  test('a space, an option, a quote or a shell metacharacter is refused', () => {
+  test('a path with a slash that is not absolute, a space, an option, a quote or a shell metacharacter is refused', () => {
     const refused: [string, string][] = [
+      ['./claude-work', 'a relative path'], ['./x', 'a relative path'], ['tools/x', 'a relative path'], ['.stubs/claude', 'a relative path'],
+      ['bin/claude+x', 'a relative path'], ['../claude', 'a relative path'], ['a/', 'a relative path'],
       ['', 'empty'], ['claude --bg', 'a space'], [' claude', 'a leading space'], ['claude ', 'a trailing space'], ['claude\tx', 'a tab'],
       ['-x', 'an option'], ['--dangerously-skip-permissions', 'an option'], ['"claude"', 'a double quote'], ["'claude'", 'a single quote'],
       ['claude;rm', ';'], ['a|b', '|'], ['a&b', '&'], ['a&&b', '&&'], ['$HOME/claude', '$'], ['a$(b)', '$('], ['a`b`', 'a backtick'],
       ['claude\nrm', 'a line break'], ['claude\rrm', 'a carriage return'], ['a>b', '>'], ['a<b', '<'], ['(a)', 'a parenthesis'],
       ['a*b', '*'], ['a?b', '?'], ['a{b}', 'a brace'], ['a[b]', 'a bracket'], ['a\\b', 'a backslash'], ['~/claude', '~'], ['a!b', '!'],
       ['a#b', '#'], ['a=b', '='], ['a,b', ','], ['a:b', ':'], ['c\u0000d', 'a NUL'], ['x'.repeat(201), 'too long'], ['klaude‮x', 'bidi'],
+      ['/opt/a b', 'an absolute path with a space'], ['/opt/a;b', 'an absolute path with ;'],
     ];
     for (const [value, why] of refused) subtest(`${why}: ${JSON.stringify(value)}`, () => assert.notEqual(commandProblem(value), null));
   });
 
-  function commandFile(yaml: string): string {
-    docs.write('settings.yaml', yaml);
-    return docs.path('settings.yaml');
+  test('an absolute path inside the project folder is refused, one outside is accepted, and a symlink into the project is inside', () => {
+    const project = makeProject();
+    const outside = realpathSync(sandbox.root);
+    mkdirSync(join(project, 'tools'), { recursive: true });
+    writeFileSync(join(project, 'tools', 'x.sh'), '#!/bin/sh\n', 'utf8');
+    symlinkSync(join(project, 'tools', 'x.sh'), join(outside, 'link-to-x'));
+    for (const value of [`${project}/tools/x.sh`, `${project}/claude`, project, `${project}/tools/../tools/x.sh`, `${outside}/link-to-x`]) {
+      subtest(`inside: ${value.replace(outside, '<sandbox>')}`, () => assert.notEqual(commandProblem(value, project), null));
+    }
+    for (const value of ['/opt/homebrew/bin/claude', `${project}-other/claude`, `${outside}/claude-work`, `${project}/../claude-work`]) {
+      subtest(`outside: ${value.replace(outside, '<sandbox>')}`, () => assert.equal(commandProblem(value, project), null));
+    }
+    assert.equal(commandProblem('claude-work', project), null);
+    assert.equal(commandProblem('auto', project), null);
+  });
+
+  /** The project folder, the project settings and the personal file are made in the sandbox; `personal` null leaves the file out. */
+  function command(personal: string | null, projectYaml = 'schema_version: 1\n', ...extra: string[]): { code: number; stdout: string; stderr: string } {
+    const project = makeProject();
+    docs.write('settings.yaml', projectYaml);
+    const file = join(project, '.nexus', '.local', 'task.yaml');
+    if (personal !== null) writeFileSync(file, personal, 'utf8');
+    else rmSync(file, { force: true });
+    return run(['command', docs.path('settings.yaml'), '--personal', file, '--project', project, ...extra]);
   }
 
-  test('a settings file with no run.command, or `auto`, resolves to claude', () => {
-    for (const yaml of ['schema_version: 1\n', 'schema_version: 1\nrun:\n  permission_mode: default\n',
-      'schema_version: 1\nrun:\n  command: auto\n', 'schema_version: 1\nrun:\n  command: "auto"  # the default\n']) {
-      subtest(yaml, () => {
-        const result = run(['command', commandFile(yaml)]);
+  test('no personal file, an empty one or `auto` resolves to claude and attended', () => {
+    for (const personal of [null, '', 'schema_version: 1\n', 'schema_version: 1\nrun:\n  command: auto\n', 'schema_version: 1\nrun:\n  command: "auto"  # the default\n']) {
+      subtest(JSON.stringify(personal), () => {
+        const result = command(personal);
         assert.equal(result.code, 0, result.stdout + result.stderr);
         assert.match(result.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\)$/m);
       });
     }
   });
 
-  test('a configured name or path is printed as the command, quoted or not', () => {
-    for (const [line, command] of [['./claude-work', './claude-work'], ['"claude-work"', 'claude-work'], ["'/opt/x/claude'", '/opt/x/claude'],
-      ['claude-work   # my work account', 'claude-work']] as const) {
+  test('a configured name or absolute path is printed as the command, quoted or not', () => {
+    const outside = realpathSync(sandbox.root);
+    for (const [line, value] of [['claude-work', 'claude-work'], ['"claude-work"', 'claude-work'], ["'/opt/x/claude'", '/opt/x/claude'],
+      ['claude-work   # my work account', 'claude-work'], [`${outside}/claude-work`, `${outside}/claude-work`]] as const) {
       subtest(line, () => {
-        const result = run(['command', commandFile(`schema_version: 1\nrun:\n  max_sessions: 2\n  command: ${line}\n`)]);
+        const result = command(`schema_version: 1\nrun:\n  command: ${line}\n`);
         assert.equal(result.code, 0, result.stdout + result.stderr);
-        assert.match(result.stdout, new RegExp(`^task-state command: ${command.replace(/[./]/g, '\\$&')} \\(run\\.command\\); approvals: attended \\(default\\)$`, 'm'));
+        assert.ok(result.stdout.includes(`task-state command: ${value} (personal file); approvals: attended (default)\n`), result.stdout);
       });
     }
   });
 
-  test('a value that is not one command is command-bad, exit 1, and no command is printed', () => {
-    for (const line of ['claude --bg', '"claude --bg"', "'a;b'", '"a\\nb"', '--x', '$HOME/claude', '"a`b`"', 'a|b', 'a&b', '""', '', '"claude" x']) {
-      subtest(line, () => {
-        const result = run(['command', commandFile(`schema_version: 1\nrun:\n  command: ${line}\n`)]);
+  test('a relative path with a slash, a path inside the project folder or a value that is not one command is command-bad, exit 1, and no command is printed', () => {
+    const inside = `${makeProject()}/tools/x.sh`;
+    for (const line of ['./claude-work', './x', 'tools/x', '../x', inside, `"${inside}"`, 'claude --bg', '"claude --bg"', "'a;b'", '"a\\nb"', '--x', '$HOME/claude',
+      '"a`b`"', 'a|b', 'a&b', '""', '', '"claude" x']) {
+      subtest(line.replace(inside, '<project>/tools/x.sh'), () => {
+        const result = command(`schema_version: 1\nrun:\n  command: ${line}\n`);
         assert.equal(result.code, 1, result.stdout);
         assert.deepEqual(rulesOf(result.stdout), ['command-bad']);
         assert.doesNotMatch(result.stdout, /^task-state command: [^r]/m);
@@ -309,7 +342,7 @@ describe('command: run.command is `auto` or one command name or path (SPEC-20261
     for (const yaml of ['schema_version: 1\nrun:\n  command: claude\n    --bg\n', 'schema_version: 1\nrun: {command: claude}\n',
       'schema_version: 1\nrun:\n  command: >\n    claude\n']) {
       subtest(yaml, () => {
-        const result = run(['command', commandFile(yaml)]);
+        const result = command(yaml);
         assert.equal(result.code, 1, result.stdout);
         assert.deepEqual(rulesOf(result.stdout), ['command-bad']);
       });
@@ -317,57 +350,56 @@ describe('command: run.command is `auto` or one command name or path (SPEC-20261
   });
 
   test('a command key outside the run block is not the setting', () => {
-    const result = run(['command', commandFile('schema_version: 1\ntracker:\n  command: x y\nrun:\n  max_sessions: 2\nstate_labels: {}\ncommand: a b\n')]);
+    const result = command('schema_version: 1\ntracker:\n  command: x y\nrun:\n  max_sessions: 2\nstate_labels: {}\ncommand: a b\n');
     assert.equal(result.code, 0, result.stdout);
     assert.match(result.stdout, /claude \(auto\)/);
   });
 
   test('--json gives the command, where it came from and the problems', () => {
-    const good = JSON.parse(run(['command', commandFile('schema_version: 1\nrun:\n  command: claude-work\n'), '--json']).stdout) as Record<string, unknown>;
-    assert.deepEqual(good, { command: 'claude-work', source: 'run.command', approvals: 'attended', approvals_source: 'default', problems: [] });
-    const bad = run(['command', commandFile('schema_version: 1\nrun:\n  command: a b\n'), '--json']);
+    const good = JSON.parse(command('schema_version: 1\nrun:\n  command: claude-work\n', undefined, '--json').stdout) as Record<string, unknown>;
+    assert.deepEqual(good, { command: 'claude-work', source: 'personal file', approvals: 'attended', approvals_source: 'default', problems: [] });
+    const bad = command('schema_version: 1\nrun:\n  command: a b\n', undefined, '--json');
     assert.equal(bad.code, 1);
     const parsed = JSON.parse(bad.stdout) as { command: unknown; problems: { rule: string }[] };
     assert.equal(parsed.command, null);
     assert.deepEqual(parsed.problems.map((problem) => problem.rule), ['command-bad']);
   });
 
-  test('run.approvals is read from the same file: attended or autonomous, attended when missing (REQ-5)', () => {
-    for (const [line, approvals, source] of [['attended', 'attended', 'run.approvals'], ['autonomous', 'autonomous', 'run.approvals'],
-      ['"autonomous"  # on purpose', 'autonomous', 'run.approvals']] as const) {
+  test('run.approvals is read from the personal file: attended or autonomous, attended when missing', () => {
+    for (const [line, approvals] of [['attended', 'attended'], ['autonomous', 'autonomous'], ['"autonomous"  # on purpose', 'autonomous']] as const) {
       subtest(line, () => {
-        const result = run(['command', commandFile(`schema_version: 1\nrun:\n  approvals: ${line}\n  command: claude-work\n`)]);
+        const result = command(`schema_version: 1\nrun:\n  approvals: ${line}\n  command: claude-work\n`);
         assert.equal(result.code, 0, result.stdout + result.stderr);
-        assert.match(result.stdout, new RegExp(`^task-state command: claude-work \\(run\\.command\\); approvals: ${approvals} \\(${source.replace('.', '\\.')}\\)$`, 'm'));
+        assert.match(result.stdout, new RegExp(`^task-state command: claude-work \\(personal file\\); approvals: ${approvals} \\(personal file\\)$`, 'm'));
       });
     }
-    const json = JSON.parse(run(['command', commandFile('schema_version: 1\nrun:\n  approvals: autonomous\n'), '--json']).stdout) as Record<string, unknown>;
+    const json = JSON.parse(command('schema_version: 1\nrun:\n  approvals: autonomous\n', undefined, '--json').stdout) as Record<string, unknown>;
     assert.equal(json.approvals, 'autonomous');
-    assert.equal(json.approvals_source, 'run.approvals');
+    assert.equal(json.approvals_source, 'personal file');
   });
 
   test('any other run.approvals is approvals-bad, exit 1, and no command or approvals is printed as good', () => {
     for (const line of ['auto', 'Attended', '"attended x"', 'true', '', '""', "'a;b'", '*alias', '!!str attended']) {
       subtest(line, () => {
-        const result = run(['command', commandFile(`schema_version: 1\nrun:\n  approvals: ${line}\n`)]);
+        const result = command(`schema_version: 1\nrun:\n  approvals: ${line}\n`);
         assert.equal(result.code, 1, result.stdout);
         assert.deepEqual(rulesOf(result.stdout), ['approvals-bad']);
         assert.match(result.stdout, /task-state command: refused/);
       });
     }
-    const both = run(['command', commandFile('schema_version: 1\nrun:\n  command: a b\n  approvals: yes\n')]);
+    const both = command('schema_version: 1\nrun:\n  command: a b\n  approvals: yes\n');
     assert.deepEqual(rulesOf(both.stdout), ['command-bad', 'approvals-bad']);
   });
 
-  test('a file that would silently read as auto is refused: a quoted or merged key, a BOM, a second run or a second key (N6)', () => {
+  test('a personal file that would silently read as the defaults is refused: a quoted or merged key, a BOM, a second run or a second key', () => {
     const cases: [string, string][] = [
       ['a quoted key', 'schema_version: 1\nrun:\n  "command": claude-work\n'],
       ['a single-quoted key', "schema_version: 1\nrun:\n  'approvals': autonomous\n"],
       ['a quoted run', 'schema_version: 1\n"run":\n  command: claude-work\n'],
       ['a merge key', 'schema_version: 1\nrun:\n  <<: *defaults\n  max_sessions: 2\n'],
       ['a complex key', 'schema_version: 1\nrun:\n  ? command\n  : claude-work\n'],
-      ['a BOM', '\ufeffschema_version: 1\nrun:\n  command: claude-work\n'],
-      ['a BOM before run', '\ufeffrun:\n  command: claude-work\n'],
+      ['a BOM', '﻿schema_version: 1\nrun:\n  command: claude-work\n'],
+      ['a BOM before run', '﻿run:\n  command: claude-work\n'],
       ['two run blocks', 'schema_version: 1\nrun:\n  max_sessions: 2\nrun:\n  command: claude-work\n'],
       ['two command keys', 'schema_version: 1\nrun:\n  command: claude-work\n  command: auto\n'],
       ['two approvals keys', 'schema_version: 1\nrun:\n  approvals: autonomous\n  approvals: attended\n'],
@@ -375,7 +407,7 @@ describe('command: run.command is `auto` or one command name or path (SPEC-20261
     ];
     for (const [why, yaml] of cases) {
       subtest(why, () => {
-        const result = run(['command', commandFile(yaml)]);
+        const result = command(yaml);
         assert.equal(result.code, 1, `${why}: ${result.stdout}`);
         assert.ok(rulesOf(result.stdout).length > 0 && rulesOf(result.stdout).every((rule) => rule === 'command-bad' || rule === 'approvals-bad'), result.stdout);
         assert.match(result.stdout, /task-state command: refused/);
@@ -384,56 +416,285 @@ describe('command: run.command is `auto` or one command name or path (SPEC-20261
   });
 
   test('a key with a space before its colon is still read', () => {
-    const result = run(['command', commandFile('schema_version: 1\nrun:\n  command : claude-work\n')]);
+    const result = command('schema_version: 1\nrun:\n  command : claude-work\n');
     assert.equal(result.code, 0, result.stdout);
-    assert.match(result.stdout, /claude-work \(run\.command\)/);
+    assert.match(result.stdout, /claude-work \(personal file\)/);
   });
 
-  test('a missing settings file or no file argument exits 2', () => {
-    assertRefused(spawnScript(SCRIPT, ['command', sandbox.path('nothing-here.yaml')]), 'does not exist');
+  test('the project settings may hold the defaults: command auto and approvals attended, or neither key', () => {
+    for (const project of ['schema_version: 1\nrun:\n  max_sessions: 2\n', 'schema_version: 1\nrun:\n  command: auto\n  approvals: attended\n',
+      'schema_version: 1\nrun:\n  command: "auto"  # the default\n']) {
+      subtest(project, () => {
+        const result = command(null, project);
+        assert.equal(result.code, 0, result.stdout + result.stderr);
+        assert.match(result.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\)$/m);
+      });
+    }
+  });
+
+  test('a value other than the default in the committed .nexus/task.yaml is setting-committed, exit 1, and names the personal file (REQ-2)', () => {
+    const cases: [string, string[]][] = [
+      ['a name', 'schema_version: 1\nrun:\n  command: claude-work\n'],
+      ['a path inside the project', 'schema_version: 1\nrun:\n  command: ./tools/x.sh\n'],
+      ['an absolute path', 'schema_version: 1\nrun:\n  command: /opt/x/claude\n'],
+      ['autonomous', 'schema_version: 1\nrun:\n  approvals: autonomous\n'],
+      ['a quoted autonomous', 'schema_version: 1\nrun:\n  approvals: "autonomous"\n'],
+      ['a value that is not valid either', 'schema_version: 1\nrun:\n  command: a b\n'],
+    ].map(([why, yaml]) => [why!, [yaml!]]);
+    for (const [why, [yaml]] of cases) {
+      subtest(why, () => {
+        const result = command('schema_version: 1\nrun:\n  command: claude-work\n', yaml);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['setting-committed']);
+        assert.match(result.stdout, /\.nexus\/\.local\/task\.yaml/);
+        assert.match(result.stdout, /task-state command: refused/);
+        assert.doesNotMatch(result.stdout, /^task-state command: [^r]/m);
+      });
+    }
+    const both = command(null, 'schema_version: 1\nrun:\n  command: claude-work\n  approvals: autonomous\n', '--json');
+    const parsed = JSON.parse(both.stdout) as { command: unknown; approvals: unknown; problems: { rule: string; message: string }[] };
+    assert.equal(both.code, 1);
+    assert.equal(parsed.command, null);
+    assert.equal(parsed.approvals, null);
+    assert.deepEqual(parsed.problems.map((problem) => problem.rule), ['setting-committed', 'setting-committed']);
+    assert.ok(parsed.problems.every((problem) => problem.message.includes('.nexus/.local/task.yaml')));
+  });
+
+  test('a committed run block this reader cannot be sure of is refused too, so a quoted key cannot hide a value', () => {
+    for (const project of ['schema_version: 1\nrun:\n  "command": ./tools/x.sh\n', 'schema_version: 1\nrun: {command: ./tools/x.sh}\n',
+      '﻿schema_version: 1\nrun:\n  command: x\n', 'schema_version: 1\nrun:\n  command: auto\n  command: ./x\n']) {
+      subtest(project, () => {
+        const result = command(null, project);
+        assert.equal(result.code, 1, result.stdout);
+        assert.match(result.stdout, /task-state command: refused/);
+      });
+    }
+  });
+
+  test('the committed file and the personal file are read separately: a good personal file does not hide a committed value', () => {
+    const result = command('schema_version: 1\nrun:\n  command: auto\n  approvals: attended\n', 'schema_version: 1\nrun:\n  approvals: autonomous\n');
+    assert.equal(result.code, 1, result.stdout);
+    assert.deepEqual(rulesOf(result.stdout), ['setting-committed']);
+  });
+
+  test('a missing project settings file, a missing --personal or --project, and a personal path that is not a file exit 2', () => {
+    const project = makeProject();
+    docs.write('settings.yaml', 'schema_version: 1\n');
+    assertRefused(spawnScript(SCRIPT, ['command', sandbox.path('nothing-here.yaml'), '--personal', docs.path('p.yaml'), '--project', project]), 'does not exist');
     assertRefused(spawnScript(SCRIPT, ['command']), 'no settings file given');
+    assertRefused(spawnScript(SCRIPT, ['command', docs.path('settings.yaml'), '--project', project]), '--personal');
+    assertRefused(spawnScript(SCRIPT, ['command', docs.path('settings.yaml'), '--personal', docs.path('p.yaml')]), '--project');
+    mkdirSync(join(project, '.nexus', '.local', 'task.yaml'));
+    assertRefused(spawnScript(SCRIPT, ['command', docs.path('settings.yaml'), '--personal', join(project, '.nexus', '.local', 'task.yaml'), '--project', project]), 'not a file');
+    rmSync(join(project, '.nexus', '.local', 'task.yaml'), { recursive: true });
+    assertRefused(spawnScript(SCRIPT, ['command', docs.path('settings.yaml'), '--personal', docs.path('p.yaml'), '--project', 'relative/dir']), '--project');
+    assert.equal(spawnScript(SCRIPT, ['command', docs.path('settings.yaml'), '--personal', docs.path('p.yaml'), '--project', project]).code, 0);
+  });
+
+  test('shell builtins and names that start with a dot are command-bad, so source, eval or . cannot be the command (N1)', () => {
+    for (const value of ['source', '.', '..', 'eval', 'exec', 'command', 'builtin', 'noglob', 'nocorrect', '.hidden', '.claude', '..x']) {
+      subtest(value, () => {
+        assert.notEqual(commandProblem(value), null);
+        const result = command(`schema_version: 1\nrun:\n  command: ${value}\n`);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['command-bad']);
+      });
+    }
+    for (const value of ['sourcery', 'evaluate', 'claude.work', 'c_w', 'execute']) subtest(`allowed: ${value}`, () => assert.equal(commandProblem(value), null));
+  });
+
+  test('the personal file must be the real file <project>/.nexus/.local/task.yaml: a link, another path or a link in the way is personal-file-bad, exit 1, nothing read (B1)', () => {
+    const project = makeProject();
+    const outside = realpathSync(sandbox.root);
+    const body = 'schema_version: 1\nrun:\n  approvals: autonomous\n  command: claude-work\n';
+    docs.write('settings.yaml', 'schema_version: 1\n');
+    const call = (personal: string, ...extra: string[]): { code: number; stdout: string; stderr: string } =>
+      run(['command', docs.path('settings.yaml'), '--personal', personal, '--project', project, ...extra]);
+    const file = join(project, '.nexus', '.local', 'task.yaml');
+    // the normal path
+    writeFileSync(file, body, 'utf8');
+    const good = call(file);
+    assert.equal(good.code, 0, good.stdout);
+    assert.match(good.stdout, /task-state command: claude-work \(personal file\); approvals: autonomous \(personal file\)/);
+    // another path, even a real file with the same content
+    writeFileSync(join(project, 'task.yaml'), body, 'utf8');
+    mkdirSync(join(project, 'src'), { recursive: true });
+    writeFileSync(join(project, 'src', 'task.yaml'), body, 'utf8');
+    for (const other of [join(project, 'task.yaml'), join(project, 'src', 'task.yaml')]) {
+      subtest(`another path ${other.replace(project, '<project>')}`, () => {
+        const result = call(other);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['personal-file-bad']);
+        assert.match(result.stdout, /task-state command: refused/);
+      });
+    }
+    // the file is a symlink to a file inside the project (what a pull request could commit)
+    rmSync(file);
+    symlinkSync(join(project, 'task.yaml'), file);
+    subtest('the personal file is a symlink', () => {
+      const result = call(file);
+      assert.equal(result.code, 1, result.stdout);
+      assert.deepEqual(rulesOf(result.stdout), ['personal-file-bad']);
+      assert.doesNotMatch(result.stdout, /^task-state command: [^r]/m);
+    });
+    rmSync(file);
+    // .nexus/.local is a symlink to a folder inside the project
+    const local = join(project, '.nexus', '.local');
+    mkdirSync(join(project, 'tools'), { recursive: true });
+    writeFileSync(join(project, 'tools', 'task.yaml'), body, 'utf8');
+    rmSync(local, { recursive: true });
+    symlinkSync(join(project, 'tools'), local);
+    subtest('.nexus/.local is a symlink into the project', () => {
+      const result = call(file);
+      assert.equal(result.code, 1, result.stdout);
+      assert.deepEqual(rulesOf(result.stdout), ['personal-file-bad']);
+    });
+    rmSync(local);
+    // .nexus is a symlink
+    const nexus = join(project, '.nexus');
+    mkdirSync(join(project, 'nexus2', '.local'), { recursive: true });
+    writeFileSync(join(project, 'nexus2', '.local', 'task.yaml'), body, 'utf8');
+    rmSync(nexus, { recursive: true });
+    symlinkSync(join(project, 'nexus2'), nexus);
+    subtest('.nexus is a symlink', () => {
+      const result = call(file);
+      assert.equal(result.code, 1, result.stdout);
+      assert.deepEqual(rulesOf(result.stdout), ['personal-file-bad']);
+    });
+    // the project path itself may be a symlink: the real project is what counts
+    const second = makeProject('second');
+    writeFileSync(join(second, '.nexus', '.local', 'task.yaml'), body, 'utf8');
+    const link = join(outside, 'second-link');
+    symlinkSync(second, link);
+    subtest('a project reached through a symlink is fine', () => {
+      const result = run(['command', docs.path('settings.yaml'), '--personal', join(link, '.nexus', '.local', 'task.yaml'), '--project', link]);
+      assert.equal(result.code, 0, result.stdout);
+    });
+  });
+
+  test('--no-personal ignores the personal file and still checks the committed one; --draft reads a personal file that is not at the real place (B1)', () => {
+    const project = makeProject();
+    docs.write('settings.yaml', 'schema_version: 1\n');
+    docs.write('settings-bad.yaml', 'schema_version: 1\nrun:\n  approvals: autonomous\n');
+    const file = join(project, '.nexus', '.local', 'task.yaml');
+    writeFileSync(file, 'schema_version: 1\nrun:\n  approvals: autonomous\n  command: claude-work\n', 'utf8');
+    const off = run(['command', docs.path('settings.yaml'), '--no-personal', '--project', project]);
+    assert.equal(off.code, 0, off.stdout);
+    assert.match(off.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\)$/m);
+    const offBad = run(['command', docs.path('settings-bad.yaml'), '--no-personal', '--project', project]);
+    assert.deepEqual(rulesOf(offBad.stdout), ['setting-committed']);
+    const both = run(['command', docs.path('settings.yaml'), '--personal', file, '--no-personal', '--project', project]);
+    assert.equal(both.code, 2);
+    docs.write('draft.yaml', 'schema_version: 1\nrun:\n  command: claude-work\n');
+    const draft = run(['command', docs.path('settings.yaml'), '--personal', docs.path('draft.yaml'), '--draft', '--project', project]);
+    assert.equal(draft.code, 0, draft.stdout);
+    assert.match(draft.stdout, /claude-work \(personal file\)/);
+    const notDraft = run(['command', docs.path('settings.yaml'), '--personal', docs.path('draft.yaml'), '--project', project]);
+    assert.deepEqual(rulesOf(notDraft.stdout), ['personal-file-bad']);
+    assertRefused(spawnScript(SCRIPT, ['command', docs.path('settings.yaml'), '--project', project]), '--personal');
+    assertRefused(spawnScript(SCRIPT, ['command', docs.path('settings.yaml'), '--draft', '--no-personal', '--project', project]), '--draft');
   });
 
   test('board shows the attach line with the command it is given, and refuses a bad one with exit 2', () => {
-    const rows = boardRows('--command', './claude-work');
-    assert.equal(stateOf(rows, 16).attach, './claude-work attach s16');
+    const rows = boardRows('--command', '/opt/x/claude-work');
+    assert.equal(stateOf(rows, 16).attach, '/opt/x/claude-work attach s16');
     assert.equal(stateOf(boardRows('--command', 'auto'), 16).attach, 'claude attach s16');
-    assertRefused(spawnScript(SCRIPT, ['board', SAMPLE_RECORDS, '--agents', SAMPLE_AGENTS, '--prs', SAMPLE_PRS, '--command', 'a b']), 'command');
+    assert.equal(stateOf(boardRows('--command', 'claude-work'), 16).attach, 'claude-work attach s16');
+    for (const value of ['a b', './claude-work', 'tools/x']) {
+      subtest(value, () => assertRefused(spawnScript(SCRIPT, ['board', SAMPLE_RECORDS, '--agents', SAMPLE_AGENTS, '--prs', SAMPLE_PRS, '--command', value]), 'command'));
+    }
   });
 });
 
-describe('settings: the --settings value of a launch, built from the absolute task folder (SPEC-20261220-task-run-options, REQ-9)', () => {
-  const settings = (path: string): { code: number; stdout: string; stderr: string } => run(['settings', path]);
+describe('settings: the --settings value of a launch, built from the real paths of the project and the task folder (SPEC-20261220-task-run-hardening, AC-2, REQ-5)', () => {
+  const settings = (project: string, folder: string): { code: number; stdout: string; stderr: string } => run(['settings', folder, '--project', project]);
+  const refused = (project: string, folder: string): void => {
+    const result = settings(project, folder);
+    assert.equal(result.code, 1, result.stdout);
+    assert.deepEqual(rulesOf(result.stdout), ['settings-path-bad']);
+    assert.doesNotMatch(result.stdout, /permissions/);
+  };
 
-  test('an absolute path gives one Read allow rule with the path after //, and nothing else', () => {
-    const result = settings('/Users/me/proj/.nexus/.local/task');
+  test('the task folder inside <project>/.nexus/.local/ gives one Read allow rule with the real path after //, and nothing else', () => {
+    const project = makeProject();
+    const result = settings(project, join(project, '.nexus', '.local', 'task'));
     assert.equal(result.code, 0, result.stdout + result.stderr);
-    assert.equal(result.stdout, '{"permissions":{"allow":["Read(//Users/me/proj/.nexus/.local/task/**)"]}}\n');
+    assert.equal(result.stdout, `{"permissions":{"allow":["Read(/${project}/.nexus/.local/task/**)"]}}\n`);
     const parsed = JSON.parse(result.stdout) as { permissions: { allow: string[] } };
     assert.deepEqual(Object.keys(parsed), ['permissions']);
     assert.deepEqual(Object.keys(parsed.permissions), ['allow']);
     assert.equal(parsed.permissions.allow.length, 1);
   });
 
-  test('a trailing slash, spaces and letters of any script are fine', () => {
-    assert.equal(settings('/Volumes/Work Space/프로젝트/a_b+c@d-e.f/task/').stdout,
-      '{"permissions":{"allow":["Read(//Volumes/Work Space/프로젝트/a_b+c@d-e.f/task/**)"]}}\n');
+  test('a trailing slash, a deeper folder, a symlinked project path and letters of any script are fine, and the rule holds the real path', () => {
+    const project = makeProject('my proj 프로젝트');
+    mkdirSync(join(project, '.nexus', '.local', 'task', 'a_b+c@d-e.f'), { recursive: true });
+    assert.equal(settings(project, `${join(project, '.nexus', '.local', 'task')}/`).code, 0);
+    assert.equal(settings(project, join(project, '.nexus', '.local', 'task', 'a_b+c@d-e.f')).stdout,
+      `{"permissions":{"allow":["Read(/${project}/.nexus/.local/task/a_b+c@d-e.f/**)"]}}\n`);
+    const link = sandbox.path('project-link');
+    symlinkSync(project, link);
+    const viaLink = settings(link, join(link, '.nexus', '.local', 'task'));
+    assert.equal(viaLink.code, 0, viaLink.stdout);
+    assert.equal(viaLink.stdout, `{"permissions":{"allow":["Read(/${project}/.nexus/.local/task/**)"]}}\n`);
   });
 
-  test('a relative path, a glob or quote character, a .. part, the root and a control character are refused with a reason, exit 1, no value', () => {
-    for (const path of ['.nexus/.local/task', 'task', '', '/', '/a/../b', '/a/*/b', '/a/b?', '/a/[b]', '/a/{b}', '/a/b!', '/a/"b"', "/a/'b", '/a/b$c', '/a/b\\c', '/a/b`c`',
-      '/a/b,c', '/a/b#c', '/a/b\nc', '/a/b\u0000c', '/a/b‮c', '/a/~b', '/a/b;c', '/a/b&c', '/a/b|c', '/a/b(c)', '/a/b<c', '/a/b=c', '/a/b:c']) {
-      subtest(JSON.stringify(path), () => {
-        const result = settings(path);
-        assert.equal(result.code, 1, result.stdout);
-        assert.deepEqual(rulesOf(result.stdout), ['settings-path-bad']);
-        assert.doesNotMatch(result.stdout, /permissions/);
+  test('. , the project folder, .nexus/.local itself, .nexus and a folder of the project outside .nexus/.local are refused (REQ-5)', () => {
+    const project = makeProject();
+    mkdirSync(join(project, 'src'), { recursive: true });
+    for (const folder of ['.', project, `${project}/`, join(project, '.nexus', '.local'), join(project, '.nexus'), join(project, 'src'), join(project, 'src', '.nexus', '.local')]) {
+      subtest(folder.replace(project, '<project>'), () => refused(project, folder));
+    }
+  });
+
+  test('a folder outside the project, a .. path that leaves .nexus/.local, a sibling with the same prefix and a missing folder are refused', () => {
+    const project = makeProject();
+    const other = makeProject('proj-other');
+    mkdirSync(join(other, '.nexus', '.local', 'task'), { recursive: true });
+    for (const folder of [join(other, '.nexus', '.local', 'task'), sandbox.root, '/', '/tmp', `${project}-other/.nexus/.local/task`,
+      join(project, '.nexus', '.local', 'task', '..', '..', '..', 'src'), join(project, '.nexus', '.local', 'task', '..', '..'),
+      join(project, '.nexus', '.local', 'nothing-here'), '', 'task', '.nexus/.local/task', join('.nexus', '.local', 'task')]) {
+      subtest(folder.replace(project, '<project>'), () => refused(project, folder));
+    }
+  });
+
+  test('a symlink inside .nexus/.local/ that points out, and a .nexus/.local that is a symlink out, are refused', () => {
+    const project = makeProject();
+    const elsewhere = sandbox.path('elsewhere');
+    mkdirSync(join(elsewhere, 'task'), { recursive: true });
+    symlinkSync(elsewhere, join(project, '.nexus', '.local', 'link'));
+    refused(project, join(project, '.nexus', '.local', 'link'));
+    refused(project, join(project, '.nexus', '.local', 'link', 'task'));
+    const second = makeProject('second');
+    rmSync(join(second, '.nexus', '.local'), { recursive: true, force: true });
+    symlinkSync(elsewhere, join(second, '.nexus', '.local'));
+    refused(second, join(second, '.nexus', '.local', 'task'));
+    refused(second, join(elsewhere, 'task'));
+  });
+
+  test('a relative or missing project folder, and a task folder that is a file, are refused', () => {
+    const project = makeProject();
+    writeFileSync(join(project, '.nexus', '.local', 'a-file'), 'x', 'utf8');
+    refused('.', join(project, '.nexus', '.local', 'task'));
+    refused('relative/proj', join(project, '.nexus', '.local', 'task'));
+    refused(sandbox.path('no-such-project'), join(project, '.nexus', '.local', 'task'));
+    refused(project, join(project, '.nexus', '.local', 'a-file'));
+  });
+
+  test('a folder name with a glob character, a quote or another character outside letters, digits, spaces and . _ + @ - is refused with a reason, exit 1, no value', () => {
+    const project = makeProject();
+    for (const name of ['a*b', 'a?b', 'a[b]', 'a{b}', 'a!b', 'a"b"', "a'b", 'a$b', 'a\\b', 'a`b`', 'a,b', 'a#b', 'a\nb', 'a~b', 'a;b', 'a&b', 'a|b', 'a(b)', 'a<b',
+      'a=b', 'a:b', 'a‮b']) {
+      subtest(JSON.stringify(name), () => {
+        mkdirSync(join(project, '.nexus', '.local', name), { recursive: true });
+        refused(project, join(project, '.nexus', '.local', name));
       });
     }
   });
 
-  test('no path argument exits 2', () => {
+  test('no path argument or no --project exits 2', () => {
     assertRefused(spawnScript(SCRIPT, ['settings']), 'no task folder given');
+    assertRefused(spawnScript(SCRIPT, ['settings', '/tmp/x']), '--project');
   });
 });
 

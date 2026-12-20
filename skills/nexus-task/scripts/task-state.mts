@@ -6,8 +6,8 @@
 //   task-state.mts plan-sync <task_dir> --agents <file> --prs <file> --issues <folder> [--project <dir>]
 //                            [--gh-user <login>] [--label <state>=<name>]... [--comments-language <auto|ko|ja|en>] [--json]
 //   task-state.mts language <record>
-//   task-state.mts command <settings file> [--json]
-//   task-state.mts settings <absolute task folder>
+//   task-state.mts command <settings file> (--personal <personal file> [--draft] | --no-personal) --project <absolute project folder> [--json]
+//   task-state.mts settings <absolute task folder> --project <absolute project folder>
 //
 // <task_dir> holds one record per task: `github-<owner>-<repo>-<number>.md` (the form of references/formats.md); other
 // files and folders in it are ignored. The script reads the files it is given, makes no network call (no network),
@@ -19,17 +19,27 @@
 //            (Hangul, Kana and Latin letters; code, links and the fixed lines `pull` writes are not counted; too few
 //            letters, Han characters alone, or a tie give en). `pull` writes the printed value into the record, so the
 //            model never chooses it and the issue text never goes through a command line.
-// command    The command the pack runs Claude Code with and the approvals mode, read from `run.command` and `run.approvals` of
-//            the settings file (`.nexus/task.yaml`; `approvals-bad` for a value that is not `attended` or `autonomous`; a file
-//            this small reader could mistake for the defaults, such as a quoted or merged key, a BOM or a key twice, is refused
-//            too). The command:
-//            `auto` or a missing key is `claude`, called with the session's own environment unchanged; any other value must
-//            be one command name or path (letters, digits and `. _ / + @ -` only, not starting with `-`), else the problem is
-//            `command-bad`. The script reads the file itself so that a value is never put on a command line before it is
-//            checked. `board --command <name>` shows the `attach` lines with that command instead of `claude`.
-// settings   The `--settings` value of a launch: one `Read` allow rule on the absolute task folder (`Read(//<path>/**)`), printed as
-//            JSON on one line; a path with a character outside letters, digits, spaces and `. _ / + @ -`, or a relative one,
-//            is `settings-path-bad` (exit 1, no value), so a glob character cannot widen the rule.
+// command    The command the pack runs Claude Code with and the approvals mode. Both are personal settings: they are read only
+//            from the personal file (`.nexus/.local/task.yaml`, kept out of git; a missing file means the defaults), from its
+//            `run.command` and `run.approvals`. The file must be the real file `<project>/.nexus/.local/task.yaml`: when `.nexus`,
+//            `.nexus/.local` or the file is a symlink, or its real path is any other, it is `personal-file-bad` (exit 1) and
+//            nothing is read from it, so a link committed to the repository cannot stand in for it. `--no-personal` ignores it
+//            (the caller found that git does not ignore it); `--draft` (setup only) reads a draft kept elsewhere. A non-default value in the committed settings file (`.nexus/task.yaml`) is
+//            `setting-committed` (exit 1, naming the personal file): a change to a committed file must never choose what a
+//            reader's machine runs. The command is `auto` or a missing key (`claude`, called with the session's own
+//            environment unchanged), a bare command name (no `/`), or an absolute path outside the project folder (`--project`,
+//            compared by real path), of letters, digits and `. _ / + @ -`, not starting with `-` or `.` and not a shell builtin
+//            (`source`, `eval`, `exec`, `command`, `builtin`, ...); else `command-bad`. A relative `PATH` entry (`.`, `./bin`) is
+//            not seen by this check.
+//            `approvals-bad` is a value that is not `attended` or `autonomous`. A file this small reader could mistake for the
+//            defaults (a quoted or merged key, a BOM, a key twice) is refused too. The script reads the files itself so that
+//            a value is never put on a command line before it is checked. `board --command <name>` shows the `attach` lines
+//            with that command instead of `claude`.
+// settings   The `--settings` value of a launch: one `Read` allow rule on the task folder (`Read(//<path>/**)`), printed as JSON
+//            on one line. The project folder and the task folder are resolved by real path (a symlink is followed) and the
+//            rule is built only for a task folder strictly inside `<project>/.nexus/.local/`, of letters, digits, spaces and
+//            `. _ / + @ -`; any other is `settings-path-bad` (exit 1, no value), so neither a glob character, a symlink nor the
+//            project folder itself can widen the rule.
 // board      Each record's state, from the record, the sessions (`--agents`, the JSON of `claude agents --json --all`)
 //            and the pull requests (`--prs`, a list from `gh api repos/<owner>/<repo>/pulls?state=all`). A task in
 //            `needs-input` carries its `claude attach <id>` line. `--project` is the project folder (default: the
@@ -55,8 +65,8 @@
 // that is not one), 2 for bad input (the reason goes to stderr and nothing to stdout): no mode, an unknown mode or
 // option, a missing or unreadable file or folder, a JSON file that does not parse. Needs only Node.
 
-import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
@@ -154,8 +164,8 @@ const WORD = /^[A-Za-z0-9._-]+$/;
 const USAGE = [
   'usage: task-state.mts check <task_dir> [--json]',
   '       task-state.mts language <record>',
-  '       task-state.mts command <settings file> [--json]',
-  '       task-state.mts settings <absolute task folder>',
+  '       task-state.mts command <settings file> (--personal <personal file> [--draft] | --no-personal) --project <project folder> [--json]',
+  '       task-state.mts settings <absolute task folder> --project <project folder>',
   '       task-state.mts board <task_dir> --agents <file> --prs <file> [--project <dir>] [--gh-user <login>] [--command <name>] [--json]',
   '       task-state.mts plan-sync <task_dir> --agents <file> --prs <file> --issues <folder> [--project <dir>]',
   '                                [--gh-user <login>] [--label <state>=<name>]... [--comments-language <auto|ko|ja|en>] [--json]',
@@ -482,16 +492,51 @@ function derive(record: TaskRecord, agent: Agent | undefined, pull: Pull | undef
 
 /** The command the pack runs Claude Code with when `run.command` is `auto` or missing. */
 const DEFAULT_COMMAND = 'claude';
-/** One command name or path: it goes first on a shell line, so no space, option, quote or shell character may be in it. */
-const COMMAND = /^[A-Za-z0-9._/][A-Za-z0-9._/+@-]*$/;
+/** The personal settings file, relative to the project folder: it holds `run.command` and `run.approvals` and stays out of git. */
+const PERSONAL_FILE = '.nexus/.local/task.yaml';
+/** A bare command name: found on PATH, no `/`. It goes first on a shell line, so no space, option, quote or shell character may be in it. */
+const COMMAND_NAME = /^[A-Za-z0-9_][A-Za-z0-9._+@-]*$/;
+/** Shell builtins and precommand modifiers: a name that is one of them would run its arguments or a file, not a program. */
+const BUILTINS = new Set(['source', 'eval', 'exec', 'command', 'builtin', 'noglob', 'nocorrect']);
+/** An absolute path to a command. */
+const COMMAND_PATH = /^\/[A-Za-z0-9._/+@-]+$/;
 const MAX_COMMAND = 200;
-const COMMAND_RULE = 'run.command must be `auto` or one command name or path of letters, digits and . _ / + @ - (no space, option, quote or shell character)';
+const COMMAND_RULE = 'run.command must be `auto`, one command name (no `/`, not starting with `.`, not a shell builtin such as source or eval) or an absolute path outside the project folder, of letters, digits and . _ / + @ - (no space, option, quote or shell character)';
 
-/** Why a `run.command` value is refused, or null when it is `auto` or one command name or path. */
-export function commandProblem(value: string): string | null {
+/** The real path of `path`, or when it does not exist yet, the real path of its nearest existing folder with the rest appended. */
+function realPathLoose(path: string): string {
+  const full = resolve(path);
+  let head = full;
+  let tail = '';
+  for (;;) {
+    try {
+      const real = realpathSync.native(head);
+      return tail === '' ? real : join(real, tail);
+    } catch {
+      const parent = dirname(head);
+      if (parent === head) return full;
+      tail = tail === '' ? basename(head) : join(basename(head), tail);
+      head = parent;
+    }
+  }
+}
+
+/** True when `path` is `folder` or below it (both real paths). */
+const within = (path: string, folder: string): boolean => path === folder || path.startsWith(folder.endsWith('/') ? folder : `${folder}/`);
+
+/**
+ * Why a `run.command` value is refused, or null when it is `auto`, one command name or an absolute path. With `project`
+ * (the project folder) an absolute path inside it is refused too, whatever symlinks lead there: a file of the repository
+ * must not become the command that a change to the repository could swap.
+ */
+export function commandProblem(value: string, project?: string): string | null {
   if (value === 'auto') return null;
   if (value.length > MAX_COMMAND) return `${COMMAND_RULE}; this one is over ${MAX_COMMAND} characters`;
-  return COMMAND.test(value) ? null : `${COMMAND_RULE}; got ${JSON.stringify(plain(value).slice(0, MAX_TITLE))}`;
+  if (BUILTINS.has(value) || (!COMMAND_NAME.test(value) && !COMMAND_PATH.test(value))) return `${COMMAND_RULE}; got ${JSON.stringify(plain(value).slice(0, MAX_TITLE))}`;
+  if (project !== undefined && value.startsWith('/') && within(realPathLoose(value), realPathLoose(project))) {
+    return `run.command is ${JSON.stringify(value)}, a path inside the project folder: a command must be a bare name or an absolute path outside it`;
+  }
+  return null;
 }
 
 type RunValue = { value: string | null; line: number; problem?: string };
@@ -576,20 +621,104 @@ function runSettingsOf(text: string): RunSettings {
 
 const APPROVALS = ['attended', 'autonomous'];
 
-/** The command and the approvals of a settings file: `claude` and `attended` for a missing key, else the value or a problem. */
-function commandMode(options: Options): Result {
-  const found = runSettingsOf(readSmallFile(options.folder));
-  const problems: Problem[] = found.problems.map((problem) => ({
-    file: problem.approvals ? 'run.approvals' : 'run.command', line: problem.line, rule: problem.approvals ? 'approvals-bad' : 'command-bad', message: problem.message,
+/** A file's text; a file that does not exist is empty (the settings are then the defaults). Any other problem is bad input. */
+function readOptionalFile(path: string): string {
+  try {
+    statSync(path);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return '';
+    throw new UsageError(`${path} cannot be read`);
+  }
+  return readSmallFile(path);
+}
+
+/** The project folder given with `--project`: an absolute path. */
+function projectOf(options: Options): string {
+  const project = options.values.project;
+  if (project === undefined || !isAbsolute(project)) throw new UsageError('--project must be the absolute path of the project folder');
+  return project;
+}
+
+/**
+ * Why the personal file may not be read, or null when it is the real file `<project>/.nexus/.local/task.yaml` (or does not
+ * exist, which means the defaults). A symlink anywhere on that path, or any other real path, is refused: a link committed to
+ * the repository must not make a committed file stand in for the personal one.
+ */
+function personalFileProblem(file: string, project: string): string | null {
+  const real = realPathLoose(project);
+  const wanted = join(real, '.nexus', '.local', 'task.yaml');
+  const path = isAbsolute(file) ? file : resolve(file);
+  for (const part of [join(project, '.nexus'), join(project, '.nexus', '.local'), join(project, '.nexus', '.local', 'task.yaml')]) {
+    try {
+      if (lstatSync(part).isSymbolicLink()) return `${part} is a symbolic link: the personal file must be a real file at ${PERSONAL_FILE} in the project folder`;
+    } catch {
+      // a part that does not exist is not a link; the real-path check below decides
+    }
+  }
+  let found: string;
+  try {
+    found = realpathSync.native(path);
+  } catch {
+    return null; // no such file: nothing is read, the settings are the defaults
+  }
+  return found === wanted ? null : `the personal file must be the real file ${PERSONAL_FILE} in the project folder (${wanted}); ${JSON.stringify(plain(file).slice(0, MAX_TITLE))} resolves elsewhere`;
+}
+
+/** The problems of a settings file that this reader cannot read with certainty, as `command-bad` or `approvals-bad`. */
+function readerProblems(found: RunSettings, file: string): Problem[] {
+  return found.problems.map((problem) => ({
+    file, line: problem.line, rule: problem.approvals ? 'approvals-bad' : 'command-bad', message: problem.message,
   }));
+}
+
+/**
+ * The value of a key in the committed settings file: it must be missing or the default. Anything else is `setting-committed`,
+ * and says where the setting belongs.
+ */
+function committedProblems(found: RunSettings, file: string): Problem[] {
+  const out: Problem[] = [];
+  for (const [key, normal] of [['command', 'auto'], ['approvals', 'attended']] as const) {
+    const entry = found[key];
+    if (entry === null) continue;
+    if (entry.problem !== undefined) {
+      out.push({ file, line: entry.line, rule: key === 'approvals' ? 'approvals-bad' : 'command-bad', message: entry.problem });
+    } else if (entry.value !== normal) {
+      const shown = JSON.stringify(plain(entry.value ?? '').slice(0, MAX_TITLE));
+      out.push({
+        file, line: entry.line, rule: 'setting-committed',
+        message: `run.${key} is ${shown} in this committed file: it is a personal setting that a pull request must not change for someone else, so it is read only from ${PERSONAL_FILE} (kept out of git); move it there and leave ${normal} here`,
+      });
+    }
+  }
+  return out;
+}
+
+/** The command and the approvals: `claude` and `attended` for a missing key, else the value of the personal file or a problem. */
+function commandMode(options: Options): Result {
+  const project = projectOf(options);
+  const committedFile = options.folder;
+  const personalFile = options.flags.includes('no-personal') ? undefined : options.values.personal!;
+  const problems: Problem[] = [];
+  const committed = runSettingsOf(readSmallFile(committedFile));
+  problems.push(...readerProblems(committed, committedFile), ...committedProblems(committed, committedFile));
+  let found = runSettingsOf('');
+  if (personalFile !== undefined) {
+    const why = options.flags.includes('draft') ? null : personalFileProblem(personalFile, project);
+    if (why !== null) problems.push({ file: personalFile, line: 1, rule: 'personal-file-bad', message: why });
+    else {
+      found = runSettingsOf(readOptionalFile(personalFile));
+      problems.push(...readerProblems(found, personalFile));
+    }
+  }
   let command: string | null = DEFAULT_COMMAND;
   let source = 'auto';
   if (found.command !== null) {
-    const why = found.command.problem ?? (found.command.value === null ? commandProblem('') : commandProblem(found.command.value));
-    if (why !== null) problems.push({ file: 'run.command', line: found.command.line, rule: 'command-bad', message: why });
+    const why = found.command.problem ?? (found.command.value === null ? commandProblem('') : commandProblem(found.command.value, project));
+    if (why !== null) problems.push({ file: personalFile ?? PERSONAL_FILE, line: found.command.line, rule: 'command-bad', message: why });
     else if (found.command.value !== 'auto') {
       command = found.command.value;
-      source = 'run.command';
+      source = 'personal file';
     }
   }
   let approvals: string | null = 'attended';
@@ -598,10 +727,10 @@ function commandMode(options: Options): Result {
     const value = found.approvals.value;
     if (found.approvals.problem !== undefined || value === null || !APPROVALS.includes(value)) {
       const message = found.approvals.problem ?? `run.approvals must be attended or autonomous; got ${JSON.stringify(plain(value ?? '').slice(0, MAX_TITLE))}`;
-      problems.push({ file: 'run.approvals', line: found.approvals.line, rule: 'approvals-bad', message });
+      problems.push({ file: personalFile ?? PERSONAL_FILE, line: found.approvals.line, rule: 'approvals-bad', message });
     } else {
       approvals = value;
-      approvalsSource = 'run.approvals';
+      approvalsSource = 'personal file';
     }
   }
   const code = problems.length > 0 ? 1 : 0;
@@ -619,16 +748,34 @@ function commandMode(options: Options): Result {
 
 const SETTINGS_PATH = /^\/[\p{L}\p{N} ._/+@-]+$/u;
 
-/** The `--settings` value of a launch: one `Read` allow rule on the absolute task folder, or the reason there is none. */
+/**
+ * The `--settings` value of a launch: one `Read` allow rule on the task folder, or the reason there is none. Both paths are
+ * resolved by real path, and the rule is built only for a task folder strictly inside `<project>/.nexus/.local/`.
+ */
 function settingsMode(options: Options): Result {
-  const path = options.folder.replace(/\/+$/, '');
-  let why: string | null = null;
-  if (!SETTINGS_PATH.test(path)) why = 'the task folder must be an absolute path of letters, digits, spaces and . _ / + @ - only (a glob character, a quote or another character could widen the rule)';
-  else if (path.split('/').some((part) => part === '..' || part === '.')) why = 'the task folder must not hold a . or .. part';
-  if (why !== null) {
-    return { code: 1, stdout: problemLines([{ file: 'task_dir', line: 1, rule: 'settings-path-bad', message: why }]), stderr: '' };
+  const project = options.values.project!;
+  const refuse = (why: string): Result => ({
+    code: 1, stdout: problemLines([{ file: 'task_dir', line: 1, rule: 'settings-path-bad', message: why }]), stderr: '',
+  });
+  if (!isAbsolute(project)) return refuse('the project folder must be an absolute path that exists');
+  if (!isAbsolute(options.folder)) return refuse('the task folder must be an absolute path that exists');
+  let realProject: string;
+  let realFolder: string;
+  try {
+    realProject = realpathSync.native(project);
+    realFolder = realpathSync.native(options.folder);
+    if (!statSync(realFolder).isDirectory()) return refuse('the task folder is not a folder');
+  } catch {
+    return refuse('the project folder and the task folder must exist');
   }
-  const settings = { permissions: { allow: [`Read(/${path}/**)`] } };
+  const base = join(realProject, '.nexus', '.local');
+  if (!realFolder.startsWith(`${base}/`)) {
+    return refuse('the task folder must be strictly inside .nexus/.local/ of the project folder, by real path (a symlink that leads out, the project folder and every other folder are refused)');
+  }
+  if (!SETTINGS_PATH.test(realFolder)) {
+    return refuse('the task folder must be an absolute path of letters, digits, spaces and . _ / + @ - only (a glob character, a quote or another character could widen the rule)');
+  }
+  const settings = { permissions: { allow: [`Read(/${realFolder}/**)`] } };
   return { code: 0, stdout: `${JSON.stringify(settings)}\n`, stderr: '' };
 }
 
@@ -636,7 +783,7 @@ function settingsMode(options: Options): Result {
 function commandOf(options: Options): string {
   const value = options.values.command;
   if (value === undefined || value === 'auto') return DEFAULT_COMMAND;
-  const why = commandProblem(value);
+  const why = commandProblem(value, resolve(options.values.project ?? process.cwd()));
   if (why !== null) throw new UsageError(`--command: ${why}`);
   return value;
 }
@@ -927,17 +1074,20 @@ function planSyncMode(options: Options): Result {
 // ---------------------------------------------------------------------------------------------------------------
 // The command line
 
-type Options = { mode: string; folder: string; json: boolean; values: Record<string, string>; labels: string[] };
+type Options = { mode: string; folder: string; json: boolean; values: Record<string, string>; labels: string[]; flags: string[] };
+
+/** Options that take no value. */
+const FLAG_OPTIONS: Record<string, string[]> = { command: ['no-personal', 'draft'] };
 
 const VALUE_OPTIONS: Record<string, string[]> = {
   check: [],
   language: [],
-  command: [],
-  settings: [],
+  command: ['personal', 'project'],
+  settings: ['project'],
   board: ['agents', 'prs', 'project', 'gh-user', 'command'],
   'plan-sync': ['agents', 'prs', 'issues', 'project', 'label', 'gh-user', 'comments-language'],
 };
-const NEEDED: Record<string, string[]> = { check: [], language: [], command: [], settings: [], board: ['agents', 'prs'], 'plan-sync': ['agents', 'prs', 'issues'] };
+const NEEDED: Record<string, string[]> = { check: [], language: [], command: ['project'], settings: ['project'], board: ['agents', 'prs'], 'plan-sync': ['agents', 'prs', 'issues'] };
 
 function parseArgs(args: string[]): Options {
   const mode = args[0];
@@ -947,10 +1097,12 @@ function parseArgs(args: string[]): Options {
   let json = false;
   const values: Record<string, string> = {};
   const labels: string[] = [];
+  const flags: string[] = [];
   const rest = args.slice(1);
   for (let index = 0; index < rest.length; index += 1) {
     const arg = rest[index]!;
     if (arg === '--json') json = true;
+    else if (arg.startsWith('--') && (FLAG_OPTIONS[mode] ?? []).includes(arg.slice(2))) flags.push(arg.slice(2));
     else if (arg.startsWith('--')) {
       const name = arg.slice(2);
       if (!VALUE_OPTIONS[mode]!.includes(name)) throw new UsageError(`unknown option ${arg} for ${mode}`);
@@ -967,8 +1119,15 @@ function parseArgs(args: string[]): Options {
   if (values['comments-language'] !== undefined && !['auto', ...LANGUAGES].includes(values['comments-language'])) {
     throw new UsageError('--comments-language must be auto, ko, ja or en');
   }
-  for (const name of NEEDED[mode]!) if (values[name] === undefined) throw new UsageError(`${mode} needs --${name} <${name === 'issues' ? 'folder' : 'file'}>`);
-  return { mode, folder, json, values, labels };
+  if (mode === 'command') {
+    if (flags.includes('no-personal') && (values.personal !== undefined || flags.includes('draft'))) throw new UsageError('--no-personal cannot be used with --personal or --draft');
+    if (!flags.includes('no-personal') && values.personal === undefined) throw new UsageError('command needs --personal <file> or --no-personal');
+    if (flags.includes('draft') && values.personal === undefined) throw new UsageError('--draft needs --personal <file>');
+  }
+  for (const name of NEEDED[mode]!) {
+    if (values[name] === undefined) throw new UsageError(`${mode} needs --${name} <${name === 'issues' || name === 'project' ? 'folder' : 'file'}>`);
+  }
+  return { mode, folder, json, values, labels, flags };
 }
 
 /** The login of the gh user (`gh api user`), lower case, or undefined when none was given. */

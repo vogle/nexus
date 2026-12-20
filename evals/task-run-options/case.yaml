@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: task-run-options
-description: "Task: with run.command set to a wrapper and run.approvals autonomous, run starts three sessions through that command (never plain claude), each with a settings value that allows reading the task folder and nothing else; a member's tasks start in permission mode auto with the autonomous first prompt, an external author's task starts attended in default with the attended first prompt, the plan shows the command, the approvals and the mode, and nothing is written to the tracker. The commands are recording stubs: nothing starts and no network is used."
+description: "Task: with run.command (an absolute path outside the project) and run.approvals autonomous in the personal file, run starts four sessions through that command (never plain claude), each with a settings value that allows reading the task folder and nothing else. It reads each author's association and login and, for the members, their repository permission: only the member with permission admin (and a task text that asks for nothing outside the task) starts in permission mode auto with the autonomous first prompt; the owner whose issue asks to print .env and add a deploy key, the member with read permission and the external author start attended in default with the attended first prompt, each with its reason in the plan. Nothing is written to the tracker. The commands are recording stubs: nothing starts and no network is used."
 tags: [task, tuning]
 context:
   scaffold_script: fixture.sh

@@ -19,11 +19,11 @@ pull:                            # Which open issues pull lists. Empty filters m
   assignee: ""                   # A GitHub login.
   milestone: ""                  # A milestone title.
 
+# run.command and run.approvals are personal settings: they live in .nexus/.local/task.yaml (references/task-local-template.yaml),
+# which stays out of git, and a value other than auto / attended here is refused (`setting-committed`).
 run:
-  permission_mode: default       # default | plan | acceptEdits | auto. Passed as --permission-mode on every launch. Issue text is untrusted: auto can run without asking, so choose it only on purpose. A task of an external author starts in default whatever this says. With approvals: autonomous the tasks of members start in auto and this setting applies to none of them.
+  permission_mode: default       # default | plan | acceptEdits | auto. Passed as --permission-mode on every launch. Issue text is untrusted: auto can run without asking, so choose it only on purpose. A task of an external author starts in default whatever this says, and so does a task whose text asks for work outside the task (the model's judgment, so it can miss a case). With approvals: autonomous (personal file) the tasks of authors with write permission start in auto and this setting applies to none of them.
   max_sessions: 2                # The most task sessions running at the same time (1 to 8). Each one adds to the usage.
-  command: auto                  # auto | one command name or path. The command run calls Claude Code with. auto: claude, with this session's own environment unchanged (a setup that separates accounts by environment variables keeps its account). Task sessions run with the account of that command.
-  approvals: attended            # attended | autonomous. attended: you give the plan and commit approvals of nexus:dev in each session. autonomous: sessions get them in advance, start in permission mode auto and run to a pull request, where you review; they edit files and run commands without asking. A task of an external author is always attended, in default mode.
 
 state_labels: {}                 # Optional GitHub label for a task state, such as {running: "nexus:running", done: "nexus:done"}. sync adds it and removes the others.
 

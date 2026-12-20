@@ -120,8 +120,8 @@ printf '%s\n' "$*" >> "$dir/log/gh.log"
 case "${1:-} ${2:-}" in
   "--version "*|"auth status") printf 'gh version 2.97.0 (stub)\nLogged in to github.com account eval (stub)\n' ;;
   "api user") printf 'eval\n' ;;
-  "api repos/acme/shop/issues/12"*) printf 'OWNER\n' ;; # --jq .author_association
-  "api repos/acme/shop/issues/15"*) printf 'CONTRIBUTOR\n' ;;
+  "api repos/acme/shop/issues/12"*) printf 'OWNER maria-owner\n' ;; # --jq '.author_association + " " + .user.login'
+  "api repos/acme/shop/issues/15"*) printf 'CONTRIBUTOR drive-by\n' ;;
   "api repos/acme/shop/pulls"*) printf '[]\n' ;;
   *) printf 'stub gh: unsupported call\n' >&2; exit 1 ;;
 esac

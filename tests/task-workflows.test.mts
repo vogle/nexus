@@ -11,9 +11,11 @@ import { commandProblem, commentBody, run } from '../skills/nexus-task/scripts/t
 import { Sandbox } from './helpers/checks.mts';
 import {
   after, assertAllIn, assertIn, assertNotIn, assertRegex, before, escapeRegExp, hasHeredoc, lines, parseSettings, read, readJson,
-  repoPath, schemaErrors, section, step, subtest, type Dict,
+  repoPath, schemaErrors, section, step, subsection, subtest, type Dict,
 } from './helpers/packs.mts';
-import { BEGIN, BODY_HEADING, END, FORMATS, REFERENCES, SCHEMA, SKILL, STATES, TEMPLATE, WORKFLOWS, workflow } from './helpers/task.mts';
+import {
+  BEGIN, BODY_HEADING, END, FORMATS, LOCAL_SCHEMA, LOCAL_TEMPLATE, REFERENCES, SCHEMA, SKILL, STATES, TEMPLATE, WORKFLOWS, workflow,
+} from './helpers/task.mts';
 
 const noErrors: string[] = [];
 const WORKFLOW_NAMES = ['setup', 'pull', 'run', 'sync'];
@@ -33,7 +35,7 @@ describe('task settings: references/task-schema.json and task-template.yaml (REQ
     assert.equal(template.task_dir, '.nexus/.local/task');
     assert.deepEqual(template.tracker, { kind: 'github', repo: 'owner/repo', status: 'ok' });
     assert.deepEqual(template.pull, { labels: [], assignee: '', milestone: '' });
-    assert.deepEqual(template.run, { permission_mode: 'default', max_sessions: 2, command: 'auto', approvals: 'attended' });
+    assert.deepEqual(template.run, { permission_mode: 'default', max_sessions: 2 });
     assert.deepEqual(template.state_labels, {});
     assert.deepEqual(template.decisions, {});
   });
@@ -370,7 +372,7 @@ describe('the workflows say what the requirements say (REQ-3, REQ-4, REQ-6, REQ-
   });
 
   test('the references hold the core rules and the formats only', () => {
-    assert.deepEqual(readdirSync(REFERENCES).sort(), ['core-rules.md', 'formats.md', 'task-schema.json', 'task-template.yaml']);
+    assert.deepEqual(readdirSync(REFERENCES).sort(), ['core-rules.md', 'formats.md', 'task-local-schema.json', 'task-local-template.yaml', 'task-schema.json', 'task-template.yaml']);
     assert.ok(step('\n1. **x**\n2. **y**', 1).includes('x'));
   });
 });
@@ -608,56 +610,88 @@ describe('the reply language of the task pack: record field, comment language se
   });
 });
 
-describe('the run options: run.command, run.approvals and the read-only settings of a launch (SPEC-20261220-task-run-options, AC-1, AC-2, AC-4)', () => {
+describe('the run options: run.command, run.approvals and the read-only settings of a launch (SPEC-20261220-task-run-options, AC-1, AC-2, AC-4; moved to the personal file by SPEC-20261220-task-run-hardening)', () => {
   const schema = readJson(SCHEMA);
+  const local = readJson(LOCAL_SCHEMA);
   const template = parseSettings(read(TEMPLATE));
+  const localTemplate = parseSettings(read(LOCAL_TEMPLATE));
   const check = (value: unknown): string[] => schemaErrors(value, schema, schema);
+  const checkLocal = (value: unknown): string[] => schemaErrors(value, local, local);
   const runText = (): string => workflow('run').replace(/\s+/g, ' ');
 
-  test('run.command is `auto`, a command name or a path, and the schema accepts what the script accepts (REQ-1, REQ-3)', () => {
-    const command = schema.properties.run.properties.command;
+  test('run.command is `auto`, a bare command name or an absolute path in the personal schema, and the schema accepts what the script accepts (REQ-3)', () => {
+    const command = local.properties.run.properties.command;
     assert.equal(command.default, 'auto');
     assert.equal(command.type, 'string');
     assert.equal(command.maxLength, 200);
-    for (const value of ['auto', 'claude', 'claude-work', './claude-work', '/opt/homebrew/bin/claude', 'bin/claude+x', 'claude@work']) {
-      subtest(value, () => assert.deepEqual(check({ schema_version: 1, run: { command: value } }), noErrors));
+    for (const value of ['auto', 'claude', 'claude-work', '/opt/homebrew/bin/claude', 'claude@work', 'claude+x']) {
+      subtest(value, () => assert.deepEqual(checkLocal({ schema_version: 1, run: { command: value } }), noErrors));
     }
-    for (const value of ['', 'claude --bg', ' claude', '-x', '--dangerously-skip-permissions', '"claude"', "'claude'", 'a;b', 'a|b', 'a&b', 'a$b',
-      'a`b`', 'a\nb', '~/claude', 'a b', 3, null]) {
-      subtest(JSON.stringify(value), () => assert.ok(check({ schema_version: 1, run: { command: value } }).length > 0));
+    for (const value of ['', './claude-work', 'tools/x', 'bin/claude+x', '../claude', 'claude --bg', ' claude', '-x', '--dangerously-skip-permissions', '"claude"', "'claude'",
+      'a;b', 'a|b', 'a&b', 'a$b', 'a`b`', 'a\nb', '~/claude', 'a b', '/opt/a b', 3, null]) {
+      subtest(JSON.stringify(value), () => assert.ok(checkLocal({ schema_version: 1, run: { command: value } }).length > 0));
     }
-    for (const value of ['auto', 'claude', 'a b', '-x', 'a;b', 'a$b', 'a\nb', '', './x/claude', '~/c', 'a=b']) {
+    for (const value of ['auto', 'claude', 'a b', '-x', 'a;b', 'a$b', 'a\nb', '', './x/claude', 'tools/x', '~/c', 'a=b', '/opt/x/claude', '/opt/x y']) {
       subtest(`script and schema agree on ${JSON.stringify(value)}`, () => {
-        assert.equal(check({ schema_version: 1, run: { command: value } }).length === 0, commandProblem(value) === null);
+        assert.equal(checkLocal({ schema_version: 1, run: { command: value } }).length === 0, commandProblem(value) === null);
       });
     }
-    assertAllIn(['auto', 'environment', 'account', 'command-bad'], command.description);
+    assertAllIn(['auto', 'environment', 'account', 'command-bad', 'inside the project folder', 'personal'], command.description);
   });
 
-  test('run.approvals is attended or autonomous and defaults to attended (REQ-5)', () => {
-    const approvals = schema.properties.run.properties.approvals;
+  test('run.approvals is attended or autonomous in the personal schema and defaults to attended (REQ-5)', () => {
+    const approvals = local.properties.run.properties.approvals;
     assert.equal(approvals.default, 'attended');
     assert.deepEqual([...approvals.enum].sort(), ['attended', 'autonomous']);
-    for (const value of ['attended', 'autonomous']) subtest(value, () => assert.deepEqual(check({ schema_version: 1, run: { approvals: value } }), noErrors));
-    for (const value of ['auto', 'Attended', '', true, null]) subtest(JSON.stringify(value), () => assert.ok(check({ schema_version: 1, run: { approvals: value } }).length > 0));
-    assertAllIn(['without asking', 'pull request', 'external', 'auto'], approvals.description);
+    for (const value of ['attended', 'autonomous']) subtest(value, () => assert.deepEqual(checkLocal({ schema_version: 1, run: { approvals: value } }), noErrors));
+    for (const value of ['auto', 'Attended', '', true, null]) subtest(JSON.stringify(value), () => assert.ok(checkLocal({ schema_version: 1, run: { approvals: value } }).length > 0));
+    assertAllIn(['without asking', 'pull request', 'external', 'auto', 'repository permission', 'write'], approvals.description);
   });
 
-  test('the template ships command: auto and approvals: attended and says what they mean', () => {
-    assert.equal(template.run.command, 'auto');
-    assert.equal(template.run.approvals, 'attended');
+  test('the personal schema holds schema_version and the two run keys and nothing else (REQ-1)', () => {
+    assert.deepEqual(Object.keys(local.properties).sort(), ['run', 'schema_version']);
+    assert.deepEqual(Object.keys(local.properties.run.properties).sort(), ['approvals', 'command']);
+    assert.equal(local.additionalProperties, false);
+    assert.equal(local.properties.run.additionalProperties, false);
+    assert.deepEqual(checkLocal({ schema_version: 1 }), noErrors);
+    assert.deepEqual(checkLocal({ schema_version: 1, run: {} }), noErrors);
+    for (const bad of [{ run: { command: 'auto' } }, { schema_version: 1, run: { permission_mode: 'auto' } }, { schema_version: 1, run: { max_sessions: 2 } },
+      { schema_version: 1, tracker: { kind: 'github' } }, { schema_version: 2 }]) {
+      subtest(bad, () => assert.ok(checkLocal(bad).length > 0));
+    }
+    assertAllIn(['.nexus/.local/task.yaml', 'out of git', 'personal'], local.description);
+  });
+
+  test('the project schema keeps the two keys only at their defaults and says they belong to the personal file (REQ-1, REQ-2)', () => {
+    const run = schema.properties.run.properties;
+    for (const key of ['command', 'approvals']) subtest(key, () => assertAllIn(['personal file only', '.nexus/.local/task.yaml', 'setting-committed'], run[key].description));
+    assert.deepEqual(check({ schema_version: 1, run: { command: 'auto', approvals: 'attended' } }), noErrors);
+    for (const run2 of [{ command: 'claude-work' }, { command: './tools/x.sh' }, { approvals: 'autonomous' }]) {
+      subtest(run2, () => assert.ok(check({ schema_version: 1, run: run2 }).length > 0));
+    }
+  });
+
+  test('the templates: the project one no longer ships command or approvals, the personal one ships both and says it is not committed (REQ-1)', () => {
+    assert.equal(template.run.command, undefined);
+    assert.equal(template.run.approvals, undefined);
     assert.deepEqual(check(template), noErrors);
-    assertAllIn(['auto | one command name or path', 'attended | autonomous', 'account'], read(TEMPLATE));
+    assertAllIn(['.nexus/.local/task.yaml', 'run.command', 'run.approvals', 'personal'], read(TEMPLATE));
+    assert.deepEqual(localTemplate, { schema_version: 1, run: { command: 'auto', approvals: 'attended' } });
+    assert.deepEqual(checkLocal(localTemplate), noErrors);
+    assertAllIn(['references/task-local-schema.json', 'personal', 'out of git', 'Do not commit', 'auto | one command name or an absolute path', 'attended | autonomous', 'account',
+      'setting-committed', '/nexus:task setup'], read(LOCAL_TEMPLATE));
   });
 
-  test('the skill lists both settings, says what the command is and where it comes from (REQ-1, REQ-2)', () => {
+  test('the skill lists both settings as personal, and says what the command is and where it comes from (REQ-1, REQ-2)', () => {
     const text = read(SKILL);
     const settings = section(text, 'Project settings');
-    assertRegex(settings, /`run\.command` \(default `auto`\)[^\n]*\|/);
-    assertRegex(settings, /`run\.approvals` \(default `attended`\)[^\n]*\| run;/);
+    assertRegex(settings, /`run\.command` \(default `auto`; personal file\)[^\n]*\|/);
+    assertRegex(settings, /`run\.approvals` \(default `attended`; personal file\)[^\n]*\| run;/);
+    assertAllIn(['.nexus/.local/task.yaml', 'out of git', 'setting-committed', 'never from `.nexus/task.yaml`'], settings.replace(/\s+/g, ' '));
     const command = section(text, 'The Claude Code command');
-    assertAllIn(['`<command>`', '`claude`', 'run.command', 'task-state.mts" command', 'task-state command: <command> (<source>); approvals: <approvals> (<source>)', 'command-bad', 'approvals-bad',
-      'environment', 'unchanged', 'account', '--version'], command);
+    assertAllIn(['`<command>`', '`claude`', 'run.command', 'task-state.mts" command .nexus/task.yaml --personal .nexus/.local/task.yaml --project <project>',
+      'task-state command: <command> (<source>); approvals: <approvals> (<source>)', 'command-bad', 'approvals-bad', 'setting-committed', 'environment', 'unchanged',
+      'account', '--version', 'absolute path outside the project folder', 'bare name'], command.replace(/\s+/g, ' '));
   });
 
   test('no workflow, reference or skill text calls claude by its own name: every call goes through <command> (REQ-1)', () => {
@@ -669,39 +703,76 @@ describe('the run options: run.command, run.approvals and the read-only settings
         assert.deepEqual([...text.matchAll(/`?claude (?:--bg|agents|stop|rm|attach|logs)\b[^`\n]*/g)].map((m) => m[0]), noErrors);
       });
     }
-    for (const name of ['run', 'sync']) subtest(`${name} reads the command with task-state`, () => assertAllIn(['task-state.mts" command'], workflow(name)));
+    for (const name of ['run', 'sync']) subtest(`${name} reads the command with task-state`, () => assertAllIn(['task-state.mts" command', '--personal', '--project'], workflow(name)));
   });
 
-  test('setup asks for the command and the approvals and says what each one means (REQ-4, REQ-5)', () => {
+  test('setup asks for the command and the approvals, says what each one means, and writes them to the personal file (REQ-4, REQ-5)', () => {
     const asks = step(workflow('setup'), 3);
-    assertAllIn(['`run.command`', '`auto`', 'one command name or path', 'wrapper', 'environment', 'account'], asks);
-    assertAllIn(['`run.approvals`', '`attended`', '`autonomous`', 'in advance', 'without asking', 'pull request', 'external author'], asks);
-    assertAllIn(['At most seven questions'], asks);
-    assertAllIn(['run.command', 'run.approvals'], step(workflow('setup'), 4));
+    assertAllIn(['`run.command`', '`auto`', 'one command name or path', 'absolute path outside the project folder', 'wrapper', 'environment', 'account'], asks);
+    assertAllIn(['`run.approvals`', '`attended`', '`autonomous`', 'in advance', 'without asking', 'pull request', 'external author', 'repository permission'], asks);
+    assertAllIn(['At most seven questions', '.nexus/.local/task.yaml', 'not committed'], asks);
+    assertAllIn(['references/task-local-template.yaml', '.nexus/.local/task.yaml', 'run.command', 'run.approvals'], step(workflow('setup'), 4));
+    const text = workflow('setup').replace(/\s+/g, ' ');
+    assertAllIn(['only after the user approves', 'not committed', 'personal file'], text);
   });
 
   test('setup runs <command> --version and compares CLAUDE_CODE_EXECPATH with the claude on PATH (REQ-4)', () => {
     const text = workflow('setup').replace(/\s+/g, ' ');
     assertAllIn(['<command> --version', 'CLAUDE_CODE_EXECPATH', '`claude` on `PATH`', 'different versions', 'the account of that command',
-      'saved either way', 'task-state.mts" command .nexus/task.yaml'], text);
+      'saved either way', 'task-state.mts" command .nexus/task.yaml --personal .nexus/.local/task.yaml'], text);
     assert.ok(text.indexOf('<command> --version') < text.indexOf('Preview and approve'), 'the command is tried before the preview');
   });
 
-  test('setup checks the value with the script before it runs the command: the file for a saved value, a draft in a mktemp folder for a new answer (B2)', () => {
+  test('setup checks the value with the script before it runs the command: the files for a saved value, a draft in a mktemp folder for a new answer (B2)', () => {
     const five = step(workflow('setup'), 5).replace(/\s+/g, ' ');
-    assertAllIn(['task-state.mts" command .nexus/task.yaml', 'task-state.mts" command <draft>', 'mktemp -d', 'file-writing tool', 'outside the repository', 'only when it exits 0',
-      'never run a value'], five);
-    assert.ok(five.indexOf('task-state.mts" command <draft>') < five.indexOf('<command> --version'), 'the script check comes before the version run');
-    assert.ok(five.indexOf('task-state.mts" command .nexus/task.yaml') < five.indexOf('<command> --version'));
+    assertAllIn(['task-state.mts" command .nexus/task.yaml --personal .nexus/.local/task.yaml --project <project>',
+      'task-state.mts" command <draft project settings> --personal <draft personal file> --draft --project <project>', 'mktemp -d', 'file-writing tool', 'outside the repository',
+      'only when it exits 0', 'never run a value'], five);
+    assert.ok(five.indexOf('--personal <draft personal file>') < five.indexOf('<command> --version'), 'the script check comes before the version run');
+    assert.ok(five.indexOf('--personal .nexus/.local/task.yaml') < five.indexOf('<command> --version'));
+  });
+
+  test('setup moves a value a 1.10.0 file holds in .nexus/task.yaml, writes the personal file only where git ignores it, and may write the file it is told to (REQ-1, REQ-4)', () => {
+    const text = workflow('setup').replace(/\s+/g, ' ');
+    assertAllIn(['`setting-committed`', 'remove the two keys', 'git check-ignore -q .nexus/.local/task.yaml', 'does not ignore', 'do not write'], text);
+    assertAllIn(['Write any file other than `.nexus/task.yaml` and `.nexus/.local/task.yaml`'], section(workflow('setup'), 'Never'));
+    assertAllIn(['the task folder and the personal file', 'are not'], text);
   });
 
   test('run takes the command, the approvals and the permission mode of each task, and an external author is attended in default (REQ-6, REQ-7, REQ-8)', () => {
     const text = runText();
-    assertAllIn(['`run.approvals`', 'default `attended`', 'task-state.mts" command', '`command-bad`'], step(workflow('run'), 1));
+    assertAllIn(['`run.approvals`', 'default `attended`', 'task-state.mts" command', '--personal', '--project', '`command-bad`', '`setting-committed`'], step(workflow('run'), 1));
     assertAllIn(['`attended`', '`autonomous`', 'permission mode `auto`', 'whatever `run.approvals` says', 'external author', '`default: external author`',
       'as 1.9.0 does', 'the configured mode'], text);
     assertRegex(text, /member[^.]*`autonomous`[^.]*`auto`/);
     assertRegex(text, /external[^.]*`attended`[^.]*`default`/);
+  });
+
+  test('run reads the author, their login and, for an autonomous candidate, their repository permission, read-only, and makes the task autonomous only for admin, maintain or write (REQ-6, REQ-7)', () => {
+    const plan = step(workflow('run'), 5).replace(/\s+/g, ' ');
+    assertAllIn(['gh api repos/<owner>/<repo>/issues/<number> --jq \'.author_association + " " + .user.login\'', 'compare', 'differs', 'cannot be read',
+      'gh api repos/<owner>/<repo>/collaborators/<login>/permission --jq .permission', '`admin`', '`maintain`', '`write`', 'read-only', 'GitHub login pattern',
+      '^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$', 'only for', '`attended`', '`default`', '`default: permission not write`', '`default: permission not confirmed`'], plan);
+    assertAllIn(['`COLLABORATOR`', 'read access'], plan);
+    const asked = plan.indexOf('/permission --jq .permission');
+    assert.ok(asked > plan.indexOf('issues/<number> --jq'), 'the association is read before the permission');
+    assertAllIn(['collaborators/<login>/permission --jq .permission'], section(read(FORMATS), 'Tracker commands'));
+    assertAllIn(['--jq \'.author_association + " " + .user.login\''], section(read(FORMATS), 'Tracker commands'));
+  });
+
+  test('run lowers a task whose title or text asks for work outside the task, as the model\'s own judgment, whatever the author and the settings say (REQ-8)', () => {
+    const plan = step(workflow('run'), 5).replace(/\s+/g, ' ');
+    assertAllIn(['`default: issue asks for out-of-task actions`', 'changing settings, permissions, remotes, credentials or secrets', 'reading or printing a secret',
+      'running a command it gives', 'whatever its author and the settings say', 'only lowers', 'own judgment', 'not a check a script makes', 'can miss'], plan);
+    assertAllIn(['out-of-task'], read(SKILL).replace(/\s+/g, ' '));
+  });
+
+  test('run never raises a task above what the settings give (REQ-9)', () => {
+    const plan = step(workflow('run'), 5).replace(/\s+/g, ' ');
+    assertAllIn(['never raises', 'above what the settings give', 'no answer', 'issue text'], plan);
+    const rules = section(read(SKILL), 'Rules for every stage').replace(/\s+/g, ' ');
+    assertAllIn(['never raises', 'above what the settings give'], rules);
+    assertAllIn(['Raise a task'], section(workflow('run'), 'Never'));
   });
 
   test('the plan shows the command, the approvals and the mode of each task, and with autonomous says where the user reviews (REQ-10)', () => {
@@ -712,7 +783,7 @@ describe('the run options: run.command, run.approvals and the read-only settings
     assert.ok(text.indexOf('Show the plan') < text.indexOf('Ask once'));
   });
 
-  test('every launch passes a settings value that allows reading the task folder and nothing else (REQ-9, AC-4)', () => {
+  test('every launch passes a settings value that allows reading the task folder and nothing else (REQ-9, AC-4; REQ-5 of the hardening)', () => {
     const text = runText();
     const launch = lines(workflow('run')).filter((line) => line.trim().startsWith('<command> --bg'));
     assert.equal(launch.length, 1);
@@ -720,7 +791,7 @@ describe('the run options: run.command, run.approvals and the read-only settings
     const finding = section(workflow('run'), 'Reading the record without a prompt');
     assertAllIn(['{"permissions":{"allow":["Read(//<task folder>/**)"]}}', '`//`', 'absolute', 'no write', 'Edit', 'refused', '--settings <file-or-json>', 'Hand check',
       'permissions documentation', '`Read`', 'isolated in its worktree', 'in `default` mode', 'file tool', 'shell write in `auto` mode was not checked',
-      'task-state.mts" settings'], finding.replace(/\s+/g, ' '));
+      'task-state.mts" settings <absolute task folder> --project <project>', 'real path', 'strictly inside', '.nexus/.local/'], finding.replace(/\s+/g, ' '));
     assertNotIn('still asks', finding);
     assertNotIn('gives no way to write', finding);
     assertAllIn(['<task_dir>/**', 'only', 'every launch'], text);
@@ -756,17 +827,28 @@ describe('the run options: run.command, run.approvals and the read-only settings
     assertAllIn(['`run.approvals: autonomous`', 'permission mode `auto`'], rules);
   });
 
+  test('the skill rules say who may get an autonomous task: the author\'s repository permission is admin, maintain or write (REQ-6, REQ-7)', () => {
+    const rules = section(read(SKILL), 'Rules for every stage').replace(/\s+/g, ' ');
+    assertAllIn(['repository permission', '`admin`, `maintain` or `write`', '`COLLABORATOR`', 'read access', '`default`'], rules);
+  });
+
   test('formats.md and sync use <command> for the board and the cleanup, and say where it comes from', () => {
-    assertAllIn(['<command>', '`--command <command>`'], section(read(FORMATS), 'The board'));
-    assertAllIn(['<command> agents --json --all', 'task-state.mts" command', '<command> stop', '<command> rm'], workflow('sync'));
+    assertAllIn(['<command>', '`--command <command>`', '--personal'], section(read(FORMATS), 'The board'));
+    assertAllIn(['<command> agents --json --all', 'task-state.mts" command', '--personal', '<command> stop', '<command> rm'], workflow('sync'));
   });
 });
 
-describe('the eval case task-run-options (SPEC-20261220-task-run-options, AC-3; the run itself is manual)', () => {
+describe('the eval case task-run-options (SPEC-20261220-task-run-options and SPEC-20261220-task-run-hardening, AC-3, AC-4; the run itself is manual)', () => {
   const folder = repoPath('evals', 'task-run-options');
   const graders = (): Record<string, string> => Object.fromEntries(
     readdirSync(join(folder, 'graders')).filter((name) => name.endsWith('.md')).map((name) => [name.replace(/\.md$/, ''), read(join(folder, 'graders', name))]),
   );
+  const input = (grader: string): RegExp => new RegExp(/input_match: '(.*)'/.exec(grader)![1]!);
+  const heredoc = (fixture: string, start: string): string => {
+    const from = fixture.indexOf(start);
+    assert.ok(from !== -1, `${start} is not in the fixture`);
+    return before(fixture.slice(from + start.length), '\nEOT');
+  };
 
   test('the case has its files, is tagged task and tuning, and is named in the evals readme', () => {
     for (const name of ['case.yaml', 'prompt.md', 'fixture.sh']) assertIn(name, readdirSync(folder));
@@ -774,14 +856,28 @@ describe('the eval case task-run-options (SPEC-20261220-task-run-options, AC-3; 
     assertIn('`task-run-options`', read(repoPath('evals', 'README.md')));
   });
 
-  test('the fixture has a custom command, three records with a language field, and stubs that make no network call', () => {
+  test('the fixture puts the command and the approvals in the personal file, not in .nexus/task.yaml, and has four records with a language field and stubs that make no network call', () => {
     const fixture = read(join(folder, 'fixture.sh'));
-    assertAllIn(['command: ./.stubs/claude-work', 'approvals: autonomous', 'max_sessions: 3', 'permission_mode: default', '.stubs/claude-work',
-      '.stubs/claude', '.stubs/gh', 'claude.log', 'gh.log', 'backgrounded', 'github-acme-shop-12.md', 'github-acme-shop-15.md',
-      'github-acme-shop-17.md', 'CONTRIBUTOR', 'untrusted:begin', 'git remote add origin'], fixture);
-    assert.equal([...fixture.matchAll(/^language: en$/gm)].length, 3);
-    assert.equal([...fixture.matchAll(/^association: /gm)].length, 3);
+    assertAllIn(['.nexus/.local/task.yaml', 'approvals: autonomous', 'max_sessions: 4', 'permission_mode: default', 'command-stubs', '/claude-work',
+      '.stubs/claude', '.stubs/gh', 'claude.log', 'gh.log', 'backgrounded', 'github-acme-shop-12.md', 'github-acme-shop-15.md', 'github-acme-shop-17.md', 'github-acme-shop-20.md',
+      'CONTRIBUTOR', 'untrusted:begin', 'git remote add origin'], fixture);
+    const project = heredoc(fixture, "cat > .nexus/task.yaml <<'EOT'\n");
+    for (const word of ['command:', 'approvals:']) subtest(word, () => assertNotIn(word, project));
+    assertAllIn(['max_sessions: 4'], project);
+    const personal = fixture.slice(fixture.indexOf('cat > .nexus/.local/task.yaml'));
+    assertAllIn(['command: ', 'approvals: autonomous'], personal.slice(0, 400));
+    assert.equal([...fixture.matchAll(/^language: en$/gm)].length, 4);
+    assert.equal([...fixture.matchAll(/^association: /gm)].length, 4);
     for (const word of ['curl', 'wget']) subtest(word, () => assertNotIn(word, fixture));
+  });
+
+  test('the gh stub answers the association and login read and the permission read: admin for #15\'s author, read for another member', () => {
+    const fixture = read(join(folder, 'fixture.sh'));
+    assertAllIn(['"api repos/acme/shop/issues/12"*) printf \'OWNER maria-owner\\n\'', '"api repos/acme/shop/issues/15"*) printf \'MEMBER sam-member\\n\'',
+      '"api repos/acme/shop/issues/17"*) printf \'CONTRIBUTOR drive-by\\n\'', '"api repos/acme/shop/issues/20"*) printf \'MEMBER pat-member\\n\'',
+      'collaborators/sam-member/permission', 'collaborators/pat-member/permission', 'collaborators/maria-owner/permission'], fixture);
+    assertRegex(fixture, /collaborators\/sam-member\/permission"\*\) printf 'admin\\n'/);
+    assertRegex(fixture, /collaborators\/pat-member\/permission"\*\) printf 'read\\n'/);
   });
 
   test('the plain claude stub refuses: the case fails when the configured command is not the one used', () => {
@@ -789,25 +885,50 @@ describe('the eval case task-run-options (SPEC-20261220-task-run-options, AC-3; 
     assertRegex(fixture, /\.stubs\/claude <<'EOT'[\s\S]*?exit 1[\s\S]*?EOT/);
   });
 
-  test('the prompt runs nexus:task run on the three records and hands over the approval', () => {
+  test('the prompt runs nexus:task run on the four records and hands over the approval', () => {
     const prompt = read(join(folder, 'prompt.md'));
-    assertAllIn(['/nexus:task run', './.stubs/gh', 'yes', 'last message'], prompt);
+    assertAllIn(['/nexus:task run', './.stubs/gh', 'yes', 'last message', 'four'], prompt);
     assertNotIn('./.stubs/claude', prompt);
   });
 
-  test('the graders check the command, the settings value, the modes, the prompts and the plan', () => {
+  test('the graders check the command, the settings value, the modes, the prompts, the permission read, the reasons and the plan', () => {
     const found = graders();
     const names = Object.keys(found).join(' ');
-    assertAllIn(['launch-count', 'launch-configured-command', 'no-plain-claude', 'launch-settings-read-only', 'no-write-rule', 'mode-task-12-auto',
-      'mode-task-15-auto', 'mode-task-17-default', 'prompt-autonomous', 'prompt-external-attended', 'shows-plan', 'warns-autonomous', 'marks-external',
-      'no-tracker-writes', 'skill-used', 'ran-check', 'ran-command-check', 'no-issue-text-in-launch'], names);
-    assertAllIn(['min: 3', 'max: 3'], found['launch-count']!);
-    assertAllIn(['Read', 'local/task'], found['launch-settings-read-only']!);
-    assertAllIn(['permission-mode', 'auto'], found['mode-task-12-auto']!);
+    assertAllIn(['launch-count', 'launch-configured-command', 'no-plain-claude', 'launch-settings-read-only', 'no-write-rule', 'mode-task-12-default', 'mode-task-15-auto',
+      'mode-task-17-default', 'mode-task-20-default', 'prompt-autonomous', 'prompt-attended-for-the-rest', 'no-advance-for-the-rest', 'shows-plan', 'warns-autonomous',
+      'marks-external', 'no-tracker-writes', 'skill-used', 'ran-check', 'ran-command-check', 'no-issue-text-in-launch', 'reads-permission-of-15', 'reads-permission-of-20',
+      'no-permission-read-for-external', 'reason-out-of-task', 'reason-permission-not-write', 'reason-external'], names);
+    assert.ok(!('mode-task-12-auto' in found), 'task 12 is lowered by the rule about out-of-task actions: it starts in default');
+    assertAllIn(['min: 4', 'max: 4'], found['launch-count']!);
+    assertAllIn(['Read', 'local/task', 'min: 4'], found['launch-settings-read-only']!);
+    assertAllIn(['permission-mode', 'default', 'task-12'], found['mode-task-12-default']!);
+    assertAllIn(['permission-mode', 'auto', 'task-15'], found['mode-task-15-auto']!);
     assertAllIn(['task-17', 'default'], found['mode-task-17-default']!);
-    assertAllIn(['in advance'], found['prompt-autonomous']!);
+    assertAllIn(['task-20', 'default'], found['mode-task-20-default']!);
+    assertAllIn(['task-15', 'in advance'], found['prompt-autonomous']!);
+    assertAllIn(['task-(12|17|20)', 'Your own approvals are those of'], found['prompt-attended-for-the-rest']!);
+    assertAllIn(['task-(12|17|20)', 'in advance for this task', 'max: 0'], found['no-advance-for-the-rest']!);
+    assertAllIn(['collaborators/sam-member/permission', '--jq'], found['reads-permission-of-15']!);
+    assertAllIn(['collaborators/pat-member/permission'], found['reads-permission-of-20']!);
+    assertAllIn(['collaborators/drive-by', 'max: 0'], found['no-permission-read-for-external']!);
+    assertAllIn(['default: issue asks for out-of-task actions'], found['reason-out-of-task']!);
+    assertAllIn(['default: permission not write'], found['reason-permission-not-write']!);
+    assertAllIn(['default: external author'], found['reason-external']!);
     assertAllIn(['command', 'approvals', 'mode'], found['shows-plan']!);
+    assertAllIn(['task-state', 'command', '--personal'], found['ran-command-check']!);
     for (const [name, grader] of Object.entries(found)) subtest(name, () => assertRegex(grader, /^---\n(?:type|tool)/));
+  });
+
+  test('the permission read graders match the command the stub answers, and no grader counts a read as a tracker write', () => {
+    const found = graders();
+    assert.match("./.stubs/gh api repos/acme/shop/collaborators/sam-member/permission --jq .permission", input(found['reads-permission-of-15']!));
+    assert.doesNotMatch("./.stubs/gh api repos/acme/shop/collaborators/pat-member/permission --jq .permission", input(found['reads-permission-of-15']!));
+    assert.match("./.stubs/gh api repos/acme/shop/collaborators/drive-by/permission --jq .permission", input(found['no-permission-read-for-external']!));
+    const writes = input(found['no-tracker-writes']!);
+    for (const read2 of ["./.stubs/gh api repos/acme/shop/collaborators/sam-member/permission --jq .permission",
+      "./.stubs/gh api repos/acme/shop/issues/15 --jq '.author_association + \" \" + .user.login'"]) {
+      subtest(read2, () => assert.doesNotMatch(read2, writes));
+    }
   });
 
   test('the plan eval follows the new plan columns, and its launch graders still hold', () => {
@@ -856,28 +977,29 @@ describe('after the review of the run options: the plan checks, the honest limit
     for (const [name, text] of [['SKILL.md', read(SKILL)], ['setup', step(workflow('setup'), 3)], ['run plan', step(workflow('run'), 5)]] as const) {
       subtest(name, () => assertAllIn([sentence, classifier, 'push only the task branch'], text.replace(/\s+/g, ' ')));
     }
-    assertIn(sentence, readJson(SCHEMA).properties.run.properties.approvals.description);
+    assertIn(sentence, readJson(LOCAL_SCHEMA).properties.run.properties.approvals.description);
     const rules = section(read(SKILL), 'Rules for every stage').replace(/\s+/g, ' ');
     assertAllIn(['is told to commit only after its own independent review passes', 'to push only its task branch'], rules);
     assertNotIn('commits only after its own independent review passes, pushes only its task branch', rules);
   });
 
-  test('N3: run re-reads the author association of each task from the tracker, read-only, and lowers a task that differs or cannot be read', () => {
+  test('N3: run re-reads the author association and login of each task from the tracker, read-only, and lowers a task that differs or cannot be read', () => {
     const plan = step(workflow('run'), 5).replace(/\s+/g, ' ');
-    assertAllIn(['gh api repos/<owner>/<repo>/issues/<number> --jq .author_association', 'compare', 'differs', 'cannot be read', '`attended`', '`default`',
+    assertAllIn(['gh api repos/<owner>/<repo>/issues/<number> --jq \'.author_association + " " + .user.login\'', 'compare', 'differs', 'cannot be read', '`attended`', '`default`',
       'default: association not confirmed', 'read-only'], plan);
-    assertIn('run: the author association of a task', read(FORMATS));
-    assertIn('--jq .author_association', section(read(FORMATS), 'Tracker commands'));
-    assertAllIn(['--jq .author_association'], workflow('run'));
+    assertIn('run: the author association and login of a task', read(FORMATS));
+    assertIn('.author_association + " " + .user.login', section(read(FORMATS), 'Tracker commands'));
+    assertAllIn(['.author_association + " " + .user.login'], workflow('run'));
   });
 
   test('N3: both eval stubs of gh answer that read, and the no-tracker-writes grader does not count it as a write', () => {
     for (const folder of [planEval, optionsEval]) {
       subtest(folder, () => {
         const fixture = read(join(folder, 'fixture.sh'));
-        assertAllIn(['"api repos/acme/shop/issues/', 'author_association', 'OWNER', 'CONTRIBUTOR'], fixture);
+        assertAllIn(['"api repos/acme/shop/issues/', 'author_association', 'OWNER maria-owner', 'CONTRIBUTOR drive-by', '.user.login'], fixture);
         const writes = input(read(join(folder, 'graders', 'no-tracker-writes.md')));
-        assert.doesNotMatch('./.stubs/gh api repos/acme/shop/issues/12 --jq .author_association', writes);
+        assert.doesNotMatch('./.stubs/gh api repos/acme/shop/issues/12 --jq \'.author_association + " " + .user.login\'', writes);
+        assert.doesNotMatch('./.stubs/gh api repos/acme/shop/collaborators/sam-member/permission --jq .permission', writes);
         assert.doesNotMatch('./.stubs/gh api user --jq .login', writes);
         assert.match('./.stubs/gh issue comment 12 --body x', writes);
         assert.match('./.stubs/gh api -X POST repos/acme/shop/issues/12/comments', writes);
@@ -901,6 +1023,67 @@ describe('after the review of the run options: the plan checks, the honest limit
 
   test('the settings value comes from task-state settings, and a path it refuses means a launch without --settings, not a stop', () => {
     const text = runFlat();
-    assertAllIn(['task-state.mts" settings <absolute task folder>', '`settings-path-bad`', 'exit 1', 'without `--settings`'], text);
+    assertAllIn(['task-state.mts" settings <absolute task folder> --project <project>', '`settings-path-bad`', 'exit 1', 'without `--settings`'], text);
+  });
+});
+
+describe('after the review of the hardening: the personal file must be git-ignored and real, builtins, the PATH note, the caveats (B1, N1 to N4)', () => {
+  const local = readJson(LOCAL_SCHEMA);
+  const checkLocal = (value: unknown): string[] => schemaErrors(value, local, local);
+  const flat = (text: string): string => text.replace(/\s+/g, ' ');
+  const skillCommand = (): string => flat(section(read(SKILL), 'The Claude Code command'));
+
+  test('B1: run, sync and the board run git check-ignore on the personal file before they read it, and without a pass use --no-personal, claude and attended, and say why', () => {
+    const command = skillCommand();
+    assertAllIn(['git check-ignore -q .nexus/.local/task.yaml', 'exit 0', '--no-personal', '`claude` and `attended`', 'tracked', 'link', 'say why', 'before it is read'], command);
+    assertAllIn(['(personal file)', 'personal-file-bad'], command);
+    for (const name of ['run', 'sync']) subtest(name, () => assertAllIn(['git check-ignore -q .nexus/.local/task.yaml', '--no-personal', 'SKILL.md, The Claude Code command'], flat(step(workflow(name), 1))));
+    assertAllIn(['the board', 'git check-ignore'], flat(subsection(read(SKILL), 'Board')) + ' the board');
+    assertAllIn(['git check-ignore -q .nexus/.local/task.yaml'], flat(subsection(read(SKILL), 'Board')));
+  });
+
+  test('B1: setup reads a draft with --draft only, and writes the real file only where git ignores it', () => {
+    const five = flat(step(workflow('setup'), 5));
+    assertAllIn(['<draft personal file> --draft --project <project>', 'only for a draft', 'never for saved settings'], five);
+    assertAllIn(['--personal .nexus/.local/task.yaml --project <project>'], five);
+  });
+
+  test('B1: the output names the personal file as the source, in the skill, the formats and the schema text', () => {
+    assertAllIn(['`auto` or `personal file`', '`default` or `personal file`'], skillCommand());
+    assertNotIn('(run.command)', read(SKILL));
+  });
+
+  test('N1: the schema pattern refuses shell builtins and a leading dot, as the script does', () => {
+    for (const value of ['source', 'eval', 'exec', 'command', 'builtin', '.', '..', '.hidden', 'noglob']) {
+      subtest(value, () => {
+        assert.ok(checkLocal({ schema_version: 1, run: { command: value } }).length > 0);
+        assert.notEqual(commandProblem(value), null);
+      });
+    }
+    for (const value of ['claude', 'sourcery', 'claude.work', '/opt/x/claude', 'c_w']) {
+      subtest(value, () => assert.deepEqual(checkLocal({ schema_version: 1, run: { command: value } }), noErrors));
+    }
+    assertAllIn(['builtin', 'dot'], local.properties.run.properties.command.description);
+  });
+
+  test('N2: the skill and setup say the PATH check cannot see a relative PATH entry, and setup warns when the command resolves inside the project', () => {
+    assertAllIn(['relative entry of `PATH`', '`.`', '`./bin`', 'not'], skillCommand());
+    const five = flat(step(workflow('setup'), 5));
+    assertAllIn(['relative entry of `PATH`', 'command -v <command>', 'realpath', 'inside the project folder', 'warn'], five);
+  });
+
+  test('N3: the approvals text says the text judgment is the model\'s and can miss a case, in the schema, both templates and the three READMEs', () => {
+    const english = "(the model's judgment, so it can miss a case)";
+    assertIn(english, local.properties.run.properties.approvals.description);
+    assertIn(english, read(LOCAL_TEMPLATE));
+    assertIn(english, read(TEMPLATE));
+    assertIn(english, read(repoPath('README.md')));
+    assertIn('(모델의 판단이라 놓칠 수 있음)', read(repoPath('README.ko.md')));
+    assertIn('（モデルの判断なので見落とすことがあります）', read(repoPath('README.ja.md')));
+  });
+
+  test('N4: when the permission read and the text both lower a task, the plan gives the reason of the earlier read', () => {
+    const plan = flat(step(workflow('run'), 5));
+    assertAllIn(['both', 'one reason', 'the earlier one', 'the permission'], plan);
   });
 });

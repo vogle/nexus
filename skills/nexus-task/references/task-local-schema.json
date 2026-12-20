@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vogle.local/nexus/task-local.schema.json",
+  "title": "Nexus task pack personal settings (.nexus/.local/task.yaml)",
+  "description": "The personal settings of the task pack: which command starts Claude Code and who gives the approvals of nexus:dev in a task session. They differ from person to person (account, the choice between convenience and control), and a committed file must not choose what runs on someone else's machine, so they live here and not in .nexus/task.yaml. The file .nexus/.local/task.yaml stays out of git (.nexus/.local/ is ignored). Written only by /nexus:task setup. task-state.mts command reads it and reports a bad value as command-bad or approvals-bad.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "run": {
+      "description": "How run starts the task sessions on this machine.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "description": "The command run calls Claude Code with: the launch, agents --json, and the attach, stop and rm lines it shows. auto (the default) calls claude with the session's own environment unchanged, so a setup that separates accounts by environment variables keeps its account. Any other value is one bare command name (found on PATH, no slash, not starting with a dot, not a shell builtin such as source or eval) or an absolute path to a command that is outside the project folder (a wrapper, another install): letters, digits and . _ / + @ - only, not starting with -, up to 200 characters, so no space, option, quote or shell character can reach the shell line, and no file of the repository can become the command. The schema cannot see the project folder: task-state.mts command refuses an absolute path inside the project folder as command-bad. Task sessions run with the account of that command. A personal setting, so it is never read from the committed file.",
+          "default": "auto",
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(auto|(?!(?:source|eval|exec|command|builtin|noglob|nocorrect)$)[A-Za-z0-9_][A-Za-z0-9._+@-]*|/[A-Za-z0-9._/+@-]+)$"
+        },
+        "approvals": {
+          "description": "Who gives the approvals of nexus:dev in a task session. attended (the default): the session starts as before, in the configured permission mode, and the user gives the plan and commit approvals in the session (claude attach). autonomous: the session gets those approvals in advance, starts in permission mode auto and runs to a pull request, which is where the user reviews; it edits files and runs commands without asking, and is told to commit only after its own independent review passes, to push only its task branch and never to merge. These limits are instructions in the first prompt, not permission rules: what stands between issue text and the user's credentials is Claude Code's auto mode classifier. Only a task whose author has repository permission admin, maintain or write (read from the tracker at run) and whose text asks for nothing outside the task (the model's judgment, so it can miss a case) is autonomous; any other task, and the task of an external author, is attended, in permission mode default, whatever this says, and this setting never raises a task above that.",
+          "default": "attended",
+          "enum": ["attended", "autonomous"]
+        }
+      }
+    }
+  }
+}
