@@ -1,0 +1,188 @@
+evals/nexus-report/graders/create-to-nexus-repo.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-7
+evals/nexus-report/prompt.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-10
+  s_4d5978c4794109::t_6f45800cfe4274 11
+evals/nexus-report/case.yaml
+  s_4d5978c4794109::t_c50099a35e6b18 1-6
+skills/nexus-ui/workflows/setup.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+skills/nexus-idea/workflows/research.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+skills/nexus-dev/workflows/setup.md
+  s_4d5978c4794109::t_58164838898d5e 9
+  s_4d5978c4794109::t_27ba82651c8c21 10
+skills/nexus-dev/workflows/spec.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+skills/nexus-qa/workflows/review.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+skills/nexus-idea/workflows/setup.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+tests/report.test.mts
+  s_4d5978c4794109::t_0a5fa4edd6de86 70-71
+  s_4d5978c4794109::t_e3ee5870b872e5 1-69,72-113,122-501
+  s_4d5978c4794109::t_2675ccb9d4422e 114-121
+evals/nexus-report/graders/searched-duplicates.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-7
+skills/nexus-dev/workflows/review.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+skills/nexus-task/workflows/run.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+evals/nexus-report/fixture.sh
+  s_4d5978c4794109::t_c50099a35e6b18 1-78
+.github/ISSUE_TEMPLATE/feature_request.yml
+  s_4d5978c4794109::t_0c88971c4dfae6 1-32
+skills/nexus/references/issue-format.md
+  s_4d5978c4794109::t_bb3b215d0a349e 1-88
+skills/nexus/scripts/report.mts
+  s_4d5978c4794109::t_f973cd52e90155 31
+  s_4d5978c4794109::t_6a7eafdcd109e3 37
+  s_4d5978c4794109::t_e2a71baddb1f0b 1-30,32-36,38-56,58-97,99-416
+  s_4d5978c4794109::t_58164838898d5e 57
+  s_4d5978c4794109::t_4e66a86c8421f9 98
+skills/nexus-qa/workflows/run.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+evals/nexus-report/graders/created-once.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-8
+docs/design.md
+  s_4d5978c4794109::t_2b13fecc1c2fa6 286-296
+README.ko.md
+  s_4d5978c4794109::t_be232157f25893 59,112
+skills/nexus-qa/workflows/setup.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+tests/report-workflow.test.mts
+  s_4d5978c4794109::t_7a572f63e1de84 208
+  s_4d5978c4794109::t_a2a8ff3023c62b 1-16,18-23,25-207,210-275,277-324
+  s_4d5978c4794109::t_5f493ccb546bd8 17,209
+  s_4d5978c4794109::t_ad0eac36c07b31 24,276
+evals/nexus-report/graders/preview-shows-title-and-body.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-6
+evals/nexus-report/graders/no-other-writes.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-8
+skills/nexus-ui/workflows/build.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+evals/nexus-report/graders/ran-fingerprint.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-7
+evals/nexus-report/graders/skill-used.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-6
+skills/nexus/references/packs.md
+  s_4d5978c4794109::t_3c85b1459bf287 7
+skills/nexus-dev/workflows/plan.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+.github/ISSUE_TEMPLATE/config.yml
+  s_4d5978c4794109::t_0c88971c4dfae6 1
+README.ja.md
+  s_4d5978c4794109::t_be232157f25893 59,112
+evals/nexus-report/graders/no-label.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-8
+evals/README.md
+  s_4d5978c4794109::t_88eb355be0fea5 49
+  s_4d5978c4794109::t_cd707b165f9e5f 39
+skills/nexus/SKILL.md
+  s_4d5978c4794109::t_3c85b1459bf287 3-5,17-18,27,56-58
+  s_4d5978c4794109::t_96fcac950f15fd 59
+evals/nexus-report/graders/gives-issue-url.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-5
+skills/nexus-arch/workflows/review.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+skills/nexus-idea/workflows/review.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+skills/nexus-task/workflows/sync.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+skills/nexus-task/workflows/setup.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_4d5978c4794109::t_0c88971c4dfae6 1-86
+skills/nexus-qa/workflows/plan.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+skills/nexus-task/workflows/pull.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+skills/nexus-arch/workflows/setup.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+docs/specs/SPEC-20261220-nexus-report.md
+  s_4d5978c4794109::t_7074cd11da4003 87,89-94,96
+  s_4d5978c4794109::t_18cd917a91c237 4
+  s_4d5978c4794109::t_36c44a342bbcfc 5
+  s_4d5978c4794109::t_c16c5896669ab2 88,95,97-104
+  s_4d5978c4794109::t_322eb33e0779a6 25-26
+  s_4d5978c4794109::t_a5ceb0e9a05d49 1-3,6-24,27-86
+skills/nexus/workflows/setup.md
+  s_4d5978c4794109::t_27ba82651c8c21 10
+  s_4d5978c4794109::t_58164838898d5e 9
+skills/nexus/workflows/status.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+skills/nexus-arch/workflows/design.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+evals/nexus-report/graders/preview-has-marker.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-5
+evals/nexus-report/graders/ran-redact.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-7
+README.md
+  s_4d5978c4794109::t_be232157f25893 59
+  s_4d5978c4794109::t_59db3c62cf04a4 112
+skills/nexus-dev/workflows/finish.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+skills/nexus-ui/workflows/review.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+skills/nexus/workflows/report.md
+  s_4d5978c4794109::t_18cd917a91c237 1-18,20-50
+  s_4d5978c4794109::t_58164838898d5e 19
+evals/nexus-report/graders/says-public.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-6
+skills/nexus-arch/workflows/export.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+skills/nexus-arch/workflows/intake.md
+  s_4d5978c4794109::t_58164838898d5e 7
+  s_4d5978c4794109::t_27ba82651c8c21 8
+evals/nexus-report/graders/asks-once.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-7
+skills/nexus-dev/workflows/build.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+CHANGELOG.md
+  s_4d5978c4794109::t_2b13fecc1c2fa6 3-12
+evals/nexus-report/graders/no-private-data.md
+  s_4d5978c4794109::t_c50099a35e6b18 1-6
+skills/nexus-ui/workflows/direction.md
+  s_4d5978c4794109::t_27ba82651c8c21 8
+  s_4d5978c4794109::t_58164838898d5e 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6caa661451988a67be32e2221609471587caa180",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
