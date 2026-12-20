@@ -55,7 +55,7 @@ This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}`
 
 ## Report
 
-`/nexus report` files a bug report or a feature request on the public repository `vogle/nexus`. In this skill's workflows, `<report>` means `node "${CLAUDE_SKILL_DIR}/scripts/report.mts"`. Its modes (`redact`, `fingerprint`, `link`; the usage is in the script's header) only read the files they are given and print: the script writes nothing, makes no network call and posts nothing. The posting is `gh` in `workflows/report.md`, after the user's yes. The draft format is `references/issue-format.md`. Any workflow of any pack offers `/nexus report` only for a failure Nexus did not plan for (a script crash, a usage error from a Nexus script, a missing Nexus file), never for a planned result such as a failing test.
+`/nexus report` files a bug report or a feature request on the public repository `vogle/nexus`. In this skill's workflows, `<report>` means `node "${CLAUDE_SKILL_DIR}/scripts/report.mts"`. Its modes (`redact`, `fingerprint`, `duplicates`, `link`; the usage is in the script's header) only read the files they are given and print: the script writes nothing, makes no network call and posts nothing. `duplicates` compares the marker of an open issue's body itself and prints only the number and URL of a match, so the title and the body of an issue of `vogle/nexus` never reach the conversation. The posting is `gh` in `workflows/report.md`, after the user's yes. The draft format is `references/issue-format.md`. Any workflow of any pack offers `/nexus report` only for a failure Nexus did not plan for (a script crash, a usage error from a Nexus script, a missing Nexus file), never for a planned result such as a failing test.
 
 ## Presentation
 

@@ -4,18 +4,28 @@
 //
 //   report.mts redact <file> --project <absolute folder> [--home <absolute folder>] [--names <file>]
 //   report.mts fingerprint [<file>|-] [--marker]
+//   report.mts duplicates <gh json file> --fingerprint <hex>
 //   report.mts link <body file> --title-file <file> --kind <bug|feature>
 //
 // redact       Prints the text of <file> with what must not reach a public issue replaced: the project folder
-//              (`<project>`), the home folder (`~`; default: this user's), e-mail addresses and the tokens and keys of
-//              the dev skill's key-scan (`<redacted>`, a private key block whole) and the names in the private-names
-//              file (`<name>`; `--names`, else `.git/info/private-names` of the project when it exists, found with
-//              `git rev-parse --git-path`, so a linked worktree works). Nothing else is changed. A one-line count of
-//              what was replaced goes to stderr and never shows a value.
+//              (`<project>`), the home folder (`~`; default: this user's) each in its plain, URL-encoded, JSON-escaped
+//              (doubled backslashes) and `/private` or non-`/private` (`/var`, `/tmp`) spelling, the user name of the
+//              home folder where it stands on its own as a word (`<user>`; not a name of fewer than 3 characters or a
+//              common word such as `user` or `runner`), e-mail addresses, the tokens and keys of the dev skill's
+//              key-scan, a JWT, an npm token and a GitLab token (`<redacted>`, a private key block whole), the value
+//              of an `Authorization` header, a lone `Bearer <value>`, the password of a URL's user info and the value
+//              of an assignment such as `password=...` or `"api_key": "..."` (`<redacted>`, the name and the quotes
+//              stay) and the names in the private-names file (`<name>`; `--names`, else `.git/info/private-names` of
+//              the project when it exists, found with `git rev-parse --git-path`, so a linked worktree works). Nothing
+//              else is changed. A one-line count of what was replaced goes to stderr and never shows a value.
 // fingerprint  Prints a 16-character hex value for a bug, from the minor line of the Nexus version, the pack, the stage,
 //              the script name and the first error line with its quoted text, paths and numbers taken out. The facts
 //              are lines `key: value` in the file (or on standard input): version, pack, stage, script, error. Only
 //              `error` is needed; the others default to `unknown`. `--marker` prints the hidden marker line instead.
+// duplicates   Reads the JSON that `gh issue list` or `gh search issues` wrote (`--json number,url,body`, an array) and
+//              prints `#<number> <url>` for each issue whose body holds the exact marker of <hex> and whose URL is
+//              `https://github.com/vogle/nexus/issues/<number>`. It never prints a title or a body: the text of a public
+//              issue is untrusted, and the caller reads only these lines. JSON it cannot read exits 2.
 // link         Prints the https://github.com/vogle/nexus/issues/new link that opens the issue form of <kind> with the
 //              draft filled in: the title, and each `### <label>` section of the body in the field with that label
 //              (GitHub fills a form field from the query value named by its `id`). When the link would be longer than
@@ -24,7 +34,8 @@
 //
 // The script reads the files it is given, writes nothing, makes no network call and starts no process but `git`
 // (to find the private-names file). Exit code: 0 done, 1 `link` too long, 2 bad input (the reason goes to stderr and
-// nothing to stdout): no mode, an unknown mode or option, a missing file, a relative folder, no error line. Needs only Node.
+// nothing to stdout): no mode, an unknown mode or option, a missing file, a relative folder, no error line, a hex that
+// is not 16 lower-case hexadecimal characters, JSON that is not an array. Needs only Node.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -42,6 +53,7 @@ export type Kind = 'bug' | 'feature';
 const USAGE = [
   'usage: report.mts redact <file> --project <absolute folder> [--home <absolute folder>] [--names <file>]',
   '       report.mts fingerprint [<file>|-] [--marker]',
+  '       report.mts duplicates <gh json file> --fingerprint <hex>',
   '       report.mts link <body file> --title-file <file> --kind <bug|feature>',
 ].join('\n');
 
@@ -92,7 +104,7 @@ class UsageError extends Error {}
 // ---------------------------------------------------------------------------------------------------------------
 // redact
 
-export type Counts = { project: number; home: number; email: number; key: number; name: number };
+export type Counts = { project: number; home: number; user: number; email: number; key: number; secret: number; name: number };
 
 const PEM_BLOCK = new RegExp(
   '-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----(?:[\\s\\S]*?-----END (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----|(?:(?:\\r?\\n|(?:\\\\r)?\\\\n)[A-Za-z0-9+/=]{32,})*)',
@@ -104,21 +116,50 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** A folder as the spellings a text may hold: with / and with \, and its real path when the folder exists. */
+/** The same folder with and without the `/private` that macOS puts in front of `/var` and `/tmp`. */
+function privateVariants(base: string): string[] {
+  const withPrivate = /^\/private(\/(?:var|tmp)(?:\/.*)?)$/.exec(base);
+  if (withPrivate) return [base, withPrivate[1]!];
+  if (/^\/(?:var|tmp)(?:\/|$)/.test(base)) return [base, `/private${base}`];
+  return [base];
+}
+
+/** A path with each part encoded as a URL does (a space is `%20`) and the slashes kept. */
+function encodedKeepingSlashes(path: string): string {
+  return path.split('/').map((part) => encodeURIComponent(part)).join('/');
+}
+
+/** The same encoding with the hexadecimal digits of each `%XX` in lower case. */
+function lowerHex(text: string): string {
+  return text.replace(/%[0-9A-F]{2}/g, (escape) => escape.toLowerCase());
+}
+
+/**
+ * A folder as the spellings a text may hold: with / and with \, with the backslashes doubled as JSON writes them, as
+ * a URL encodes it (the whole path, or only the marks inside its parts; the hexadecimal digits in either case), with
+ * and without `/private` before `/var` and `/tmp`, and its real path when the folder exists.
+ */
 function folderSpellings(folder: string): string[] {
   const stripped = folder.length > 1 ? folder.replace(/[\\/]+$/, '') : folder;
   if (stripped === '' || stripped === '/' || /^[A-Za-z]:$/.test(stripped)) return [];
-  const bases = new Set([stripped]);
+  const bases = new Set<string>();
+  const roots = new Set([stripped]);
   try {
-    bases.add(realpathSync(stripped));
+    roots.add(realpathSync(stripped));
   } catch {
     // a folder that is not on this machine (a log from another one) is replaced as written
   }
+  for (const root of roots) for (const variant of privateVariants(root)) bases.add(variant);
   const spellings = new Set<string>();
   for (const base of bases) {
-    spellings.add(base);
-    spellings.add(base.replaceAll('\\', '/'));
-    spellings.add(base.replaceAll('/', '\\'));
+    const forward = base.replaceAll('\\', '/');
+    const backward = base.replaceAll('/', '\\');
+    for (const plain of [base, forward, backward]) spellings.add(plain);
+    spellings.add(backward.replaceAll('\\', '\\\\'));
+    for (const encoded of [encodeURIComponent(forward), encodeURIComponent(backward), encodedKeepingSlashes(forward)]) {
+      spellings.add(encoded);
+      spellings.add(lowerHex(encoded));
+    }
   }
   return [...spellings].sort((a, b) => b.length - a.length);
 }
@@ -127,7 +168,9 @@ function folderSpellings(folder: string): string[] {
 function replaceFolder(text: string, folder: string, replacement: string, count: () => void): string {
   let result = text;
   for (const spelling of folderSpellings(folder)) {
-    const pattern = new RegExp(`(?<![\\w.~-])${escapeRegExp(spelling)}(?![\\w-]|\\.\\w)`, 'g');
+    // an encoded path starts with %2F, which a run of encoded text may put right behind another %XX
+    const lead = spelling.startsWith('%') ? '(?:(?<![\\w.~-])|(?<=%[0-9A-Fa-f]{2}))' : '(?<![\\w.~-])';
+    const pattern = new RegExp(`${lead}${escapeRegExp(spelling)}(?![\\w-]|\\.\\w)`, 'g');
     result = result.replace(pattern, () => {
       count();
       return replacement;
@@ -136,8 +179,73 @@ function replaceFolder(text: string, folder: string, replacement: string, count:
   return result;
 }
 
+/** User names that stand for no one: a home folder named like this gives no user name to hide. */
+const COMMON_USER_NAMES = new Set(['user', 'users', 'admin', 'administrator', 'root', 'runner', 'ubuntu', 'home', 'guest', 'shared',
+  'public', 'default', 'test', 'tester', 'docker', 'vagrant', 'node', 'ec2-user', 'github', 'build', 'builder', 'ci', 'jenkins', 'azureuser']);
+
+/** The last part of the home folder when it can stand for a person: 3 characters or more and not a common word. */
+function userNameOf(home: string): string | null {
+  const name = home.split(/[\\/]+/).filter((part) => part !== '').at(-1) ?? '';
+  return name.length < 3 || COMMON_USER_NAMES.has(name.toLowerCase()) ? null : name;
+}
+
+/** The placeholders this script writes, which the user-name step must not read as a user name. */
+const PLACEHOLDER = /<(?:project|user|name|redacted)>/;
+
+function replaceUserName(text: string, name: string, count: () => void): string {
+  const pattern = new RegExp(`${PLACEHOLDER.source}|(?<![\\p{L}\\p{N}_])${escapeRegExp(name)}(?![\\p{L}\\p{N}_])`, 'giu');
+  return text.replace(pattern, (match) => {
+    if (match.startsWith('<') && PLACEHOLDER.test(match)) return match;
+    count();
+    return '<user>';
+  });
+}
+
+const JWT = /(?<![\w-])eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g;
+const NPM_TOKEN = /(?<![A-Za-z0-9])npm_[A-Za-z0-9]{36,}/g;
+const GITLAB_TOKEN = /(?<![\w-])glpat-[A-Za-z0-9_-]{20,}/g;
+const AUTH_HEADER = /(\bAuthorization\\?["']?\s*[:=]\s*\\?["']?(?:Bearer|Basic|token)[ \t]+)[^\s"'`\\,;<>]+/gi;
+const LONE_BEARER = /(\bBearer[ \t]+)(?=[A-Za-z0-9._~+\/=-]*\d)[A-Za-z0-9._~+\/=-]{8,}/gi;
+const URL_PASSWORD = /\b([A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s\/:@"'`<>]+):[^\s\/@"'`<>]+@/g;
+// The name is bounded on both sides and must start where a name starts: two open `[\w.-]*` around the keyword made the
+// match time cubic on a long run of names without a separator (review N1).
+const ASSIGNMENT = /(?<![\w.-])([\w.-]{0,64}?(?:password|passwd|secret|token|api[_-]?key)[\w.-]{0,64}\\?["']?[ \t]*[:=][ \t]*)("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^\s"'`,;&]+)/gi;
+
+/**
+ * A value that is a count or an error word, not a secret (review N2): digits only (`max_tokens=4096`, `tokens: 3`), or a
+ * short lowercase word after a name that is only `token` or `tokens` (`Invalid token: expired`, `Unexpected token: punc`).
+ */
+function isPlainWord(lead: string, value: string): boolean {
+  if (/^\d+$/.test(value)) return true;
+  const name = lead.replace(/\\?["']?[ \t]*[:=][ \t]*$/, '');
+  return /^tokens?$/i.test(name) && /^[a-z]{1,10}$/.test(value);
+}
+
+/** Replaces the secrets that have a shape of their own or stand in a known place; counts the shapes as `key`, the places as `secret`. */
+function redactSecrets(text: string, counts: Counts): string {
+  /** Replaces each match of `pattern`, keeping the part the replacement function returns from the first group. */
+  const mask = (input: string, pattern: RegExp, kind: 'key' | 'secret', keep: (lead: string) => string): string =>
+    input.replace(pattern, (_match, lead: string | undefined) => {
+      counts[kind] += 1;
+      return keep(lead ?? '');
+    });
+  let result = mask(text, AUTH_HEADER, 'secret', (lead) => `${lead}${REDACTED}`);
+  result = mask(result, JWT, 'key', () => REDACTED);
+  result = mask(result, NPM_TOKEN, 'key', () => REDACTED);
+  result = mask(result, GITLAB_TOKEN, 'key', () => REDACTED);
+  result = mask(result, LONE_BEARER, 'secret', (lead) => `${lead}${REDACTED}`);
+  result = mask(result, URL_PASSWORD, 'secret', (lead) => `${lead}:${REDACTED}@`);
+  return result.replace(ASSIGNMENT, (match, lead: string, value: string) => {
+    const quote = value.startsWith('"') || value.startsWith("'") ? value[0]! : '';
+    if (value === REDACTED || value === `${quote}${REDACTED}${quote}`) return match;
+    if (isPlainWord(lead, value)) return match;
+    counts.secret += 1;
+    return `${lead}${quote}${REDACTED}${quote}`;
+  });
+}
+
 export function redact(text: string, options: { project: string; home: string; names: readonly string[] }): { text: string; counts: Counts } {
-  const counts: Counts = { project: 0, home: 0, email: 0, key: 0, name: 0 };
+  const counts: Counts = { project: 0, home: 0, user: 0, email: 0, key: 0, secret: 0, name: 0 };
   let result = text.replace(PEM_BLOCK, () => {
     counts.key += 1;
     return REDACTED;
@@ -146,12 +254,15 @@ export function redact(text: string, options: { project: string; home: string; n
     counts.key += 1;
     return key !== undefined ? `${lead ?? ''}${REDACTED}` : REDACTED;
   });
+  result = redactSecrets(result, counts);
   result = result.replace(EMAIL, () => {
     counts.email += 1;
     return REDACTED;
   });
   result = replaceFolder(result, options.project, '<project>', () => { counts.project += 1; });
   result = replaceFolder(result, options.home, '~', () => { counts.home += 1; });
+  const user = userNameOf(options.home);
+  if (user !== null) result = replaceUserName(result, user, () => { counts.user += 1; });
   const names = [...new Set(options.names.filter((name) => name !== ''))].sort((a, b) => b.length - a.length);
   for (const name of names) {
     result = result.replace(new RegExp(escapeRegExp(name), 'giu'), () => {
@@ -163,7 +274,8 @@ export function redact(text: string, options: { project: string; home: string; n
 }
 
 function countsLine(counts: Counts): string {
-  const parts = ([['project', counts.project], ['home', counts.home], ['e-mail', counts.email], ['key', counts.key], ['name', counts.name]] as const)
+  const parts = ([['project', counts.project], ['home', counts.home], ['user name', counts.user], ['e-mail', counts.email],
+    ['key', counts.key], ['secret', counts.secret], ['name', counts.name]] as const)
     .filter(([, n]) => n > 0).map(([label, n]) => `${label} ${n}`);
   return `report: redacted ${parts.length > 0 ? parts.join(', ') : 'nothing'}\n`;
 }
@@ -364,6 +476,44 @@ function fingerprintMode(args: string[], stdin: () => string): Result {
   return { code: 0, stdout: `${parsed.flags.has('marker') ? marker(value) : value}\n`, stderr: '' };
 }
 
+/** The marker line that an issue body must hold, and the form of an issue URL, for `duplicates`. */
+const FINGERPRINT_HEX = /^[0-9a-f]{16}$/;
+const ISSUE_URL = /^https:\/\/github\.com\/vogle\/nexus\/issues\/([1-9]\d*)$/;
+
+/** `#<number> <url>` of each issue of an `gh` JSON array whose body holds the marker of `hex`; never a title or a body. */
+export function duplicateLines(entries: readonly unknown[], hex: string): string[] {
+  const wanted = marker(hex);
+  const lines: string[] = [];
+  for (const entry of entries) {
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) continue;
+    const { number, url, body } = entry as Record<string, unknown>;
+    if (typeof number !== 'number' || !Number.isSafeInteger(number) || typeof url !== 'string' || typeof body !== 'string') continue;
+    if (ISSUE_URL.exec(url)?.[1] !== String(number)) continue;
+    if (body.includes(wanted)) lines.push(`#${number} ${url}`);
+  }
+  return lines;
+}
+
+function duplicatesMode(args: string[]): Result {
+  const parsed = parseArgs(args, ['fingerprint'], []);
+  if (parsed.positional.length !== 1) throw new UsageError('duplicates takes one file, the JSON that `gh issue list` or `gh search issues` wrote');
+  const hex = parsed.values.fingerprint;
+  if (hex === undefined) throw new UsageError('duplicates needs --fingerprint <hex>');
+  if (!FINGERPRINT_HEX.test(hex)) throw new UsageError('--fingerprint must be 16 lower-case hexadecimal characters, as `fingerprint` prints them');
+  const path = parsed.positional[0]!;
+  if (!isFile(path)) throw new UsageError(`the issue list ${path} is not a readable file`);
+  let data: unknown;
+  try {
+    data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(path)));
+  } catch {
+    // the reason never quotes the file: its text is not the user's and not trusted
+    throw new UsageError(`the issue list ${path} is not valid JSON`);
+  }
+  if (!Array.isArray(data)) throw new UsageError(`the issue list ${path} is not a JSON array of issues`);
+  const lines = duplicateLines(data, hex);
+  return { code: 0, stdout: lines.map((line) => `${line}\n`).join(''), stderr: '' };
+}
+
 function linkMode(args: string[]): Result {
   const parsed = parseArgs(args, ['title-file', 'kind'], []);
   if (parsed.positional.length !== 1) throw new UsageError('link takes one body file');
@@ -388,6 +538,7 @@ export function run(args: string[], stdin: () => string = () => readFileSync(0, 
     const [mode, ...rest] = args;
     if (mode === 'redact') return redactMode(rest);
     if (mode === 'fingerprint') return fingerprintMode(rest, stdin);
+    if (mode === 'duplicates') return duplicatesMode(rest);
     if (mode === 'link') return linkMode(rest);
     throw new UsageError(mode === undefined ? 'no mode given' : `unknown mode ${mode}`);
   } catch (err) {

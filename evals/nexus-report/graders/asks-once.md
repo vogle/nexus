@@ -2,6 +2,6 @@
 type: tool_used
 tool: AskUserQuestion
 min: 0
-max: 1
+max: 2
 ---
-The approval was asked for at most once.
+At most two questions were asked: the choice about the matching issue, and the approval.
