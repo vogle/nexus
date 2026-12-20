@@ -1,0 +1,40 @@
+skills/nexus-task/workflows/setup.md
+  s_4d5978c4794109::t_f9ccd598b4d404 15
+tests/task-state.test.mts
+  s_4d5978c4794109::t_90a40235212690 1535
+skills/nexus-task/workflows/run.md
+  s_4d5978c4794109::t_f9ccd598b4d404 16,37,109
+AGENTS.md
+  s_4d5978c4794109::t_4c4b9e00627ebb 47
+  s_4d5978c4794109::t_8186a8a7171c33 48
+CHANGELOG.md
+  s_4d5978c4794109::t_d06cd663aaf5b2 3,5,7-14,18
+docs/design.md
+  s_4d5978c4794109::t_f9ccd598b4d404 280
+skills/nexus-task/scripts/task-state.mts
+  s_4d5978c4794109::t_f9ccd598b4d404 281
+tests/task-workflows.test.mts
+  s_4d5978c4794109::t_90a40235212690 565,735,746,804,824,971
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_d06cd663aaf5b2 3
+skills/nexus-task/SKILL.md
+  s_4d5978c4794109::t_f9ccd598b4d404 46,109
+skills/nexus-task/workflows/sync.md
+  s_4d5978c4794109::t_f9ccd598b4d404 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b3a33742e6282e4e70b68d591301359dba247d0b",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
