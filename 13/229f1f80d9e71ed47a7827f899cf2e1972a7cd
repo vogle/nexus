@@ -1,0 +1,162 @@
+docs/specs/SPEC-20261220-reply-language.md
+  s_4d5978c4794109::t_acc338da674db8 5
+  s_4d5978c4794109::t_377d3539f81155 1-3,6-25,27-28,30-45,47-80
+  s_4d5978c4794109::t_25a79701ae2f3d 26,29
+  s_4d5978c4794109::t_7761036b63096c 83-84,86
+  s_4d5978c4794109::t_a02a790fa8137a 46
+  s_4d5978c4794109::t_00b5f568fe56da 4,81-82,85,87-88
+skills/nexus-task/workflows/pull.md
+  s_4d5978c4794109::t_91ea28a7cb7395 31,34-37,39,41
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-ui/workflows/review.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-task/scripts/task-state.mts
+  s_4d5978c4794109::t_14803a8bada44b 46,811
+  s_4d5978c4794109::t_48c6de1876566e 88,105-106,111,116,120-122,254-258,565,584
+  s_4d5978c4794109::t_7080677169fbd5 551-564,566-583,585-594,598,600-603,617,619-620,680-682,687,700-707,731-733,753,755,757,782,784-786,809-810,812-817,823
+  s_4d5978c4794109::t_677488e57d6660 7-8,14-19,35-38,55,57,60,83-87,89-104,107-110,112-115,117-119,123-133,143,146,203,215,238,241-247,261,280,300-303,306,345
+  s_4d5978c4794109::t_01d55bd190c870 56
+skills/nexus-task/references/formats.md
+  s_4d5978c4794109::t_f77f7103c5b88a 124,141-143
+  s_4d5978c4794109::t_91ea28a7cb7395 19,28,94,122-123,125-140,144-168,185,192-193
+skills/nexus-qa/workflows/plan.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+evals/task-run-plan/fixture.sh
+  s_4d5978c4794109::t_a02a790fa8137a 59,83
+skills/nexus-arch/workflows/intake.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-arch/workflows/design.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-task/SKILL.md
+  s_4d5978c4794109::t_f77f7103c5b88a 12,46,83
+  s_4d5978c4794109::t_d476f94d0e3735 81
+  s_4d5978c4794109::t_f755667a247882 13
+skills/nexus-ui/workflows/direction.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-task/workflows/sync.md
+  s_4d5978c4794109::t_d476f94d0e3735 15,25,34
+  s_4d5978c4794109::t_f755667a247882 5-6
+  s_4d5978c4794109::t_f77f7103c5b88a 17
+skills/nexus/SKILL.md
+  s_4d5978c4794109::t_f755667a247882 13
+  s_4d5978c4794109::t_f77f7103c5b88a 12
+skills/nexus-dev/workflows/build.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-ui/workflows/build.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-dev/workflows/finish.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+tests/fixtures/task/records/github-acme-shop-21.md
+  s_4d5978c4794109::t_01d55bd190c870 10
+tests/fixtures/task/records/github-acme-shop-16.md
+  s_4d5978c4794109::t_01d55bd190c870 10
+CHANGELOG.md
+  s_4d5978c4794109::t_891a055ce11bd7 7,12-13
+  s_4d5978c4794109::t_51626a0b7b5a1f 3-6,8-11,14-15
+skills/nexus-dev/workflows/review.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+tests/fixtures/task/records/github-acme-shop-17.md
+  s_4d5978c4794109::t_01d55bd190c870 10
+skills/nexus-dev/workflows/spec.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-qa/workflows/setup.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-arch/workflows/export.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-qa/SKILL.md
+  s_4d5978c4794109::t_f77f7103c5b88a 12
+  s_4d5978c4794109::t_f755667a247882 13
+skills/nexus-dev/workflows/plan.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus/workflows/status.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+tests/task-state.test.mts
+  s_4d5978c4794109::t_4fc0ef7fc356f5 1001
+  s_4d5978c4794109::t_e4e231d1e38f87 1035
+  s_4d5978c4794109::t_1766baee5c6af1 980
+  s_4d5978c4794109::t_17f1ff0fa8f6ca 974-979,981-982,1071-1084,1103,1219-1233,1237-1241
+  s_4d5978c4794109::t_56587e0cb74582 15,74,240,955-973,983-1000,1002-1034,1036-1070,1085-1102,1104-1218,1234-1236,1242-1262
+skills/nexus-idea/SKILL.md
+  s_4d5978c4794109::t_f755667a247882 13
+  s_4d5978c4794109::t_f77f7103c5b88a 12
+skills/nexus-task/references/task-schema.json
+  s_4d5978c4794109::t_d476f94d0e3735 80-91
+skills/nexus-arch/workflows/review.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-idea/workflows/research.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-ui/SKILL.md
+  s_4d5978c4794109::t_f755667a247882 13
+  s_4d5978c4794109::t_f77f7103c5b88a 12
+skills/nexus-arch/SKILL.md
+  s_4d5978c4794109::t_f755667a247882 13
+  s_4d5978c4794109::t_f77f7103c5b88a 12
+skills/nexus-qa/workflows/run.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_51626a0b7b5a1f 3
+tests/helpers/task.mts
+  s_4d5978c4794109::t_01d55bd190c870 38
+tests/task-workflows.test.mts
+  s_4d5978c4794109::t_476bd4fbfc30db 592-593
+  s_4d5978c4794109::t_17f1ff0fa8f6ca 559-568
+  s_4d5978c4794109::t_8d6cc47910f1ab 6,10-11,504-558,569-591,594-608
+  s_4d5978c4794109::t_fe2d023d4ce998 609
+skills/nexus/references/output-style.md
+  s_4d5978c4794109::t_bba4b59d44e593 28
+  s_4d5978c4794109::t_6463a0067b5e97 20-25
+tests/fixtures/task/records/github-acme-shop-20.md
+  s_4d5978c4794109::t_01d55bd190c870 10
+skills/nexus-dev/workflows/setup.md
+  s_4d5978c4794109::t_f755667a247882 7-8
+skills/nexus-idea/workflows/setup.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus/workflows/setup.md
+  s_4d5978c4794109::t_f755667a247882 7-8
+skills/nexus-task/workflows/setup.md
+  s_4d5978c4794109::t_d476f94d0e3735 25,30,32
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-task/references/task-template.yaml
+  s_4d5978c4794109::t_d476f94d0e3735 28-30
+tests/language-rule.test.mts
+  s_4d5978c4794109::t_b8e7a4c8462852 1-16,18-88
+  s_4d5978c4794109::t_17f1ff0fa8f6ca 17
+tests/fixtures/task/records/github-acme-shop-15.md
+  s_4d5978c4794109::t_01d55bd190c870 10
+skills/nexus-dev/SKILL.md
+  s_4d5978c4794109::t_f755667a247882 13
+  s_4d5978c4794109::t_f77f7103c5b88a 12
+skills/nexus-idea/workflows/review.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-qa/workflows/review.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-task/workflows/run.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+  s_4d5978c4794109::t_f77f7103c5b88a 16
+tests/fixtures/task/records/github-acme-shop-18.md
+  s_4d5978c4794109::t_01d55bd190c870 10
+tests/fixtures/task/records/github-acme-shop-19.md
+  s_4d5978c4794109::t_01d55bd190c870 10
+tests/fixtures/task/records/github-acme-shop-12.md
+  s_4d5978c4794109::t_01d55bd190c870 10
+skills/nexus-ui/workflows/setup.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+skills/nexus-arch/workflows/setup.md
+  s_4d5978c4794109::t_f755667a247882 5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "13229f1f80d9e71ed47a7827f899cf2e1972a7cd",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
