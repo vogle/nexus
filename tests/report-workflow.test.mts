@@ -305,11 +305,12 @@ describe('the files around it', () => {
     assertAllIn(['SPEC-20261220-nexus-report', '/nexus report'], design);
   });
 
-  test('the changelog opens with an Unreleased section that names the report', () => {
+  test('the changelog names the report, under Unreleased or the release that shipped it', () => {
     const log = read(repoPath('CHANGELOG.md'));
-    const headings = log.split('\n').filter((line) => line.startsWith('## '));
-    assert.equal(headings[0], '## Unreleased');
-    assertRegex(log.slice(0, log.indexOf('\n## 1.')), /\/nexus report/);
+    const sections = log.split(/\n(?=## )/).filter((part) => part.startsWith('## '));
+    const section = sections.find((part) => /\/nexus report/.test(part));
+    assert.ok(section, 'no changelog section names /nexus report');
+    assertRegex(section!.split('\n')[0]!, /^## (Unreleased|\d+\.\d+\.\d+ — \d{4}-\d{2}-\d{2})$/);
   });
 
   test('the eval case exists, is listed in the evals README and uses recording stubs', () => {
