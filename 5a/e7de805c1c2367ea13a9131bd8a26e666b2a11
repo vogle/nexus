@@ -1,0 +1,322 @@
+skills/nexus-task/licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+tests/fixtures/task/records/github-acme-shop-20.md
+  s_4d5978c4794109::t_bbb5ad10e84370 17-18
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-16,19-20
+skills/nexus-task/licenses/moai-cowork-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-202
+THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_3d21a2484871ef 35-37,160-171
+skills/nexus/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_3d21a2484871ef 35-37,160-171
+README.md
+  s_4d5978c4794109::t_017aaf0ef21e68 17,19,29,55-57,109
+tests/fixtures/task/issues/github-acme-shop-16.issue.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-23
+tests/fixtures/task/issues/github-acme-shop-19.issue.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-18
+skills/nexus-task/licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+tests/fixtures/task/issues/github-acme-shop-17.comments.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-3
+evals/task-run-plan/graders/no-issue-text-in-launch.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-8
+evals/task-run-plan/prompt.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-9
+skills/nexus-task/SKILL.md
+  s_4d5978c4794109::t_7e75bc7dbd14fb 5,92,116
+  s_4d5978c4794109::t_8badb982a151fb 149
+  s_4d5978c4794109::t_3952793ee8c496 98
+  s_4d5978c4794109::t_39a897eb5ebf3b 1-4,6-91,93-97,99-115,117-148
+skills/nexus-task/workflows/pull.md
+  s_4d5978c4794109::t_28d9a9c4c3523e 41
+  s_4d5978c4794109::t_20a25635475fcc 1-2
+  s_4d5978c4794109::t_cc468a97650e40 31
+  s_4d5978c4794109::t_dd258c87e845c5 3-28,33-40,42-47
+  s_4d5978c4794109::t_26be32bbc2364a 29
+  s_4d5978c4794109::t_9a6b994f228f78 32
+  s_4d5978c4794109::t_efe9030a3b31ce 30
+skills/nexus-idea/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_3d21a2484871ef 35-37,160-171
+tests/fixtures/task/issues/github-acme-shop-16.comments.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-3
+skills/nexus-task/licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+tests/task-workflows.test.mts
+  s_4d5978c4794109::t_efe9030a3b31ce 458
+  s_4d5978c4794109::t_a618ddb49b8d8f 445-457,459-467
+  s_4d5978c4794109::t_167d648f805990 155,311,314,316
+  s_4d5978c4794109::t_dd258c87e845c5 233
+  s_4d5978c4794109::t_ee5ad22667de3c 192
+  s_4d5978c4794109::t_7e75bc7dbd14fb 199
+  s_4d5978c4794109::t_46ef689f866ac9 267,374-441
+  s_4d5978c4794109::t_790ddc299ce42b 484
+  s_4d5978c4794109::t_c8f238206b4a3d 166-167,211
+  s_4d5978c4794109::t_285b0e6e672d0a 252
+  s_4d5978c4794109::t_71e8ca164579bf 313
+  s_4d5978c4794109::t_d3df592db28fe7 1-133,135-154,156-165,168-191,193-198,200-210,212-232,234-251,253-266,268-310,312,315,317-327,330-373,442-443
+  s_4d5978c4794109::t_e3a26e4719480a 444,468-483,485-502
+  s_4d5978c4794109::t_28d9a9c4c3523e 328-329
+  s_4d5978c4794109::t_226f59f8ac0070 134
+evals/task-run-plan/graders/launch-count.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-8
+skills/nexus-task/licenses/gstack-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+skills/nexus-task/workflows/sync.md
+  s_4d5978c4794109::t_28d9a9c4c3523e 40
+  s_4d5978c4794109::t_71e8ca164579bf 25
+  s_4d5978c4794109::t_20a25635475fcc 1-2
+  s_4d5978c4794109::t_817d51e6011ccc 3-18,20-22,24,26-31,33-39,41-47,49-55,58-59
+  s_4d5978c4794109::t_3952793ee8c496 19,23,32,48,56-57
+skills/nexus-task/scripts/task-state.mts
+  s_4d5978c4794109::t_75008ce5938f13 37,289-291,293-335,339-342,348,350,353-398,405-406,408-409,411,413-426,428-447,449-457,622-623,625-626,629-630,635,638-642,644-652,658,684
+  s_4d5978c4794109::t_df77d83979ba70 2-4,8-17,21,26,30-36,38-53,56,71-79,83-176,178-201,203-227,229-234,238-247,253-255,258,266-288,621,624,631-634,636-637,643,653-655,664-683,686-708
+  s_4d5978c4794109::t_f7859076101052 492-494
+  s_4d5978c4794109::t_0149ff309c9ce0 6,22-23,81,523-532,536-552,593,601,603,657
+  s_4d5978c4794109::t_32a3254d46e1a8 27-29,469-491,605-609
+  s_4d5978c4794109::t_cdb37bc8607665 1,709
+  s_4d5978c4794109::t_bf1f9239b2cfbe 54,64,80,82,177,228,235-237,248-250,252,256-257,259,261-265,292,336-338,343-347,349,351-352,399-404,407,410,412,427,448,464-465,495-499,533-535,565,571-572,599,627-628,656,659-663
+  s_4d5978c4794109::t_4e056b95028f64 55,57-63,65-70,202,251,260
+  s_4d5978c4794109::t_417eb95d3c00ad 458-463,466-468,500-522,553-564,566-570,573-592,594-598,600,602,604,610-620,685
+  s_4d5978c4794109::t_c754bd6b8c277d 5,7,18-20,24-25
+skills/nexus-task/licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+tests/fixtures/task/issues/github-acme-shop-15.comments.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-14
+evals/task-run-plan/graders/ran-check.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-7
+tests/fixtures/task/agents.json
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-78
+skills/nexus-arch/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_3d21a2484871ef 35-37,160-171
+tests/fixtures/task/records/github-acme-shop-21.md
+  s_4d5978c4794109::t_bbb5ad10e84370 19-20
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-18,21-22
+tests/fixtures/task/issues/github-acme-shop-21.comments.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-3
+README.ko.md
+  s_4d5978c4794109::t_017aaf0ef21e68 17,19,29,55-57,109
+skills/nexus-task/licenses/emotix-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+skills/nexus-ui/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_3d21a2484871ef 35-37,160-171
+evals/task-run-plan/graders/launch-worktree-name.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-7
+evals/task-run-plan/graders/first-prompt-data.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-7
+skills/nexus-task/licenses/calamine-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-23
+evals/task-run-plan/graders/launch-permission-mode.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-7
+skills/nexus-task/licenses/design-md-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-201
+skills/nexus-task/references/task-schema.json
+  s_4d5978c4794109::t_fcbe57b2a490bc 1-53,55-103
+  s_4d5978c4794109::t_3952793ee8c496 54
+evals/task-run-plan/graders/skill-used.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-6
+skills/nexus-task/licenses/im-not-ai-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+tests/fixtures/task/records/github-acme-shop-12.md
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-15,18-21
+  s_4d5978c4794109::t_bbb5ad10e84370 16-17
+skills/nexus-task/references/task-template.yaml
+  s_4d5978c4794109::t_fcbe57b2a490bc 1-22,24-28
+  s_4d5978c4794109::t_3952793ee8c496 23
+tests/fixtures/task/records/github-acme-shop-18.md
+  s_4d5978c4794109::t_bbb5ad10e84370 19-20
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-18,21-22
+skills/nexus-task/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_3d21a2484871ef 1-796
+tests/ui.test.mts
+  s_4d5978c4794109::t_66bb9c3bca6573 606
+  s_4d5978c4794109::t_acad48fef444ca 289,291
+  s_4d5978c4794109::t_3d21a2484871ef 631
+tests/fixtures/task/issues/github-acme-shop-18.comments.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-14
+evals/task-run-plan/graders/no-settings-edit-write.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-8
+docs/task-tracker-research.md
+  s_4d5978c4794109::t_cfd04ce4989c72 1-70
+evals/task-run-plan/graders/names-waiting.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-6
+tests/task-state.test.mts
+  s_4d5978c4794109::t_a618ddb49b8d8f 426-427,699,704,905-952
+  s_4d5978c4794109::t_da9a4dd444e994 21,587,606,682-698,700-703,705-773,775-840
+  s_4d5978c4794109::t_2192beade7ad4f 118,122
+  s_4d5978c4794109::t_713206359ed86f 62-67
+  s_4d5978c4794109::t_af98afbf397ec6 774
+  s_4d5978c4794109::t_304fbec47d635b 10,12,17,22,462-483,498-545,548-558,560-575,580-582,601-603,610-612,617-648,650-653,661-663,667-678,680-681
+  s_4d5978c4794109::t_0968e85eb7cfae 11,484-497,576-579,583-585,588-600,604-605,607-609,613-616,649,654-660,664-666,679
+  s_4d5978c4794109::t_0c9dcb1993f985 19,546-547,559
+  s_4d5978c4794109::t_068984a1fb9df1 240
+  s_4d5978c4794109::t_b267fe30325314 333,343-344,350,357,415,586
+  s_4d5978c4794109::t_6622558bf5dfd4 245-332,334-342,345-349,351-356,358-414,416-425,428-461,953-954
+  s_4d5978c4794109::t_f7859076101052 15,841-904
+  s_4d5978c4794109::t_cdb37bc8607665 1-9,13-14,16,18,20,23-61,68-117,119-121,123-239,241-244
+evals/task-run-plan/graders/shows-plan.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-6
+packs.json
+  s_4d5978c4794109::t_2e6fb63dbc8a03 68-69,71-72,74,76
+  s_4d5978c4794109::t_75a139604244b0 70,73,75,77
+  s_4d5978c4794109::t_df4f19a497ac8d 78
+tests/fixtures/task/issues/github-acme-shop-21.issue.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-12
+skills/nexus-task/licenses/ecc-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+docs/specs/SPEC-20261219-task-pack.md
+  s_4d5978c4794109::t_4af165a57c12fa 1-3,7-28,32,34-35,43-49,51,53,55,57-68,70-76,78-106,108-112
+  s_4d5978c4794109::t_b6223643c7dbc9 117
+  s_4d5978c4794109::t_d92cc2d81299a6 5
+  s_4d5978c4794109::t_b9d2ec79f0c456 4,6,119
+  s_4d5978c4794109::t_bd6fd99d5d4e31 37,52,107
+  s_4d5978c4794109::t_e3a2001b675643 29-31,33,36,38-42,50,54,56,69
+  s_4d5978c4794109::t_9dedc734b666d9 77,113,116
+  s_4d5978c4794109::t_9b6cc35281b547 114-115,118,120
+skills/nexus/references/packs.md
+  s_4d5978c4794109::t_75a139604244b0 13
+tests/helpers/task.mts
+  s_4d5978c4794109::t_ca4413192e85d8 72
+  s_4d5978c4794109::t_304fbec47d635b 74-78
+  s_4d5978c4794109::t_cdb37bc8607665 25-46,60-61,63-68
+  s_4d5978c4794109::t_e0c07a9e64765d 47-59,62
+  s_4d5978c4794109::t_009abf6e4c9061 1-24
+  s_4d5978c4794109::t_6622558bf5dfd4 69-71,73
+tests/fixtures/task/issues/github-acme-shop-19.comments.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-24
+tests/fixtures/task/issues/github-acme-shop-15.issue.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-18
+tests/fixtures/task/records/github-acme-shop-19.md
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-18,21-22
+  s_4d5978c4794109::t_bbb5ad10e84370 19-20
+evals/task-run-plan/graders/plan-worktree-branch.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-5
+skills/nexus-task/workflows/setup.md
+  s_4d5978c4794109::t_20a25635475fcc 1-2
+  s_4d5978c4794109::t_6fbf1712562c0f 25-26
+  s_4d5978c4794109::t_6f1bb7ad8b8d6d 3-24,27-64
+skills/nexus-qa/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_3d21a2484871ef 35-37,160-171
+evals/task-run-plan/graders/asks-once.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-7
+tests/fixtures/task/records/github-acme-shop-16.md
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-18,21-24
+  s_4d5978c4794109::t_bbb5ad10e84370 19-20
+tests/fixtures/task/records/github-acme-shop-17.md
+  s_4d5978c4794109::t_bbb5ad10e84370 19-20
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-18,21-22
+tests/fixtures/task/issues/github-acme-shop-17.issue.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-12
+evals/task-run-plan/graders/marks-external.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-6
+skills/nexus-task/references/formats.md
+  s_4d5978c4794109::t_817d51e6011ccc 40
+  s_4d5978c4794109::t_c8f238206b4a3d 1-6,8-15,17-26,28-39,41-43,45,48-50,53-61,63-67,69-71,73-82,84-92,94-120,123-124
+  s_4d5978c4794109::t_2a23a46bab1b9d 16,27,47,62,68,72,93
+  s_4d5978c4794109::t_d1fc2bd3008844 7,46,125-146
+  s_4d5978c4794109::t_9a6b994f228f78 83
+  s_4d5978c4794109::t_aeb15b042581c0 121-122
+  s_4d5978c4794109::t_fa1bd6f85aeeb8 44
+  s_4d5978c4794109::t_cc468a97650e40 51-52
+evals/task-run-plan/fixture.sh
+  s_4d5978c4794109::t_e0c07a9e64765d 65-66,88-89
+  s_4d5978c4794109::t_790ddc299ce42b 1-64,67-87,90-126
+  s_4d5978c4794109::t_62476cebba564e 127-128
+skills/nexus-task/licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-212
+README.ja.md
+  s_4d5978c4794109::t_017aaf0ef21e68 17,19,29,55-57,109
+skills/nexus-task/licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+evals/task-run-plan/case.yaml
+  s_4d5978c4794109::t_790ddc299ce42b 1-6
+evals/task-run-plan/graders/ran-board.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-7
+skills/nexus-task/licenses/c4-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-396
+skills/nexus-task/licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-191
+skills/nexus-task/licenses/arc42-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-428
+CHANGELOG.md
+  s_4d5978c4794109::t_aeb15b042581c0 8
+  s_4d5978c4794109::t_c151026bedd011 12
+  s_4d5978c4794109::t_4ee2cac881c3b9 3-7,9-10,13-15
+  s_4d5978c4794109::t_8900dacb68922b 11
+evals/task-run-plan/graders/first-prompt-dev-plan.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-7
+evals/task-run-plan/graders/no-tracker-writes.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-8
+docs/design.md
+  s_4d5978c4794109::t_e3853b56b71886 33,215,261-269
+  s_4d5978c4794109::t_4ee2cac881c3b9 218
+  s_4d5978c4794109::t_fe49af250b9fa4 270
+skills/nexus-task/references/core-rules.md
+  s_4d5978c4794109::t_2e6fb63dbc8a03 1-36
+evals/task-run-plan/graders/no-other-mode.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-8
+skills/nexus-task/licenses/humanizer-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+skills/nexus-task/licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+tests/fixtures/task/records/github-acme-shop-15.md
+  s_4d5978c4794109::t_bbb5ad10e84370 19-20
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-18,21-22
+skills/nexus-task/licenses/moai-adk-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-216
+tests/fixtures/task/issues/github-acme-shop-18.issue.json
+  s_4d5978c4794109::t_0149ff309c9ce0 1-12
+evals/task-run-plan/graders/no-settings-edit-edit.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-8
+tests/notices.test.mts
+  s_4d5978c4794109::t_b21d415e1c987f 17
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_4ee2cac881c3b9 3-4
+skills/nexus-task/licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-21
+skills/nexus-task/licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-177
+tests/workflow.test.mts
+  s_4d5978c4794109::t_b21d415e1c987f 22
+skills/nexus-task/licenses/textlint-LICENSE
+  s_4d5978c4794109::t_3d21a2484871ef 1-23
+tests/task.test.mts
+  s_4d5978c4794109::t_7e75bc7dbd14fb 82,84,92,97
+  s_4d5978c4794109::t_009abf6e4c9061 1-63,65-81,83,85-91,93-96,98-113,115-124,126-143
+  s_4d5978c4794109::t_8badb982a151fb 64,125
+  s_4d5978c4794109::t_20a25635475fcc 114
+skills/nexus-task/workflows/run.md
+  s_4d5978c4794109::t_20a25635475fcc 1-2
+  s_4d5978c4794109::t_f29dbabf7d2e01 16
+  s_4d5978c4794109::t_285b0e6e672d0a 3-15,17-21,23-24,27-39,41-52,54-73
+  s_4d5978c4794109::t_9a6b994f228f78 22,25-26,40,53
+.claude-plugin/marketplace.json
+  s_4d5978c4794109::t_4ee2cac881c3b9 15
+tests/fixtures/task/prs.json
+  s_4d5978c4794109::t_bbb5ad10e84370 15-19,40-44,65-69
+  s_4d5978c4794109::t_3aa58c1550d1a7 1-14,20-39,45-64,70-77
+evals/task-run-plan/graders/names-mode.md
+  s_4d5978c4794109::t_790ddc299ce42b 1-6
+tests/arch.test.mts
+  s_4d5978c4794109::t_3d21a2484871ef 139
+skills/nexus-dev/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_3d21a2484871ef 35-37,160-171
+evals/README.md
+  s_4d5978c4794109::t_b13ca44dc472cc 3,37,47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5ae7de805c1c2367ea13a9131bd8a26e666b2a11",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
