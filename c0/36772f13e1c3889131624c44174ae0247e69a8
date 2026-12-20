@@ -1,0 +1,26 @@
+README.md
+  s_eeaebca11c1af9::t_fa801ea70a799e 58
+README.ko.md
+  s_eeaebca11c1af9::t_4bac3144b98a4a 58
+tests/task-workflows.test.mts
+  s_eeaebca11c1af9::t_fa801ea70a799e 1092-1096
+  s_eeaebca11c1af9::t_782c099818a3c8 1090-1091,1097-1108
+README.ja.md
+  s_eeaebca11c1af9::t_4bac3144b98a4a 58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c036772f13e1c3889131624c44174ae0247e69a8",
+  "prompts": {},
+  "sessions": {
+    "s_eeaebca11c1af9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6759c55-6291-49e5-ae33-db1846b8a30b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
