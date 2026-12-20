@@ -367,11 +367,12 @@ describe('the files around it', () => {
     assertAllIn(['SPEC-20261220-report-hardening', 'duplicates'], design);
   });
 
-  test('the changelog has an Unreleased section naming the hardening', () => {
+  test('the changelog names the hardening, under Unreleased or the release that shipped it', () => {
     const log = read(repoPath('CHANGELOG.md'));
-    const unreleased = log.split(/\n(?=## )/).find((part) => part.startsWith('## Unreleased'));
-    assert.ok(unreleased, 'no ## Unreleased section');
-    assertAllIn(['duplicates', 'redact'], unreleased!);
+    const section = log.split(/\n(?=## )/).find((part) => part.startsWith('## ') && part.includes('duplicates'));
+    assert.ok(section, 'no changelog section names duplicates');
+    assertAllIn(['duplicates', 'redact'], section!);
+    assertRegex(section!.split('\n')[0]!, /^## (Unreleased|\d+\.\d+\.\d+ — \d{4}-\d{2}-\d{2})$/);
   });
 
   test('the design notes record the decision and the SPEC id', () => {
