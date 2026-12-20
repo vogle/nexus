@@ -12,7 +12,7 @@ Reply to the user in `language.conversation` (SKILL.md, Language).
 
 ## Steps
 
-1. **Read the current files.** If `.nexus/task.yaml` or the personal file `.nexus/.local/task.yaml` exists, load it. Their values are `saved` and are not asked again unless the user marks one wrong. A file that fails its schema (`references/task-schema.json`, `references/task-local-schema.json`) is shown with the errors; ask whether to fix it in this run. A `.nexus/task.yaml` that holds `run.command` or `run.approvals` with a value other than `auto` or `attended` (a 1.10.0 file) is reported as `setting-committed` by the check in step 5: take that value as the saved answer for the personal file, and remove the two keys from `.nexus/task.yaml` in the same diff, so that no committed file chooses what runs on a reader's machine.
+1. **Read the current files.** If `.nexus/task.yaml` or the personal file `.nexus/.local/task.yaml` exists, load it. Their values are `saved` and are not asked again unless the user marks one wrong. A file that fails its schema (`references/task-schema.json`, `references/task-local-schema.json`) is shown with the errors; ask whether to fix it in this run. A `.nexus/task.yaml` that holds `run.command` or `run.approvals` with a value other than `auto` or `attended` (a file from a development build before these settings moved) is reported as `setting-committed` by the check in step 5: take that value as the saved answer for the personal file, and remove the two keys from `.nexus/task.yaml` in the same diff, so that no committed file chooses what runs on a reader's machine.
 
 2. **Detect.** Run these one at a time; each only reads.
    - `gh --version`. Not found: the tracker is unavailable (the section below).

@@ -1532,7 +1532,7 @@ describe('the language mode prints the language of a record, and check reports a
     assert.deepEqual(rulesOf(check().stdout), []);
   });
 
-  test('a record from before the field (1.8.0) is field-missing, and the message says to pull it again (N3)', () => {
+  test('a record from before the field is field-missing, and the message says to pull it again (N3)', () => {
     docs.write(recordName(15), readFileSync(join(SAMPLE_RECORDS, recordName(15)), 'utf8').replace(/^language: .*\n/m, ''));
     const result = check();
     assert.deepEqual(rulesOf(result.stdout), ['field-missing']);

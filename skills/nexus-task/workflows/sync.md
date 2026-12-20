@@ -14,7 +14,7 @@ Reply to the user in `language.conversation` (SKILL.md, Language).
 
 1. **Settings.** Read `.nexus/task.yaml`. `tracker.status: unavailable`: stop and point to `setup`. Take `state_labels` and `comments.language` (missing means `auto`), and the Claude Code `<command>` (SKILL.md, The Claude Code command: first `git check-ignore -q .nexus/.local/task.yaml`, exit 0 only, otherwise `--no-personal` and say why; then run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" command .nexus/task.yaml --personal .nexus/.local/task.yaml --project <project>`; exit 1 is `command-bad`, `approvals-bad`, `setting-committed` or `personal-file-bad`: stop and name it). Send the session state command for `sync` (SKILL.md, Session state).
 
-2. **Check the records.** Run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" check <task_dir>`. A problem stops the stage: name it. A record made before 1.9.0 has no `language` field (`field-missing`): say to refresh it with `/nexus:task pull <number>`, which fills it in.
+2. **Check the records.** Run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" check <task_dir>`. A problem stops the stage: name it. A record written before the `language` field existed has none (`field-missing`): say to refresh it with `/nexus:task pull <number>`, which fills it in.
 
 3. **Read the tracker and the sessions.** Each of these only reads, and each writes its output straight to a file with the shell redirect, so no issue text passes through a command line:
    - `<command> agents --json --all > <task_dir>/.cache/agents.json`

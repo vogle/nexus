@@ -278,7 +278,7 @@ function checkFields(record: TaskRecord, problem: (line: number, rule: string, m
   for (const name of REQUIRED) {
     if (fields[name] === undefined || fields[name] === '') {
       problem(1, 'field-missing', name === 'language'
-        ? 'language is missing (a record made before 1.9.0): run /nexus:task pull <number> to refresh it'
+        ? 'language is missing (a record written before the field existed): run /nexus:task pull <number> to refresh it'
         : `${name} is missing`);
     }
   }

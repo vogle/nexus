@@ -562,7 +562,7 @@ describe('the reply language of the task pack: record field, comment language se
     assertIn('Tracker comments follow `comments.language` in `.nexus/task.yaml`, not `language.comments`.', read(SKILL));
   });
 
-  test('a record from 1.8.0 has no language: the board, run and sync tell the user to pull it again (N3)', () => {
+  test('a record written before the language field has none: the board, run and sync tell the user to pull it again (N3)', () => {
     for (const text of [section(read(SKILL), 'Routes') + after(read(SKILL), '### Board'), workflow('run'), workflow('sync')]) {
       assertAllIn(['`field-missing`', '`/nexus:task pull <number>`'], text);
     }
@@ -732,7 +732,7 @@ describe('the run options: run.command, run.approvals and the read-only settings
     assert.ok(five.indexOf('--personal .nexus/.local/task.yaml') < five.indexOf('<command> --version'));
   });
 
-  test('setup moves a value a 1.10.0 file holds in .nexus/task.yaml, writes the personal file only where git ignores it, and may write the file it is told to (REQ-1, REQ-4)', () => {
+  test('setup moves a value an earlier development file holds in .nexus/task.yaml, writes the personal file only where git ignores it, and may write the file it is told to (REQ-1, REQ-4)', () => {
     const text = workflow('setup').replace(/\s+/g, ' ');
     assertAllIn(['`setting-committed`', 'remove the two keys', 'git check-ignore -q .nexus/.local/task.yaml', 'does not ignore', 'do not write'], text);
     assertAllIn(['Write any file other than `.nexus/task.yaml` and `.nexus/.local/task.yaml`'], section(workflow('setup'), 'Never'));
@@ -743,7 +743,7 @@ describe('the run options: run.command, run.approvals and the read-only settings
     const text = runText();
     assertAllIn(['`run.approvals`', 'default `attended`', 'task-state.mts" command', '--personal', '--project', '`command-bad`', '`setting-committed`'], step(workflow('run'), 1));
     assertAllIn(['`attended`', '`autonomous`', 'permission mode `auto`', 'whatever `run.approvals` says', 'external author', '`default: external author`',
-      'as 1.9.0 does', 'the configured mode'], text);
+      'as before this setting existed', 'the configured mode'], text);
     assertRegex(text, /member[^.]*`autonomous`[^.]*`auto`/);
     assertRegex(text, /external[^.]*`attended`[^.]*`default`/);
   });
@@ -801,7 +801,7 @@ describe('the run options: run.command, run.approvals and the read-only settings
     assertAllIn(['`settings-path-bad`', 'without `--settings`'], text);
   });
 
-  test('the first prompt of an attended task is the one of 1.9.0, and an autonomous task has its own fixed one (REQ-6, REQ-7, REQ-12)', () => {
+  test('the first prompt of an attended task is the earlier one, and an autonomous task has its own fixed one (REQ-6, REQ-7, REQ-12)', () => {
     const prompts = section(workflow('run'), 'The first prompt');
     const attended = 'Your own approvals are those of `nexus:dev`. When you open a pull request, put `Closes #<number>` on its own line in the body.';
     assertIn(attended, before(prompts, '**Autonomous**'));
@@ -821,7 +821,7 @@ describe('the run options: run.command, run.approvals and the read-only settings
 
   test('the skill says tracker comments are fixed templates in the comment language, not fixed English (REQ-11)', () => {
     const rules = section(read(SKILL), 'Rules for every stage').replace(/\s+/g, ' ');
-    assertAllIn(['fixed templates', 'comment language', '`comments.language`', '1.9.0'], rules);
+    assertAllIn(['fixed templates', 'comment language', '`comments.language`', 'the language of the issue'], rules);
     for (const word of ['fixed English', 'never translated']) subtest(word, () => assertNotIn(word, read(SKILL)));
     assertIn('and `attended`', rules);
     assertAllIn(['`run.approvals: autonomous`', 'permission mode `auto`'], rules);
@@ -968,7 +968,7 @@ describe('after the review of the run options: the plan checks, the honest limit
     assertNotIn('still asks before it writes anywhere', rules);
     assertNotIn('still asks before it writes there', runFlat());
     assertAllIn(['refused', 'in `default` mode'], step(workflow('run'), 5).replace(/\s+/g, ' '));
-    assertNotIn('still asks before it writes there', read(repoPath('CHANGELOG.md')).split('## 1.9.0')[0]!);
+    assertNotIn('still asks before it writes there', read(repoPath('CHANGELOG.md')).split('## 1.7.0')[0]!);
   });
 
   test('N2: the limits of an autonomous session are instructions, not permission rules, and the skill does not state them as facts', () => {

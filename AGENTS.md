@@ -44,3 +44,5 @@ git tag -a vX.Y.Z -m "Nexus X.Y.Z" && git push origin vX.Y.Z
 A yes in an earlier change does not carry over. `git.push: auto` in `.nexus/dev.yaml` covers `main` only, never `stable`.
 
 Bump `.claude-plugin/plugin.json` `version` for every release: an installed plugin updates only when the version changes. `npx skills` reads the default branch (`main`), so skill-folder installs are not held back by `stable`.
+
+Change the version only when releasing, never in a feature or fix commit. Between releases, add each change to a `## Unreleased` section at the top of `CHANGELOG.md`. At release, pick the next version once from what that section holds (a new feature: minor; fixes only: patch; a breaking change: major), rename the section to `## X.Y.Z — <date>`, and set `plugin.json` to it, so each release is one step after the last one.
