@@ -7,6 +7,7 @@ url: https://github.com/acme/shop/issues/19
 title: "Update the shipping table"
 author: maria-owner
 association: OWNER
+language: en
 state: pr-open
 worktree: .claude/worktrees/task-19
 branch: worktree-task-19

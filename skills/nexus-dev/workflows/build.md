@@ -2,6 +2,8 @@
 
 Make the change test-first, prove it with commands, then bring the docs and the SPEC in line with what was built. Planning the slices and writing them go to agents; checking their work stays here.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## Input
 
 The approved plan (standard), the approved SPEC (large), or the task itself (trivial, small).

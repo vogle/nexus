@@ -7,6 +7,7 @@ url: https://github.com/acme/shop/issues/20
 title: "Crash on empty cart"
 author: dev-member
 association: MEMBER
+language: en
 state: failed
 reason: the folder is not trusted
 ---

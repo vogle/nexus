@@ -2,6 +2,8 @@
 
 Start the picked tasks, each as its own background Claude Code session in its own git worktree, so they work at the same time. Show the plan, ask once, then start. Each session runs the usual `nexus:dev` flow on its task with its own approvals. Nothing is written to the tracker here.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:task run` (Claude Code) or `$nexus:task run` (Codex), optionally with issue numbers: `/nexus:task run 12 15`. Without numbers, the records in `imported` are offered.
@@ -11,7 +13,7 @@ Start the picked tasks, each as its own background Claude Code session in its ow
 
 1. **Settings.** Read `.nexus/task.yaml`. `tracker.status: unavailable`: stop and point to `setup`. Take `run.permission_mode` (default `default`) and `run.max_sessions` (default 2). Send the session state command for `run` (SKILL.md, Session state).
 
-2. **Check the records.** Run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" check <task_dir>`. A problem stops the stage: name it and say to fix the record (`pull` refreshes it).
+2. **Check the records.** Run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" check <task_dir>`. A problem stops the stage: name it and say to fix the record (`pull` refreshes it). A record made before 1.9.0 has no `language` field (`field-missing`): say to refresh it with `/nexus:task pull <number>`.
 
 3. **Count the running sessions.** Write the sessions and the pull requests to `<task_dir>/.cache` (`references/formats.md`, The board), read the gh user with `gh api user --jq .login`, and run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" board <task_dir> --agents <task_dir>/.cache/agents.json --prs <task_dir>/.cache/prs.json --gh-user <login>`, so a pull request by anyone else is not counted. The sessions already running are the tasks in `running` or `needs-input`. The free places are `run.max_sessions` minus those. No free place: refuse, name the tasks that hold the places and say that they must finish (or be stopped by the user) first. Fewer places than picked tasks: offer only the first ones that fit, in the order picked, and say that the rest stay `imported`. Start at most the free places, never more.
 

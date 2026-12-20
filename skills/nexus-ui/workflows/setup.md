@@ -2,6 +2,8 @@
 
 Find out how the project is built (framework, Tailwind, shadcn), which design tokens and `DESIGN.md` it already has, which browser tools this machine has and how to start the dev server; save the answers in `.nexus/ui.yaml`; and offer to install the review agent. Show the file before it is written and write it only after the user approves. The settings every Nexus pack shares (purpose, language, protected paths) stay in `.nexus/project.yaml`, which `/nexus setup` writes.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:ui setup` (Claude Code) or `$nexus:ui setup` (Codex).

@@ -2,6 +2,8 @@
 
 Choose how the screen should look before anything is built. Record the current state when the project already has a UI, write a brief, show three sketches that really differ, refine the one the user picks in small steps with a version history, and fix the result in a `DESIGN.md`. Ends with the user's approval ①, which is what `build` checks.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:ui direction <id>` (Claude Code) or `$nexus:ui direction <id>` (Codex).

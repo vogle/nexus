@@ -7,6 +7,7 @@ url: https://github.com/acme/shop/issues/17
 title: "Rename the export button"
 author: dev-member
 association: COLLABORATOR
+language: en
 state: running
 worktree: .claude/worktrees/task-17
 branch: worktree-task-17

@@ -2,6 +2,8 @@
 
 An independent, read-only check of the requirements register, the design document and the traceability matrix before they are exported. An agent that did not write them reads them against the RFP files and returns ranked findings; this stage runs the two checks, hands the work over and writes the verdict.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:arch review <id>` (Claude Code) or `$nexus:arch review <id>` (Codex).

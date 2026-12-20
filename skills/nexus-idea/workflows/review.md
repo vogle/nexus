@@ -2,6 +2,8 @@
 
 Judge an idea before anything is built: restate it, list its premises, get the user to confirm them, then weigh it with the evidence ladder, the fatal questions and a red team, and write the brief draft with its open questions. This stage uses no web tool and no agent: what it cannot settle from the user's own words becomes an open question for `research`.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:idea review <idea>` (Claude Code) or `$nexus:idea review <idea>` (Codex), or any text after `/nexus:idea` that is not a stage name. The idea is text, or the path of a file that holds it.

@@ -2,6 +2,8 @@
 
 Write the contract for a large change: what it shall do, how each result is checked, and which paths it may touch. Approval of the SPEC is approval ①.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 Tier large, or when the user asks for a SPEC. For other tiers the plan is the design and no SPEC is written.

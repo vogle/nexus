@@ -2,6 +2,8 @@
 
 Write the test plan: the scenarios a browser run will go through, each traced to the requirement it checks and marked where a step could change something for real. Check its format, and get the user's approval (approval ①) before `run` starts. This stage opens no browser.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:qa plan <id>` (Claude Code) or `$nexus:qa plan <id>` (Codex), or any text after `/nexus:qa` that is not a stage name.

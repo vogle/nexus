@@ -2,6 +2,8 @@
 
 Find out which research tools this machine has, ask whether the ones that cost something or touch the user's browser may be used, save the answers with the idea pack's other settings in `.nexus/idea.yaml`, and offer to install the two agents. Show the file before it is written and write it only after the user approves. The settings every Nexus pack shares (purpose, language, protected paths) stay in `.nexus/project.yaml`, which `/nexus setup` writes.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:idea setup` (Claude Code) or `$nexus:idea setup` (Codex).

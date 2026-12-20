@@ -4,6 +4,8 @@
 
 Create or update `.nexus/dev.yaml`, the settings the other dev stages read. Detect what the project already shows, confirm it with the user, ask only what cannot be read, and write nothing before the user approves the preview. The settings every Nexus pack shares (purpose, language, protected paths, the output style) are in `.nexus/project.yaml`, which `/nexus setup` writes.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:dev setup` (Claude Code) or `$nexus:dev setup` (Codex).

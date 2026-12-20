@@ -2,6 +2,8 @@
 
 Find evidence for the brief's open questions on the web, put each finding in the evidence table with its source and confidence, finish the brief, have an independent agent review it, and get the user's approval of the brief (approval ②) before it goes to the design. Run it again to add evidence: rows already in the table stay.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:idea research <id>` (Claude Code) or `$nexus:idea research <id>` (Codex).

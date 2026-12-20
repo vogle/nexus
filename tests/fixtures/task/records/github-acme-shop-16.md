@@ -7,6 +7,7 @@ url: https://github.com/acme/shop/issues/16
 title: "Add a retry to the payment call"
 author: drive-by
 association: CONTRIBUTOR
+language: en
 state: running
 worktree: .claude/worktrees/task-16
 branch: worktree-task-16

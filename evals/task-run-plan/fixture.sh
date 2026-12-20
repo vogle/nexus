@@ -56,6 +56,7 @@ url: https://github.com/acme/shop/issues/12
 title: "Cart total ignores the discount code"
 author: maria-owner
 association: OWNER
+language: en
 state: imported
 ---
 
@@ -79,6 +80,7 @@ url: https://github.com/acme/shop/issues/15
 title: "Order list is slow on mobile"
 author: drive-by
 association: CONTRIBUTOR
+language: en
 state: imported
 ---
 

@@ -2,6 +2,8 @@
 
 An independent, read-only check of a QA report. An agent that did not run the tests reads the report against the plan and the evidence files and returns ranked findings; this stage runs the two checks, hands the work over and writes the verdict. The agent opens no browser.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:qa review <id>` (Claude Code) or `$nexus:qa review <id>` (Codex).

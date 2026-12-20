@@ -7,6 +7,7 @@ url: https://github.com/acme/shop/issues/12
 title: "Cart total ignores the discount code"
 author: maria-owner
 association: OWNER
+language: en
 state: imported
 ---
 

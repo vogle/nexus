@@ -77,6 +77,18 @@
         "failed": { "$ref": "#/$defs/label" }
       }
     },
+    "comments": {
+      "description": "How sync writes its comments on the issues. The comments are fixed templates; only the words of the template depend on the language.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "description": "The language of the comments sync writes. auto: the language of each task record (its language field, which pull works out from the issue text, so a comment is in the language the issue was written in). ko, ja or en: that language for every comment. A file without comments is auto. This is not language.conversation (what the skill says to the user); it is what the people who read the issue see.",
+          "default": "auto",
+          "enum": ["auto", "ko", "ja", "en"]
+        }
+      }
+    },
     "decisions": {
       "description": "Where each value came from, keyed by the setting path (for example tracker.repo).",
       "type": "object",

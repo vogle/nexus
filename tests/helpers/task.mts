@@ -35,7 +35,7 @@ export function fieldsOf(number: number, over: Record<string, string | null> = {
   const base: RecordFields = {
     tracker: 'github', repo: 'acme/shop', number: String(number), key: `github:acme/shop#${number}`,
     url: `https://github.com/acme/shop/issues/${number}`, title: JSON.stringify('A title: with "quotes"'),
-    author: 'maria-owner', association: 'OWNER', state: 'imported',
+    author: 'maria-owner', association: 'OWNER', language: 'en', state: 'imported',
   };
   for (const [name, value] of Object.entries(over)) {
     if (value === null) delete base[name];

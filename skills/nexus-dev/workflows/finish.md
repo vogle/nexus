@@ -2,6 +2,8 @@
 
 Wrap up the change: summarize it, commit it after approval ② (or without it when `git.commit` is `auto`), and close the SPEC. A pull request only when asked.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## Before you start
 
 - Review verdict is `pass` (trivial changes have no review; check the build log instead). With no pass verdict, see **No pass verdict** below.

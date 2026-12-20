@@ -7,6 +7,7 @@ url: https://github.com/acme/shop/issues/18
 title: "Fix the footer link"
 author: maria-owner
 association: OWNER
+language: en
 state: running
 worktree: .claude/worktrees/task-18
 branch: worktree-task-18

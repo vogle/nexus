@@ -2,6 +2,8 @@
 
 Put the approved direction into the project: the tokens first, then the first screen alone, then, after the user's yes, the rest. Nothing is committed; the code review and the commit belong to `nexus:dev`.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:ui build <id>` (Claude Code) or `$nexus:ui build <id>` (Codex).

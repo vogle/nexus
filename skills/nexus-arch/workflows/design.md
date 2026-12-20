@@ -2,6 +2,8 @@
 
 Write the design document and the traceability matrix from the approved requirements register, check that every design requirement is answered, and list the slices `nexus:dev` can take on. The register is the input; this stage never changes it.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:arch design <id>` (Claude Code) or `$nexus:arch design <id>` (Codex).

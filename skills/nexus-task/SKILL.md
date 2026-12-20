@@ -9,6 +9,8 @@ allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Ba
 
 One entry point for working through tracker issues in parallel, part of the Nexus kit. The first word after the command picks the stage; the rest is the input, such as issue numbers.
 
+**Language.** Read `language.conversation` in `.nexus/project.yaml` first and write every reply, report and question to the user in that language (otherwise the language the user writes in), using the polite form where the language has one, even while this skill, its workflows and the tool output are in English. Code, commands, paths, identifiers and quoted text stay as written. Documents, commits and comments follow `language.docs`, `language.commits` and `language.comments`.
+
 ```
 /nexus:task pull 12 15        (Claude Code)
 $nexus:task pull 12 15        (Codex)
@@ -41,7 +43,7 @@ A first word that is one letter away from a stage name (`pul`, `snyc`) is that s
 
 With no word, show where every task stands before the picker, so the user sees what needs them:
 
-1. Run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" check <task_dir>`; a record it names is shown as a problem and left out of the board.
+1. Run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" check <task_dir>`; a record it names is shown as a problem and left out of the board. A record made before 1.9.0 has no `language` field (`field-missing`): tell the user to refresh it with `/nexus:task pull <number>`.
 2. Read the sessions with `claude agents --json --all` and the pull requests of the branches with `gh api` (`references/formats.md`, The board), and pass both to `task-state.mts board`.
 3. Show the result as a progress board (the output style): the tasks in `needs-input` first, each with its `claude attach <id>` line, then `pr-open`, `running`, `imported`, `failed`; a task that is `done` is named once in the text and gets no line.
 
@@ -76,8 +78,9 @@ Before any stage, read the two settings files that exist: `.nexus/project.yaml`,
 | `run.permission_mode` (default `default`) | run |
 | `run.max_sessions` (default 2) | run |
 | `state_labels.*` (a label for a task state, each optional) | sync |
+| `comments.language` (`auto`, `ko`, `ja` or `en`; missing means `auto`) | sync |
 
-`language.*` and `protected` come from `.nexus/project.yaml`; everything else from `.nexus/task.yaml`.
+`language.*` and `protected` come from `.nexus/project.yaml`; everything else from `.nexus/task.yaml`. Tracker comments follow `comments.language` in `.nexus/task.yaml`, not `language.comments`.
 
 - `.nexus/task.yaml` missing: say so once, offer `setup`, and continue with the defaults in `references/task-template.yaml`; `pull` and `run` need `tracker.repo`, so they ask for it. `run` never starts a session without a permission mode: the default is `default`, never the user's own default mode.
 - `.nexus/project.yaml` missing: reply in the user's language, write documents in English, and protect `.env`, `.env.*`, `**/*secret*`, `**/*.pem` and `**/*.key` until `/nexus setup` saves the user's choices.

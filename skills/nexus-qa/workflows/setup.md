@@ -2,6 +2,8 @@
 
 Find out which browser tools this machine has and how old they are, ask for the places the app can be tested (the targets), save both with the qa pack's other settings in `.nexus/qa.yaml`, and offer to install the review agent. Show the file before it is written and write it only after the user approves. The settings every Nexus pack shares (purpose, language, protected paths) stay in `.nexus/project.yaml`, which `/nexus setup` writes.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:qa setup` (Claude Code) or `$nexus:qa setup` (Codex).

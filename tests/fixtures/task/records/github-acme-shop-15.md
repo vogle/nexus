@@ -7,6 +7,7 @@ url: https://github.com/acme/shop/issues/15
 title: "Order list is slow on mobile"
 author: dev-member
 association: MEMBER
+language: en
 state: running
 worktree: .claude/worktrees/task-15
 branch: worktree-task-15

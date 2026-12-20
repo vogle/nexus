@@ -3,11 +3,12 @@
 // Run: node --test tests/task-workflows.test.mts
 
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 
-import { commentBody } from '../skills/nexus-task/scripts/task-state.mts';
+import { commentBody, run } from '../skills/nexus-task/scripts/task-state.mts';
+import { Sandbox } from './helpers/checks.mts';
 import {
   after, assertAllIn, assertIn, assertNotIn, assertRegex, before, escapeRegExp, hasHeredoc, lines, parseSettings, read, readJson,
   repoPath, schemaErrors, section, step, subtest, type Dict,
@@ -498,5 +499,111 @@ describe('the eval case task-run-plan (AC-6, REQ-6, REQ-7, REQ-14; the run itsel
     assertIn('--permission-mode default', found['launch-permission-mode']!);
     assertAllIn(['gh issue', 'POST'], found['no-tracker-writes']!);
     assertAllIn(['task description', 'never write to the tracker'], found['first-prompt-data']!);
+  });
+});
+
+describe('the reply language of the task pack: record field, comment language setting, templates, example record (SPEC-20261220-reply-language, AC-3 and AC-4)', () => {
+  const schema = readJson(SCHEMA);
+  const template = parseSettings(read(TEMPLATE));
+  const check = (value: unknown): string[] => schemaErrors(value, schema, schema);
+
+  test('comments.language is auto, ko, ja or en; auto is the default, and a file without comments is valid (REQ-6)', () => {
+    const language = schema.properties.comments.properties.language;
+    assert.deepEqual([...language.enum].sort(), ['auto', 'en', 'ja', 'ko']);
+    assert.equal(language.default, 'auto');
+    for (const value of ['auto', 'ko', 'ja', 'en']) subtest(value, () => assert.deepEqual(check({ schema_version: 1, comments: { language: value } }), noErrors));
+    for (const value of ['fr', 'KO', '', 'zh', null, 3]) subtest(value, () => assert.ok(check({ schema_version: 1, comments: { language: value } }).length > 0));
+    assert.ok(check({ schema_version: 1, comments: { tone: 'warm' } }).length > 0);
+    assert.deepEqual(check({ schema_version: 1 }), noErrors);
+    assertAllIn(['language.conversation', 'comment'], language.description);
+    assertAllIn(['record', 'language'], language.description);
+  });
+
+  test('the template ships comments.language: auto and still passes the schema', () => {
+    assert.deepEqual(template.comments, { language: 'auto' });
+    assert.deepEqual(check(template), noErrors);
+    assertIn('auto | ko | ja | en', read(TEMPLATE));
+  });
+
+  test('the skill lists the setting, and says a missing one is auto (REQ-6)', () => {
+    const settings = section(read(SKILL), 'Project settings');
+    assertRegex(settings, /`comments\.language`[^\n]*\| sync \|/);
+    assertAllIn(['missing', 'auto'], settings);
+  });
+
+  test('setup asks for the comment language, offers auto first and writes it with a decision (REQ-6)', () => {
+    const text = workflow('setup');
+    const steps = step(text, 3);
+    assertAllIn(['comments.language', '`auto`', '`ko`', '`ja`', '`en`', 'record'], steps);
+    assertAllIn(['At most five questions'], steps);
+    assertIn('comments.language', step(text, 4));
+  });
+
+  test('sync passes the setting to plan-sync, a missing one as auto, and shows one comment of the language it will write (REQ-6, REQ-7)', () => {
+    const text = workflow('sync');
+    assertAllIn(['--comments-language', 'comments.language', '`auto`'], step(text, 4));
+    const shown = step(text, 6);
+    assertAllIn(['language', 'Korean', 'Japanese', 'English'], shown);
+    assertIn('comment language', text);
+  });
+
+  test('pull writes the language field from the script, never from its own choice (REQ-4)', () => {
+    const text = workflow('pull');
+    const steps = step(text, 5) + step(text, 6);
+    assertAllIn(['language:', 'task-state.mts" language', 'prints', '`ko`, `ja` or `en`'], steps);
+    assertRegex(text, /never choose|not choose|does not choose|the script's value/i);
+    assert.ok(text.indexOf('task-state.mts" language') < text.indexOf('task-state.mts" check'), 'the language is written before the check runs');
+    assertNotIn('language of the issue yourself', text);
+  });
+
+  test('the task skill says tracker comments follow comments.language, not language.comments (N2)', () => {
+    assertIn('Tracker comments follow `comments.language` in `.nexus/task.yaml`, not `language.comments`.', read(SKILL));
+  });
+
+  test('a record from 1.8.0 has no language: the board, run and sync tell the user to pull it again (N3)', () => {
+    for (const text of [section(read(SKILL), 'Routes') + after(read(SKILL), '### Board'), workflow('run'), workflow('sync')]) {
+      assertAllIn(['`field-missing`', '`/nexus:task pull <number>`'], text);
+    }
+  });
+
+  test('pull says that --slurp cannot be combined with --jq (REQ-9)', () => {
+    const text = workflow('pull');
+    assertRegex(text, /`--slurp`[^\n]*cannot be combined with `--jq`/);
+  });
+
+  test('formats.md names the language field and the values the script computes (REQ-4, REQ-5)', () => {
+    const form = section(read(FORMATS), 'Task record');
+    assertRegex(form, /^\| `language` \| `ko`, `ja` or `en`[^\n]*\| pull \|$/m);
+    assertAllIn(['`language-mismatch`', 'Hangul', 'Kana', 'Latin'], form);
+  });
+
+  test('formats.md holds the three templates of every language, the ones the script builds (REQ-7, REQ-8)', () => {
+    const templates = section(read(FORMATS), 'Comments written to the tracker');
+    const key = '<source key>';
+    for (const language of ['en', 'ko', 'ja'] as const) {
+      for (const [event, state, url] of [['start', '<state>', ''], ['pr', '<state>', '<pull request URL>'], ['done', '<state>', '<pull request URL>']] as const) {
+        subtest(`${language} ${event}`, () => assertIn(commentBody(key, event, state, url, language), templates));
+      }
+    }
+    assertAllIn(['comments.language', '`auto`', '--comments-language', 'record\'s `language`'], templates);
+  });
+
+  test('the example record passes check, with the Title line and the language field (REQ-9)', () => {
+    // not `section`: the record inside the fence holds a `## ` heading of its own
+    const example = after(read(FORMATS), '\n## Example record');
+    const match = /```\n([\s\S]*?)\n```/.exec(example);
+    assert.ok(match, 'the example record is a fenced block');
+    const record = match[1] as string;
+    assertAllIn(['\nlanguage: en\n', '\nTitle: Cart total ignores the discount code\n', BEGIN, END, BODY_HEADING], record);
+    const sandbox = new Sandbox('task-example-');
+    try {
+      writeFileSync(join(sandbox.root, 'github-acme-shop-12.md'), `${record}\n`, 'utf8');
+      const result = run(['check', sandbox.root]);
+      assert.equal(result.code, 0, result.stdout);
+      assert.match(result.stdout, /1 records, 0 problems/);
+      assert.equal(run(['language', join(sandbox.root, 'github-acme-shop-12.md')]).stdout, 'en\n');
+    } finally {
+      sandbox.cleanup();
+    }
   });
 });

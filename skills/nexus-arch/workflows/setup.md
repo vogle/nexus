@@ -2,6 +2,8 @@
 
 Find out which file format tools this machine has, save the result with the arch pack's other settings in `.nexus/arch.yaml`, and offer to install the review agent. Show the file before it is written and write it only after the user approves. The settings every Nexus pack shares (purpose, language, protected paths) stay in `.nexus/project.yaml`, which `/nexus setup` writes.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:arch setup` (Claude Code) or `$nexus:arch setup` (Codex).

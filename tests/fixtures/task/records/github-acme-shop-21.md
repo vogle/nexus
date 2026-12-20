@@ -7,6 +7,7 @@ url: https://github.com/acme/shop/issues/21
 title: "Dark mode flicker"
 author: dev-member
 association: MEMBER
+language: en
 state: running
 worktree: .claude/worktrees/task-21
 branch: worktree-task-21

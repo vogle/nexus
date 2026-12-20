@@ -2,6 +2,8 @@
 
 Show what Nexus has in this project and what to run next. Reads only; writes nothing.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## Steps
 
 1. **How Nexus is installed.** Read `SKILL.md` → How Nexus is installed: the Claude Code plugin, or skill folders. Also note when `.claude/settings.json`, `.claude/settings.local.json` or `~/.claude/settings.json` enables a plugin `nexus@<marketplace>` in `enabledPlugins` (the plugin then loads even when this skill runs from a skill folder), and whether project skill folders `.claude/skills/nexus*` or `.agents/skills/nexus*` exist. Show one line, such as `installed as: Claude Code plugin nexus@vogle` or `installed as: skill folders (npx skills)`. Codex never fills in `${CLAUDE_PLUGIN_ROOT}`: in Codex, look at where this skill's own `SKILL.md` was loaded from. Under the Codex plugins cache (`$CODEX_HOME/plugins/`, by default `~/.codex/plugins/`) it is `installed as: Codex plugin`; under `.agents/skills/` or `~/.agents/skills/` it is skill folders. When Codex runs it from the plugin and `.agents/skills/nexus*` or `~/.agents/skills/nexus*` folders also exist, or runs it from a folder while `$CODEX_HOME/config.toml` enables a plugin `nexus@<marketplace>`, warn as in **Twice** below.

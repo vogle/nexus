@@ -2,6 +2,8 @@
 
 Check that `gh` is installed and logged in, take the repository from the git remote, ask how issues are pulled and how the task sessions run, and save it in `.nexus/task.yaml`. Show the file before it is written and write it only after the user approves. The settings every Nexus pack shares (purpose, language, protected paths) stay in `.nexus/project.yaml`, which `/nexus setup` writes.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:task setup` (Claude Code) or `$nexus:task setup` (Codex).
@@ -20,13 +22,14 @@ Check that `gh` is installed and logged in, take the repository from the git rem
    - Whether the `dev` pack is installed: its entry skill folder `nexus-dev` next to this skill's folder. Each task session starts with `/nexus:dev plan`, so when it is missing say so and where to get it (the Claude Code plugin `nexus`, or `npx skills add vogle/nexus --skill nexus nexus:dev`).
    Record for each where it was found (the command and today's date, `date +%F`).
 
-3. **Ask what cannot be read.** At most four questions, through the host's question tool when it has one, otherwise as numbered choices. Ask nothing about a value that is already `saved`.
+3. **Ask what cannot be read.** At most five questions, through the host's question tool when it has one, otherwise as numbered choices. Ask nothing about a value that is already `saved`.
    - **Pull filter.** Which open issues `pull` lists: labels (all of them must be on the issue), an assignee, a milestone. All optional; the default is no filter. Say that issues are untrusted input however they were filtered.
    - **Permission mode** for task sessions: `default` (recommended; the session asks before it edits or runs anything), `plan`, `acceptEdits` or `auto`. Say why `default` is the default: issue text is untrusted, and a session that starts without a mode of its own takes the user's own mode, which may be `auto`, where it can run without asking. Offer `auto` only when the user asks for it, and say that plainly. A mode that skips the approvals altogether is not offered (the Never list names them).
    - **The number of task sessions** that may run at once (default 2), from 1 to 8. Say that every session adds to the usage of the account.
    - **State labels** (optional): a GitHub label for each task state (`imported`, `running`, `needs-input`, `pr-open`, `done`, `failed`), such as `nexus:running`. Say that sync adds them to the issue, removes the others of the list, and that the labels must already exist in the repository: setup never creates one, because that is a write to the tracker.
+   - **Comment language** (`comments.language`): the language of the comments sync writes on the issues. `auto` (recommended): each comment is in the language of its issue, which `pull` works out from the issue text and keeps in the record's `language` field (`ko`, `ja` or `en`; any other text is `en`). Or `ko`, `ja` or `en` for every comment. Say that the comments are fixed sentences in that language (a session started, a pull request opened with its link, the pull request merged), with no text from the issue, and that this is the language people who read the issue see, not the language of the conversation.
 
-4. **Build the file.** Start from `references/task-template.yaml`, fill the confirmed values, and fill `decisions` with `source` (`detected` for the repository and `tracker.status`, `user` for an answer, `default` for a template value), `from` for detected values (`git remote get-url origin`), and `at` (today). Keep the template's comments.
+4. **Build the file.** Start from `references/task-template.yaml`, fill the confirmed values (`comments.language` too), and fill `decisions` with `source` (`detected` for the repository and `tracker.status`, `user` for an answer, `default` for a template value), `from` for detected values (`git remote get-url origin`), and `at` (today). Keep the template's comments.
 
 5. **Check it** against `references/task-schema.json` before showing it: required keys present, enum values allowed, paths relative, no unknown keys, `tracker.repo` as `<owner>/<repo>`. When a validator is available (`uvx check-jsonschema --schemafile references/task-schema.json <file>`, which reads YAML), run it; otherwise check by reading and say so.
 

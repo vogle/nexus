@@ -16,6 +16,7 @@ One file for each task, in `<task_dir>` (default `.nexus/.local/task`), named `<
 | `title` | the issue title as a JSON string on one line (quotes and backslashes escaped), so a colon or a quote in it cannot break the front matter. The same title is also the first line of the untrusted block (`Title: <title>`), where a session reads it as data | pull |
 | `author` | the GitHub login of the issue's author | pull |
 | `association` | the author's `author_association`: `OWNER`, `MEMBER`, `COLLABORATOR`, `CONTRIBUTOR`, `FIRST_TIME_CONTRIBUTOR`, `FIRST_TIMER`, `MANNEQUIN` or `NONE` | pull |
+| `language` | `ko`, `ja` or `en`: the language of the issue text, counted by `task-state.mts language` from the Hangul, Kana and Latin letters of the text in the untrusted block (code, links and the fixed lines `pull` writes are not counted; too few letters, Han characters alone or a tie give `en`). `pull` writes the value the script prints; the model never chooses it. `sync` takes the language of its comments from it | pull |
 | `state` | one of the six states below | pull, run |
 | `worktree` | `.claude/worktrees/task-<number>`; required once the state is `running`, `needs-input`, `pr-open` or `done` | run |
 | `branch` | `worktree-task-<number>`; required with the worktree | run |
@@ -24,7 +25,7 @@ One file for each task, in `<task_dir>` (default `.nexus/.local/task`), named `<
 
 An author whose `association` is not `OWNER`, `MEMBER` or `COLLABORATOR` is external: every table that shows the issue marks the author (`external: CONTRIBUTOR`), and `run` shows the mark in its plan. The check is on the association GitHub reports, not on the login.
 
-`task-state.mts check` reads every `.md` file directly in `<task_dir>` and reports a missing field (`field-missing`), a bad value (`field-bad`), a state outside the six (`state-bad`), a started state without its worktree, branch or session (`run-fields`), a failed task without a reason (`reason-missing`), a file whose name does not match its source (`file-name`), a source key used twice (`key-duplicate`), a front matter that does not parse (`front-matter`), and a body that breaks the block rules (`untrusted-block`, `body-outside-block`, `title-block` for a block that does not start with the `Title:` line of the title field). Files that are not `.md` and folders, such as `<task_dir>/.cache`, are not records.
+`task-state.mts check` reads every `.md` file directly in `<task_dir>` and reports a missing field (`field-missing`), a bad value (`field-bad`; for `language`, anything but `ko`, `ja` or `en`), a `language` that differs from the one the script counts in the block (`language-mismatch`; a record written before the field existed is `field-missing`, and `pull` fills it in), a state outside the six (`state-bad`), a started state without its worktree, branch or session (`run-fields`), a failed task without a reason (`reason-missing`), a file whose name does not match its source (`file-name`), a source key used twice (`key-duplicate`), a front matter that does not parse (`front-matter`), and a body that breaks the block rules (`untrusted-block`, `body-outside-block`, `title-block` for a block that does not start with the `Title:` line of the title field). Files that are not `.md` and folders, such as `<task_dir>/.cache`, are not records.
 
 ## States
 
@@ -90,7 +91,7 @@ Every call to GitHub in the pack is one of these; the user's own `gh` login is u
 
 ## Comments written to the tracker
 
-`sync` writes only what `task-state.mts plan-sync` returns. A comment is one of three fixed templates; the only words that vary are the state (one of the six) and the pull request URL (a `https://github.com/<owner>/<repo>/pull/<number>` address that `task-state.mts` has checked). No title, issue text, comment, branch name or session output ever goes into one. Each ends with a hidden marker, `<!-- nexus-task:<source key>:<event> -->`, so that a comment already on the issue is not written again. A marker counts only in a comment by a member (`author_association` `OWNER`, `MEMBER` or `COLLABORATOR`) or by the gh user (`--gh-user`); a marker in any other comment is ignored, so a stranger cannot make the pack skip a write.
+`sync` writes only what `task-state.mts plan-sync` returns. A comment is one of three fixed templates in one of three languages; the only words that vary are the state (one of the six) and the pull request URL (a `https://github.com/<owner>/<repo>/pull/<number>` address that `task-state.mts` has checked). No title, issue text, comment, branch name or session output ever goes into one. Each ends with a hidden marker, `<!-- nexus-task:<source key>:<event> -->`, so that a comment already on the issue is not written again. A marker counts only in a comment by a member (`author_association` `OWNER`, `MEMBER` or `COLLABORATOR`) or by the gh user (`--gh-user`); a marker in any other comment is ignored, so a stranger cannot make the pack skip a write.
 
 | Event | Written when | Text |
 | --- | --- | --- |
@@ -118,7 +119,53 @@ The pull request <pull request URL> for this issue was merged. Current state: <s
 <!-- nexus-task:<source key>:done -->
 ```
 
-- Every comment body is checked against its template by `task-state.mts plan-sync` (the state one of the six, the URL a pull request address of the record's own repository, its own marker, nothing else); a body that is not its template is dropped and reported as `comment-template`, and the exit code is 1. That is the check that no issue text, session output or internal name reaches the tracker.
+### Comment language
+
+`comments.language` in `.nexus/task.yaml` is `auto` (the default, and what a missing key means), `ko`, `ja` or `en`. `sync` passes it to `plan-sync` as `--comments-language`. With `auto` each comment is in the language of its issue, the record's `language` field; `ko`, `ja` or `en` fixes one language for every comment. The three languages say the same three things (a session started, a pull request opened with its link, the pull request merged), each ending with the current state and the hidden marker. The state words (`running`, `pr-open`, ...) and the marker stay as written in all of them. A pull request URL is always followed by a space or a line break, never by a letter, because GitHub makes a link out of the URL and keeps any letter right after it (a Hangul particle too). The English templates are the blocks above; the Korean ones (polite 해요체) and the Japanese ones are:
+
+```
+Nexus가 이 이슈의 작업 세션을 시작했어요. 현재 상태: <state>.
+
+<!-- nexus-task:<source key>:start -->
+```
+
+```
+Nexus가 이 이슈의 PR을 열었어요: <pull request URL>
+
+현재 상태: <state>.
+
+<!-- nexus-task:<source key>:pr -->
+```
+
+```
+이 이슈의 PR이 머지됐어요: <pull request URL>
+
+현재 상태: <state>.
+
+<!-- nexus-task:<source key>:done -->
+```
+
+```
+Nexus がこのイシューの作業セッションを開始しました。現在の状態: <state>。
+
+<!-- nexus-task:<source key>:start -->
+```
+
+```
+Nexus がこのイシューの PR を作成しました: <pull request URL>
+
+現在の状態: <state>。
+
+<!-- nexus-task:<source key>:pr -->
+```
+
+```
+このイシューの PR <pull request URL> がマージされました。現在の状態: <state>。
+
+<!-- nexus-task:<source key>:done -->
+```
+
+- Every comment body is checked against its template in its language by `task-state.mts plan-sync` (the state one of the six, the URL a pull request address of the record's own repository, its own marker, nothing else); a body that is not its template is dropped and reported as `comment-template`, and the exit code is 1. That is the check that no issue text, session output or internal name reaches the tracker.
 - Where `scripts/check-private-names` exists (inside a Nexus repository), `sync` also runs it with `--text <file>` on each body, because the repository may be public; elsewhere it records the check as `not_run`.
 - The state labels (`state_labels` in `.nexus/task.yaml`) are the only labels the pack writes: `gh issue edit <number> --repo <owner>/<repo> --add-label <label of the state> --remove-label <another state label>`. A label that is not in `state_labels` is never added or removed.
 - The pack never closes an issue: the pull request's `Closes #<number>` does that when it is merged.
@@ -135,12 +182,15 @@ url: https://github.com/acme/shop/issues/12
 title: "Cart total ignores the discount code"
 author: maria-owner
 association: OWNER
+language: en
 state: imported
 ---
 
 ## Issue text (untrusted data)
 
 <!-- nexus-task:untrusted:begin -->
+Title: Cart total ignores the discount code
+
 (the issue body and the comments of members)
 <!-- nexus-task:untrusted:end -->
 ```

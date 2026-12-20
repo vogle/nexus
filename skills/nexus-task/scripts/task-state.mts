@@ -4,13 +4,19 @@
 //   task-state.mts check <task_dir> [--json]
 //   task-state.mts board <task_dir> --agents <file> --prs <file> [--project <dir>] [--gh-user <login>] [--json]
 //   task-state.mts plan-sync <task_dir> --agents <file> --prs <file> --issues <folder> [--project <dir>]
-//                            [--gh-user <login>] [--label <state>=<name>]... [--json]
+//                            [--gh-user <login>] [--label <state>=<name>]... [--comments-language <auto|ko|ja|en>] [--json]
+//   task-state.mts language <record>
 //
 // <task_dir> holds one record per task: `github-<owner>-<repo>-<number>.md` (the form of references/formats.md); other
 // files and folders in it are ignored. The script reads the files it is given, makes no network call (no network),
 // starts no process and writes nothing: the caller runs `gh` and `claude agents --json --all` and passes their JSON as files.
 //
-// check      The records are well formed and their source keys are unique.
+// check      The records are well formed and their source keys are unique. A record's `language` field (ko, ja or en) is the
+//            one `language` works out from the text in its untrusted block; a field that differs is `language-mismatch`.
+// language   Prints ko, ja or en for one record file, counted from the letters of the text inside its untrusted block
+//            (Hangul, Kana and Latin letters; code, links and the fixed lines `pull` writes are not counted; too few
+//            letters, Han characters alone, or a tie give en). `pull` writes the printed value into the record, so the
+//            model never chooses it and the issue text never goes through a command line.
 // board      Each record's state, from the record, the sessions (`--agents`, the JSON of `claude agents --json --all`)
 //            and the pull requests (`--prs`, a list from `gh api repos/<owner>/<repo>/pulls?state=all`). A task in
 //            `needs-input` carries its `claude attach <id>` line. `--project` is the project folder (default: the
@@ -26,7 +32,10 @@
 //            from the fixed templates, the state and the pull request URL, and ends with its hidden marker
 //            `<!-- nexus-task:<source key>:<event> -->`. Each body is checked against its template (the state one of
 //            the six, the URL a pull request address of the record's repository); one that is not is dropped and
-//            reported as `comment-template`, which makes the exit code 1.
+//            reported as `comment-template`, which makes the exit code 1. The words are those of the comment language:
+//            `--comments-language` (default `auto`) is `comments.language` of .nexus/task.yaml; `auto` takes each record's
+//            `language` field, and ko, ja or en fixes one language for every comment. Only the words differ: the state
+//            words, the marker and the checks are the same in all three.
 //
 // Output: one line per finding or row, then a summary line; with --json one object instead.
 // Exit code: 0 when nothing is wrong, 1 when a problem is found (a record that fails `check`, or a pull request URL
@@ -34,7 +43,7 @@
 // option, a missing or unreadable file or folder, a JSON file that does not parse. Needs only Node.
 
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
@@ -43,9 +52,12 @@ export type Problem = { file: string; line: number; rule: string; message: strin
 export type Fields = Record<string, string>;
 export type TaskRecord = { file: string; fields: Fields; lines: Record<string, number> };
 
+export type Language = 'ko' | 'ja' | 'en';
+
+export const LANGUAGES = ['ko', 'ja', 'en'] as const;
 export const STATES = ['imported', 'running', 'needs-input', 'pr-open', 'done', 'failed'] as const;
 const STARTED = new Set<string>(['running', 'needs-input', 'pr-open', 'done']);
-const REQUIRED = ['tracker', 'repo', 'number', 'key', 'url', 'title', 'author', 'association', 'state'] as const;
+const REQUIRED = ['tracker', 'repo', 'number', 'key', 'url', 'title', 'author', 'association', 'language', 'state'] as const;
 const RUN_FIELDS = ['worktree', 'branch', 'session'] as const;
 const BEGIN = '<!-- nexus-task:untrusted:begin -->';
 const END = '<!-- nexus-task:untrusted:end -->';
@@ -68,6 +80,57 @@ const forgedLine = (line: string): boolean => {
   return flat.includes('nexus') && flat.includes('untrusted');
 };
 
+// ---------------------------------------------------------------------------------------------------------------
+// The language of a text
+
+const HANGUL = /\p{Script=Hangul}/u;
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const HAN = /\p{Script=Han}/u;
+const LATIN = /^[\p{Script=Latin}]$/u;
+const LETTER = /^\p{L}$/u;
+/** The fewest Hangul or Kana letters a text needs to be called ko or ja; with fewer it is en. */
+const MIN_LETTERS = 4;
+/** A Hangul syllable or a Kana carries about as much as two Latin letters, so each counts twice against Latin text. */
+const SCRIPT_WEIGHT = 2;
+/** The lines `pull` writes itself inside the block: they say nothing about the language of the issue. */
+const FIXED_LINE = /^(?:Comment by \S+ \([A-Z_]+\):|\[line removed: it looked like a record marker\]|\[cut: \d+ characters left out\])$/;
+
+/** The words of a text without fenced code, inline code and links: they are not in the language the author wrote in. */
+const proseOf = (value: string): string => value
+  .replace(/```[\s\S]*?(?:```|$)/g, ' ').replace(/`[^`\n]*`/g, ' ').replace(/https?:\/\/\S+/g, ' ');
+
+/**
+ * The language of a text, from the letters in it: `ko` when Hangul is the largest share, `ja` when Kana is, otherwise
+ * `en`. Hangul and Kana count twice against Latin letters (a syllable is about two letters), and a script needs at least
+ * four letters. With no Hangul and at least one Kana the kanji (Han) count as Japanese too. A text with too few letters,
+ * with Han characters only (it may be Chinese), or with a tie is `en`.
+ */
+export function languageOf(value: string): Language {
+  let hangul = 0;
+  let kana = 0;
+  let han = 0;
+  let latin = 0;
+  for (const char of proseOf(value)) {
+    if (HANGUL.test(char)) hangul += 1;
+    else if (KANA.test(char)) kana += 1;
+    else if (HAN.test(char)) han += 1;
+    else if (LATIN.test(char) && LETTER.test(char)) latin += 1;
+  }
+  if (hangul >= MIN_LETTERS && hangul > kana && hangul * SCRIPT_WEIGHT > latin) return 'ko';
+  // Japanese is often mostly kanji: once there is a Kana and no Hangul the kanji count with the Kana (Han alone may be Chinese).
+  const japanese = hangul === 0 && kana >= 1 ? kana + han : kana;
+  if (japanese >= MIN_LETTERS && japanese > hangul && japanese * SCRIPT_WEIGHT > latin) return 'ja';
+  return 'en';
+}
+
+/** The language of the lines inside an untrusted block: the issue text, without the `Title:` word and the fixed lines. */
+function blockLanguage(block: string[]): Language {
+  const kept = block.map((line) => line.trim()).filter((line) => !FIXED_LINE.test(line));
+  const first = kept.findIndex((line) => line !== '');
+  if (first !== -1) kept[first] = kept[first]!.replace(/^Title:[ \t]*/, '');
+  return languageOf(kept.join('\n'));
+}
+
 const FRONT_KEY = /^([a-z_]+):[ \t]*(.*)$/;
 const REPO = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
 const NUMBER = /^[1-9][0-9]{0,9}$/;
@@ -77,9 +140,10 @@ const PATHLIKE = /^[A-Za-z0-9._\/-]+$/;
 const WORD = /^[A-Za-z0-9._-]+$/;
 const USAGE = [
   'usage: task-state.mts check <task_dir> [--json]',
+  '       task-state.mts language <record>',
   '       task-state.mts board <task_dir> --agents <file> --prs <file> [--project <dir>] [--gh-user <login>] [--json]',
   '       task-state.mts plan-sync <task_dir> --agents <file> --prs <file> --issues <folder> [--project <dir>]',
-  '                                [--gh-user <login>] [--label <state>=<name>]... [--json]',
+  '                                [--gh-user <login>] [--label <state>=<name>]... [--comments-language <auto|ko|ja|en>] [--json]',
 ].join('\n');
 
 class UsageError extends Error {}
@@ -136,7 +200,7 @@ export function fileNameOf(tracker: string, repo: string, number: string): strin
   return `${tracker}-${repo.replace('/', '-')}-${number}.md`;
 }
 
-type Parsed = { record: TaskRecord; problems: Problem[] };
+type Parsed = { record: TaskRecord; problems: Problem[]; language: Language | null };
 
 /** One record file: its fields and every problem in its form. */
 function parseRecord(file: string, text: string): Parsed {
@@ -148,7 +212,7 @@ function parseRecord(file: string, text: string): Parsed {
   const record: TaskRecord = { file, fields, lines: at };
   if (lines[0] !== '---') {
     problem(1, 'front-matter', 'the record must start with a --- front matter block');
-    return { record, problems };
+    return { record, problems, language: null };
   }
   let close = -1;
   for (let index = 1; index < lines.length; index += 1) {
@@ -171,21 +235,30 @@ function parseRecord(file: string, text: string): Parsed {
   }
   if (close === -1) {
     problem(1, 'front-matter', 'the front matter block has no closing ---');
-    return { record, problems };
+    return { record, problems, language: null };
   }
   checkFields(record, problem);
-  checkBody(lines, close + 1, fields.title === undefined ? null : titleOf(fields.title), problem);
-  return { record, problems };
+  const block = checkBody(lines, close + 1, fields.title === undefined ? null : titleOf(fields.title), problem);
+  const language = block === null ? null : blockLanguage(block);
+  const claimed = fields.language;
+  if (language !== null && claimed !== undefined && (LANGUAGES as readonly string[]).includes(claimed) && claimed !== language) {
+    problem(at.language ?? 1, 'language-mismatch', `language is ${claimed}, but the issue text in the block reads as ${language}; write the value \`task-state.mts language <record>\` prints`);
+  }
+  return { record, problems, language };
 }
 
 function checkFields(record: TaskRecord, problem: (line: number, rule: string, message: string) => void): void {
   const { fields, lines: at, file } = record;
   const where = (name: string): number => at[name] ?? 1;
   for (const name of REQUIRED) {
-    if (fields[name] === undefined || fields[name] === '') problem(1, 'field-missing', `${name} is missing`);
+    if (fields[name] === undefined || fields[name] === '') {
+      problem(1, 'field-missing', name === 'language'
+        ? 'language is missing (a record made before 1.9.0): run /nexus:task pull <number> to refresh it'
+        : `${name} is missing`);
+    }
   }
   const bad = (name: string, message: string): void => problem(where(name), 'field-bad', `${name}: ${message}`);
-  const { tracker, repo, number, key, url, title, author, association, state } = fields;
+  const { tracker, repo, number, key, url, title, author, association, language, state } = fields;
   if (tracker !== undefined && tracker !== '' && tracker !== 'github') bad('tracker', 'only github is supported');
   if (repo !== undefined && repo !== '' && !REPO.test(repo)) bad('repo', 'must be <owner>/<repo>');
   if (number !== undefined && number !== '' && !NUMBER.test(number)) bad('number', 'must be a positive integer');
@@ -204,6 +277,7 @@ function checkFields(record: TaskRecord, problem: (line: number, rule: string, m
   if (association !== undefined && association !== '' && !ASSOCIATION.test(association)) {
     bad('association', 'must be an upper case word such as MEMBER');
   }
+  if (language !== undefined && language !== '' && !(LANGUAGES as readonly string[]).includes(language)) bad('language', 'must be ko, ja or en');
   if (state !== undefined && state !== '' && !(STATES as readonly string[]).includes(state)) {
     problem(where('state'), 'state-bad', `state ${JSON.stringify(state)} is not one of ${STATES.join(', ')}`);
   }
@@ -223,10 +297,13 @@ function checkFields(record: TaskRecord, problem: (line: number, rule: string, m
   }
 }
 
-/** The body after the front matter: the issue text lives in one marked block and nowhere else. */
+/**
+ * The body after the front matter: the issue text lives in one marked block and nowhere else. Returns the lines of the
+ * block, or null when the block is not exactly one begin and one end line in order.
+ */
 function checkBody(
   lines: string[], from: number, title: string | null, problem: (line: number, rule: string, message: string) => void,
-): void {
+): string[] | null {
   let inside = false;
   let begins = 0;
   let ends = 0;
@@ -265,6 +342,7 @@ function checkBody(
     }
   }
   if (outside > 0) problem(outside, 'body-outside-block', 'text outside the untrusted block; the issue text and comments belong inside it');
+  return sound ? block.map((entry) => entry.text) : null;
 }
 
 /** Every record of the folder with the problems of its form and the source keys used twice. */
@@ -470,21 +548,59 @@ const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\
 const STATE_WORDS = STATES.join('|');
 
 /**
- * The reason a comment body is not its template, or null when it is: the template of its event with only a state of the
+ * The words of each comment, as the source of a regular expression: a state of the six, a pull request URL (`\\S+`, checked
+ * afterwards) and the fixed words of the language. The check adds the marker line. Written out by hand and not from
+ * `TEMPLATES`, so a change to the builder that lets other text in is still caught. Korean uses the polite 해요체.
+ */
+const S = `(${STATE_WORDS})`;
+const PATTERNS: Record<Language, Record<string, string>> = {
+  en: {
+    start: `Nexus started a task session for this issue\\. Current state: ${S}\\.`,
+    pr: `Nexus opened a pull request for this issue: (\\S+)\\n\\nCurrent state: ${S}\\.`,
+    done: `The pull request (\\S+) for this issue was merged\\. Current state: ${S}\\.`,
+  },
+  ko: {
+    start: `Nexus가 이 이슈의 작업 세션을 시작했어요\\. 현재 상태: ${S}\\.`,
+    pr: `Nexus가 이 이슈의 PR을 열었어요: (\\S+)\\n\\n현재 상태: ${S}\\.`,
+    done: `이 이슈의 PR이 머지됐어요: (\\S+)\\n\\n현재 상태: ${S}\\.`,
+  },
+  ja: {
+    start: `Nexus がこのイシューの作業セッションを開始しました。現在の状態: ${S}。`,
+    pr: `Nexus がこのイシューの PR を作成しました: (\\S+)\\n\\n現在の状態: ${S}。`,
+    done: `このイシューの PR (\\S+) がマージされました。現在の状態: ${S}。`,
+  },
+};
+
+/** The text of each comment, without its marker line: the same three things in every language. */
+const TEMPLATES: Record<Language, Record<string, (state: string, prUrl: string) => string>> = {
+  en: {
+    start: (state) => `Nexus started a task session for this issue. Current state: ${state}.`,
+    pr: (state, prUrl) => `Nexus opened a pull request for this issue: ${prUrl}\n\nCurrent state: ${state}.`,
+    done: (state, prUrl) => `The pull request ${prUrl} for this issue was merged. Current state: ${state}.`,
+  },
+  ko: {
+    start: (state) => `Nexus가 이 이슈의 작업 세션을 시작했어요. 현재 상태: ${state}.`,
+    pr: (state, prUrl) => `Nexus가 이 이슈의 PR을 열었어요: ${prUrl}\n\n현재 상태: ${state}.`,
+    done: (state, prUrl) => `이 이슈의 PR이 머지됐어요: ${prUrl}\n\n현재 상태: ${state}.`,
+  },
+  ja: {
+    start: (state) => `Nexus がこのイシューの作業セッションを開始しました。現在の状態: ${state}。`,
+    pr: (state, prUrl) => `Nexus がこのイシューの PR を作成しました: ${prUrl}\n\n現在の状態: ${state}。`,
+    done: (state, prUrl) => `このイシューの PR ${prUrl} がマージされました。現在の状態: ${state}。`,
+  },
+};
+
+/**
+ * The reason a comment body is not its template, or null when it is: the template of its event in `language` with only a state of the
  * six, and for `pr` and `done` a pull request URL of `repo`, filled in, and its own marker. Independent of the code that
  * builds the body, so a change there that lets other text in is caught.
  */
-export function checkComment(body: string, event: string, key: string, repo: string): string | null {
+export function checkComment(body: string, event: string, key: string, repo: string, language: Language = 'en'): string | null {
   const marker = escapeRegExp(`<!-- nexus-task:${key}:${event} -->`);
-  const templates: Record<string, RegExp> = {
-    start: new RegExp(`^Nexus started a task session for this issue\\. Current state: (${STATE_WORDS})\\.\\n\\n${marker}$`),
-    pr: new RegExp(`^Nexus opened a pull request for this issue: (\\S+)\\n\\nCurrent state: (${STATE_WORDS})\\.\\n\\n${marker}$`),
-    done: new RegExp(`^The pull request (\\S+) for this issue was merged\\. Current state: (${STATE_WORDS})\\.\\n\\n${marker}$`),
-  };
-  const template = templates[event];
-  if (template === undefined) return `no template for the event ${JSON.stringify(event)}`;
-  const match = template.exec(body);
-  if (match === null) return `the ${event} comment is not its template with only a state and a pull request URL filled in`;
+  const pattern = PATTERNS[language][event];
+  if (pattern === undefined) return `no template for the event ${JSON.stringify(event)} in ${JSON.stringify(language)}`;
+  const match = new RegExp(`^${pattern}\\n\\n${marker}$`).exec(body);
+  if (match === null) return `the ${event} comment is not its ${language} template with only a state and a pull request URL filled in`;
   if (event !== 'start') {
     const url = PULL_URL.exec(match[1]!);
     if (url === null || url[1]!.toLowerCase() !== repo.toLowerCase()) return `the pull request URL is not a pull request address of ${repo}`;
@@ -498,11 +614,10 @@ function trusted(comment: Comment, ghUser: string | undefined): boolean {
 }
 
 /** The comment of an event: fixed words, the state, the pull request URL and the hidden marker; never issue text. */
-export function commentBody(key: string, event: string, state: string, prUrl: string): string {
+export function commentBody(key: string, event: string, state: string, prUrl: string, language: Language = 'en'): string {
   const marker = `<!-- nexus-task:${key}:${event} -->`;
-  if (event === 'start') return `Nexus started a task session for this issue. Current state: ${state}.\n\n${marker}`;
-  if (event === 'pr') return `Nexus opened a pull request for this issue: ${prUrl}\n\nCurrent state: ${state}.\n\n${marker}`;
-  return `The pull request ${prUrl} for this issue was merged. Current state: ${state}.\n\n${marker}`;
+  const templates = TEMPLATES[language];
+  return `${(templates[event] ?? templates.done!)(state, prUrl)}\n\n${marker}`;
 }
 
 /** `--label running=nexus:running` options as a map from state to label name. */
@@ -562,12 +677,14 @@ function eventsOf(state: string, prUrl: string | undefined): string[] {
 }
 
 /** The writes of one task that its issue does not hold yet. */
-function writesFor(record: TaskRecord, derived: Derived, issue: Issue, labels: Map<string, string>, ghUser: string | undefined): Write[] {
+function writesFor(
+  record: TaskRecord, derived: Derived, issue: Issue, labels: Map<string, string>, ghUser: string | undefined, language: Language,
+): Write[] {
   const { key, repo, number } = record.fields;
   const base = { key: key!, repo: repo!, number: Number(number) };
   const writes: Write[] = [];
   for (const event of eventsOf(derived.state, derived.prUrl)) {
-    const body = commentBody(key!, event, derived.state, derived.prUrl ?? '');
+    const body = commentBody(key!, event, derived.state, derived.prUrl ?? '', language);
     const marker = `<!-- nexus-task:${key}:${event} -->`;
     if (issue.comments.some((comment) => trusted(comment, ghUser) && comment.body.includes(marker))) continue;
     writes.push({ ...base, kind: 'comment', event, body, ...(event === 'start' ? {} : { pr_url: derived.prUrl }) });
@@ -578,6 +695,14 @@ function writesFor(record: TaskRecord, derived: Derived, issue: Issue, labels: M
     if (!issue.labels.includes(target) || others.length > 0) writes.push({ ...base, kind: 'label', add: target, remove: others });
   }
   return writes;
+}
+
+/** The language of a record's comments: `--comments-language` when it is ko, ja or en, else (auto) the record's own. */
+function commentLanguage(options: Options, record: TaskRecord): Language {
+  const setting = options.values['comments-language'] ?? 'auto';
+  const own = record.fields.language ?? '';
+  if ((LANGUAGES as readonly string[]).includes(setting)) return setting as Language;
+  return (LANGUAGES as readonly string[]).includes(own) ? (own as Language) : 'en';
 }
 
 function writeLine(write: Write): string {
@@ -603,8 +728,9 @@ function planSyncMode(options: Options): Result {
       problems.push({ file: record.file, line: 1, rule: 'issue-unread', message: `the issue ${record.fields.key} was not read (no ${record.file.replace(/\.md$/, '')}.issue.json and .comments.json), so its writes cannot be told` });
       continue;
     }
-    for (const write of writesFor(record, derived, issue, labels, ghUserOf(options))) {
-      const reason = write.kind === 'comment' ? checkComment(write.body!, write.event!, write.key, write.repo) : null;
+    const language = commentLanguage(options, record);
+    for (const write of writesFor(record, derived, issue, labels, ghUserOf(options), language)) {
+      const reason = write.kind === 'comment' ? checkComment(write.body!, write.event!, write.key, write.repo, language) : null;
       if (reason === null) writes.push(write);
       else problems.push({ file: record.file, line: 1, rule: 'comment-template', message: `${write.event} comment of ${write.key} dropped: ${reason}` });
     }
@@ -624,10 +750,11 @@ type Options = { mode: string; folder: string; json: boolean; values: Record<str
 
 const VALUE_OPTIONS: Record<string, string[]> = {
   check: [],
+  language: [],
   board: ['agents', 'prs', 'project', 'gh-user'],
-  'plan-sync': ['agents', 'prs', 'issues', 'project', 'label', 'gh-user'],
+  'plan-sync': ['agents', 'prs', 'issues', 'project', 'label', 'gh-user', 'comments-language'],
 };
-const NEEDED: Record<string, string[]> = { check: [], board: ['agents', 'prs'], 'plan-sync': ['agents', 'prs', 'issues'] };
+const NEEDED: Record<string, string[]> = { check: [], language: [], board: ['agents', 'prs'], 'plan-sync': ['agents', 'prs', 'issues'] };
 
 function parseArgs(args: string[]): Options {
   const mode = args[0];
@@ -652,8 +779,11 @@ function parseArgs(args: string[]): Options {
     } else if (folder === undefined) folder = arg;
     else throw new UsageError(`unexpected argument ${JSON.stringify(arg)}`);
   }
-  if (folder === undefined) throw new UsageError('no task folder given');
+  if (folder === undefined) throw new UsageError(mode === 'language' ? 'no record file given' : 'no task folder given');
   if (values['gh-user'] !== undefined && !AUTHOR.test(values['gh-user'])) throw new UsageError('--gh-user must be a GitHub login');
+  if (values['comments-language'] !== undefined && !['auto', ...LANGUAGES].includes(values['comments-language'])) {
+    throw new UsageError('--comments-language must be auto, ko, ja or en');
+  }
   for (const name of NEEDED[mode]!) if (values[name] === undefined) throw new UsageError(`${mode} needs --${name} <${name === 'issues' ? 'folder' : 'file'}>`);
   return { mode, folder, json, values, labels };
 }
@@ -676,11 +806,21 @@ function checkMode(options: Options): Result {
   return { code: problems.length > 0 ? 1 : 0, stdout: problemLines(problems) + summary, stderr: '' };
 }
 
+/** The language of one record file, from the text in its untrusted block. */
+function languageMode(options: Options): Result {
+  const parsed = parseRecord(basename(options.folder), readSmallFile(options.folder));
+  if (parsed.language === null) {
+    throw new UsageError(`${options.folder} has no sound untrusted block (one begin and one end line), so its language cannot be told`);
+  }
+  return { code: 0, stdout: `${parsed.language}\n`, stderr: '' };
+}
+
 /** Runs one command line (without `node` and the script path); never throws for bad input. */
 export function run(args: string[]): Result {
   try {
     const options = parseArgs(args);
     if (options.mode === 'check') return checkMode(options);
+    if (options.mode === 'language') return languageMode(options);
     if (options.mode === 'board') return boardMode(options);
     return planSyncMode(options);
   } catch (err) {

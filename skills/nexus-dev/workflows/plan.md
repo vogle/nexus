@@ -2,6 +2,8 @@
 
 Size the change, find what already exists, and get the plan approved before any code is written.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## Input
 
 The task as the user wrote it, the repository, `.nexus/project.yaml` (`purpose`, `language.docs`, `protected`) and `.nexus/dev.yaml` (`plans_dir`, `approvals.plan`).

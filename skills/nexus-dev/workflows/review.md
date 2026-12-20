@@ -2,6 +2,8 @@
 
 An independent, read-only check of the change before it is committed.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## Who reviews
 
 Not the context that wrote the change. Read `references/agent-contract.md` and hand the review to `reviewer` in its order: the installed `dev-reviewer`, then a general subagent given `references/agents/reviewer.md`, then the other host when `review.other_host` is `true`, then a new session with no part in the change. Pass the model from `agents.reviewer`.

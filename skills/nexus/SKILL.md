@@ -9,6 +9,8 @@ allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" *), Bash(node "
 
 The entry point every Nexus pack shares. Work itself happens in the pack skills (`/nexus:dev` for code changes); this skill keeps what they have in common.
 
+**Language.** Read `language.conversation` in `.nexus/project.yaml` first and write every reply, report and question to the user in that language (otherwise the language the user writes in), using the polite form where the language has one, even while this skill, its workflows and the tool output are in English. Code, commands, paths, identifiers and quoted text stay as written. Documents, commits and comments follow `language.docs`, `language.commits` and `language.comments`.
+
 ```
 /nexus setup        (Claude Code)
 $nexus setup        (Codex)

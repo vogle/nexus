@@ -25,4 +25,7 @@ run:
 
 state_labels: {}                 # Optional GitHub label for a task state, such as {running: "nexus:running", done: "nexus:done"}. sync adds it and removes the others.
 
+comments:                        # What sync writes on the issues.
+  language: auto                 # auto | ko | ja | en. auto: each comment is in the language of its issue (the record's language field, worked out by pull from the issue text). ko, ja or en fixes one language for every comment. Missing means auto.
+
 decisions: {}                    # Source of each value: detected | user | default.

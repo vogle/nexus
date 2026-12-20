@@ -2,6 +2,8 @@
 
 Write the design document as DOCX and the register and the traceability matrix as XLSX, next to the Markdown files. A missing tool never stops the stage: the report says what was not made.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:arch export <id>` (Claude Code) or `$nexus:arch export <id>` (Codex).

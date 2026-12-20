@@ -4,6 +4,8 @@
 
 Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. Detect what the project already shows, confirm it with the user, ask only what cannot be read, and write nothing before the user approves the preview. Each pack's own settings are set by that pack's setup (`/nexus:dev setup` for `.nexus/dev.yaml`).
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus setup` (Claude Code) or `$nexus setup` (Codex).

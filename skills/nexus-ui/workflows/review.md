@@ -2,6 +2,8 @@
 
 An independent check of the built screens. This session takes the screenshots and runs the deterministic checks; an agent that did not build the screens scores them against the rubric and returns a ranked list of fixes; this stage writes the verdict and the review file. The agent opens no browser.
 
+Reply to the user in `language.conversation` (SKILL.md, Language).
+
 ## When
 
 - `/nexus:ui review <id>` (Claude Code) or `$nexus:ui review <id>` (Codex).

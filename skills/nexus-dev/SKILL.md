@@ -9,6 +9,8 @@ allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Ba
 
 One entry point for a code change, part of the Nexus kit. The first word after the command picks the stage; the rest is the task.
 
+**Language.** Read `language.conversation` in `.nexus/project.yaml` first and write every reply, report and question to the user in that language (otherwise the language the user writes in), using the polite form where the language has one, even while this skill, its workflows and the tool output are in English. Code, commands, paths, identifiers and quoted text stay as written. Documents, commits and comments follow `language.docs`, `language.commits` and `language.comments`.
+
 ```
 /nexus:dev plan add payment retries        (Claude Code)
 $nexus:dev plan add payment retries        (Codex)
