@@ -20,7 +20,7 @@ One file for each task, in `<task_dir>` (default `.nexus/.local/task`), named `<
 | `state` | one of the six states below | pull, run |
 | `worktree` | `.claude/worktrees/task-<number>`; required once the state is `running`, `needs-input`, `pr-open` or `done` | run |
 | `branch` | `worktree-task-<number>`; required with the worktree | run |
-| `session` | the session id `claude --bg` printed; required with the worktree | run |
+| `session` | the session id `<command> --bg` printed; required with the worktree | run |
 | `reason` | why a task is `failed`; required in that state | run |
 
 An author whose `association` is not `OWNER`, `MEMBER` or `COLLABORATOR` is external: every table that shows the issue marks the author (`external: CONTRIBUTOR`), and `run` shows the mark in its plan. The check is on the association GitHub reports, not on the login.
@@ -56,18 +56,19 @@ Everything a person wrote on the tracker lives inside the block and nowhere else
 
 ## The board
 
-`task-state.mts board <task_dir> --agents <file> --prs <file> [--project <dir>]` works out each record's state from the record, the sessions and the pull requests. Collect the inputs without shell text from the issues:
+`task-state.mts board <task_dir> --agents <file> --prs <file> [--project <dir>] [--command <command>]` works out each record's state from the record, the sessions and the pull requests. Collect the inputs without shell text from the issues:
 
-- `claude agents --json --all > <task_dir>/.cache/agents.json`: every session of the user, as a list of objects with `id`, `sessionId`, `name`, `cwd`, `kind`, `status`, `state` and, for a session that waits, `waitingFor`.
+- `<command> agents --json --all > <task_dir>/.cache/agents.json`: every session of the user, as a list of objects with `id`, `sessionId`, `name`, `cwd`, `kind`, `status`, `state` and, for a session that waits, `waitingFor`.
 - `gh api "repos/<owner>/<repo>/pulls?state=all&per_page=100" > <task_dir>/.cache/prs.json`: the pull requests of the repository (open, merged and closed), for each repository that has a record.
 - `gh api user --jq .login` prints the login of the gh user; pass it as `--gh-user <login>`.
 - `--project` is the project folder; the default is the current folder.
+- `<command>` is the command that calls Claude Code: `claude`, or `run.command` of `.nexus/task.yaml` (`task-state.mts command .nexus/task.yaml` prints it after checking it, and reports `command-bad` for a value that is not one command name or path). Pass it as `--command <command>` so that the attach lines use it.
 
 How a state is worked out, in this order, for a record that passed `check`:
 
 1. The record is `failed` or `imported`: it stays so.
 2. A pull request from the record's `branch` in the record's repository (the newest, an open one before a merged one before a closed one). The pull request must come from a branch of that same repository: its `head.repo` must be the record's repository, so a pull request from a fork is ignored; with `--gh-user` it must also be by that user: `merged` is `done`; open is `pr-open`; closed without a merge is `failed`, with the reason "the pull request was closed without a merge". A pull request whose `html_url` is not a `https://github.com/<owner>/<repo>/pull/<number>` address is reported as `pr-url-bad` and not used.
-3. The record's session, found by its id, or else by the name `task-<number>` running in `<project>/<worktree>`: `blocked`, or any `waitingFor`, is `needs-input` (with the line `claude attach <id>` and what it waits for); `done` with no pull request is `needs-input` too (the session stopped; attach to see why); any other state is `running`.
+3. The record's session, found by its id, or else by the name `task-<number>` running in `<project>/<worktree>`: `blocked`, or any `waitingFor`, is `needs-input` (with the line `<command> attach <id>` and what it waits for); `done` with no pull request is `needs-input` too (the session stopped; attach to see why); any other state is `running`.
 4. No session found: the recorded state stays, with the note `no session found` for a `running` or `needs-input` task.
 
 The title of a task is shown in quotes, without control characters, cut at 80 characters. The output is one block for each task, in the order `needs-input`, `pr-open`, `running`, `imported`, `failed`, `done`, with `--json` as a list of objects. A record that fails `check` is named as a problem and left out of the board; the exit code is then 1.
@@ -81,6 +82,7 @@ Every call to GitHub in the pack is one of these; the user's own `gh` login is u
 | pull: the open issues | `gh api "repos/<owner>/<repo>/issues?state=open&per_page=100"`, with `&labels=<a,b>`, `&assignee=<login>` and `&milestone=<number>` when the filter has them. The list also holds pull requests: skip every entry that has a `pull_request` key. Use `author_association` and `user.login` of each entry |
 | pull: a milestone title to its number | `gh api "repos/<owner>/<repo>/milestones?state=open&per_page=100"` |
 | pull, sync: the comments of an issue | `gh api repos/<owner>/<repo>/issues/<number>/comments --paginate --slurp` (a list of pages) |
+| run: the author association of a task, read again before the plan (read-only; compared with the record's `association`) | `gh api repos/<owner>/<repo>/issues/<number> --jq .author_association` |
 | sync: the gh user, for `--gh-user` | `gh api user --jq .login` |
 | sync: the labels of an issue | `gh api repos/<owner>/<repo>/issues/<number>` |
 | board, sync: the pull requests | `gh api "repos/<owner>/<repo>/pulls?state=all&per_page=100"` |

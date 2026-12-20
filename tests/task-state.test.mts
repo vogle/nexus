@@ -12,7 +12,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } 
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
-import { checkComment, commentBody, languageOf, run } from '../skills/nexus-task/scripts/task-state.mts';
+import { checkComment, commandProblem, commentBody, languageOf, run } from '../skills/nexus-task/scripts/task-state.mts';
 import {
   assertRefused, Docs, headerOf, importWithBadEntry, importedModules, REPO, Sandbox, spawnScript, subtest,
 } from './helpers/checks.mts';
@@ -240,6 +240,200 @@ describe('the command line and bad input (REQ-8: exit 0, 1 or 2)', () => {
     for (const part of ['check', 'board', 'plan-sync', 'language', 'Exit code', 'no network', 'writes nothing']) {
       subtest(part, () => assert.ok(header.includes(part), `the header does not say ${part}`));
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// command
+
+describe('command: run.command is `auto` or one command name or path (SPEC-20261220-task-run-options, AC-1, REQ-1, REQ-3)', () => {
+  test('auto, a name and a path are accepted', () => {
+    for (const value of ['auto', 'claude', 'claude-work', 'claude2.1', 'c_w', './claude-work', '.stubs/claude', '/opt/homebrew/bin/claude',
+      '/Users/me/.local/bin/claude', 'bin/claude+x', 'claude@work']) {
+      subtest(value, () => assert.equal(commandProblem(value), null));
+    }
+  });
+
+  test('a space, an option, a quote or a shell metacharacter is refused', () => {
+    const refused: [string, string][] = [
+      ['', 'empty'], ['claude --bg', 'a space'], [' claude', 'a leading space'], ['claude ', 'a trailing space'], ['claude\tx', 'a tab'],
+      ['-x', 'an option'], ['--dangerously-skip-permissions', 'an option'], ['"claude"', 'a double quote'], ["'claude'", 'a single quote'],
+      ['claude;rm', ';'], ['a|b', '|'], ['a&b', '&'], ['a&&b', '&&'], ['$HOME/claude', '$'], ['a$(b)', '$('], ['a`b`', 'a backtick'],
+      ['claude\nrm', 'a line break'], ['claude\rrm', 'a carriage return'], ['a>b', '>'], ['a<b', '<'], ['(a)', 'a parenthesis'],
+      ['a*b', '*'], ['a?b', '?'], ['a{b}', 'a brace'], ['a[b]', 'a bracket'], ['a\\b', 'a backslash'], ['~/claude', '~'], ['a!b', '!'],
+      ['a#b', '#'], ['a=b', '='], ['a,b', ','], ['a:b', ':'], ['c\u0000d', 'a NUL'], ['x'.repeat(201), 'too long'], ['klaude‮x', 'bidi'],
+    ];
+    for (const [value, why] of refused) subtest(`${why}: ${JSON.stringify(value)}`, () => assert.notEqual(commandProblem(value), null));
+  });
+
+  function commandFile(yaml: string): string {
+    docs.write('settings.yaml', yaml);
+    return docs.path('settings.yaml');
+  }
+
+  test('a settings file with no run.command, or `auto`, resolves to claude', () => {
+    for (const yaml of ['schema_version: 1\n', 'schema_version: 1\nrun:\n  permission_mode: default\n',
+      'schema_version: 1\nrun:\n  command: auto\n', 'schema_version: 1\nrun:\n  command: "auto"  # the default\n']) {
+      subtest(yaml, () => {
+        const result = run(['command', commandFile(yaml)]);
+        assert.equal(result.code, 0, result.stdout + result.stderr);
+        assert.match(result.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\)$/m);
+      });
+    }
+  });
+
+  test('a configured name or path is printed as the command, quoted or not', () => {
+    for (const [line, command] of [['./claude-work', './claude-work'], ['"claude-work"', 'claude-work'], ["'/opt/x/claude'", '/opt/x/claude'],
+      ['claude-work   # my work account', 'claude-work']] as const) {
+      subtest(line, () => {
+        const result = run(['command', commandFile(`schema_version: 1\nrun:\n  max_sessions: 2\n  command: ${line}\n`)]);
+        assert.equal(result.code, 0, result.stdout + result.stderr);
+        assert.match(result.stdout, new RegExp(`^task-state command: ${command.replace(/[./]/g, '\\$&')} \\(run\\.command\\); approvals: attended \\(default\\)$`, 'm'));
+      });
+    }
+  });
+
+  test('a value that is not one command is command-bad, exit 1, and no command is printed', () => {
+    for (const line of ['claude --bg', '"claude --bg"', "'a;b'", '"a\\nb"', '--x', '$HOME/claude', '"a`b`"', 'a|b', 'a&b', '""', '', '"claude" x']) {
+      subtest(line, () => {
+        const result = run(['command', commandFile(`schema_version: 1\nrun:\n  command: ${line}\n`)]);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['command-bad']);
+        assert.doesNotMatch(result.stdout, /^task-state command: [^r]/m);
+        assert.match(result.stdout, /task-state command: refused/);
+      });
+    }
+  });
+
+  test('a value that goes on to the next line is refused, and so is a run block written inline', () => {
+    for (const yaml of ['schema_version: 1\nrun:\n  command: claude\n    --bg\n', 'schema_version: 1\nrun: {command: claude}\n',
+      'schema_version: 1\nrun:\n  command: >\n    claude\n']) {
+      subtest(yaml, () => {
+        const result = run(['command', commandFile(yaml)]);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['command-bad']);
+      });
+    }
+  });
+
+  test('a command key outside the run block is not the setting', () => {
+    const result = run(['command', commandFile('schema_version: 1\ntracker:\n  command: x y\nrun:\n  max_sessions: 2\nstate_labels: {}\ncommand: a b\n')]);
+    assert.equal(result.code, 0, result.stdout);
+    assert.match(result.stdout, /claude \(auto\)/);
+  });
+
+  test('--json gives the command, where it came from and the problems', () => {
+    const good = JSON.parse(run(['command', commandFile('schema_version: 1\nrun:\n  command: claude-work\n'), '--json']).stdout) as Record<string, unknown>;
+    assert.deepEqual(good, { command: 'claude-work', source: 'run.command', approvals: 'attended', approvals_source: 'default', problems: [] });
+    const bad = run(['command', commandFile('schema_version: 1\nrun:\n  command: a b\n'), '--json']);
+    assert.equal(bad.code, 1);
+    const parsed = JSON.parse(bad.stdout) as { command: unknown; problems: { rule: string }[] };
+    assert.equal(parsed.command, null);
+    assert.deepEqual(parsed.problems.map((problem) => problem.rule), ['command-bad']);
+  });
+
+  test('run.approvals is read from the same file: attended or autonomous, attended when missing (REQ-5)', () => {
+    for (const [line, approvals, source] of [['attended', 'attended', 'run.approvals'], ['autonomous', 'autonomous', 'run.approvals'],
+      ['"autonomous"  # on purpose', 'autonomous', 'run.approvals']] as const) {
+      subtest(line, () => {
+        const result = run(['command', commandFile(`schema_version: 1\nrun:\n  approvals: ${line}\n  command: claude-work\n`)]);
+        assert.equal(result.code, 0, result.stdout + result.stderr);
+        assert.match(result.stdout, new RegExp(`^task-state command: claude-work \\(run\\.command\\); approvals: ${approvals} \\(${source.replace('.', '\\.')}\\)$`, 'm'));
+      });
+    }
+    const json = JSON.parse(run(['command', commandFile('schema_version: 1\nrun:\n  approvals: autonomous\n'), '--json']).stdout) as Record<string, unknown>;
+    assert.equal(json.approvals, 'autonomous');
+    assert.equal(json.approvals_source, 'run.approvals');
+  });
+
+  test('any other run.approvals is approvals-bad, exit 1, and no command or approvals is printed as good', () => {
+    for (const line of ['auto', 'Attended', '"attended x"', 'true', '', '""', "'a;b'", '*alias', '!!str attended']) {
+      subtest(line, () => {
+        const result = run(['command', commandFile(`schema_version: 1\nrun:\n  approvals: ${line}\n`)]);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['approvals-bad']);
+        assert.match(result.stdout, /task-state command: refused/);
+      });
+    }
+    const both = run(['command', commandFile('schema_version: 1\nrun:\n  command: a b\n  approvals: yes\n')]);
+    assert.deepEqual(rulesOf(both.stdout), ['command-bad', 'approvals-bad']);
+  });
+
+  test('a file that would silently read as auto is refused: a quoted or merged key, a BOM, a second run or a second key (N6)', () => {
+    const cases: [string, string][] = [
+      ['a quoted key', 'schema_version: 1\nrun:\n  "command": claude-work\n'],
+      ['a single-quoted key', "schema_version: 1\nrun:\n  'approvals': autonomous\n"],
+      ['a quoted run', 'schema_version: 1\n"run":\n  command: claude-work\n'],
+      ['a merge key', 'schema_version: 1\nrun:\n  <<: *defaults\n  max_sessions: 2\n'],
+      ['a complex key', 'schema_version: 1\nrun:\n  ? command\n  : claude-work\n'],
+      ['a BOM', '\ufeffschema_version: 1\nrun:\n  command: claude-work\n'],
+      ['a BOM before run', '\ufeffrun:\n  command: claude-work\n'],
+      ['two run blocks', 'schema_version: 1\nrun:\n  max_sessions: 2\nrun:\n  command: claude-work\n'],
+      ['two command keys', 'schema_version: 1\nrun:\n  command: claude-work\n  command: auto\n'],
+      ['two approvals keys', 'schema_version: 1\nrun:\n  approvals: autonomous\n  approvals: attended\n'],
+      ['run with a space before the colon, written inline', 'schema_version: 1\nrun : {command: x}\n'],
+    ];
+    for (const [why, yaml] of cases) {
+      subtest(why, () => {
+        const result = run(['command', commandFile(yaml)]);
+        assert.equal(result.code, 1, `${why}: ${result.stdout}`);
+        assert.ok(rulesOf(result.stdout).length > 0 && rulesOf(result.stdout).every((rule) => rule === 'command-bad' || rule === 'approvals-bad'), result.stdout);
+        assert.match(result.stdout, /task-state command: refused/);
+      });
+    }
+  });
+
+  test('a key with a space before its colon is still read', () => {
+    const result = run(['command', commandFile('schema_version: 1\nrun:\n  command : claude-work\n')]);
+    assert.equal(result.code, 0, result.stdout);
+    assert.match(result.stdout, /claude-work \(run\.command\)/);
+  });
+
+  test('a missing settings file or no file argument exits 2', () => {
+    assertRefused(spawnScript(SCRIPT, ['command', sandbox.path('nothing-here.yaml')]), 'does not exist');
+    assertRefused(spawnScript(SCRIPT, ['command']), 'no settings file given');
+  });
+
+  test('board shows the attach line with the command it is given, and refuses a bad one with exit 2', () => {
+    const rows = boardRows('--command', './claude-work');
+    assert.equal(stateOf(rows, 16).attach, './claude-work attach s16');
+    assert.equal(stateOf(boardRows('--command', 'auto'), 16).attach, 'claude attach s16');
+    assertRefused(spawnScript(SCRIPT, ['board', SAMPLE_RECORDS, '--agents', SAMPLE_AGENTS, '--prs', SAMPLE_PRS, '--command', 'a b']), 'command');
+  });
+});
+
+describe('settings: the --settings value of a launch, built from the absolute task folder (SPEC-20261220-task-run-options, REQ-9)', () => {
+  const settings = (path: string): { code: number; stdout: string; stderr: string } => run(['settings', path]);
+
+  test('an absolute path gives one Read allow rule with the path after //, and nothing else', () => {
+    const result = settings('/Users/me/proj/.nexus/.local/task');
+    assert.equal(result.code, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, '{"permissions":{"allow":["Read(//Users/me/proj/.nexus/.local/task/**)"]}}\n');
+    const parsed = JSON.parse(result.stdout) as { permissions: { allow: string[] } };
+    assert.deepEqual(Object.keys(parsed), ['permissions']);
+    assert.deepEqual(Object.keys(parsed.permissions), ['allow']);
+    assert.equal(parsed.permissions.allow.length, 1);
+  });
+
+  test('a trailing slash, spaces and letters of any script are fine', () => {
+    assert.equal(settings('/Volumes/Work Space/프로젝트/a_b+c@d-e.f/task/').stdout,
+      '{"permissions":{"allow":["Read(//Volumes/Work Space/프로젝트/a_b+c@d-e.f/task/**)"]}}\n');
+  });
+
+  test('a relative path, a glob or quote character, a .. part, the root and a control character are refused with a reason, exit 1, no value', () => {
+    for (const path of ['.nexus/.local/task', 'task', '', '/', '/a/../b', '/a/*/b', '/a/b?', '/a/[b]', '/a/{b}', '/a/b!', '/a/"b"', "/a/'b", '/a/b$c', '/a/b\\c', '/a/b`c`',
+      '/a/b,c', '/a/b#c', '/a/b\nc', '/a/b\u0000c', '/a/b‮c', '/a/~b', '/a/b;c', '/a/b&c', '/a/b|c', '/a/b(c)', '/a/b<c', '/a/b=c', '/a/b:c']) {
+      subtest(JSON.stringify(path), () => {
+        const result = settings(path);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['settings-path-bad']);
+        assert.doesNotMatch(result.stdout, /permissions/);
+      });
+    }
+  });
+
+  test('no path argument exits 2', () => {
+    assertRefused(spawnScript(SCRIPT, ['settings']), 'no task folder given');
   });
 });
 

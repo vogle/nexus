@@ -12,12 +12,12 @@ Reply to the user in `language.conversation` (SKILL.md, Language).
 
 ## Steps
 
-1. **Settings.** Read `.nexus/task.yaml`. `tracker.status: unavailable`: stop and point to `setup`. Take `state_labels` and `comments.language` (missing means `auto`). Send the session state command for `sync` (SKILL.md, Session state).
+1. **Settings.** Read `.nexus/task.yaml`. `tracker.status: unavailable`: stop and point to `setup`. Take `state_labels` and `comments.language` (missing means `auto`), and the Claude Code `<command>` (SKILL.md, The Claude Code command: run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" command .nexus/task.yaml`; exit 1 is `command-bad`: stop and name it). Send the session state command for `sync` (SKILL.md, Session state).
 
 2. **Check the records.** Run `node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" check <task_dir>`. A problem stops the stage: name it. A record made before 1.9.0 has no `language` field (`field-missing`): say to refresh it with `/nexus:task pull <number>`, which fills it in.
 
 3. **Read the tracker and the sessions.** Each of these only reads, and each writes its output straight to a file with the shell redirect, so no issue text passes through a command line:
-   - `claude agents --json --all > <task_dir>/.cache/agents.json`
+   - `<command> agents --json --all > <task_dir>/.cache/agents.json`
    - `gh api user --jq .login`: the login of the gh user, kept for `--gh-user` below (not written to a file).
    - `gh api "repos/<owner>/<repo>/pulls?state=all&per_page=100" > <task_dir>/.cache/prs.json`
    - For each record that is not `imported` or `failed` (every record when `state_labels` names a label for those states): create `<task_dir>/.cache/issues` with `mkdir -p`, then `gh api repos/<owner>/<repo>/issues/<number> > <task_dir>/.cache/issues/<record name>.issue.json` and `gh api repos/<owner>/<repo>/issues/<number>/comments --paginate --slurp > <task_dir>/.cache/issues/<record name>.comments.json`, where `<record name>` is the record's file name without `.md`.
@@ -47,7 +47,7 @@ Reply to the user in `language.conversation` (SKILL.md, Language).
 
 ## Cleaning up
 
-A task whose pull request is merged is `done` on the board. For each `done` task that still has a worktree, first make sure that nothing is lost: run `git rev-list --count <branch> --not --remotes` for its branch. Anything other than 0 means commits that are not pushed: leave it, tell the user which task and how many commits, and do not offer to remove it. Offer to remove the others, in one question that lists them: yes, remove these (the user's yes is the only approval), or leave them. Only then, for each: when its session is still running, `claude stop <id>` first (a running session's worktree is locked and `claude rm` refuses it), then `claude rm <id>`, which removes the session, the worktree and its branch. Say what was removed. Never remove a worktree whose pull request is not merged, and never remove one without the user's yes.
+A task whose pull request is merged is `done` on the board. For each `done` task that still has a worktree, first make sure that nothing is lost: run `git rev-list --count <branch> --not --remotes` for its branch. Anything other than 0 means commits that are not pushed: leave it, tell the user which task and how many commits, and do not offer to remove it. Offer to remove the others, in one question that lists them: yes, remove these (the user's yes is the only approval), or leave them. Only then, for each: when its session is still running, `<command> stop <id>` first (a running session's worktree is locked and `<command> rm` refuses it), then `<command> rm <id>`, which removes the session, the worktree and its branch. Say what was removed. Never remove a worktree whose pull request is not merged, and never remove one without the user's yes.
 
 ## Never
 
@@ -56,6 +56,6 @@ A task whose pull request is merged is `done` on the board. For each `done` task
 - Retry a write whose result is unknown, or make a write again that its marker says is on the issue.
 - Create a label: a label that does not exist in the repository makes that write fail, and the failure is reported.
 - Merge a pull request, close an issue or force-push.
-- Delete a branch, except the task branch that `claude rm` removes after the merge (Cleaning up), when it has no commit that is not pushed.
+- Delete a branch, except the task branch that `<command> rm` removes after the merge (Cleaning up), when it has no commit that is not pushed.
 - Remove a worktree before its pull request is merged, or without the user's yes.
 - Write a file outside `<task_dir>`, except the `state:` line of a record.

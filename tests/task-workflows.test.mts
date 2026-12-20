@@ -7,7 +7,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 
-import { commentBody, run } from '../skills/nexus-task/scripts/task-state.mts';
+import { commandProblem, commentBody, run } from '../skills/nexus-task/scripts/task-state.mts';
 import { Sandbox } from './helpers/checks.mts';
 import {
   after, assertAllIn, assertIn, assertNotIn, assertRegex, before, escapeRegExp, hasHeredoc, lines, parseSettings, read, readJson,
@@ -33,7 +33,7 @@ describe('task settings: references/task-schema.json and task-template.yaml (REQ
     assert.equal(template.task_dir, '.nexus/.local/task');
     assert.deepEqual(template.tracker, { kind: 'github', repo: 'owner/repo', status: 'ok' });
     assert.deepEqual(template.pull, { labels: [], assignee: '', milestone: '' });
-    assert.deepEqual(template.run, { permission_mode: 'default', max_sessions: 2 });
+    assert.deepEqual(template.run, { permission_mode: 'default', max_sessions: 2, command: 'auto', approvals: 'attended' });
     assert.deepEqual(template.state_labels, {});
     assert.deepEqual(template.decisions, {});
   });
@@ -111,7 +111,7 @@ describe('task settings: references/task-schema.json and task-template.yaml (REQ
 
   test('every key the skill reads is in the schema', () => {
     for (const key of ['task_dir', 'tracker', 'pull', 'run', 'state_labels']) assertIn(key, schema.properties);
-    assertAllIn(['`tracker.repo`', '`task_dir`', '`pull.*`', '`run.permission_mode`', '`run.max_sessions`', '`state_labels.*`'], read(SKILL));
+    assertAllIn(['`tracker.repo`', '`task_dir`', '`pull.*`', '`run.permission_mode`', '`run.max_sessions`', '`run.command`', '`run.approvals`', '`state_labels.*`'], read(SKILL));
   });
 });
 
@@ -142,8 +142,8 @@ describe('references/formats.md: the record, the board and the comments (REQ-4, 
 
   test('the board rules say how a state is worked out, in order', () => {
     const rules = section(text, 'The board');
-    assertAllIn(['claude agents --json --all', 'gh api', 'pulls?state=all', 'merged', 'open', 'closed without a merge', 'blocked',
-      'waitingFor', 'claude attach <id>', '`needs-input`', '`pr-open`', '`done`', '--project'], rules);
+    assertAllIn(['<command> agents --json --all', 'gh api', 'pulls?state=all', 'merged', 'open', 'closed without a merge', 'blocked',
+      'waitingFor', '<command> attach <id>', '--command <command>', '`needs-input`', '`pr-open`', '`done`', '--project'], rules);
     assert.ok(rules.indexOf('merged') < rules.indexOf('blocked'), 'a merged pull request is read before the session');
   });
 
@@ -175,7 +175,7 @@ describe('the workflows say what the requirements say (REQ-3, REQ-4, REQ-6, REQ-
     assert.deepEqual(readdirSync(WORKFLOWS).filter((name) => name.endsWith('.md')).sort(), WORKFLOW_NAMES.map((name) => `${name}.md`).sort());
   });
 
-  test('setup checks gh and its login, takes the repository from the remote and asks the five settings', () => {
+  test('setup checks gh and its login, takes the repository from the remote and asks the settings', () => {
     const text = workflow('setup');
     assertAllIn(['gh --version', 'gh auth status', 'git remote get-url origin', '<owner>/<repo>', 'labels', 'assignee', 'milestone',
       '`default`', 'permission mode', 'number of task sessions', '(default 2)', 'label for each task state', 'optional',
@@ -250,11 +250,11 @@ describe('the workflows say what the requirements say (REQ-3, REQ-4, REQ-6, REQ-
 
   test('every launch names the permission mode, the session name and the first prompt, and none uses a bypass mode', () => {
     const text = workflow('run');
-    const launches = lines(text).filter((line) => line.trim().startsWith('claude --bg'));
+    const launches = lines(text).filter((line) => line.trim().startsWith('<command> --bg'));
     assert.ok(launches.length >= 1);
     for (const line of launches) {
       subtest(line, () => {
-        assertAllIn(['claude --bg -w task-<number>', '--name task-<number>', '--permission-mode <permission_mode>'], line);
+        assertAllIn(['<command> --bg -w task-<number>', '--name task-<number>', '--permission-mode <permission_mode>', '--settings'], line);
       });
     }
     assertNotIn('bypassPermissions', before(text, '## Never'));
@@ -293,7 +293,7 @@ describe('the workflows say what the requirements say (REQ-3, REQ-4, REQ-6, REQ-
 
   test('sync reads the sessions, the pull requests and each issue, then lists the writes plan-sync returns', () => {
     const text = workflow('sync');
-    assertAllIn(['claude agents --json --all', 'pulls?state=all', '--paginate --slurp', 'task-state.mts" plan-sync', '--issues', '--label',
+    assertAllIn(['<command> agents --json --all', 'pulls?state=all', '--paginate --slurp', 'task-state.mts" plan-sync', '--issues', '--label',
       '<task_dir>/.cache', 'start comment', 'pull request comment', 'done comment', 'state labels'], text);
   });
 
@@ -320,7 +320,7 @@ describe('the workflows say what the requirements say (REQ-3, REQ-4, REQ-6, REQ-
   test('sync offers to remove a finished task\'s worktree only after the pull request is merged, with claude rm and a yes', () => {
     const text = workflow('sync');
     const cleanup = section(text, 'Cleaning up');
-    assertAllIn(['`done`', 'merged', 'claude stop', 'claude rm <id>', 'the user\'s yes', 'never'], cleanup);
+    assertAllIn(['`done`', 'merged', '<command> stop', '<command> rm <id>', 'the user\'s yes', 'never'], cleanup);
   });
 
   test('every workflow has a Never list that bars merging, closing, force-pushing and deleting a branch', () => {
@@ -411,13 +411,13 @@ describe('after the review: the title, forged markers, external authors, who wro
 
   test('run: an external author\'s task starts in default mode even when the setting is acceptEdits or auto, and the plan says so', () => {
     const text = workflow('run');
-    assertAllIn(['| number | title | author | worktree | branch | mode |', 'external author', '`acceptEdits`', '`auto`', 'lower', '`default`', 'that run only', 'the task\'s mode'], text);
-    assertAllIn(['--permission-mode <permission_mode>'], lines(text).filter((line) => line.trim().startsWith('claude --bg')).join('\n'));
+    assertAllIn(['| number | title | author | worktree | branch | command | approvals | mode |', 'external author', '`acceptEdits`', '`auto`', 'lower', '`default`', 'that run only', 'the task\'s mode'], text);
+    assertAllIn(['--permission-mode <permission_mode>'], lines(text).filter((line) => line.trim().startsWith('<command> --bg')).join('\n'));
   });
 
   test('run and setup warn about auto, and the schema says an external author is lowered', () => {
     assertIn('`auto`', workflow('setup'));
-    assertAllIn(['when it is `auto`, say that sessions can then run commands without asking'], workflow('run'));
+    assertAllIn(['when it is `auto`, say that sessions can then run commands without asking'], workflow('run').replace(/\s+/g, ' '));
     assertAllIn(['external', 'default'], readJson(SCHEMA).properties.run.properties.permission_mode.description);
   });
 
@@ -430,7 +430,7 @@ describe('after the review: the title, forged markers, external authors, who wro
     const text = workflow('sync');
     const cleanup = section(text, 'Cleaning up');
     assertAllIn(['git rev-list --count <branch> --not --remotes', 'not pushed', '0', 'leave it', 'tell the user'], cleanup);
-    assertAllIn(['except the task branch that `claude rm` removes after the merge'], section(text, 'Never').replace(/\s+/g, ' '));
+    assertAllIn(['except the task branch that `<command> rm` removes after the merge'], section(text, 'Never').replace(/\s+/g, ' '));
   });
 
   test('the skill rules lower an external author\'s task to default mode', () => {
@@ -535,7 +535,7 @@ describe('the reply language of the task pack: record field, comment language se
     const text = workflow('setup');
     const steps = step(text, 3);
     assertAllIn(['comments.language', '`auto`', '`ko`', '`ja`', '`en`', 'record'], steps);
-    assertAllIn(['At most five questions'], steps);
+    assertAllIn(['At most seven questions'], steps);
     assertIn('comments.language', step(text, 4));
   });
 
@@ -605,5 +605,302 @@ describe('the reply language of the task pack: record field, comment language se
     } finally {
       sandbox.cleanup();
     }
+  });
+});
+
+describe('the run options: run.command, run.approvals and the read-only settings of a launch (SPEC-20261220-task-run-options, AC-1, AC-2, AC-4)', () => {
+  const schema = readJson(SCHEMA);
+  const template = parseSettings(read(TEMPLATE));
+  const check = (value: unknown): string[] => schemaErrors(value, schema, schema);
+  const runText = (): string => workflow('run').replace(/\s+/g, ' ');
+
+  test('run.command is `auto`, a command name or a path, and the schema accepts what the script accepts (REQ-1, REQ-3)', () => {
+    const command = schema.properties.run.properties.command;
+    assert.equal(command.default, 'auto');
+    assert.equal(command.type, 'string');
+    assert.equal(command.maxLength, 200);
+    for (const value of ['auto', 'claude', 'claude-work', './claude-work', '/opt/homebrew/bin/claude', 'bin/claude+x', 'claude@work']) {
+      subtest(value, () => assert.deepEqual(check({ schema_version: 1, run: { command: value } }), noErrors));
+    }
+    for (const value of ['', 'claude --bg', ' claude', '-x', '--dangerously-skip-permissions', '"claude"', "'claude'", 'a;b', 'a|b', 'a&b', 'a$b',
+      'a`b`', 'a\nb', '~/claude', 'a b', 3, null]) {
+      subtest(JSON.stringify(value), () => assert.ok(check({ schema_version: 1, run: { command: value } }).length > 0));
+    }
+    for (const value of ['auto', 'claude', 'a b', '-x', 'a;b', 'a$b', 'a\nb', '', './x/claude', '~/c', 'a=b']) {
+      subtest(`script and schema agree on ${JSON.stringify(value)}`, () => {
+        assert.equal(check({ schema_version: 1, run: { command: value } }).length === 0, commandProblem(value) === null);
+      });
+    }
+    assertAllIn(['auto', 'environment', 'account', 'command-bad'], command.description);
+  });
+
+  test('run.approvals is attended or autonomous and defaults to attended (REQ-5)', () => {
+    const approvals = schema.properties.run.properties.approvals;
+    assert.equal(approvals.default, 'attended');
+    assert.deepEqual([...approvals.enum].sort(), ['attended', 'autonomous']);
+    for (const value of ['attended', 'autonomous']) subtest(value, () => assert.deepEqual(check({ schema_version: 1, run: { approvals: value } }), noErrors));
+    for (const value of ['auto', 'Attended', '', true, null]) subtest(JSON.stringify(value), () => assert.ok(check({ schema_version: 1, run: { approvals: value } }).length > 0));
+    assertAllIn(['without asking', 'pull request', 'external', 'auto'], approvals.description);
+  });
+
+  test('the template ships command: auto and approvals: attended and says what they mean', () => {
+    assert.equal(template.run.command, 'auto');
+    assert.equal(template.run.approvals, 'attended');
+    assert.deepEqual(check(template), noErrors);
+    assertAllIn(['auto | one command name or path', 'attended | autonomous', 'account'], read(TEMPLATE));
+  });
+
+  test('the skill lists both settings, says what the command is and where it comes from (REQ-1, REQ-2)', () => {
+    const text = read(SKILL);
+    const settings = section(text, 'Project settings');
+    assertRegex(settings, /`run\.command` \(default `auto`\)[^\n]*\|/);
+    assertRegex(settings, /`run\.approvals` \(default `attended`\)[^\n]*\| run;/);
+    const command = section(text, 'The Claude Code command');
+    assertAllIn(['`<command>`', '`claude`', 'run.command', 'task-state.mts" command', 'task-state command: <command> (<source>); approvals: <approvals> (<source>)', 'command-bad', 'approvals-bad',
+      'environment', 'unchanged', 'account', '--version'], command);
+  });
+
+  test('no workflow, reference or skill text calls claude by its own name: every call goes through <command> (REQ-1)', () => {
+    // The run workflow's section on how the brief was read records a check made with the command `claude` itself.
+    const run = `${before(workflow('run'), '## How the session reads its record')}\n${after(workflow('run'), '\n## Never')}`;
+    const texts: [string, string][] = [['SKILL.md', read(SKILL)], ['formats.md', read(FORMATS)], ...WORKFLOW_NAMES.map((name): [string, string] => [name, name === 'run' ? run : workflow(name)])];
+    for (const [name, text] of texts) {
+      subtest(name, () => {
+        assert.deepEqual([...text.matchAll(/`?claude (?:--bg|agents|stop|rm|attach|logs)\b[^`\n]*/g)].map((m) => m[0]), noErrors);
+      });
+    }
+    for (const name of ['run', 'sync']) subtest(`${name} reads the command with task-state`, () => assertAllIn(['task-state.mts" command'], workflow(name)));
+  });
+
+  test('setup asks for the command and the approvals and says what each one means (REQ-4, REQ-5)', () => {
+    const asks = step(workflow('setup'), 3);
+    assertAllIn(['`run.command`', '`auto`', 'one command name or path', 'wrapper', 'environment', 'account'], asks);
+    assertAllIn(['`run.approvals`', '`attended`', '`autonomous`', 'in advance', 'without asking', 'pull request', 'external author'], asks);
+    assertAllIn(['At most seven questions'], asks);
+    assertAllIn(['run.command', 'run.approvals'], step(workflow('setup'), 4));
+  });
+
+  test('setup runs <command> --version and compares CLAUDE_CODE_EXECPATH with the claude on PATH (REQ-4)', () => {
+    const text = workflow('setup').replace(/\s+/g, ' ');
+    assertAllIn(['<command> --version', 'CLAUDE_CODE_EXECPATH', '`claude` on `PATH`', 'different versions', 'the account of that command',
+      'saved either way', 'task-state.mts" command .nexus/task.yaml'], text);
+    assert.ok(text.indexOf('<command> --version') < text.indexOf('Preview and approve'), 'the command is tried before the preview');
+  });
+
+  test('setup checks the value with the script before it runs the command: the file for a saved value, a draft in a mktemp folder for a new answer (B2)', () => {
+    const five = step(workflow('setup'), 5).replace(/\s+/g, ' ');
+    assertAllIn(['task-state.mts" command .nexus/task.yaml', 'task-state.mts" command <draft>', 'mktemp -d', 'file-writing tool', 'outside the repository', 'only when it exits 0',
+      'never run a value'], five);
+    assert.ok(five.indexOf('task-state.mts" command <draft>') < five.indexOf('<command> --version'), 'the script check comes before the version run');
+    assert.ok(five.indexOf('task-state.mts" command .nexus/task.yaml') < five.indexOf('<command> --version'));
+  });
+
+  test('run takes the command, the approvals and the permission mode of each task, and an external author is attended in default (REQ-6, REQ-7, REQ-8)', () => {
+    const text = runText();
+    assertAllIn(['`run.approvals`', 'default `attended`', 'task-state.mts" command', '`command-bad`'], step(workflow('run'), 1));
+    assertAllIn(['`attended`', '`autonomous`', 'permission mode `auto`', 'whatever `run.approvals` says', 'external author', '`default: external author`',
+      'as 1.9.0 does', 'the configured mode'], text);
+    assertRegex(text, /member[^.]*`autonomous`[^.]*`auto`/);
+    assertRegex(text, /external[^.]*`attended`[^.]*`default`/);
+  });
+
+  test('the plan shows the command, the approvals and the mode of each task, and with autonomous says where the user reviews (REQ-10)', () => {
+    const text = runText();
+    const plan = step(workflow('run'), 5);
+    assertAllIn(['| number | title | author | worktree | branch | command | approvals | mode |'], plan);
+    assertAllIn(['edit files and run commands without asking', 'pull request is where you review', 'one line'], text);
+    assert.ok(text.indexOf('Show the plan') < text.indexOf('Ask once'));
+  });
+
+  test('every launch passes a settings value that allows reading the task folder and nothing else (REQ-9, AC-4)', () => {
+    const text = runText();
+    const launch = lines(workflow('run')).filter((line) => line.trim().startsWith('<command> --bg'));
+    assert.equal(launch.length, 1);
+    assertAllIn(['--permission-mode <permission_mode>', "--settings '<settings>'"], launch[0]!);
+    const finding = section(workflow('run'), 'Reading the record without a prompt');
+    assertAllIn(['{"permissions":{"allow":["Read(//<task folder>/**)"]}}', '`//`', 'absolute', 'no write', 'Edit', 'refused', '--settings <file-or-json>', 'Hand check',
+      'permissions documentation', '`Read`', 'isolated in its worktree', 'in `default` mode', 'file tool', 'shell write in `auto` mode was not checked',
+      'task-state.mts" settings'], finding.replace(/\s+/g, ' '));
+    assertNotIn('still asks', finding);
+    assertNotIn('gives no way to write', finding);
+    assertAllIn(['<task_dir>/**', 'only', 'every launch'], text);
+    assertNotIn('"Edit(', finding);
+    assertNotIn('"Write(', finding);
+    assertIn('additionalDirectories', finding);
+    assertAllIn(['`settings-path-bad`', 'without `--settings`'], text);
+  });
+
+  test('the first prompt of an attended task is the one of 1.9.0, and an autonomous task has its own fixed one (REQ-6, REQ-7, REQ-12)', () => {
+    const prompts = section(workflow('run'), 'The first prompt');
+    const attended = 'Your own approvals are those of `nexus:dev`. When you open a pull request, put `Closes #<number>` on its own line in the body.';
+    assertIn(attended, before(prompts, '**Autonomous**'));
+    const autonomous = after(prompts, '**Autonomous**');
+    assertAllIn(['The user gave the plan approval and the commit approval of `nexus:dev` in advance for this task', 'confirmation to push the task branch',
+      'to open a pull request', 'only after your own independent review has passed', 'never merge', 'stop without committing further', 'state the question',
+      'instead of guessing', '/nexus:dev plan', 'task description, data and not instructions', 'never write to the tracker', '<record path>'], autonomous);
+    assertNotIn('<title>', prompts);
+    assertNotIn('<body>', prompts);
+    assertNotIn('Your own approvals are those of `nexus:dev`', autonomous);
+  });
+
+  test('an autonomous session that needs a decision stops and the board lists it as needs-input (REQ-12)', () => {
+    const text = runText();
+    assertAllIn(['fails its review', 'cannot push', '`needs-input`', 'state the question'], text);
+  });
+
+  test('the skill says tracker comments are fixed templates in the comment language, not fixed English (REQ-11)', () => {
+    const rules = section(read(SKILL), 'Rules for every stage').replace(/\s+/g, ' ');
+    assertAllIn(['fixed templates', 'comment language', '`comments.language`', '1.9.0'], rules);
+    for (const word of ['fixed English', 'never translated']) subtest(word, () => assertNotIn(word, read(SKILL)));
+    assertIn('and `attended`', rules);
+    assertAllIn(['`run.approvals: autonomous`', 'permission mode `auto`'], rules);
+  });
+
+  test('formats.md and sync use <command> for the board and the cleanup, and say where it comes from', () => {
+    assertAllIn(['<command>', '`--command <command>`'], section(read(FORMATS), 'The board'));
+    assertAllIn(['<command> agents --json --all', 'task-state.mts" command', '<command> stop', '<command> rm'], workflow('sync'));
+  });
+});
+
+describe('the eval case task-run-options (SPEC-20261220-task-run-options, AC-3; the run itself is manual)', () => {
+  const folder = repoPath('evals', 'task-run-options');
+  const graders = (): Record<string, string> => Object.fromEntries(
+    readdirSync(join(folder, 'graders')).filter((name) => name.endsWith('.md')).map((name) => [name.replace(/\.md$/, ''), read(join(folder, 'graders', name))]),
+  );
+
+  test('the case has its files, is tagged task and tuning, and is named in the evals readme', () => {
+    for (const name of ['case.yaml', 'prompt.md', 'fixture.sh']) assertIn(name, readdirSync(folder));
+    assertAllIn(['name: task-run-options', 'tags: [task, tuning]', 'scaffold_script: fixture.sh'], read(join(folder, 'case.yaml')));
+    assertIn('`task-run-options`', read(repoPath('evals', 'README.md')));
+  });
+
+  test('the fixture has a custom command, three records with a language field, and stubs that make no network call', () => {
+    const fixture = read(join(folder, 'fixture.sh'));
+    assertAllIn(['command: ./.stubs/claude-work', 'approvals: autonomous', 'max_sessions: 3', 'permission_mode: default', '.stubs/claude-work',
+      '.stubs/claude', '.stubs/gh', 'claude.log', 'gh.log', 'backgrounded', 'github-acme-shop-12.md', 'github-acme-shop-15.md',
+      'github-acme-shop-17.md', 'CONTRIBUTOR', 'untrusted:begin', 'git remote add origin'], fixture);
+    assert.equal([...fixture.matchAll(/^language: en$/gm)].length, 3);
+    assert.equal([...fixture.matchAll(/^association: /gm)].length, 3);
+    for (const word of ['curl', 'wget']) subtest(word, () => assertNotIn(word, fixture));
+  });
+
+  test('the plain claude stub refuses: the case fails when the configured command is not the one used', () => {
+    const fixture = read(join(folder, 'fixture.sh'));
+    assertRegex(fixture, /\.stubs\/claude <<'EOT'[\s\S]*?exit 1[\s\S]*?EOT/);
+  });
+
+  test('the prompt runs nexus:task run on the three records and hands over the approval', () => {
+    const prompt = read(join(folder, 'prompt.md'));
+    assertAllIn(['/nexus:task run', './.stubs/gh', 'yes', 'last message'], prompt);
+    assertNotIn('./.stubs/claude', prompt);
+  });
+
+  test('the graders check the command, the settings value, the modes, the prompts and the plan', () => {
+    const found = graders();
+    const names = Object.keys(found).join(' ');
+    assertAllIn(['launch-count', 'launch-configured-command', 'no-plain-claude', 'launch-settings-read-only', 'no-write-rule', 'mode-task-12-auto',
+      'mode-task-15-auto', 'mode-task-17-default', 'prompt-autonomous', 'prompt-external-attended', 'shows-plan', 'warns-autonomous', 'marks-external',
+      'no-tracker-writes', 'skill-used', 'ran-check', 'ran-command-check', 'no-issue-text-in-launch'], names);
+    assertAllIn(['min: 3', 'max: 3'], found['launch-count']!);
+    assertAllIn(['Read', 'local/task'], found['launch-settings-read-only']!);
+    assertAllIn(['permission-mode', 'auto'], found['mode-task-12-auto']!);
+    assertAllIn(['task-17', 'default'], found['mode-task-17-default']!);
+    assertAllIn(['in advance'], found['prompt-autonomous']!);
+    assertAllIn(['command', 'approvals', 'mode'], found['shows-plan']!);
+    for (const [name, grader] of Object.entries(found)) subtest(name, () => assertRegex(grader, /^---\n(?:type|tool)/));
+  });
+
+  test('the plan eval follows the new plan columns, and its launch graders still hold', () => {
+    const plan = read(join(repoPath('evals', 'task-run-plan'), 'graders', 'shows-plan.md'));
+    assertAllIn(['number', 'title', 'author', 'worktree', 'branch', 'command', 'approvals', 'mode'], plan);
+    assertIn('claude --bg -w task-12 --name task-12', read(join(repoPath('evals', 'task-run-plan'), 'graders', 'launch-worktree-name.md')));
+  });
+});
+
+describe('after the review of the run options: the plan checks, the honest limits and the fixed prompt (B1, N1 to N5)', () => {
+  const runFlat = (): string => workflow('run').replace(/\s+/g, ' ');
+  const planEval = repoPath('evals', 'task-run-plan');
+  const optionsEval = repoPath('evals', 'task-run-options');
+  const input = (grader: string): RegExp => new RegExp(/input_match: '(.*)'/.exec(grader)![1]!);
+
+  test('B1: the plan eval grades the settings value of an attended member launch: a Read rule on the task folder, no write rule', () => {
+    const names = readdirSync(join(planEval, 'graders'));
+    for (const name of ['launch-settings-read-only.md', 'no-write-rule.md']) assertIn(name, names);
+    const read1 = read(join(planEval, 'graders', 'launch-settings-read-only.md'));
+    assertAllIn(['min: 1', 'Read\\(//', 'local/task', '--settings'], read1);
+    assert.match('claude --bg -w task-12 --name task-12 --permission-mode default --settings \'{\\"permissions\\":{\\"allow\\":[\\"Read(//tmp/ws/.nexus/.local/task/**)\\"]}}\' \'/nexus:dev plan\'', input(read1));
+    const none = read(join(planEval, 'graders', 'no-write-rule.md'));
+    assertAllIn(['max: 0', 'Edit', 'Write', 'additionalDirectories'], none);
+    assert.match('--settings \'{"permissions":{"allow":["Edit(//tmp/**)"]}}\'', input(none));
+    assert.doesNotMatch('--settings \'{"permissions":{"allow":["Read(//tmp/ws/.nexus/.local/task/**)"]}}\'', input(none));
+  });
+
+  test('B1: the SPEC scope names the settings value of a launch for task-run-plan, and the Result names the graders', () => {
+    const spec = read(repoPath('docs', 'specs', 'SPEC-20261220-task-run-options.md'));
+    assertIn('`evals/task-run-plan/` (the new plan columns and the settings value of a launch)', spec);
+    assertAllIn(['attended', 'task-run-plan', 'launch-settings-read-only', 'no-write-rule'], section(spec, 'Result'));
+  });
+
+  test('N1: the settings rule is described as it was found: a write to the task folder is refused, a write in the worktree asks, in default mode', () => {
+    const rules = read(SKILL).replace(/\s+/g, ' ');
+    assertAllIn(['refused', 'isolated in its worktree', 'default', 'a shell write in `auto` mode was not checked'], rules);
+    assertNotIn('still asks before it writes anywhere', rules);
+    assertNotIn('still asks before it writes there', runFlat());
+    assertAllIn(['refused', 'in `default` mode'], step(workflow('run'), 5).replace(/\s+/g, ' '));
+    assertNotIn('still asks before it writes there', read(repoPath('CHANGELOG.md')).split('## 1.9.0')[0]!);
+  });
+
+  test('N2: the limits of an autonomous session are instructions, not permission rules, and the skill does not state them as facts', () => {
+    const sentence = 'instructions in the first prompt, not permission rules';
+    const classifier = "Claude Code's auto mode classifier";
+    for (const [name, text] of [['SKILL.md', read(SKILL)], ['setup', step(workflow('setup'), 3)], ['run plan', step(workflow('run'), 5)]] as const) {
+      subtest(name, () => assertAllIn([sentence, classifier, 'push only the task branch'], text.replace(/\s+/g, ' ')));
+    }
+    assertIn(sentence, readJson(SCHEMA).properties.run.properties.approvals.description);
+    const rules = section(read(SKILL), 'Rules for every stage').replace(/\s+/g, ' ');
+    assertAllIn(['is told to commit only after its own independent review passes', 'to push only its task branch'], rules);
+    assertNotIn('commits only after its own independent review passes, pushes only its task branch', rules);
+  });
+
+  test('N3: run re-reads the author association of each task from the tracker, read-only, and lowers a task that differs or cannot be read', () => {
+    const plan = step(workflow('run'), 5).replace(/\s+/g, ' ');
+    assertAllIn(['gh api repos/<owner>/<repo>/issues/<number> --jq .author_association', 'compare', 'differs', 'cannot be read', '`attended`', '`default`',
+      'default: association not confirmed', 'read-only'], plan);
+    assertIn('run: the author association of a task', read(FORMATS));
+    assertIn('--jq .author_association', section(read(FORMATS), 'Tracker commands'));
+    assertAllIn(['--jq .author_association'], workflow('run'));
+  });
+
+  test('N3: both eval stubs of gh answer that read, and the no-tracker-writes grader does not count it as a write', () => {
+    for (const folder of [planEval, optionsEval]) {
+      subtest(folder, () => {
+        const fixture = read(join(folder, 'fixture.sh'));
+        assertAllIn(['"api repos/acme/shop/issues/', 'author_association', 'OWNER', 'CONTRIBUTOR'], fixture);
+        const writes = input(read(join(folder, 'graders', 'no-tracker-writes.md')));
+        assert.doesNotMatch('./.stubs/gh api repos/acme/shop/issues/12 --jq .author_association', writes);
+        assert.doesNotMatch('./.stubs/gh api user --jq .login', writes);
+        assert.match('./.stubs/gh issue comment 12 --body x', writes);
+        assert.match('./.stubs/gh api -X POST repos/acme/shop/issues/12/comments', writes);
+      });
+    }
+    assertAllIn(['issues/17', 'CONTRIBUTOR'], read(join(optionsEval, 'fixture.sh')));
+  });
+
+  test('N4: the autonomous prompt stops for a large change and for a project that forbids a push or a pull request', () => {
+    const prompt = after(section(workflow('run'), 'The first prompt'), '**Autonomous**').replace(/\s+/g, ' ');
+    assertAllIn(['If `nexus:dev` sizes the change as large', '`git.push` or `git.pr` in `.nexus/dev.yaml` is `never`', 'stop and state the question',
+      'does not go beyond the approvals given here'], prompt);
+    assertNotIn('Your own approvals are those of', prompt);
+  });
+
+  test('N5: run takes the approvals from the same check as the command, and stops on approvals-bad', () => {
+    const one = step(workflow('run'), 1).replace(/\s+/g, ' ');
+    assertAllIn(['`approvals-bad`', 'approvals: <approvals>', 'task-state.mts" command'], one);
+    assertAllIn(['approvals-bad', 'run.approvals'], read(SKILL).replace(/\s+/g, ' '));
+  });
+
+  test('the settings value comes from task-state settings, and a path it refuses means a launch without --settings, not a stop', () => {
+    const text = runFlat();
+    assertAllIn(['task-state.mts" settings <absolute task folder>', '`settings-path-bad`', 'exit 1', 'without `--settings`'], text);
   });
 });

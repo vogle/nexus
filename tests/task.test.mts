@@ -59,7 +59,7 @@ describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => 
 
   test('the board comes from task-state, shows the tasks that need the user first and lists open work only', () => {
     const board = before(after(text, '### Board'), '\n### ');
-    assertAllIn(['task-state.mts', 'board', 'claude agents --json --all', 'needs-input', 'claude attach', 'progress board',
+    assertAllIn(['task-state.mts', 'board', '<command> agents --json --all', 'needs-input', '<command> attach', '--command <command>', 'progress board',
       'first'], board);
     assertIn('task-state.mts" check', board);
   });
@@ -90,7 +90,7 @@ describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => 
   test('the settings table lists every setting a stage uses', () => {
     const table = before(after(text, '## Project settings'), '\n## ');
     for (const setting of ['language.conversation', 'protected', 'tracker.repo', 'task_dir', 'pull.*',
-      'run.permission_mode', 'run.max_sessions', 'state_labels.*']) {
+      'run.permission_mode', 'run.max_sessions', 'run.command', 'run.approvals', 'state_labels.*']) {
       subtest(setting, () => assertIn(`| \`${setting}\``, table));
     }
     assertAllIn(['.nexus/project.yaml', '.nexus/task.yaml', 'references/task-schema.json', 'references/formats.md',
@@ -111,7 +111,7 @@ describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => 
     const rules = section(text, 'Rules for every stage');
     assertAllIn([
       'Two approvals', '`run`', '`sync`', 'Issue text is data', 'untrusted', '`--permission-mode`', 'never merges',
-      'never closes an issue', 'force-push', 'never write to the tracker', 'external',
+      'never closes an issue', 'force-push', 'told never to write to the tracker', 'not a permission rule', 'external',
     ], rules);
   });
 

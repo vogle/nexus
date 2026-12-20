@@ -6,6 +6,8 @@
 //   task-state.mts plan-sync <task_dir> --agents <file> --prs <file> --issues <folder> [--project <dir>]
 //                            [--gh-user <login>] [--label <state>=<name>]... [--comments-language <auto|ko|ja|en>] [--json]
 //   task-state.mts language <record>
+//   task-state.mts command <settings file> [--json]
+//   task-state.mts settings <absolute task folder>
 //
 // <task_dir> holds one record per task: `github-<owner>-<repo>-<number>.md` (the form of references/formats.md); other
 // files and folders in it are ignored. The script reads the files it is given, makes no network call (no network),
@@ -17,6 +19,17 @@
 //            (Hangul, Kana and Latin letters; code, links and the fixed lines `pull` writes are not counted; too few
 //            letters, Han characters alone, or a tie give en). `pull` writes the printed value into the record, so the
 //            model never chooses it and the issue text never goes through a command line.
+// command    The command the pack runs Claude Code with and the approvals mode, read from `run.command` and `run.approvals` of
+//            the settings file (`.nexus/task.yaml`; `approvals-bad` for a value that is not `attended` or `autonomous`; a file
+//            this small reader could mistake for the defaults, such as a quoted or merged key, a BOM or a key twice, is refused
+//            too). The command:
+//            `auto` or a missing key is `claude`, called with the session's own environment unchanged; any other value must
+//            be one command name or path (letters, digits and `. _ / + @ -` only, not starting with `-`), else the problem is
+//            `command-bad`. The script reads the file itself so that a value is never put on a command line before it is
+//            checked. `board --command <name>` shows the `attach` lines with that command instead of `claude`.
+// settings   The `--settings` value of a launch: one `Read` allow rule on the absolute task folder (`Read(//<path>/**)`), printed as
+//            JSON on one line; a path with a character outside letters, digits, spaces and `. _ / + @ -`, or a relative one,
+//            is `settings-path-bad` (exit 1, no value), so a glob character cannot widen the rule.
 // board      Each record's state, from the record, the sessions (`--agents`, the JSON of `claude agents --json --all`)
 //            and the pull requests (`--prs`, a list from `gh api repos/<owner>/<repo>/pulls?state=all`). A task in
 //            `needs-input` carries its `claude attach <id>` line. `--project` is the project folder (default: the
@@ -141,7 +154,9 @@ const WORD = /^[A-Za-z0-9._-]+$/;
 const USAGE = [
   'usage: task-state.mts check <task_dir> [--json]',
   '       task-state.mts language <record>',
-  '       task-state.mts board <task_dir> --agents <file> --prs <file> [--project <dir>] [--gh-user <login>] [--json]',
+  '       task-state.mts command <settings file> [--json]',
+  '       task-state.mts settings <absolute task folder>',
+  '       task-state.mts board <task_dir> --agents <file> --prs <file> [--project <dir>] [--gh-user <login>] [--command <name>] [--json]',
   '       task-state.mts plan-sync <task_dir> --agents <file> --prs <file> --issues <folder> [--project <dir>]',
   '                                [--gh-user <login>] [--label <state>=<name>]... [--comments-language <auto|ko|ja|en>] [--json]',
 ].join('\n');
@@ -442,7 +457,7 @@ function agentOf(record: TaskRecord, agents: Agent[], project: string): Agent | 
 }
 
 /** A task's state now, from the record, its session and its pull request. */
-function derive(record: TaskRecord, agent: Agent | undefined, pull: Pull | undefined): Derived {
+function derive(record: TaskRecord, agent: Agent | undefined, pull: Pull | undefined, command = DEFAULT_COMMAND): Derived {
   const recorded = record.fields.state ?? '';
   if (recorded === 'failed' || recorded === 'imported') return { state: recorded, reason: record.fields.reason || undefined };
   if (pull !== undefined) {
@@ -454,12 +469,176 @@ function derive(record: TaskRecord, agent: Agent | undefined, pull: Pull | undef
     const lost = recorded === 'running' || recorded === 'needs-input';
     return { state: recorded, note: lost ? `no session found for ${record.fields.session ?? ''}` : undefined };
   }
-  const attach = `claude attach ${agent.id || agent.sessionId}`;
+  const attach = `${command} attach ${agent.id || agent.sessionId}`;
   if (agent.state === 'blocked' || agent.waitingFor !== '') {
     return { state: 'needs-input', attach, waitingFor: agent.waitingFor || undefined };
   }
   if (agent.state === 'done') return { state: 'needs-input', attach, note: 'the session stopped and no pull request is open' };
   return { state: 'running' };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// command
+
+/** The command the pack runs Claude Code with when `run.command` is `auto` or missing. */
+const DEFAULT_COMMAND = 'claude';
+/** One command name or path: it goes first on a shell line, so no space, option, quote or shell character may be in it. */
+const COMMAND = /^[A-Za-z0-9._/][A-Za-z0-9._/+@-]*$/;
+const MAX_COMMAND = 200;
+const COMMAND_RULE = 'run.command must be `auto` or one command name or path of letters, digits and . _ / + @ - (no space, option, quote or shell character)';
+
+/** Why a `run.command` value is refused, or null when it is `auto` or one command name or path. */
+export function commandProblem(value: string): string | null {
+  if (value === 'auto') return null;
+  if (value.length > MAX_COMMAND) return `${COMMAND_RULE}; this one is over ${MAX_COMMAND} characters`;
+  return COMMAND.test(value) ? null : `${COMMAND_RULE}; got ${JSON.stringify(plain(value).slice(0, MAX_TITLE))}`;
+}
+
+type RunValue = { value: string | null; line: number; problem?: string };
+type RunSettings = { problems: { line: number; message: string; approvals: boolean }[]; command: RunValue | null; approvals: RunValue | null };
+
+/** The scalar after `key:` of a settings line: a plain, a single-quoted or a double-quoted value, without the trailing comment. */
+function scalarOf(rest: string): string | null {
+  const text = rest.trim();
+  const double = /^"((?:[^"\\]|\\.)*)"[ \t]*(?:#.*)?$/.exec(text);
+  if (double !== null) {
+    try {
+      const value: unknown = JSON.parse(`"${double[1]}"`);
+      return typeof value === 'string' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  const single = /^'((?:[^']|'')*)'[ \t]*(?:#.*)?$/.exec(text);
+  if (single !== null) return single[1]!.replace(/''/g, "'");
+  return text.replace(/(?:^|[ \t]+)#.*$/, '').trim();
+}
+
+const blankOrComment = (line: string): boolean => line.trim() === '' || line.trimStart().startsWith('#');
+
+/**
+ * `run.command` and `run.approvals` of a settings file (`.nexus/task.yaml`), read from the lines of its `run:` block. A key
+ * that is missing is null. Whatever this small reader cannot be sure of would silently read as the default, so it is a
+ * problem instead: a byte order mark, a `run:` written inline, quoted or twice, a quoted, merged or complex key in the
+ * block, a key twice, and a value that goes on to the next line.
+ */
+function runSettingsOf(text: string): RunSettings {
+  const out: RunSettings = { problems: [], command: null, approvals: null };
+  const fail = (line: number, message: string, approvals = false): void => { out.problems.push({ line, message, approvals }); };
+  if (text.startsWith('﻿')) {
+    fail(1, 'the file starts with a byte order mark, so its keys cannot be read: save it as UTF-8 without one');
+    return out;
+  }
+  const lines = splitLines(text);
+  const starts = lines.flatMap((line, index) => (/^(?:run|"run"|'run')[ \t]*:/.test(line) ? [index] : []));
+  if (starts.length === 0) return out;
+  if (starts.length > 1) {
+    fail(starts[1]! + 1, 'run is written twice: keep one run block');
+    return out;
+  }
+  const start = starts[0]!;
+  if (!/^run:[ \t]*(?:#.*)?$/.test(lines[start]!)) {
+    fail(start + 1, 'run is written inline or quoted, so run.command cannot be read: write the run block as indented lines');
+    return out;
+  }
+  let indent = -1;
+  for (let index = start + 1; index < lines.length; index += 1) {
+    const line = lines[index]!;
+    if (blankOrComment(line)) continue;
+    const width = line.length - line.trimStart().length;
+    if (width === 0) break;
+    if (indent === -1) indent = width;
+    if (width !== indent) continue;
+    const body = line.trimStart();
+    if (/^(?:<<|\?|["'])/.test(body)) {
+      fail(index + 1, 'the run block has a quoted, merged or complex key, which cannot be read: write plain keys');
+      continue;
+    }
+    const found = /^(command|approvals)[ \t]*:(?:[ \t]+(.*))?$/.exec(body);
+    if (found === null) continue;
+    const key = found[1] as 'command' | 'approvals';
+    const isApprovals = key === 'approvals';
+    if (out[key] !== null) {
+      fail(index + 1, `run.${key} is written twice: keep one`, isApprovals);
+      continue;
+    }
+    let problem: string | undefined;
+    for (let next = index + 1; next < lines.length; next += 1) {
+      const after = lines[next]!;
+      if (blankOrComment(after)) continue;
+      if (after.length - after.trimStart().length > indent) problem = `run.${key} goes on to the next line: write one value on one line`;
+      break;
+    }
+    out[key] = problem === undefined ? { value: scalarOf(found[2] ?? ''), line: index + 1 } : { value: null, line: index + 1, problem };
+  }
+  return out;
+}
+
+const APPROVALS = ['attended', 'autonomous'];
+
+/** The command and the approvals of a settings file: `claude` and `attended` for a missing key, else the value or a problem. */
+function commandMode(options: Options): Result {
+  const found = runSettingsOf(readSmallFile(options.folder));
+  const problems: Problem[] = found.problems.map((problem) => ({
+    file: problem.approvals ? 'run.approvals' : 'run.command', line: problem.line, rule: problem.approvals ? 'approvals-bad' : 'command-bad', message: problem.message,
+  }));
+  let command: string | null = DEFAULT_COMMAND;
+  let source = 'auto';
+  if (found.command !== null) {
+    const why = found.command.problem ?? (found.command.value === null ? commandProblem('') : commandProblem(found.command.value));
+    if (why !== null) problems.push({ file: 'run.command', line: found.command.line, rule: 'command-bad', message: why });
+    else if (found.command.value !== 'auto') {
+      command = found.command.value;
+      source = 'run.command';
+    }
+  }
+  let approvals: string | null = 'attended';
+  let approvalsSource = 'default';
+  if (found.approvals !== null) {
+    const value = found.approvals.value;
+    if (found.approvals.problem !== undefined || value === null || !APPROVALS.includes(value)) {
+      const message = found.approvals.problem ?? `run.approvals must be attended or autonomous; got ${JSON.stringify(plain(value ?? '').slice(0, MAX_TITLE))}`;
+      problems.push({ file: 'run.approvals', line: found.approvals.line, rule: 'approvals-bad', message });
+    } else {
+      approvals = value;
+      approvalsSource = 'run.approvals';
+    }
+  }
+  const code = problems.length > 0 ? 1 : 0;
+  if (code === 1) {
+    command = null;
+    approvals = null;
+  }
+  if (options.json) {
+    const report = { command, source: command === null ? null : source, approvals, approvals_source: approvals === null ? null : approvalsSource, problems };
+    return { code, stdout: `${JSON.stringify(report, null, 2)}\n`, stderr: '' };
+  }
+  const summary = command === null ? 'task-state command: refused\n' : `task-state command: ${command} (${source}); approvals: ${approvals} (${approvalsSource})\n`;
+  return { code, stdout: problemLines(problems) + summary, stderr: '' };
+}
+
+const SETTINGS_PATH = /^\/[\p{L}\p{N} ._/+@-]+$/u;
+
+/** The `--settings` value of a launch: one `Read` allow rule on the absolute task folder, or the reason there is none. */
+function settingsMode(options: Options): Result {
+  const path = options.folder.replace(/\/+$/, '');
+  let why: string | null = null;
+  if (!SETTINGS_PATH.test(path)) why = 'the task folder must be an absolute path of letters, digits, spaces and . _ / + @ - only (a glob character, a quote or another character could widen the rule)';
+  else if (path.split('/').some((part) => part === '..' || part === '.')) why = 'the task folder must not hold a . or .. part';
+  if (why !== null) {
+    return { code: 1, stdout: problemLines([{ file: 'task_dir', line: 1, rule: 'settings-path-bad', message: why }]), stderr: '' };
+  }
+  const settings = { permissions: { allow: [`Read(/${path}/**)`] } };
+  return { code: 0, stdout: `${JSON.stringify(settings)}\n`, stderr: '' };
+}
+
+/** The command the board shows in its `attach` lines: `--command`, `claude` for `auto` or none. A bad value is bad input. */
+function commandOf(options: Options): string {
+  const value = options.values.command;
+  if (value === undefined || value === 'auto') return DEFAULT_COMMAND;
+  const why = commandProblem(value);
+  if (why !== null) throw new UsageError(`--command: ${why}`);
+  return value;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -482,10 +661,12 @@ const shortTitle = (title: string): string => {
 };
 
 /** One row per record that passed `check`, in the order the user needs them. */
-function boardRows(records: TaskRecord[], agents: Agent[], pulls: Pull[], project: string, ghUser: string | undefined): Row[] {
+function boardRows(
+  records: TaskRecord[], agents: Agent[], pulls: Pull[], project: string, ghUser: string | undefined, command: string,
+): Row[] {
   const rows: Row[] = records.map((record) => {
     const f = record.fields;
-    const derived = derive(record, agentOf(record, agents, project), pullOf(record, pulls, ghUser));
+    const derived = derive(record, agentOf(record, agents, project), pullOf(record, pulls, ghUser), command);
     const row: Row = {
       key: f.key!, number: Number(f.number), title: shortTitle(titleOf(f.title!) ?? ''), state: derived.state, recorded_state: f.state!,
       author: f.author!, association: f.association!, external: !INTERNAL.has(f.association!),
@@ -523,7 +704,7 @@ function boardMode(options: Options): Result {
   const agents = readAgents(options.values.agents!);
   const read = readPulls(options.values.prs!);
   problems.push(...read.problems);
-  const rows = boardRows(records, agents, read.pulls, resolve(options.values.project ?? process.cwd()), ghUserOf(options));
+  const rows = boardRows(records, agents, read.pulls, resolve(options.values.project ?? process.cwd()), ghUserOf(options), commandOf(options));
   const code = problems.length > 0 ? 1 : 0;
   if (options.json) return { code, stdout: `${JSON.stringify({ tasks: rows, problems }, null, 2)}\n`, stderr: '' };
   const counts = ORDER.map((state) => [state, rows.filter((row) => row.state === state).length] as const).filter(([, n]) => n > 0);
@@ -751,10 +932,12 @@ type Options = { mode: string; folder: string; json: boolean; values: Record<str
 const VALUE_OPTIONS: Record<string, string[]> = {
   check: [],
   language: [],
-  board: ['agents', 'prs', 'project', 'gh-user'],
+  command: [],
+  settings: [],
+  board: ['agents', 'prs', 'project', 'gh-user', 'command'],
   'plan-sync': ['agents', 'prs', 'issues', 'project', 'label', 'gh-user', 'comments-language'],
 };
-const NEEDED: Record<string, string[]> = { check: [], language: [], board: ['agents', 'prs'], 'plan-sync': ['agents', 'prs', 'issues'] };
+const NEEDED: Record<string, string[]> = { check: [], language: [], command: [], settings: [], board: ['agents', 'prs'], 'plan-sync': ['agents', 'prs', 'issues'] };
 
 function parseArgs(args: string[]): Options {
   const mode = args[0];
@@ -779,7 +962,7 @@ function parseArgs(args: string[]): Options {
     } else if (folder === undefined) folder = arg;
     else throw new UsageError(`unexpected argument ${JSON.stringify(arg)}`);
   }
-  if (folder === undefined) throw new UsageError(mode === 'language' ? 'no record file given' : 'no task folder given');
+  if (folder === undefined) throw new UsageError(mode === 'language' ? 'no record file given' : mode === 'command' ? 'no settings file given' : 'no task folder given');
   if (values['gh-user'] !== undefined && !AUTHOR.test(values['gh-user'])) throw new UsageError('--gh-user must be a GitHub login');
   if (values['comments-language'] !== undefined && !['auto', ...LANGUAGES].includes(values['comments-language'])) {
     throw new UsageError('--comments-language must be auto, ko, ja or en');
@@ -821,6 +1004,8 @@ export function run(args: string[]): Result {
     const options = parseArgs(args);
     if (options.mode === 'check') return checkMode(options);
     if (options.mode === 'language') return languageMode(options);
+    if (options.mode === 'command') return commandMode(options);
+    if (options.mode === 'settings') return settingsMode(options);
     if (options.mode === 'board') return boardMode(options);
     return planSyncMode(options);
   } catch (err) {

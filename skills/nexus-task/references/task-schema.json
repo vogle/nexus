@@ -51,7 +51,7 @@
       "additionalProperties": false,
       "properties": {
         "permission_mode": {
-          "description": "The permission mode of every task session, passed as --permission-mode on each launch. Issue text is untrusted input, so the default is default: the session asks before it edits or runs anything. acceptEdits lets it edit files without asking. auto can run without asking, and a session without a mode of its own would start in the user's own mode, which may be auto: run never leaves the mode out. bypassPermissions and dontAsk are not offered. A task of an external author (an association other than OWNER, MEMBER or COLLABORATOR) starts in default even when this is acceptEdits or auto; the setting itself is not changed.",
+          "description": "The permission mode of every attended task session, passed as --permission-mode on each launch. Issue text is untrusted input, so the default is default: the session asks before it edits or runs anything. acceptEdits lets it edit files without asking. auto can run without asking, and a session without a mode of its own would start in the user's own mode, which may be auto: run never leaves the mode out. bypassPermissions and dontAsk are not offered. A task of an external author (an association other than OWNER, MEMBER or COLLABORATOR) starts in default even when this is acceptEdits or auto; the setting itself is not changed. With approvals autonomous, the tasks of members start in auto and this setting applies to none of them.",
           "default": "default",
           "enum": ["default", "plan", "acceptEdits", "auto"]
         },
@@ -61,6 +61,18 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 8
+        },
+        "command": {
+          "description": "The command run calls Claude Code with: the launch, agents --json, and the attach, stop and rm lines it shows. auto (the default) calls claude with the session's own environment unchanged, so a setup that separates accounts by environment variables keeps its account. Any other value is one command name or path (a wrapper, another install): letters, digits and . _ / + @ - only, not starting with -, up to 200 characters, so no space, option, quote or shell character can reach the shell line. Task sessions run with the account of that command. task-state.mts reports a value that breaks this as command-bad.",
+          "default": "auto",
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(auto|[A-Za-z0-9._/][A-Za-z0-9._/+@-]*)$"
+        },
+        "approvals": {
+          "description": "Who gives the approvals of nexus:dev in a task session. attended (the default): the session starts as before, in the configured permission mode, and the user gives the plan and commit approvals in the session (claude attach). autonomous: the session gets those approvals in advance, starts in permission mode auto and runs to a pull request, which is where the user reviews; it edits files and runs commands without asking, and is told to commit only after its own independent review passes, to push only its task branch and never to merge. These limits are instructions in the first prompt, not permission rules: what stands between issue text and the user's credentials is Claude Code's auto mode classifier. A task of an external author is attended, in permission mode default, whatever this says.",
+          "default": "attended",
+          "enum": ["attended", "autonomous"]
         }
       }
     },
