@@ -1,0 +1,24 @@
+.github/workflows/checks.yml
+  s_4d5978c4794109::t_e074899409a78c 1-50
+.nexus/dev.yaml
+  s_4d5978c4794109::t_e074899409a78c 25
+AGENTS.md
+  s_4d5978c4794109::t_e074899409a78c 32-40
+  s_4d5978c4794109::t_c1a68a36c8a37b 52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dfe866851c2312d1b0f0af0e9d409dbb1e11c923",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
