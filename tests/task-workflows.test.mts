@@ -1087,3 +1087,22 @@ describe('after the review of the hardening: the personal file must be git-ignor
     assertAllIn(['both', 'one reason', 'the earlier one', 'the permission'], plan);
   });
 });
+
+describe('the README usage block says how a task session\'s approvals work (issue #1)', () => {
+  const common = ['run.approvals', 'claude attach <id>', 'autonomous', '.nexus/.local/task.yaml'];
+  const cases = [
+    { file: 'README.md', words: [...common, 'attended (the default)', 'pull request'] },
+    { file: 'README.ko.md', words: [...common, 'attended(기본)', 'PR'] },
+    { file: 'README.ja.md', words: [...common, 'attended（既定）', 'プルリクエスト'] },
+  ];
+  for (const { file, words } of cases) {
+    test(`${file}: the line under /nexus:task run is a comment on attended and autonomous`, () => {
+      const text = read(repoPath(file)).split('\n');
+      const at = text.findIndex((line) => line.startsWith('/nexus:task run '));
+      assert.ok(at >= 0, `${file} has no /nexus:task run line`);
+      const next = text[at + 1] ?? '';
+      assertRegex(next, /^ +# /);
+      assertAllIn(words, next);
+    });
+  }
+});

@@ -55,6 +55,7 @@ Use one method per tool. Two methods in the same tool load every skill twice; `/
 /nexus:task setup                    # task settings: .nexus/task.yaml
 /nexus:task pull 12 15               # GitHub issues as task records
 /nexus:task run                      # one background session per task, in its own worktree
+                                     # with run.approvals: attended (the default) you approve each session's plan and commit (claude attach <id>); with autonomous, set in .nexus/.local/task.yaml, sessions run to a pull request you review
 ```
 
 Run `/nexus:dev` with nothing after it to pick the next stage.
