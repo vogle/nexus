@@ -204,25 +204,42 @@ export function removeQuietly(path: string): void {
   }
 }
 
+/** Close `fd`, which may already be closed. */
+export function closeQuietly(fd: number): void {
+  try {
+    closeSync(fd);
+  } catch {
+    // already closed
+  }
+}
+
 /**
- * Move the finished temporary file (its `fd` already closed) to its target. First look at the path once more: it must
- * still be a regular file that is the file that was written, not a link or another file put there since. A file that
- * is not is removed (a link is removed, not what it leads to) and the move is refused.
+ * Move the finished temporary file to its target, then close its `fd`. The `fd` stays open until after the move, so the
+ * file system cannot give its inode number to another file in the meantime (Linux reuses a freed number at once, so a
+ * check after the close could take a new file for the one written). First look at the path once more: it must still be
+ * a regular file that is the file the open `fd` holds, not a link or another file put there since. A file that is not
+ * is removed (a link is removed, not what it leads to) and the move is refused.
  */
 export function moveIntoPlace(temp: Temp): void {
   testHooks.beforeMove?.(temp);
   let same = false;
   try {
     const here = lstatSync(temp.path);
-    same = here.isFile() && here.dev === temp.dev && here.ino === temp.ino;
+    const open = fstatSync(temp.fd);
+    same = here.isFile() && here.dev === temp.dev && here.ino === temp.ino && open.dev === temp.dev && open.ino === temp.ino;
   } catch {
     same = false;
   }
   if (!same) {
+    closeQuietly(temp.fd);
     removeQuietly(temp.path);
     throw new InputError(`refusing to write: the temporary file was replaced while it was being written: ${shownPath(temp.target)}`);
   }
-  renameSync(temp.path, temp.target);
+  try {
+    renameSync(temp.path, temp.target);
+  } finally {
+    closeQuietly(temp.fd);
+  }
 }
 
 /** Write all of `content` to the open file `fd`, then flush it to disk. */
@@ -239,19 +256,15 @@ export function replaceFile(target: string, content: Buffer | string): void {
   try {
     testHooks.beforeWrite?.(temp);
     writeAll(temp.fd, content);
-    closeSync(temp.fd);
   } catch (error) {
-    try {
-      closeSync(temp.fd);
-    } catch {
-      // already closed
-    }
+    closeQuietly(temp.fd);
     removeQuietly(temp.path);
     throw error;
   }
   try {
     moveIntoPlace(temp);
   } catch (error) {
+    closeQuietly(temp.fd);
     removeQuietly(temp.path);
     throw error;
   }
