@@ -1,0 +1,18 @@
+{
+  "number": 19,
+  "title": "Issue 19",
+  "state": "open",
+  "user": {
+    "login": "dev-member"
+  },
+  "author_association": "MEMBER",
+  "labels": [
+    {
+      "id": 1000,
+      "name": "nexus:pr-open",
+      "color": "ededed"
+    }
+  ],
+  "comments": 0,
+  "html_url": "https://github.com/acme/shop/issues/19"
+}

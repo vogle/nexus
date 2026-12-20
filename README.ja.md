@@ -14,8 +14,9 @@ Claude Code と Codex で使うハブスキルとワークフローパックで�
 | `qa` | `/nexus:qa` | 作成済みの Web アプリのブラウザーテスト：SPEC やトレーサビリティ表から計画を作り、実際のブラウザーで実行してスクリーンショットを証拠に残し、報告書をレビューする |
 | `idea` | `/nexus:idea` | 作る前のアイデアの検討とリサーチ：ユーザーが確認した前提、レッドチーム、未解決の質問ごとの出典付きの根拠を経て、`arch` が入力にできるアイデアブリーフで終わる |
 | `ui` | `/nexus:ui` | AI が作った感じのしない画面デザイン：互いに違う HTML のスケッチ 3 つ、選んだスケッチをバージョン履歴つきで少しずつ磨くこと、ユーザーが承認する `DESIGN.md`、そのトークンで作る最初の画面、スクリーンショットと決定論的なリントと独立したレビュアーによるレビュー |
+| `task` | `/nexus:task` | GitHub の Issue を並列の worktree セッションで進める：Issue をタスクの記録として取り込み、選んだタスクごとに専用の git worktree でバックグラウンドの Claude Code セッションを 1 つ起動し（各セッションは通常の `dev` の流れと自分の承認に従う）、あなたの対応が要るものをまとめたボードを表示し、状態とプルリクエストのリンクを Issue に書き戻す |
 
-Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:idea`、`/nexus:ui` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa`、`$nexus:idea`、`$nexus:ui` と入力します。
+Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:idea`、`/nexus:ui`、`/nexus:task` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa`、`$nexus:idea`、`$nexus:ui`、`$nexus:task` と入力します。
 
 ## インストール
 
@@ -25,7 +26,7 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 | --- | --- |
 | Claude Code（プラグイン） | `/plugin marketplace add vogle/nexus` の後に `/plugin install nexus@vogle`。シェルからは `claude plugin install nexus@vogle --scope project` |
 | Codex（プラグイン） | `codex plugin marketplace add vogle/nexus` の後に `codex plugin add nexus@vogle` |
-| どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea nexus:ui -a claude-code -a codex` |
+| どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea nexus:ui nexus:task -a claude-code -a codex` |
 
 - Claude Code プラグインが有効な間は、すべての応答に Nexus 出力スタイル（`nexus:Nexus`）が適用され、ユーザーが選んだスタイルより優先されます。インストールまたは更新した後は Claude Code を再起動してください。特定のプロジェクトで自分のスタイルを使いたい場合は、そのプロジェクトで自分だけプラグインを無効にします：`claude plugin disable nexus@vogle --scope local`（`--scope project` にするとリポジトリを使う全員に対して無効になります）。
 - Claude Code プラグインにはすべてのパックのエージェント（dev エージェント、`arch-reviewer`、`qa-reviewer`、`idea-researcher`、`idea-reviewer`、`ui-reviewer`）が含まれています。スキルフォルダーでインストールした場合は、各パックの setup（`/nexus:dev setup`、`/nexus:arch setup`、`/nexus:qa setup`、`/nexus:idea setup`、`/nexus:ui setup`）が承認を得てからエージェントをプロジェクトにコピーします。Codex は信頼済みのプロジェクトでのみ `.codex/agents/` を読みます。Codex プラグインでも setup が同じ処理をする想定ですが、その経路はまだ試していません。
@@ -51,6 +52,9 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 /nexus:idea research <id>            # ブリーフの未解決の質問ごとに出典を探す
 /nexus:ui setup                      # ui の設定、スタック、ブラウザーツール：.nexus/ui.yaml
 /nexus:ui direction <id>             # ブリーフ、スケッチ 3 つ、選んだ案を磨く、承認する DESIGN.md
+/nexus:task setup                    # task の設定：.nexus/task.yaml
+/nexus:task pull 12 15               # GitHub の Issue をタスクの記録として取り込む
+/nexus:task run                      # タスクごとに専用の worktree でバックグラウンドセッションを 1 つ起動
 ```
 
 `/nexus:dev` を何も付けずに実行すると、次のステージを選べます。
@@ -102,6 +106,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | RFP ファイル | `arch` は RFP ファイルをお使いのマシン上で読みます。ファイルのテキストはセッションがすでに使っているモデルサービスにだけ送られ、それ以外は何もアップロードしません。Excel ファイルは Node（22.18 以上）だけで読み書きでき、希望すれば CSV でも書き出せます。 | [export.md](skills/nexus-arch/workflows/export.md) |
 | ブラウザーツール | `qa` は agent-browser、Aside、Playwright のうち、インストール済みで動く最初のツールで計画を実行します（agent-browser が先頭なのは、ホスト一覧を自分で守り、ユーザー自身が行う手順を見えるウィンドウで行えるためです）。`Kind: debug` のシナリオはバグやコンソールのロジックを調べ、Chrome DevTools MCP があればその上で、なければ agent-browser で実行し、承認済みの計画に書かれた読み取り専用の `js:` 式でのみページの状態を読みます。どれも任意で、足りないツールのインストール方法は `/nexus:qa setup` が案内し、各ツールのバージョンを表示して、古いものは確認のうえでアップグレードします。`perf` チェックは Chrome DevTools MCP サーバーでパフォーマンストレースと Lighthouse 監査（アクセシビリティ、SEO、ベストプラクティスを見るもので、パフォーマンスは見ません）を行い、読み取り専用で、シナリオは実行せず、ツールの順序にも入りません。サインイン済みのブラウザーには個人情報が映ることがあるため、スクリーンショットとログは git の外の `.nexus/.local/qa` に保存されます。 | [browsers.md](skills/nexus-qa/references/browsers.md) |
 | デザインチェック | `ui` は決定論的なチェックだけでブロックします。`design-check lint` の Floor ルールは常にブロックし（グラデーションの文字、ダミーテキスト、コントラスト 4.5:1 未満）、Reflex ルールは `DESIGN.md` に理由付きの例外を書かない限りブロックし（フレームワーク既定のインディゴ、同じカード 3 枚、ガラス調パネルなど。`references/lint-rules.md`）、Finish ルールはブロックしません。スケッチは HTML ファイルで、画像は生成せず、デザインサービスには何も送りません。スクリーンショットは git の外の `.nexus/.local/ui` に置きます。 | [lint-rules.md](skills/nexus-ui/references/lint-rules.md) |
+| タスクセッション | `task` はタスクごとに `.nexus/task.yaml` のモード（既定は `default`）を `--permission-mode` で指定してセッションを起動します。Issue の文章は信頼できない入力なので、セッションが手元の既定モード（`auto` のことがあります）で起動しないようにするためです。同時に動くのは `run.max_sessions`（既定は 2）個までで、セッションはタスクの記録をデータとしてだけ読みます。GitHub に書き込むのは `sync` だけで、承認のあとに、固定テンプレートのコメント（隠しマーカー付き）と設定した状態ラベルだけを書きます。マージ、Issue のクローズ、強制 push、ブランチの削除はしません。非公開リポジトリの Issue の文章がコミットされないよう、タスクの記録は git の外の `.nexus/.local/task` に置きます。 | [run.md](skills/nexus-task/workflows/run.md) |
 | リサーチツール | `idea research` は、まずホストの組み込みウェブ検索を使い、setup でオンにした場合だけ Firecrawl（Firecrawl のクレジットを使います）、その実行でユーザーが許可したときだけ Aside を使います。検索語は既定（`search.generalize`）では分野の一般的な言葉だけで、アイデアや自分の製品の名前は入れず、最初の検索の前に検索語を見せます。 | [research.md](skills/nexus-idea/workflows/research.md) |
 | aislop | `/nexus:dev setup` は aislop がすでに入っているときだけ提案し、利用統計と履歴ファイルはオフにして実行します。 | [setup.md](skills/nexus-dev/workflows/setup.md) |
 

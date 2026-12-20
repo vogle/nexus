@@ -1,0 +1,77 @@
+[
+  {
+    "url": "https://api.github.com/repos/acme/shop/pulls/31",
+    "id": 9031,
+    "number": 31,
+    "state": "open",
+    "title": "Closes #18",
+    "user": {
+      "login": "dev-member",
+      "type": "User"
+    },
+    "html_url": "https://github.com/acme/shop/pull/31",
+    "head": {
+      "ref": "worktree-task-18",
+      "sha": "abc31",
+      "repo": {
+        "full_name": "acme/shop",
+        "fork": false
+      }
+    },
+    "base": {
+      "ref": "main"
+    },
+    "merged_at": null,
+    "draft": false
+  },
+  {
+    "url": "https://api.github.com/repos/acme/shop/pulls/32",
+    "id": 9032,
+    "number": 32,
+    "state": "closed",
+    "title": "Closes #19",
+    "user": {
+      "login": "dev-member",
+      "type": "User"
+    },
+    "html_url": "https://github.com/acme/shop/pull/32",
+    "head": {
+      "ref": "worktree-task-19",
+      "sha": "abc32",
+      "repo": {
+        "full_name": "acme/shop",
+        "fork": false
+      }
+    },
+    "base": {
+      "ref": "main"
+    },
+    "merged_at": "2026-12-19T09:00:00Z",
+    "draft": false
+  },
+  {
+    "url": "https://api.github.com/repos/acme/shop/pulls/33",
+    "id": 9033,
+    "number": 33,
+    "state": "closed",
+    "title": "Closes #99",
+    "user": {
+      "login": "dev-member",
+      "type": "User"
+    },
+    "html_url": "https://github.com/acme/shop/pull/33",
+    "head": {
+      "ref": "worktree-task-99",
+      "sha": "abc33",
+      "repo": {
+        "full_name": "acme/shop",
+        "fork": false
+      }
+    },
+    "base": {
+      "ref": "main"
+    },
+    "merged_at": null,
+    "draft": false
+  }
+]

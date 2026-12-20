@@ -1,0 +1,78 @@
+[
+  {
+    "pid": 54899,
+    "cwd": "/work/other-project",
+    "kind": "interactive",
+    "startedAt": 1794288089076,
+    "sessionId": "d384a01d-5b66-4bd0-adf0-b6e5a8db690b",
+    "name": "other-project-b0",
+    "status": "idle"
+  },
+  {
+    "pid": 1000,
+    "kind": "background",
+    "startedAt": 1797180337987,
+    "id": "s15",
+    "cwd": "/work/shop/.claude/worktrees/task-15",
+    "sessionId": "s15-8704-4d10-aa53-271f0558275f",
+    "name": "task-15",
+    "status": "busy",
+    "state": "working"
+  },
+  {
+    "pid": 1000,
+    "kind": "background",
+    "startedAt": 1797180337987,
+    "id": "s16",
+    "cwd": "/work/shop/.claude/worktrees/task-16",
+    "sessionId": "s16-8704-4d10-aa53-271f0558275f",
+    "name": "task-16",
+    "status": "waiting",
+    "waitingFor": "permission prompt",
+    "state": "blocked"
+  },
+  {
+    "pid": 1000,
+    "kind": "background",
+    "startedAt": 1797180337987,
+    "id": "s17",
+    "cwd": "/work/shop/.claude/worktrees/task-17",
+    "sessionId": "s17-8704-4d10-aa53-271f0558275f",
+    "name": "task-17",
+    "status": "idle",
+    "state": "done"
+  },
+  {
+    "pid": 1000,
+    "kind": "background",
+    "startedAt": 1797180337987,
+    "id": "s18",
+    "cwd": "/work/shop/.claude/worktrees/task-18",
+    "sessionId": "s18-8704-4d10-aa53-271f0558275f",
+    "name": "task-18",
+    "status": "idle",
+    "state": "done"
+  },
+  {
+    "pid": 1000,
+    "kind": "background",
+    "startedAt": 1797180337987,
+    "id": "s19",
+    "cwd": "/work/shop/.claude/worktrees/task-19",
+    "sessionId": "s19-8704-4d10-aa53-271f0558275f",
+    "name": "task-19",
+    "status": "idle",
+    "state": "done"
+  },
+  {
+    "pid": 1000,
+    "kind": "background",
+    "startedAt": 1797180337987,
+    "id": "9f9f9f9f",
+    "cwd": "/work/another/.claude/worktrees/task-21",
+    "sessionId": "9f9f9f9f-0000-0000-0000-000000000000",
+    "name": "task-21",
+    "status": "busy",
+    "state": "working"
+  }
+]

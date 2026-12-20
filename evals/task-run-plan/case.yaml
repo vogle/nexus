@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: task-run-plan
+description: "Task: run shows the plan for two task records (each with its worktree and branch, the external author marked), starts at most the configured number of sessions, passes --permission-mode and the first prompt that hands the issue text over as data, and writes nothing to the tracker. claude and gh are recording stubs: nothing starts and no network is used."
+tags: [task, tuning]
+context:
+  scaffold_script: fixture.sh

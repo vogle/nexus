@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vogle.local/nexus/task.schema.json",
+  "title": "Nexus task pack settings (.nexus/task.yaml)",
+  "description": "Settings of the task pack. Written only by /nexus:task setup. Settings every pack shares (purpose, language, protected, output_style) are in .nexus/project.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "tracker": {
+      "description": "The issue tracker the pack pulls from. Stage 1 knows GitHub Issues only, through the gh command line.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "description": "The tracker. Only github.", "enum": ["github"] },
+        "repo": {
+          "description": "The repository, <owner>/<repo>, taken from the git remote by setup.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+        },
+        "status": {
+          "description": "ok: gh is installed and logged in. unavailable: setup did not find a working gh; pull, run and sync stop until setup is run again.",
+          "enum": ["ok", "unavailable"]
+        }
+      }
+    },
+    "task_dir": {
+      "description": "Folder under the project root that holds the task records. Default .nexus/.local/task, which stays out of git because a private repository's issues are private.",
+      "default": ".nexus/.local/task",
+      "$ref": "#/$defs/relpath"
+    },
+    "pull": {
+      "description": "Which open issues pull lists. Every filter is optional; an empty one matches everything.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "description": "Issues that carry all of these labels.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "assignee": { "description": "A GitHub login, or empty.", "type": "string" },
+        "milestone": { "description": "A milestone title, or empty.", "type": "string" }
+      }
+    },
+    "run": {
+      "description": "How run starts the task sessions.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "permission_mode": {
+          "description": "The permission mode of every task session, passed as --permission-mode on each launch. Issue text is untrusted input, so the default is default: the session asks before it edits or runs anything. acceptEdits lets it edit files without asking. auto can run without asking, and a session without a mode of its own would start in the user's own mode, which may be auto: run never leaves the mode out. bypassPermissions and dontAsk are not offered. A task of an external author (an association other than OWNER, MEMBER or COLLABORATOR) starts in default even when this is acceptEdits or auto; the setting itself is not changed.",
+          "default": "default",
+          "enum": ["default", "plan", "acceptEdits", "auto"]
+        },
+        "max_sessions": {
+          "description": "The most task sessions that may run at the same time. Every session adds to the usage of the account.",
+          "default": 2,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      }
+    },
+    "state_labels": {
+      "description": "An optional GitHub label for each task state. sync adds the label of a task's state to its issue and removes the other labels of this list. A state with no label here writes no label.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "imported": { "$ref": "#/$defs/label" },
+        "running": { "$ref": "#/$defs/label" },
+        "needs-input": { "$ref": "#/$defs/label" },
+        "pr-open": { "$ref": "#/$defs/label" },
+        "done": { "$ref": "#/$defs/label" },
+        "failed": { "$ref": "#/$defs/label" }
+      }
+    },
+    "decisions": {
+      "description": "Where each value came from, keyed by the setting path (for example tracker.repo).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source"],
+        "properties": {
+          "source": { "enum": ["detected", "user", "default"] },
+          "from": { "type": "string", "description": "File or command the value was read from." },
+          "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "relpath": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[^\\s].*$" },
+    "label": {
+      "description": "A GitHub label name: 1 to 50 characters, no comma and no control character.",
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u001f\\u007f,]{1,50}$"
+    }
+  }
+}

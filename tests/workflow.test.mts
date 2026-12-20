@@ -19,6 +19,7 @@ const SETUPS: Array<[string, string]> = [
   ['nexus-arch', 'skills/nexus-arch/workflows/setup.md'],
   ['nexus-qa', 'skills/nexus-qa/workflows/setup.md'],
   ['nexus-idea', 'skills/nexus-idea/workflows/setup.md'],
+  ['nexus-task', 'skills/nexus-task/workflows/setup.md'],
 ];
 const READMES = ['README.md', 'README.ko.md', 'README.ja.md'];
 

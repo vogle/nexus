@@ -30,6 +30,7 @@ Nexus는 반복 작업에 필요한 AI 스킬과 템플릿을 팩으로 묶어, 
 | `qa` | `engineering` | `nexus:qa` | 만들어진 결과물을 테스트한다(`docs/pack-plan.md`의 `web-qa`를 합친다) | 있음 |
 | `idea` | `product` | `nexus:idea` | 아이디어 검토와 리서치: 전제를 따지고 반박하는 `review`, 질문마다 출처를 찾는 `research`. 결과는 아이디어 브리프(문제, 대상, 근거와 출처, 반대 근거, 열린 질문)이고 `arch`로 넘긴다(`SPEC-20261215-idea-pack`) | 있음 |
 | `ui` | `design` | `nexus:ui` | AI가 만든 티가 나지 않는 화면 디자인: `direction`(현재 상태 기록, 브리프, 서로 다른 HTML 시안 세 개, `DESIGN.md`), `build`(토큰과 첫 화면), `review`(스크린샷, 결정론 린트, 독립 리뷰어). 결과는 승인된 `DESIGN.md`와 검토된 화면이고 코드 리뷰와 커밋은 `dev`로 넘긴다(`SPEC-20261216-ui-pack`) | 있음 |
+| `task` | `engineering` | `nexus:task` | 트래커의 작업을 가져와 작업마다 git worktree 하나와 Claude Code 세션 하나로 돌린다. 1단계는 GitHub Issues만이고 단계는 `setup`, `pull`, `run`, `sync`와 현황판이다. 세션은 평소의 `dev` 흐름으로 작업 하나를 끝내고, 트래커에는 `sync`만 쓴다(`SPEC-20261219-task-pack`, 조사는 `docs/task-tracker-research.md`) | 1단계 있음 |
 | `video`, `game`, `picturebook`, `marketing` | `creative`, `marketing` | 팩 ID와 같음 | 쇼츠·롱폼 대본과 편집 브리프, 게임 기획, 동화책, 채널별 캠페인 문안 | 반복이 확인되면 |
 
 이름을 정한 이유:
@@ -211,9 +212,10 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 | 3 | `idea` (완료) | 아이디어 검토·리서치, 결과는 아이디어 브리프. 두 단계(`review`, `research`)이고 `arch`가 브리프를 입력으로 받는다. 고객 인터뷰·설문, 재무 모델, 가격 연구, 구매자 패널 시뮬레이션은 넣지 않았다 |
 | 4 | `ui` (완료) | 화면 디자인. 단계는 setup → direction → build → review 넷이다. 기본 스택은 React + Tailwind + shadcn이고 다른 스택은 CSS 사용자 속성(토큰)만 지원한다. 시안은 HTML 스케치이고 이미지 생성, Figma, 유료 컴포넌트 서비스, 로고·일러스트 제작은 넣지 않았다 |
 | 5 | SPEC 형식 검사 (완료) | `dev`의 `scripts/spec-check.mts`. REQ마다 `shall` 하나, `When` REQ의 실패 경로, AC마다 `verify:`, Scope, 12개·400줄 기준을 읽기만 하는 스크립트가 확인하고, spec·build·finish 단계가 그것을 돌린다. 승인은 요구사항·AC·금지 경로·Decisions의 해시(digest)에 묶어서 승인 뒤에 그 내용이 바뀌면 build가 멈춘다(`SPEC-20261219-spec-check`). `nexus tool spec check`라는 별도 명령은 만들지 않았다 |
+| 6 | `task` (1단계 완료) | GitHub Issues를 작업 기록으로 가져와(`pull`) 작업마다 worktree 세션을 띄우고(`run`) 상태와 PR 링크를 이슈에 돌려준다(`sync`). 등록(`push`)은 2단계, ClickUp·Backlog는 3단계, Orca 실행 방식과 Codex는 4단계다. 아직 자동 폴링, 병합, 이슈 닫기, 작업끼리 충돌을 미리 나누는 계획은 없다 |
 | 이후 | `blog`, `video`, `marketing`, 프리셋·전역 설치, 목록·필터, Gemini CLI·Cursor 어댑터, 범용 팩 공개 | 해당 작업의 반복이나 실제 필요가 확인되면. 팩이 열 개를 넘으면 도메인별 목록을 검토한다 |
 
-모든 새 팩은 core의 글쓰기 규칙과 `prose-check`를 그대로 쓴다.
+모든 새 팩은 core의 글쓰기 규칙과 `prose-check`를 그대로 쓴다. 다만 `task`는 자기 글을 쓰지 않아(기록은 이슈 글을 데이터로 담고, 트래커 댓글은 고정 영어 템플릿이다) 쓸 곳이 없다.
 
 ### arch에서 build 중 정한 것
 
@@ -255,6 +257,16 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 - **Aside 스크린샷은 qa의 증거 기록기를 빌려 쓴다.** `aside repl`은 세션 밖에 쓸 수 없어서 스크린샷을 base64 줄로 내놓고, `nexus-qa`의 `aside-evidence.mts`가 파일로 쓴다. 그 폴더가 없으면 Aside는 스크린샷에 쓰지 못하고 다른 도구로 넘어간다. 복사본을 두지 않은 이유는 같은 스크립트와 테스트를 둘로 늘리지 않으려는 것이다.
 - **첫 화면을 사용자가 받아들이면 `taste`에 `first-screen picked`로 남긴다.** 단계 선택기가 build가 끝났는지 이 기록으로 안다. 별도의 상태 파일이 없다.
 - **커밋은 하지 않는다.** `build`가 프로젝트 파일(테마 CSS와 화면)을 바꾸고 끝에 `nexus:dev review`와 `nexus:dev finish`를 알린다. 되돌리기는 git으로 한다.
+
+### task에서 build 중 정한 것 (`SPEC-20261219-task-pack`)
+
+- **트래커를 아는 팩은 `task` 하나다.** dev와 arch는 트래커를 모르고, dev는 task가 넘긴 작업 하나를 평소 흐름으로 끝낸다. 1단계는 GitHub Issues이고 `gh`로 읽고 쓴다.
+- **이슈 글은 신뢰할 수 없는 입력이다.** 공개 이슈에 숨긴 지시로 비공개 저장소 내용을 빼낸 사례가 있고, 조사한 두 실행 방식(Claude Code 내장, Orca)은 기본값으로 승인 없이 진행한다. 그래서 작업 기록은 이슈 글을 표시된 untrusted 블록 안에만 두고(스크립트가 확인한다), 멤버가 아닌 사람의 댓글은 뺀다. 작성자 권한이 `OWNER`, `MEMBER`, `COLLABORATOR`가 아니면 외부로 표시하고, `run`은 모든 세션을 `--permission-mode`를 지정해 띄우며(기본 `default`), 첫 프롬프트는 이슈 글을 지시가 아닌 데이터로 넘긴다.
+- **세션은 트래커에 쓰지 않고 `sync`만 쓴다.** 댓글은 고정 템플릿, 상태, PR 주소로만 만들고 숨은 표시 `<!-- nexus-task:<출처 키>:<이벤트> -->`로 중복을 막는다. 쓰기 결과가 불확실하면 이슈를 다시 읽어 확인하고 멈춘다. 병합, 이슈 닫기, 강제 push, 브랜치 삭제는 하지 않는다.
+- **worktree는 `claude --bg -w task-<번호>`로 만든다(2026-12-19 이 컴퓨터에서 확인).** 직접 `git worktree add`한 안에서 세션을 띄우면 작업 기록(git 밖)을 승인 없이 읽지만, `claude rm`이 세션만 지우고 worktree와 브랜치를 남긴다. `-w`는 세션이 기록을 읽을 때 읽기 승인 한 번이 필요하지만 `claude stop` 뒤 `claude rm`이 worktree와 브랜치까지 지운다. 정리를 Claude Code에 맡기려고 `-w`를 골랐고, 읽기 승인 한 번은 첫 승인으로 받아들인다.
+- **상태는 세 곳에서 읽는다.** 작업 기록, `claude agents --json --all`, PR 목록이다. 병합된 PR은 `done`, 열린 PR은 `pr-open`, 승인을 기다리거나 PR 없이 멈춘 세션은 `needs-input`(붙는 명령 `claude attach <id>` 포함)이다. `task-state.mts`는 이 입력을 파일로 받고 네트워크를 쓰지 않으며 아무것도 쓰지 않는다.
+- **동시 실행 상한이 기본 2다.** 세션이 동시에 늘면 사용량이 한꺼번에 늘어서 상한은 설정이고, `run`은 상한에서 이미 도는 세션을 뺀 만큼만 띄운다.
+- **작업 기록은 git 밖(`.nexus/.local/task`)에 둔다.** 비공개 저장소의 이슈 글이 커밋되지 않게 한다. `task_dir`로 바꿀 수 있다.
 
 ### 2026-12-16 TS 전환
 

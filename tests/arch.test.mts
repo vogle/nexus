@@ -136,7 +136,7 @@ describe('the arch pack entry', () => {
   test('check-names lists every pack', () => {
     const result = spawnScript(join(REPO, 'scripts', 'check-names.mts'), [], { cwd: REPO });
     assert.equal(result.code, 0, result.stderr);
-    assertIncludes(result.stdout, '6 skills, 6 packs with an entry skill, 0 errors');
+    assertIncludes(result.stdout, '7 skills, 7 packs with an entry skill, 0 errors');
   });
 });
 

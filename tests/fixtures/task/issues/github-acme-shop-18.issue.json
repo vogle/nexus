@@ -1,0 +1,12 @@
+{
+  "number": 18,
+  "title": "Issue 18",
+  "state": "open",
+  "user": {
+    "login": "dev-member"
+  },
+  "author_association": "MEMBER",
+  "labels": [],
+  "comments": 0,
+  "html_url": "https://github.com/acme/shop/issues/18"
+}

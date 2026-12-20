@@ -32,6 +32,9 @@ Adapted text (each file carries the Notice line):
   - skills/nexus-qa/references/core-rules.md
         byte copy of skills/nexus-dev/references/core-rules.md, kept equal
         by tests/qa.test.mts
+  - skills/nexus-task/references/core-rules.md
+        byte copy of skills/nexus-dev/references/core-rules.md, kept equal
+        by tests/task.test.mts
   - skills/nexus-dev/references/test-design.md
         from skills/moai/references/internal/test-design.md; test run
         labels from skills/moai/references/internal/tdd-results.md, and
@@ -154,6 +157,18 @@ Adapted text (each file carries the Notice line):
         skills/moai/references/home/routing.md (ca7aea3)
 
 Ideas and structure only:
+  - skills/nexus-task/scripts/task-state.mts
+  - skills/nexus-task/workflows/pull.md
+  - skills/nexus-task/workflows/sync.md
+  - skills/nexus-task/references/formats.md
+        new code, with new text; four ideas of the GitHub import and export
+        of MoAI-ADK v4 (src/forge/*, docs-site/.../ko/workflow/cards.md):
+        a source key (tracker, project, number) so that one issue is never
+        imported twice, issue text handled as data with the comments of
+        non-members left out, a hidden marker so that the same comment is
+        never written twice with the tracker read again when a result is
+        unknown, and a summary comment written once. The record form, the
+        board and the fixed comment templates are written anew
   - skills/nexus-dev/workflows/spec.md
         from skills/moai/references/internal/sdd.md and
         skills/moai/workflows/plan.md: GEARS requirements, acceptance with

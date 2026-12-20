@@ -286,9 +286,9 @@ describe('the core rules are a byte copy, and the notices and licenses are copie
     assert.ok(readBytes(join(SKILL_DIR, 'THIRD_PARTY_NOTICES')).equals(readBytes(repoPath('THIRD_PARTY_NOTICES'))));
   });
 
-  test('every skill folder carries the same notices and licenses (six folders)', () => {
+  test('every skill folder carries the same notices and licenses (seven folders)', () => {
     const folders = readdirSync(repoPath('skills')).filter((name) => statSync(repoPath('skills', name)).isDirectory());
-    assert.equal(folders.length, 6);
+    assert.equal(folders.length, 7);
     for (const folder of folders) {
       subtest(folder, () => {
         assert.ok(readBytes(repoPath('skills', folder, 'THIRD_PARTY_NOTICES')).equals(readBytes(repoPath('THIRD_PARTY_NOTICES'))));
@@ -603,7 +603,7 @@ describe('the README rows, the design note, the catalog and the plugin version n
       subtest(name, () => {
         const text = read(repoPath(name));
         assertRegex(text, /^\| `ui` \| `\/nexus:ui` \| .+ \|$/m);
-        assertAllIn(['`$nexus:ui`', 'nexus:idea nexus:ui -a claude-code -a codex', '`ui-reviewer`', '/nexus:ui setup', '/nexus:ui direction <id>',
+        assertAllIn(['`$nexus:ui`', 'nexus:idea nexus:ui nexus:task -a claude-code -a codex', '`ui-reviewer`', '/nexus:ui setup', '/nexus:ui direction <id>',
           '`design-check`', 'skills/nexus-ui/references/lint-rules.md'], text);
       });
     }
@@ -628,7 +628,7 @@ describe('the README rows, the design note, the catalog and the plugin version n
   test('the eval case and the evals readme name the pack', () => {
     const readme = read(repoPath('evals', 'README.md'));
     assertIn('`ui-direction-sketches`', readme);
-    assertIn('`reviewer`, `skill`, `arch`, `qa`, `idea` or `ui`', readme);
+    assertIn('`reviewer`, `skill`, `arch`, `qa`, `idea`, `ui` or `task`', readme);
     assert.ok(existsSync(repoPath('evals', 'ui-direction-sketches', 'case.yaml')));
   });
 

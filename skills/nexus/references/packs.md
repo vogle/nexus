@@ -10,6 +10,7 @@ The packs `/nexus` knows about. Under the Claude Code plugin or the Codex plugin
 | `qa` | `nexus:qa` | `.nexus/qa.yaml` | Browser tests of a built web app: setup, plan, run, review |
 | `idea` | `nexus:idea` | `.nexus/idea.yaml` | Idea review: setup, review, research; ends in an idea brief for `arch` |
 | `ui` | `nexus:ui` | `.nexus/ui.yaml` | Screen design that does not look generated: setup, direction, build, review; ends in a `DESIGN.md` and a reviewed first screen |
+| `task` | `nexus:task` | `.nexus/task.yaml` | GitHub issues as parallel worktree sessions: setup, pull, run, sync; each session runs the `dev` flow on one issue |
 
 Every pack records what it is doing in the session with this skill's `scripts/state.mjs` (`references/state.md`), so the status line and `/nexus status` show it without changes here.
 

@@ -1,0 +1,14 @@
+[
+  [
+    {
+      "id": 1,
+      "body": "Thanks, I will look.",
+      "user": {
+        "login": "dev-member",
+        "type": "User"
+      },
+      "author_association": "MEMBER",
+      "issue_url": "https://api.github.com/repos/acme/shop/issues/0"
+    }
+  ]
+]

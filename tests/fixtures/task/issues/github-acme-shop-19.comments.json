@@ -1,0 +1,24 @@
+[
+  [
+    {
+      "id": 3,
+      "body": "Nexus started a task session for this issue. Current state: running.\n\n<!-- nexus-task:github:acme/shop#19:start -->",
+      "user": {
+        "login": "octo-bot",
+        "type": "User"
+      },
+      "author_association": "MEMBER",
+      "issue_url": "https://api.github.com/repos/acme/shop/issues/0"
+    },
+    {
+      "id": 4,
+      "body": "Nexus opened a pull request for this issue: https://github.com/acme/shop/pull/32\n\nCurrent state: pr-open.\n\n<!-- nexus-task:github:acme/shop#19:pr -->",
+      "user": {
+        "login": "octo-bot",
+        "type": "User"
+      },
+      "author_association": "MEMBER",
+      "issue_url": "https://api.github.com/repos/acme/shop/issues/0"
+    }
+  ]
+]

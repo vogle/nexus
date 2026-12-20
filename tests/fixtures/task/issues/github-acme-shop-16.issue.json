@@ -1,0 +1,23 @@
+{
+  "number": 16,
+  "title": "Issue 16",
+  "state": "open",
+  "user": {
+    "login": "dev-member"
+  },
+  "author_association": "MEMBER",
+  "labels": [
+    {
+      "id": 1000,
+      "name": "bug",
+      "color": "ededed"
+    },
+    {
+      "id": 1001,
+      "name": "nexus:running",
+      "color": "ededed"
+    }
+  ],
+  "comments": 0,
+  "html_url": "https://github.com/acme/shop/issues/16"
+}

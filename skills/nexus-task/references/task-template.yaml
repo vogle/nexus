@@ -1,0 +1,28 @@
+# .nexus/task.yaml: settings of the task pack (GitHub issues as parallel worktree sessions).
+# Written by `/nexus:task setup` (Claude Code) or `$nexus:task setup` (Codex). Commit this file.
+# Shared settings (purpose, language, protected paths) are in .nexus/project.yaml (`/nexus setup`).
+# Format: references/task-schema.json. Edit by hand or run setup again;
+# setup shows every change as a diff before it writes.
+# Precedence: the user's request > CLAUDE.md / AGENTS.md > the .nexus files > skill defaults.
+
+schema_version: 1
+
+tracker:
+  kind: github                   # Stage 1 knows GitHub Issues only, through the gh command line.
+  repo: owner/repo               # Taken from the git remote by setup.
+  status: ok                     # ok | unavailable (gh missing or not logged in: run setup again after installing it).
+
+task_dir: .nexus/.local/task     # Holds one record per task. Keep it out of git: a private repository's issues are private.
+
+pull:                            # Which open issues pull lists. Empty filters match everything.
+  labels: []                     # Issues that carry all of these labels.
+  assignee: ""                   # A GitHub login.
+  milestone: ""                  # A milestone title.
+
+run:
+  permission_mode: default       # default | plan | acceptEdits | auto. Passed as --permission-mode on every launch. Issue text is untrusted: auto can run without asking, so choose it only on purpose. A task of an external author starts in default whatever this says.
+  max_sessions: 2                # The most task sessions running at the same time (1 to 8). Each one adds to the usage.
+
+state_labels: {}                 # Optional GitHub label for a task state, such as {running: "nexus:running", done: "nexus:done"}. sync adds it and removes the others.
+
+decisions: {}                    # Source of each value: detected | user | default.

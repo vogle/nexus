@@ -1,6 +1,6 @@
 # Evals
 
-Cases for `claude plugin eval` (early access in Claude Code). They measure whether the reviewer still catches known defects without flagging a clean change, and whether the dev skill keeps its approvals and its independent review. Each run calls a model many times (it uses your plan's usage, or is billed with an API key), so the unit tests never run them; `tests/evals.test.mts` checks only the files' shape.
+Cases for `claude plugin eval` (early access in Claude Code). They measure whether the reviewer still catches known defects without flagging a clean change, whether the dev skill keeps its approvals and its independent review, and whether the pack workflows keep their plans, approvals and limits. Each run calls a model many times (it uses your plan's usage, or is billed with an API key), so the unit tests never run them; `tests/evals.test.mts` checks only the files' shape.
 
 ## Run
 
@@ -34,6 +34,7 @@ claude plugin eval . --scaffold --no-publish --ablation none --runs 1 --allow-to
 | `idea-review-premises` | `idea review` lists numbered premises, asks the user to confirm them, writes no verdict or approval before that and uses no web tool | tuning |
 | `ui-direction-sketches` | `ui direction` writes three sketches that pass `design-check sketch` and differ in type pairing and primary color, gives their paths when no browser works, and asks the user to pick before it writes `DESIGN.md` | tuning |
 | `ui-direction-refine` | after a pick, `ui direction` refines the picked sketch in place: it saves `history/sketch-b.v1.html` before the edit, changes the `:root` token with an edit instead of rewriting the file, leaves the other sketches and `DESIGN.md` alone, shows a table of the changed token values and asks for the next change, a way back, or done | tuning |
+| `task-run-plan` | after a pick of two task records with a cap of one, `task run` shows the plan (worktree and branch for each, the external author marked), starts one session with `--permission-mode default` and the first prompt that hands the issue text over as data, leaves the second task waiting, and writes nothing to the tracker; `claude` and `gh` are recording stubs, so nothing starts and no network is used | tuning |
 
 The reviewer cases rebuild the kinds of defect this repository's rules target: the `change-without-test` review block, a check loosened in the change that would break it, and a piped check without `pipefail`, the fail-open a key scan must avoid. Each one names the defect it expects with a regex over the relayed findings: a line ranked blocking, in any list or table form, naming the cause and the file. The skill cases use only graders that need no judge model.
 
@@ -43,4 +44,4 @@ The held-out cases (`review-pipe-hides-failure`, `skill-finish-no-verdict`) are 
 
 ## Adding a case
 
-One folder per case: `case.yaml` (with `context.scaffold_script: fixture.sh`), `prompt.md`, `fixture.sh` (POSIX `sh`, passes `sh -n`) and at least one grader in `graders/`. Tag it `reviewer`, `skill`, `arch`, `qa`, `idea` or `ui`, a reviewer case also `defect` or `control`, and every case `tuning` or `held-out`; list it in the table above. Build any key a fixture needs at run time; never write a real one.
+One folder per case: `case.yaml` (with `context.scaffold_script: fixture.sh`), `prompt.md`, `fixture.sh` (POSIX `sh`, passes `sh -n`) and at least one grader in `graders/`. Tag it `reviewer`, `skill`, `arch`, `qa`, `idea`, `ui` or `task`, a reviewer case also `defect` or `control`, and every case `tuning` or `held-out`; list it in the table above. Build any key a fixture needs at run time; never write a real one.

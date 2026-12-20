@@ -14,7 +14,7 @@ import { join, relative } from 'node:path';
 import { linesOf, REPO, subtest } from './helpers/checks.mts';
 
 const NOTICES = join(REPO, 'THIRD_PARTY_NOTICES');
-const SKILL_FOLDERS = ['skills/nexus', 'skills/nexus-dev', 'skills/nexus-arch', 'skills/nexus-qa', 'skills/nexus-idea', 'skills/nexus-ui'];
+const SKILL_FOLDERS = ['skills/nexus', 'skills/nexus-dev', 'skills/nexus-arch', 'skills/nexus-qa', 'skills/nexus-idea', 'skills/nexus-ui', 'skills/nexus-task'];
 const SEARCHED = ['skills', 'agents'];
 const HEAD_LINES = 20;
 const ENTRY = /^ {2}- (\S+)$/;
