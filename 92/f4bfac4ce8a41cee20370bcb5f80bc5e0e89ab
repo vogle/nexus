@@ -1,0 +1,25 @@
+skills/nexus/scripts/report.mts
+  s_4d5978c4794109::t_665bad9e965039 210-213
+  s_4d5978c4794109::t_e37d329ee36c4d 216-218,222-224
+tests/report.test.mts
+  s_4d5978c4794109::t_e37d329ee36c4d 410-414
+  s_4d5978c4794109::t_665bad9e965039 405-409
+CHANGELOG.md
+  s_4d5978c4794109::t_d154367c693764 3-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "92f4bfac4ce8a41cee20370bcb5f80bc5e0e89ab",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
