@@ -55,6 +55,7 @@ Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`
 /nexus:task setup                    # task 설정: .nexus/task.yaml
 /nexus:task pull 12 15               # GitHub 이슈를 작업 기록으로 가져오기
 /nexus:task run                      # 작업마다 자기 worktree에서 백그라운드 세션 하나
+                                     # run.approvals가 attended(기본)면 세션마다 계획과 커밋을 직접 승인(claude attach <id>), autonomous(.nexus/.local/task.yaml에 설정)면 PR까지 진행하고 검토는 PR에서
 ```
 
 `/nexus:dev`를 아무것도 붙이지 않고 실행하면 다음 단계를 고를 수 있습니다.

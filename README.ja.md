@@ -55,6 +55,7 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 /nexus:task setup                    # task の設定：.nexus/task.yaml
 /nexus:task pull 12 15               # GitHub の Issue をタスクの記録として取り込む
 /nexus:task run                      # タスクごとに専用の worktree でバックグラウンドセッションを 1 つ起動
+                                     # run.approvals が attended（既定）なら計画とコミットの承認はセッションごとに自分で行う（claude attach <id>）、autonomous（.nexus/.local/task.yaml で設定）ならプルリクエストまで進み、レビューはプルリクエストで行う
 ```
 
 `/nexus:dev` を何も付けずに実行すると、次のステージを選べます。
