@@ -402,6 +402,11 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
     assert.equal(redact(text).stdout, 'Invalid token: expired\nUnexpected token: punc\nmax_tokens=4096 tokens: 3\npassword=<redacted> token: <redacted>\n');
   });
 
+  test('a credential name that ends in token hides a count-like or word-like value too (security review of 92f4bfa)', () => {
+    const text = 'access_token=1234567 github_token: abcdefg my.token=42\nmax_tokens=4096 token_limit: 100 tokens: 3 Invalid token: expired\n';
+    assert.equal(redact(text).stdout, 'access_token=<redacted> github_token: <redacted> my.token=<redacted>\nmax_tokens=4096 token_limit: 100 tokens: 3 Invalid token: expired\n');
+  });
+
   test('a name with a long prefix before the keyword still hides its value', () => {
     const text = `${'x'.repeat(90)}_password=hunter2\n`;
     assert.equal(redact(text).stdout, `${'x'.repeat(90)}_password=<redacted>\n`);

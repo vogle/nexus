@@ -4,7 +4,7 @@
 
 ### core
 
-- `report.mts redact` hides the value after a password, secret or API key name again when the value is digits only (`password=123456`): 1.9.1 let any digits-only value through. The count exemption now covers only token count names (`max_tokens=4096`, `tokens: 3`, `token_limit: 100`), and an assignment is matched from its keyword, so a name with a long prefix (`<90 characters>_password=`) is hidden too.
+- `report.mts redact` hides the value after a password, secret or API key name again when the value is digits only (`password=123456`): 1.9.1 let any digits-only value through. The exemption now looks at the whole name and covers only token counts (`max_tokens=4096`, `tokens: 3`, `token_limit: 100`) and an error word after a bare `token` (`Invalid token: expired`); `access_token=1234567` and `github_token: abcdefg` are hidden. An assignment is matched from its keyword, so a name with a long prefix (`<90 characters>_password=`) is hidden too.
 
 ## 1.9.1 — 2026-12-20
 

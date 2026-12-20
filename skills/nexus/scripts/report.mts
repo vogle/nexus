@@ -217,11 +217,12 @@ const ASSIGNMENT = /((?:password|passwd|secret|token|api[_-]?key)[\w.-]{0,64}\\?
  * (`max_tokens=4096`, `tokens: 3`, `token_limit: 100`), or a short lowercase word after a name that is only `token` or `tokens`
  * (`Invalid token: expired`). Never after a password, secret or API key name, whose value can be digits only.
  */
-function isPlainWord(lead: string, value: string): boolean {
-  const name = lead.replace(/\\?["']?[ \t]*[:=][ \t]*$/, '');
+function isPlainWord(prefix: string, lead: string, value: string): boolean {
+  // The whole name: the part before the keyword (`access_` of `access_token`) and the part from it on.
+  const name = prefix + lead.replace(/\\?["']?[ \t]*[:=][ \t]*$/, '');
   // A credential name keeps its value hidden whatever the value looks like: a password or PIN can be digits only.
   if (/password|passwd|secret|api[_-]?key/i.test(name)) return false;
-  if (/(?:^|[_.-])(?:max_)?tokens?(?:_(?:limit|count))?$/i.test(name) && /^\d{1,7}$/.test(value)) return true;
+  if (/^(?:max_)?tokens?(?:_(?:limit|count|used))?$/i.test(name) && /^\d{1,7}$/.test(value)) return true;
   return /^tokens?$/i.test(name) && /^[a-z]{1,10}$/.test(value);
 }
 
@@ -239,10 +240,13 @@ function redactSecrets(text: string, counts: Counts): string {
   result = mask(result, GITLAB_TOKEN, 'key', () => REDACTED);
   result = mask(result, LONE_BEARER, 'secret', (lead) => `${lead}${REDACTED}`);
   result = mask(result, URL_PASSWORD, 'secret', (lead) => `${lead}:${REDACTED}@`);
-  return result.replace(ASSIGNMENT, (match, lead: string, value: string) => {
+  return result.replace(ASSIGNMENT, (match, lead: string, value: string, offset: number, whole: string) => {
     const quote = value.startsWith('"') || value.startsWith("'") ? value[0]! : '';
     if (value === REDACTED || value === `${quote}${REDACTED}${quote}`) return match;
-    if (isPlainWord(lead, value)) return match;
+    // At most 64 name characters before the keyword, read from the text, so the check sees the whole name; a longer
+    // prefix is cut and then never equals an exempt name, so its value is hidden.
+    const prefix = /[\w.-]{0,65}$/.exec(whole.slice(Math.max(0, offset - 65), offset))?.[0] ?? '';
+    if (isPlainWord(prefix, lead, value)) return match;
     counts.secret += 1;
     return `${lead}${quote}${REDACTED}${quote}`;
   });
