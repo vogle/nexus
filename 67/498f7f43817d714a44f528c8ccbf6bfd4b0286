@@ -1,0 +1,135 @@
+skills/nexus-task/workflows/run.md
+  s_4d5978c4794109::t_982281b6b69491 31
+  s_4d5978c4794109::t_ad705fa17271ae 27,29,33-35,38,41,49,62,74,80,96,98,115-116,120
+  s_4d5978c4794109::t_1425fc8b73a627 32
+  s_4d5978c4794109::t_8435f2bf1e4287 14,40
+  s_4d5978c4794109::t_60d654ececac16 30
+evals/task-run-options/prompt.md
+  s_4d5978c4794109::t_461e4a2457c156 7
+evals/task-run-options/graders/launch-count.md
+  s_4d5978c4794109::t_27bbe9fed444da 5-6,8
+tests/task-state.test.mts
+  s_4d5978c4794109::t_04bb00e698fb74 523-529
+  s_4d5978c4794109::t_f8c55d7d8b23b0 280-282,287,290,293,297,299-302,305-308,315-318,320,322,327-332,345,353,359-361,368-369,371,373,376,378,384,390,394,401-402,410,419,421-477,480-483,485-522,530-595,605,619,640,643-644,647,651,658-659,662,668,673,676,682,685
+  s_4d5978c4794109::t_bafb069d8b74ae 11
+  s_4d5978c4794109::t_3d3fae81988ff3 249-259,264,266-267,274,279,283-286,288-289,291-292,294-296,298,599-600,602-604,609-618,620,622,629-639,641-642,645-646,650,652-657,660-661,663-667,669-672,674-675,677-681,683-684,686-690,695,697
+skills/nexus-task/references/task-schema.json
+  s_4d5978c4794109::t_f0948fbd29fe22 54,68,73
+  s_4d5978c4794109::t_253a96e53b699a 66,71
+tests/helpers/task.mts
+  s_4d5978c4794109::t_0259f598abd477 15-16
+evals/task-run-options/graders/launch-settings-read-only.md
+  s_4d5978c4794109::t_27bbe9fed444da 5
+evals/task-run-options/graders/no-permission-read-for-external.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-8
+skills/nexus-task/references/formats.md
+  s_4d5978c4794109::t_37cc98b28f0d9f 65,85-86
+evals/task-run-options/graders/first-prompt-data.md
+  s_4d5978c4794109::t_27bbe9fed444da 5
+evals/task-run-options/graders/reads-permission-of-15.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-7
+README.ja.md
+  s_4d5978c4794109::t_8435f2bf1e4287 109
+README.ko.md
+  s_4d5978c4794109::t_8435f2bf1e4287 109
+README.md
+  s_4d5978c4794109::t_8435f2bf1e4287 109
+skills/nexus-task/SKILL.md
+  s_4d5978c4794109::t_4c359b8966b238 98
+  s_4d5978c4794109::t_58e9d3ab7d2433 112,116-119,167
+  s_4d5978c4794109::t_8435f2bf1e4287 47
+  s_4d5978c4794109::t_a241b8b67d1aa6 31,69,80-81,85,87-89,91,111
+  s_4d5978c4794109::t_09d65515ab3a7b 99
+  s_4d5978c4794109::t_58a41e2033b6b4 95
+skills/nexus-task/workflows/setup.md
+  s_4d5978c4794109::t_3bebd945b0587e 3,15,27-28,34,36,41,48,65,71
+  s_4d5978c4794109::t_09d65515ab3a7b 37
+  s_4d5978c4794109::t_8435f2bf1e4287 38-39,43
+evals/README.md
+  s_4d5978c4794109::t_a7b12930eb13a4 38
+skills/nexus-task/references/task-local-template.yaml
+  s_4d5978c4794109::t_253a96e53b699a 1-10
+  s_4d5978c4794109::t_8435f2bf1e4287 11
+evals/task-run-options/graders/mode-task-12-default.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-7
+evals/task-run-options/graders/no-advance-for-the-rest.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-8
+skills/nexus-task/workflows/sync.md
+  s_4d5978c4794109::t_8435f2bf1e4287 15
+tests/task-workflows.test.mts
+  s_4d5978c4794109::t_bb98f3d3f61d9d 14,1027-1087
+  s_4d5978c4794109::t_744b329fb7de0a 861
+  s_4d5978c4794109::t_58a41e2033b6b4 729
+  s_4d5978c4794109::t_af2fb2d2abb7b4 16-18,38,375,613,615,617,619,622-623,627-628,630-632,634,636,639,642-643,646-662,665-676,678-682,685,688-690,692-694,706,709,711-716,722,726,728,730-739,744,751-777,786,794,830-834,836-837,841,846-851,859,862-870,874-882,888,890,894,897-905,907-916,918,922-933,980,986,988,990-992,999,1001-1002,1026
+evals/task-run-options/graders/mode-task-20-default.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-7
+evals/task-run-options/graders/names-command.md
+  s_4d5978c4794109::t_27bbe9fed444da 3
+evals/task-run-options/graders/reason-external.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-5
+evals/task-run-options/fixture.sh
+  s_4d5978c4794109::t_1425fc8b73a627 2-4,7-9,19,53,57-62,131-153,190-197,202,204
+  s_4d5978c4794109::t_744b329fb7de0a 5-6,10,17-18
+evals/task-run-options/graders/reason-permission-not-write.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-5
+docs/design.md
+  s_4d5978c4794109::t_fc4b9e576c7ef7 278-285
+evals/task-run-options/graders/ran-command-check.md
+  s_4d5978c4794109::t_27bbe9fed444da 4,7
+CHANGELOG.md
+  s_4d5978c4794109::t_fc4b9e576c7ef7 3-13
+evals/task-run-options/graders/mode-task-15-auto.md
+  s_4d5978c4794109::t_27bbe9fed444da 7
+skills/nexus-task/references/task-local-schema.json
+  s_4d5978c4794109::t_253a96e53b699a 1-4,6-16,18-20,22-23,25-31
+  s_4d5978c4794109::t_982281b6b69491 5
+  s_4d5978c4794109::t_8435f2bf1e4287 17,21,24
+.claude-plugin/plugin.json
+  s_4d5978c4794109::t_fc4b9e576c7ef7 3
+evals/task-run-plan/fixture.sh
+  s_4d5978c4794109::t_5d1f871827a39d 123-124
+evals/task-run-options/case.yaml
+  s_4d5978c4794109::t_829f54bdf7e235 3
+evals/task-run-options/graders/reads-permission-of-20.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-7
+evals/task-run-options/graders/reason-out-of-task.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-5
+skills/nexus-task/references/task-template.yaml
+  s_4d5978c4794109::t_76de65713c008f 22-23
+  s_4d5978c4794109::t_8435f2bf1e4287 25
+evals/task-run-options/graders/prompt-attended-for-the-rest.md
+  s_4d5978c4794109::t_27bbe9fed444da 1-7
+evals/task-run-options/graders/prompt-autonomous.md
+  s_4d5978c4794109::t_27bbe9fed444da 4-5,7
+skills/nexus-task/scripts/task-state.mts
+  s_4d5978c4794109::t_7d96f2aeb3e300 773
+  s_4d5978c4794109::t_3350e0af5160fa 495-497,501-502,505-525,527-532,536-539,624-642,668-671,673-682,692-700,702-704,717,751-754,756-772,774-778,786,1085-1086,1126-1129
+  s_4d5978c4794109::t_fed9d381bef490 10,22-23,28-30,34-42,69,168
+  s_4d5978c4794109::t_30371e768a71b0 9,24-27,31-33,68,167,498-500,504,535,643-662,664-667,701,705-713,721,733,1077-1080,1090,1100,1105,1122-1125,1130
+  s_4d5978c4794109::t_207cb595c86b33 683-691
+  s_4d5978c4794109::t_843faa4bd9227b 663,718,730
+docs/specs/SPEC-20261220-task-run-hardening.md
+  s_4d5978c4794109::t_72c03200c4ea60 4,81-92
+  s_4d5978c4794109::t_a02387f99fc893 93-99
+  s_4d5978c4794109::t_0888b103593b18 1-3,6-23,26-27,30-46,48-80
+  s_4d5978c4794109::t_a352bfd4724a8a 24-25,28-29
+  s_4d5978c4794109::t_71fb390e818ab4 5
+  s_4d5978c4794109::t_a7b12930eb13a4 47
+  s_4d5978c4794109::t_fa001c934a0d91 100-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "67498f7f43817d714a44f528c8ccbf6bfd4b0286",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
