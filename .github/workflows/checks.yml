@@ -48,3 +48,31 @@ jobs:
 
       - name: Plugin and marketplace manifests
         run: npx -y @anthropic-ai/claude-code plugin validate .
+
+  # Windows: only what runs on a user's machine (skill scripts, hooks, the status line), run by Node under Git Bash as
+  # Claude Code on Windows does. The repository's own tools (scripts/*) stay macOS and Linux only, so the tests are
+  # started with node directly. Not a required check yet.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Git identity for tests that commit
+        run: |
+          git config --global user.name "nexus-ci"
+          git config --global user.email "nexus-ci@users.noreply.github.com"
+          git config --global init.defaultBranch main
+
+      - name: Tests
+        run: node scripts/run-tests.mts
