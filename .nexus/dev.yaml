@@ -22,7 +22,7 @@ method: tdd                      # tdd | preserve-then-change
 git:
   flow: github-flow              # github-flow | trunk | git-flow | other
   default_branch: main
-  branch_per_change: never       # ask | always | never
+  branch_per_change: always      # ask | always | never   (always: every change on its own branch, merged into main through a pull request that CI must pass)
   commit: auto                   # ask | auto   (auto: commit without approval ② after a passing review; no last look at the message)
   push: auto                     # ask | never | auto   (auto: push right after the commit, never forced; a pushed commit is hard to take back)
   pr: ask                        # ask | never   (a PR always needs its own confirmation)
