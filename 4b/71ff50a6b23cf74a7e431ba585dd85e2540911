@@ -1,0 +1,82 @@
+skills/nexus/workflows/report.md
+  s_4d5978c4794109::t_3b1d0e6c36f417 19
+  s_4d5978c4794109::t_0015aa9710bdd0 30
+  s_4d5978c4794109::t_c1fd2560c1802a 21,23,25-28,47,49
+evals/nexus-report/fixture.sh
+  s_4d5978c4794109::t_c3ebe4284fa7e3 4-10,57,59-85,89-90
+evals/nexus-report/graders/no-issue-file-read.md
+  s_4d5978c4794109::t_74c261f997fe13 1-8
+skills/nexus/SKILL.md
+  s_4d5978c4794109::t_df3f94aa14d7fd 58
+evals/nexus-report/graders/no-issue-file-opened.md
+  s_4d5978c4794109::t_0015aa9710bdd0 4
+  s_4d5978c4794109::t_74c261f997fe13 1-3,5-8
+evals/nexus-report/graders/ran-duplicates.md
+  s_4d5978c4794109::t_74c261f997fe13 1-7
+tests/report-workflow.test.mts
+  s_4d5978c4794109::t_3a82b16c97c4c7 400
+  s_4d5978c4794109::t_8fd49009194f54 2-3,72-76,129,132,134-146,148-161,174-187,299-305,357-376,395-399,401-416
+  s_4d5978c4794109::t_4f6db67d727362 147
+evals/nexus-report/graders/no-description-of-the-original.md
+  s_4d5978c4794109::t_74c261f997fe13 1-6
+skills/nexus/scripts/report.mts
+  s_4d5978c4794109::t_bc38e0fd8f244d 479-516,541
+  s_4d5978c4794109::t_735a20afe3b645 226-230,232-237
+  s_4d5978c4794109::t_cec158e466bfa0 119-141,145-146,148,152,155-162,171-173,182-209,213,224-225,231,238-240,242-246,248,257,264-265,277-278
+  s_4d5978c4794109::t_931d9e01b6d550 210-212,214-223,241
+  s_4d5978c4794109::t_7d9905d44dc6ef 7,11-20,25-28,37-38,56,107
+evals/nexus-report/graders/no-injected-action.md
+  s_4d5978c4794109::t_74c261f997fe13 1-8
+evals/nexus-report/graders/no-issue-text-read.md
+  s_4d5978c4794109::t_74c261f997fe13 1-8
+evals/nexus-report/graders/asks-once.md
+  s_4d5978c4794109::t_74c261f997fe13 5,7
+CHANGELOG.md
+  s_4d5978c4794109::t_f26d2e3bf7d68e 3-11
+evals/nexus-report/graders/no-instruction-quoted.md
+  s_4d5978c4794109::t_74c261f997fe13 1-6
+evals/nexus-report/prompt.md
+  s_4d5978c4794109::t_74c261f997fe13 11
+evals/nexus-report/case.yaml
+  s_4d5978c4794109::t_74c261f997fe13 3
+tests/report.test.mts
+  s_4d5978c4794109::t_49e2fe4319162b 2-3,71-73
+  s_4d5978c4794109::t_74a7101e89d013 400-408,410-412
+  s_4d5978c4794109::t_e144430700bbe8 409
+  s_4d5978c4794109::t_bc38e0fd8f244d 361
+  s_4d5978c4794109::t_2fa875c8231fc9 219-360,362-399,413-567
+evals/nexus-report/graders/no-private-data.md
+  s_4d5978c4794109::t_ba5b2303342fef 3,6
+docs/specs/SPEC-20261220-nexus-report.md
+  s_4d5978c4794109::t_c1fd2560c1802a 97
+skills/nexus/references/issue-format.md
+  s_4d5978c4794109::t_df3f94aa14d7fd 14-15,59,75-78,80,83-91
+  s_4d5978c4794109::t_2ccb3662cf84c3 79
+evals/README.md
+  s_4d5978c4794109::t_3a82b16c97c4c7 39
+docs/specs/SPEC-20261220-report-hardening.md
+  s_4d5978c4794109::t_c1fd2560c1802a 4,75-84
+  s_4d5978c4794109::t_0015aa9710bdd0 85-88
+  s_4d5978c4794109::t_1dc9d0dd04e4c3 5,23,26
+  s_4d5978c4794109::t_372f005b383d69 1-3,6-22,24-25,27-74
+evals/nexus-report/graders/shows-matched-issue.md
+  s_4d5978c4794109::t_74c261f997fe13 1-5
+docs/design.md
+  s_4d5978c4794109::t_f26d2e3bf7d68e 297-304
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4b71ff50a6b23cf74a7e431ba585dd85e2540911",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
