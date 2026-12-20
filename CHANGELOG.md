@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### arch
+
+- `xlsx.mts` (`read`, `write`) keeps each temporary file open until it is checked and moved into place. It used to close the file first and then compare inode numbers, and Linux reuses a freed inode number at once, so a file swapped in at that moment could pass the check. Found by the first CI run on Linux.
+
 ## 1.9.2 — 2026-12-20
 
 ### core

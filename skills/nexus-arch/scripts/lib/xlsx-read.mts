@@ -25,7 +25,7 @@ import { posix } from 'node:path';
 import { ZipArchive } from './xlsx-zip.mts';
 import { type Attribute, parseXml, decodeXml, workCounter } from './xlsx-xml.mts';
 import { castNumber, parseInt10, storedText, durationFromExcel, dateFromExcel, isoCellText, BUILTIN_FORMATS, isDateFormat, isDurationFormat, parseRowNumber, MAX_SHEET_COLUMN, referenceColumn, isEastAsianDateId } from './xlsx-cells.mts';
-import { InputError, FormatError, shownPath, nameOf, stemOf, withName, checkSource, checkTarget, createTemp, moveIntoPlace, removeQuietly, csvLine, type Temp } from './xlsx-common.mts';
+import { InputError, FormatError, shownPath, nameOf, stemOf, withName, checkSource, checkTarget, createTemp, moveIntoPlace, removeQuietly, closeQuietly, csvLine, type Temp } from './xlsx-common.mts';
 export interface Limits {
   /** What the parts of a workbook unpack to, all together. */
   maxUnpackedBytes: number;
@@ -650,16 +650,19 @@ function writeSheets(book: Workbook, plan: { title: string; path: string; target
         fsyncSync(temp.fd);
         results.push({ title: sheet.title, target: sheet.target, count });
       } catch (error) {
+        closeQuietly(temp.fd);
         if (error instanceof InputError) throw error;
         throw new InputError(`cannot read ${label}: ${(error as Error).message}`);
-      } finally {
-        closeSync(temp.fd);
       }
     });
+    // Each fd stays open until its file is moved (moveIntoPlace closes it), so no inode is reused before the check.
     for (const temp of written) moveIntoPlace(temp);
     return results;
   } catch (error) {
-    for (const temp of written) removeQuietly(temp.path);
+    for (const temp of written) {
+      closeQuietly(temp.fd);
+      removeQuietly(temp.path);
+    }
     throw error;
   }
 }
