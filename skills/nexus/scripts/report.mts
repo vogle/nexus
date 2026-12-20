@@ -207,17 +207,21 @@ const GITLAB_TOKEN = /(?<![\w-])glpat-[A-Za-z0-9_-]{20,}/g;
 const AUTH_HEADER = /(\bAuthorization\\?["']?\s*[:=]\s*\\?["']?(?:Bearer|Basic|token)[ \t]+)[^\s"'`\\,;<>]+/gi;
 const LONE_BEARER = /(\bBearer[ \t]+)(?=[A-Za-z0-9._~+\/=-]*\d)[A-Za-z0-9._~+\/=-]{8,}/gi;
 const URL_PASSWORD = /\b([A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s\/:@"'`<>]+):[^\s\/@"'`<>]+@/g;
-// The name is bounded on both sides and must start where a name starts: two open `[\w.-]*` around the keyword made the
-// match time cubic on a long run of names without a separator (review N1).
-const ASSIGNMENT = /(?<![\w.-])([\w.-]{0,64}?(?:password|passwd|secret|token|api[_-]?key)[\w.-]{0,64}\\?["']?[ \t]*[:=][ \t]*)("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^\s"'`,;&]+)/gi;
+// The match starts at the keyword, not at the start of the name: only the value is replaced, so a prefix of any length
+// (`my_db_password=`) is kept as it is, and with no open `[\w.-]*` before the keyword the match time stays linear on a long
+// run of names without a separator (review N1).
+const ASSIGNMENT = /((?:password|passwd|secret|token|api[_-]?key)[\w.-]{0,64}\\?["']?[ \t]*[:=][ \t]*)("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^\s"'`,;&]+)/gi;
 
 /**
- * A value that is a count or an error word, not a secret (review N2): digits only (`max_tokens=4096`, `tokens: 3`), or a
- * short lowercase word after a name that is only `token` or `tokens` (`Invalid token: expired`, `Unexpected token: punc`).
+ * A value that is a count or an error word, not a secret (review N2): up to 7 digits after a token count name
+ * (`max_tokens=4096`, `tokens: 3`, `token_limit: 100`), or a short lowercase word after a name that is only `token` or `tokens`
+ * (`Invalid token: expired`). Never after a password, secret or API key name, whose value can be digits only.
  */
 function isPlainWord(lead: string, value: string): boolean {
-  if (/^\d+$/.test(value)) return true;
   const name = lead.replace(/\\?["']?[ \t]*[:=][ \t]*$/, '');
+  // A credential name keeps its value hidden whatever the value looks like: a password or PIN can be digits only.
+  if (/password|passwd|secret|api[_-]?key/i.test(name)) return false;
+  if (/(?:^|[_.-])(?:max_)?tokens?(?:_(?:limit|count))?$/i.test(name) && /^\d{1,7}$/.test(value)) return true;
   return /^tokens?$/i.test(name) && /^[a-z]{1,10}$/.test(value);
 }
 

@@ -402,6 +402,16 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
     assert.equal(redact(text).stdout, 'Invalid token: expired\nUnexpected token: punc\nmax_tokens=4096 tokens: 3\npassword=<redacted> token: <redacted>\n');
   });
 
+  test('a name with a long prefix before the keyword still hides its value', () => {
+    const text = `${'x'.repeat(90)}_password=hunter2\n`;
+    assert.equal(redact(text).stdout, `${'x'.repeat(90)}_password=<redacted>\n`);
+  });
+
+  test('a credential name hides a value of digits only too (security review of 1.9.1)', () => {
+    const text = 'password=123456 db_passwd: 987654 api_key=1234567890 client_secret=42 token=12345678901\n';
+    assert.equal(redact(text).stdout, 'password=<redacted> db_passwd: <redacted> api_key=<redacted> client_secret=<redacted> token=<redacted>\n');
+  });
+
   test('a long run of names with no separator is redacted in linear time, not cubic (review N1)', () => {
     const text = `${'a.token.'.repeat(3000)}\n${'token'.repeat(4000)}\n`;
     const started = Date.now();
