@@ -1,0 +1,23 @@
+skills/nexus-arch/scripts/lib/xlsx-read.mts
+  s_4d5978c4794109::t_6c46cc81d0a10b 28,653,658,662-665
+skills/nexus-arch/scripts/lib/xlsx-common.mts
+  s_4d5978c4794109::t_6c46cc81d0a10b 207-215,217-221,228-229,234,238-242,260,267
+CHANGELOG.md
+  s_4d5978c4794109::t_d0f94d3f08efa7 3-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6a1aed1d21a3c17caec55d9fb38248b84134efea",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
