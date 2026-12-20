@@ -4,6 +4,8 @@ Judge an idea before anything is built: restate it, list its premises, get the u
 
 Reply to the user in `language.conversation` (SKILL.md, Language).
 
+Offer `/nexus report` (once, in one line) only when a Nexus script or step fails in a way Nexus did not plan for: a Nexus script that crashes, a call that the workflow itself wrote wrong, or a file the plugin ships that is missing. A Nexus script that refuses bad input from the user's files or from another tool, or a missing `.nexus` settings file, is a planned result. Never offer it for a planned result such as a failing test, a review `fail` or a refused value.
+
 ## When
 
 - `/nexus:idea review <idea>` (Claude Code) or `$nexus:idea review <idea>` (Codex), or any text after `/nexus:idea` that is not a stage name. The idea is text, or the path of a file that holds it.

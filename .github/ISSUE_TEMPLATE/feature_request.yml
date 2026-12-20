@@ -1,0 +1,32 @@
+name: Feature request
+description: Ask for something Nexus does not do yet.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public: everything you write here can be read by anyone. Leave out private names and the text of your own issues and files.
+        `/nexus report` drafts this form from your own words and shows you the text before anything is posted.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or missing today, in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: wished
+    attributes:
+      label: Wished behavior
+      description: What you would like Nexus to do instead.
+    validations:
+      required: true
+  - type: input
+    id: pack
+    attributes:
+      label: Pack
+      description: "The pack it concerns: core, dev, arch, qa, idea, ui or task."
+      placeholder: dev
+    validations:
+      required: false

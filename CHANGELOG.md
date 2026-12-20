@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### core, all packs
+
+- A new route, `/nexus report` (`$nexus report`), files a bug report or a feature request on the public repository `vogle/nexus`. The workflow (`skills/nexus/workflows/report.md`) asks which of the two when you did not say, drafts the text (a bug from the Nexus version, the pack and stage, the failing command and its exit code, at most 20 error lines and the environment; a feature request from your own words only), hides what must not be public, searches the open issues for the same error, shows the whole title and body, says that the repository is public and the text goes under your GitHub account, and asks once: post it, edit it or stop. It posts with `gh issue create --repo vogle/nexus --body-file` only after your yes, and never passes `--label` (the labels `bug` and `enhancement` of the forms may not exist in the repository). When `gh` is missing, not logged in or the post fails, it gives a link that opens the issue form filled in (or, past 8000 characters, a short link and the text to paste) and posts nothing itself.
+- `skills/nexus/scripts/report.mts` does the deterministic parts and writes nothing: `redact` replaces the project folder (`<project>`), the home folder (`~`), e-mail addresses, the keys and tokens of `key-scan` (`<redacted>`, a private key block whole) and the names in the project's `.git/info/private-names` (`<name>`); `fingerprint` hashes the minor line of the version, the pack, the stage, the script and the first error line without its quoted text, paths and numbers into a hidden marker `<!-- nexus-report:fp:<hex> -->` that the duplicate search looks for; `link` builds the fallback link from the issue form fields. The key pattern is a copy of the one in `key-scan`, and a test pins that the two are equal.
+- Issue forms in `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`, and `config.yml`, which keeps blank issues allowed) have the sections of the drafts in the same order, so an issue filed by hand and one filed by `/nexus report` look alike; a test compares the forms, the script's table and `references/issue-format.md`.
+- Every workflow of every pack carries one line: offer `/nexus report` (once, in one line) only when a Nexus script or step fails in a way Nexus did not plan for (a script crash, a usage error from a Nexus script, a missing Nexus file), never for a planned result such as a failing test, a review `fail` or a refused value.
+- A new eval case, `nexus-report`, runs `/nexus report` after a staged crash against a recording `gh` stub (run by hand).
+
 ## 1.8.0 — 2026-12-20
 
 ### task (new pack)

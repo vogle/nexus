@@ -4,6 +4,8 @@ Run the approved plan in a real browser, one scenario at a time, keep the eviden
 
 Reply to the user in `language.conversation` (SKILL.md, Language).
 
+Offer `/nexus report` (once, in one line) only when a Nexus script or step fails in a way Nexus did not plan for: a Nexus script that crashes, a call that the workflow itself wrote wrong, or a file the plugin ships that is missing. A Nexus script that refuses bad input from the user's files or from another tool, or a missing `.nexus` settings file, is a planned result. Never offer it for a planned result such as a failing test, a review `fail` or a refused value.
+
 ## When
 
 - `/nexus:qa run <id>` (Claude Code) or `$nexus:qa run <id>` (Codex).

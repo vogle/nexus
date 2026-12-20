@@ -1,8 +1,8 @@
 ---
 name: nexus
-description: "Nexus hub: the settings every Nexus pack shares (purpose, languages, protected paths, the Nexus output style), which Nexus packs are installed, and what to run next. Use when the user types /nexus or $nexus, asks which Nexus packs or workflows the project has, or wants to set the project's purpose, languages or protected paths."
-argument-hint: "[setup|status]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/agent-check.mts" *)
+description: "Nexus hub: the settings every Nexus pack shares (purpose, languages, protected paths, the Nexus output style), which Nexus packs are installed, and what to run next. Use when the user types /nexus or $nexus, asks which Nexus packs or workflows the project has, wants to set the project's purpose, languages or protected paths, or wants to report a bug in Nexus or ask for a feature."
+argument-hint: "[setup|status|report]"
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/agent-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/report.mts" *)
 ---
 
 # nexus
@@ -14,6 +14,8 @@ The entry point every Nexus pack shares. Work itself happens in the pack skills 
 ```
 /nexus setup        (Claude Code)
 $nexus setup        (Codex)
+/nexus report       (Claude Code)
+$nexus report       (Codex)
 ```
 
 ## Routes
@@ -22,6 +24,7 @@ $nexus setup        (Codex)
 | --- | --- | --- |
 | `setup` | Detect and confirm the shared settings, write `.nexus/project.yaml` after approval, offer the Nexus output style (skill folders only) and status line | `workflows/setup.md` |
 | `status` or nothing | Show the installed packs, their settings files, name clashes, work in progress, and what to run next | `workflows/status.md` |
+| `report` | File a bug report or a feature request on `vogle/nexus`: draft it, hide private paths, names and keys, look for an open issue about the same error, show the whole text and post it only after the user's yes | `workflows/report.md` |
 | (anything else) | Run `status`, then name the pack skill that fits the request | `workflows/status.md` |
 
 Read only the workflow file of the chosen route, plus the references it names.
@@ -49,6 +52,10 @@ Packs record what they are doing in this session with `scripts/state.mjs` (`refe
 ## How Nexus is installed
 
 This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}` here is a path, and, in Claude Code, from skill folders (`npx skills`, or links) when it is left as written. Codex never fills it in, so in Codex it says nothing; `workflows/status.md` step 1 tells a Codex plugin from skill folders by where this skill was loaded from. Under the plugin, every pack in `references/packs.md` whose entry skill has a folder in the plugin's `skills/` is installed, and the plugin's data folder is `${CLAUDE_PLUGIN_DATA}`.
+
+## Report
+
+`/nexus report` files a bug report or a feature request on the public repository `vogle/nexus`. In this skill's workflows, `<report>` means `node "${CLAUDE_SKILL_DIR}/scripts/report.mts"`. Its modes (`redact`, `fingerprint`, `link`; the usage is in the script's header) only read the files they are given and print: the script writes nothing, makes no network call and posts nothing. The posting is `gh` in `workflows/report.md`, after the user's yes. The draft format is `references/issue-format.md`. Any workflow of any pack offers `/nexus report` only for a failure Nexus did not plan for (a script crash, a usage error from a Nexus script, a missing Nexus file), never for a planned result such as a failing test.
 
 ## Presentation
 

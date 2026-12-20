@@ -4,6 +4,8 @@ Wrap up the change: summarize it, commit it after approval ② (or without it wh
 
 Reply to the user in `language.conversation` (SKILL.md, Language).
 
+Offer `/nexus report` (once, in one line) only when a Nexus script or step fails in a way Nexus did not plan for: a Nexus script that crashes, a call that the workflow itself wrote wrong, or a file the plugin ships that is missing. A Nexus script that refuses bad input from the user's files or from another tool, or a missing `.nexus` settings file, is a planned result. Never offer it for a planned result such as a failing test, a review `fail` or a refused value.
+
 ## Before you start
 
 - Review verdict is `pass` (trivial changes have no review; check the build log instead). With no pass verdict, see **No pass verdict** below.

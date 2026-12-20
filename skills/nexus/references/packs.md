@@ -4,7 +4,7 @@ The packs `/nexus` knows about. Under the Claude Code plugin or the Codex plugin
 
 | Pack | Entry skill | Settings | What it does |
 | --- | --- | --- | --- |
-| `core` | `nexus` | `.nexus/project.yaml` | Shared settings, installed packs, what to run next |
+| `core` | `nexus` | `.nexus/project.yaml` | Shared settings, installed packs, what to run next; `/nexus report` files a bug report or a feature request on `vogle/nexus` after you confirm it |
 | `dev` | `nexus:dev` | `.nexus/dev.yaml` | Code changes: setup, plan, spec, build, review, finish |
 | `arch` | `nexus:arch` | `.nexus/arch.yaml` | RFP to design: setup, intake, design, review, export |
 | `qa` | `nexus:qa` | `.nexus/qa.yaml` | Browser tests of a built web app: setup, plan, run, review |

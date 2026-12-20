@@ -4,6 +4,8 @@ An independent, read-only check of the change before it is committed.
 
 Reply to the user in `language.conversation` (SKILL.md, Language).
 
+Offer `/nexus report` (once, in one line) only when a Nexus script or step fails in a way Nexus did not plan for: a Nexus script that crashes, a call that the workflow itself wrote wrong, or a file the plugin ships that is missing. A Nexus script that refuses bad input from the user's files or from another tool, or a missing `.nexus` settings file, is a planned result. Never offer it for a planned result such as a failing test, a review `fail` or a refused value.
+
 ## Who reviews
 
 Not the context that wrote the change. Read `references/agent-contract.md` and hand the review to `reviewer` in its order: the installed `dev-reviewer`, then a general subagent given `references/agents/reviewer.md`, then the other host when `review.other_host` is `true`, then a new session with no part in the change. Pass the model from `agents.reviewer`.

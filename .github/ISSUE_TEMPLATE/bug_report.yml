@@ -1,0 +1,86 @@
+name: Bug report
+description: Something in Nexus failed or did not behave as its workflow says.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public: everything you write here can be read by anyone. Leave out private paths, names, tokens and the text of your own issues and files.
+        `/nexus report` fills this form for you from the failure, hides your home and project folders, e-mail addresses and keys, and shows you the text before anything is posted.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you did and what Nexus did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What you thought would happen.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Nexus version
+      description: The `version` in the plugin's `.claude-plugin/plugin.json`, or `unknown` when you use skill folders.
+      placeholder: "1.8.0"
+    validations:
+      required: true
+  - type: input
+    id: pack
+    attributes:
+      label: Pack
+      description: "The pack that was running: core, dev, arch, qa, idea, ui or task."
+      placeholder: dev
+    validations:
+      required: false
+  - type: input
+    id: stage
+    attributes:
+      label: Stage
+      description: The stage or step that failed, such as build, review or pull.
+      placeholder: build
+    validations:
+      required: false
+  - type: input
+    id: command
+    attributes:
+      label: Failing command and exit code
+      description: The command that failed and its exit code, if there was one.
+      placeholder: "node task-state.mts board (exit 1)"
+    validations:
+      required: false
+  - type: textarea
+    id: error
+    attributes:
+      label: Error output
+      description: The error lines (at most 20), inside a code block. Remove anything private first.
+      placeholder: |
+        ```
+        TypeError: ...
+        ```
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Your system and tools.
+      value: |
+        - OS:
+        - Node:
+        - Host tool (Claude Code or Codex, with its version):
+        - Installed as (plugin or skill folders):
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that helps, such as what you tried.
+    validations:
+      required: false
