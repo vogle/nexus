@@ -101,7 +101,7 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
     assert.equal(result.stderr, 'report: redacted e-mail 8\n');
   });
 
-  test('the e-mail pattern takes a long run with no @ in one match, so it is linear, and still finds an address after it', () => {
+  test('the e-mail pattern takes a long run with no @ in one match, never trying again inside it, and still finds an address after it', () => {
     // Counts the work, not the time: a pattern that tries again from every position inside such a run finds no match in
     // it and takes quadratic time; this one takes the whole run at once and goes on after it.
     for (const line of ['ab'.repeat(2000), 'a_b'.repeat(2000), 'a.b'.repeat(2000)]) {
@@ -539,7 +539,7 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
     assert.equal(redact(plain).stdout, plain);
   });
 
-  test('the URL password pattern takes a long run of scheme characters with no :// in one match, so it is linear, and still finds a URL after it', () => {
+  test('the URL password pattern takes a long run of scheme characters with no :// in one match, never trying again inside it, and still finds a URL after it', () => {
     // Counts the work, not the time: a pattern that tries again from every word start inside such a run finds no match in
     // it and takes quadratic time; this one takes the whole run at once and goes on after it.
     for (const line of ['a.b'.repeat(2000), 'a-b'.repeat(2000), 'a+b'.repeat(2000)]) {
@@ -704,9 +704,12 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
 
   test('a long run of names with no separator is redacted in linear time, not cubic (review N1)', () => {
     // Compares sizes, not a time bound: four times the input takes at most about four times as long when every pattern is
-    // linear (less, as a fixed cost weighs more on the small input), sixteen times when one is quadratic; the bound sits
-    // between the two. The sizes take turns and the fastest of five runs of each is used, so a slow or busy machine
-    // changes both sides alike.
+    // linear (less, as a fixed cost weighs more on the small input), up to sixteen times when one is quadratic; the bound
+    // sits between the two. The sizes take turns and the fastest of five runs of each is used, so a slow or busy machine
+    // changes both sides alike. Each run also has a fixed cost (`redact` asks `git` for the default names file); it keeps
+    // a linear run well under the bound on a busy machine (measured: 1.7 to 2.9 idle and at most 4.3 with two test runs
+    // alongside, against up to 13.3 without it), while a quadratic pattern still goes far past it (14 with the old URL
+    // pattern).
     const text = (n: number): string => `${'a.token.'.repeat(3000 * n)}\n${'token'.repeat(4000 * n)}\n${'pass'.repeat(4000 * n)}\n`
       + `${'PwdPass'.repeat(3000 * n)}\n${'password:\\"' + '\\\\'.repeat(20000 * n)}\n${'token=\\"'.repeat(5000 * n)}\n`;
     const time = (input: string): number => {
