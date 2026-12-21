@@ -119,7 +119,7 @@ const PEM_BLOCK = new RegExp(
 // The domain is optional so that a run of local-part characters is taken whole even with no `@` after it, and the
 // next try starts after the run: a required `@` would scan a long run with no `@` to its end from every position,
 // which takes quadratic time. Only a match that holds an `@` is an address (`redact` keeps the others).
-const EMAIL = /[A-Za-z0-9._%+-]+(?:@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})?/g;
+export const EMAIL = /[A-Za-z0-9._%+-]+(?:@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})?/g;
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -262,7 +262,7 @@ const LONE_BEARER = /(\bBearer[ \t]+)(?=[A-Za-z0-9._~+\/=-]*\d)[A-Za-z0-9._~+\/=
 // From `://` on the pattern is optional, so that a run of scheme characters is taken whole even with no `://` after it,
 // and the next try starts after the run: a required `://` would scan a run such as `a.b.a.b` to its end from every
 // word start in it, which takes quadratic time. Only a match that holds the rest has a password to hide.
-const URL_PASSWORD = /\b([A-Za-z][A-Za-z0-9+.-]*)(?:(:\/\/[^\s\/:@"'`<>]+):[^\s\/@"'`<>]+@)?/g;
+export const URL_PASSWORD = /\b([A-Za-z][A-Za-z0-9+.-]*)(?:(:\/\/[^\s\/:@"'`<>]+):[^\s\/@"'`<>]+@)?/g;
 // The match starts at the keyword, not at the start of the name: only the value is replaced, so a prefix of any length
 // (`my_db_password=`) is kept as it is, and with no open `[\w.-]*` before the keyword the match time stays linear on a long
 // run of names without a separator (review N1).
