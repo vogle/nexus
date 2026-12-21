@@ -76,6 +76,17 @@
       "skills": {
         "flow": { "name": "nexus:task", "path": "skills/nexus-task" }
       }
+    },
+    "image": {
+      "description": "Image generation: make images with Codex, the OpenAI or Gemini API or agy, bring them into the project with a record of the prompt and the engine, and look at each result",
+      "domain": "design",
+      "version": "0.1.0",
+      "targets": ["claude-code", "codex"],
+      "settings": ".nexus/image.yaml",
+      "requires": ["core"],
+      "skills": {
+        "flow": { "name": "nexus:image", "path": "skills/nexus-image" }
+      }
     }
   }
 }

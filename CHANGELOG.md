@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### image
+
+- New pack `image` (`/nexus:image`, `$nexus:image` in Codex): makes images with an outside engine and brings them into the project, because Claude Code cannot generate images itself. Stages: `setup` (checks which engines this machine can use, explains the `agy` risk, writes `.nexus/image.yaml` with `engine` default `codex` and `output_dir` default `assets/generated` after approval) and `make` (a new image, an edit, variants or several images; Claude writes the prompt, runs the script once per image, looks at each result and reports each saved path, the final prompt and the engine).
+- Four engines: `codex` (default; Codex CLI's built-in image tool on a ChatGPT sign-in, no key), `openai-api` (`OPENAI_API_KEY`, default model `gpt-image-2.5-sunburst`), `gemini-api` (`GEMINI_API_KEY`, Nano Banana, default model `gemini-nano-banana-3`) and `agy` (Antigravity CLI in print mode, never with `--dangerously-skip-permissions`; it returns before the image is finished, so the script watches its brain folder for the new file). The base URLs and the folders the engines use can be changed through the environment, and they are in one module (`image-locations.mts`).
+- `scripts/image-run.mts` makes one image per run. The prompt reaches the engine as one argument of an `execFile` call or in a request body, never through a shell. An image is saved in the format the engine made (no conversion) as `<name>.<ext>`, or `<name>-v2.<ext>`, `-v3` when the name is taken, and an existing file is never changed; a sidecar `<file>.json` records the prompt, engine, model (or `unknown`), source and time. The output folder must be inside the project, not in `.git` or `.nexus`, and no part of its path may be a link.
+- The paid API engines exit 2 with `confirm-needed: <engine>, <n> image(s)` until the script is run with `--confirmed`, which the skill passes only after the user saw the number of images and the engine and said yes; a missing key exits 1 with `key-missing: <variable>` and sends nothing. The key goes only in a request header, a redirect is not followed, and an error message never repeats it.
+- `agy` runs only when the personal file `.nexus/.local/image.yaml` (kept out of git; the script refuses it when git tracks it or does not ignore it, or when it is a link) holds `agy.terms_acknowledged: true`. Google has not said whether a third-party agent may call Antigravity's image tool, so the value is the user's own yes on their machine. A value in the committed `.nexus/image.yaml` is ignored (the script says so), and the schema of that file has no `agy` key.
+- Not in `allowed-tools`: the host asks before each run of the script, because a run calls an outside service. On Windows `codex` and `agy` must be commands that start without a shell (an `.exe`); the API engines work wherever Node does.
+
 ## 1.10.1 — 2026-12-21
 
 ### core

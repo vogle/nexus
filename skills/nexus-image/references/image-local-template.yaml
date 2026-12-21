@@ -1,0 +1,10 @@
+# .nexus/.local/image.yaml: the personal settings of the image pack.
+# Written by `/nexus:image setup` (Claude Code) or `$nexus:image setup` (Codex), only after you answer yes to the risk of the agy
+# engine. Do not commit this file: .nexus/.local/ is kept out of git (setup checks that), and the script refuses a personal file
+# that git tracks or does not ignore, or that is a link. A value in the committed .nexus/image.yaml never counts.
+# Format: references/image-local-schema.json.
+
+schema_version: 1
+
+agy:
+  terms_acknowledged: false      # true: you read the risk (Google has not said whether a third-party agent may call Antigravity's image tool, and an account can be suspended) and want the agy engine. Any other value, or no file, keeps the engine off.

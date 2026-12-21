@@ -1,0 +1,18 @@
+# .nexus/image.yaml: settings of the image pack (make images with an outside engine and bring them into the project).
+# Written by `/nexus:image setup` (Claude Code) or `$nexus:image setup` (Codex). Commit this file.
+# Shared settings (purpose, language, protected paths) are in .nexus/project.yaml (`/nexus setup`).
+# Format: references/image-schema.json. Edit by hand or run setup again;
+# setup shows every change as a diff before it writes.
+# Precedence: the user's request > CLAUDE.md / AGENTS.md > the .nexus files > skill defaults.
+#
+# The acknowledgement that turns on the agy engine is NOT a setting of this file: a committed file that a pull request can
+# change must not switch on an engine that may put someone's Google account at risk. It lives in .nexus/.local/image.yaml
+# (references/image-local-template.yaml), which stays out of git, and an agy key in this file is refused.
+
+schema_version: 1
+
+engine: codex                    # codex | openai-api | gemini-api | agy. The engine make uses unless the request names another. codex: Codex CLI's built-in image tool on your ChatGPT sign-in, no key. openai-api: OpenAI Images API (OPENAI_API_KEY, paid per image; default model gpt-image-2.5-sunburst). gemini-api: Gemini API, Nano Banana (GEMINI_API_KEY, paid per image; default model gemini-nano-banana-3). agy: Antigravity CLI on your Google AI sign-in; it also needs the personal acknowledgement and is the only engine with an unsettled terms question.
+
+output_dir: assets/generated     # Where make saves images, relative to the project folder. Never absolute, never with "..", never inside .git or .nexus. A file that exists is never replaced: a new image gets -v2, -v3, ...
+
+decisions: {}                    # Source of each value: detected | user | default.
