@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 
 import { PERSONAL_FILE } from '../../../skills/nexus-image/scripts/image-personal.mts';
 import { GIT_NULL, homeEnv } from '../../helpers/platform.mts';
@@ -18,7 +18,7 @@ export const SCRIPT = repoPath('skills', 'nexus-image', 'scripts', 'image-run.mt
 export const SCRIPTS = repoPath('skills', 'nexus-image', 'scripts');
 export const FAKE_BIN = repoPath('tests', 'fixtures', 'image', 'bin');
 /** The real git, found on the PATH of the test run: the script asks it whether a file is ignored. */
-export const REAL_GIT = (process.env.PATH ?? '').split(delimiter).map((dir) => join(dir, 'git')).find((path) => existsSync(path)) ?? 'git';
+export const REAL_GIT = (process.env.PATH ?? '').split(delimiter).map((dir) => join(dir, process.platform === 'win32' ? 'git.exe' : 'git')).find((path) => existsSync(path)) ?? 'git';
 
 let root: string | null = null;
 let counter = 0;
@@ -45,6 +45,7 @@ export class World {
   readonly home: string;
   readonly log: string;
   extraEnv: Record<string, string> = {};
+  gitDir: string | null = null;
 
   constructor() {
     counter += 1;
@@ -72,6 +73,12 @@ export class World {
 
   /** Puts `git` on PATH as a small wrapper around the real one, so that no real codex or agy next to it is found too. */
   installGit(): void {
+    // Windows cannot run a shell-script wrapper without a shell: put the folder of git.exe on PATH instead (Git for Windows keeps
+    // only git there, in its cmd folder).
+    if (process.platform === 'win32') {
+      this.gitDir = dirname(REAL_GIT);
+      return;
+    }
     const target = join(this.bin, 'git');
     writeFileSync(target, `#!/bin/sh\nexec "${REAL_GIT}" "$@"\n`);
     chmodSync(target, 0o755);
@@ -89,7 +96,7 @@ export class World {
     for (const name of ['NODE_TEST_CONTEXT', 'OPENAI_API_KEY', 'GEMINI_API_KEY', 'CODEX_HOME']) delete env[name];
     return {
       ...env,
-      PATH: this.bin,
+      PATH: this.gitDir === null ? this.bin : `${this.bin}${delimiter}${this.gitDir}`,
       CODEX_HOME: this.codexHome,
       NEXUS_IMAGE_AGY_BRAIN: this.brain,
       NEXUS_IMAGE_POLL_MS: '100',
