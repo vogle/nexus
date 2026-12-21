@@ -15,8 +15,9 @@ Claude Code と Codex で使うハブスキルとワークフローパックで�
 | `idea` | `/nexus:idea` | 作る前のアイデアの検討とリサーチ：ユーザーが確認した前提、レッドチーム、未解決の質問ごとの出典付きの根拠を経て、`arch` が入力にできるアイデアブリーフで終わる |
 | `ui` | `/nexus:ui` | AI が作った感じのしない画面デザイン：互いに違う HTML のスケッチ 3 つ、選んだスケッチをバージョン履歴つきで少しずつ磨くこと、ユーザーが承認する `DESIGN.md`、そのトークンで作る最初の画面、スクリーンショットと決定論的なリントと独立したレビュアーによるレビュー |
 | `task` | `/nexus:task` | GitHub の Issue を並列の worktree セッションで進める：Issue をタスクの記録として取り込み、選んだタスクごとに専用の git worktree でバックグラウンドの Claude Code セッションを 1 つ起動し（各セッションは通常の `dev` の流れに従い、承認は自分で行うか、`autonomous` を選べば事前に渡す）、あなたの対応が要るものをまとめたボードを表示し、状態とプルリクエストのリンクを Issue に書き戻す |
+| `image` | `/nexus:image` | 外部エンジンで画像を作り、プロジェクトに取り込む：Codex の組み込み画像ツール（既定、キー不要）、OpenAI Images API、Gemini API、Antigravity CLI（`agy`、git の外の個人ファイルで規約上のリスクを確認したときだけ実行）を使い、画像をファイルを上書きせずに（`-v2`、`-v3`）`assets/generated` に保存し、プロンプト・エンジン・モデル・時刻を記録した JSON を横に残し、結果を自分で確認し、有料の API エンジンは枚数とエンジンを示して同意を得てから実行する |
 
-Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:idea`、`/nexus:ui`、`/nexus:task` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa`、`$nexus:idea`、`$nexus:ui`、`$nexus:task` と入力します。
+Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:idea`、`/nexus:ui`、`/nexus:task`、`/nexus:image` の代わりに `$nexus`、`$nexus:dev`、`$nexus:arch`、`$nexus:qa`、`$nexus:idea`、`$nexus:ui`、`$nexus:task`、`$nexus:image` と入力します。
 
 ## インストール
 
@@ -28,6 +29,7 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 | Codex（プラグイン） | `codex plugin marketplace add vogle/nexus` の後に `codex plugin add nexus@vogle` |
 | どちらでも（スキルフォルダー） | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea nexus:ui nexus:task -a claude-code -a codex` |
 
+- スキルフォルダーで `image` パックを追加するには、`--skill` の後に `nexus:image` を書きます。例：`npx skills add vogle/nexus --skill nexus nexus:image -a claude-code -a codex`。2 つのプラグインには含まれています。
 - Claude Code プラグインが有効な間は、すべての応答に Nexus 出力スタイル（`nexus:Nexus`）が適用され、ユーザーが選んだスタイルより優先されます。インストールまたは更新した後は Claude Code を再起動してください。特定のプロジェクトで自分のスタイルを使いたい場合は、そのプロジェクトで自分だけプラグインを無効にします：`claude plugin disable nexus@vogle --scope local`（`--scope project` にするとリポジトリを使う全員に対して無効になります）。
 - Claude Code プラグインにはすべてのパックのエージェント（dev エージェント、`arch-reviewer`、`qa-reviewer`、`idea-researcher`、`idea-reviewer`、`ui-reviewer`）が含まれています。スキルフォルダーでインストールした場合は、各パックの setup（`/nexus:dev setup`、`/nexus:arch setup`、`/nexus:qa setup`、`/nexus:idea setup`、`/nexus:ui setup`）が承認を得てからエージェントをプロジェクトにコピーします。Codex は信頼済みのプロジェクトでのみ `.codex/agents/` を読みます。Codex プラグインでも setup が同じ処理をする想定ですが、その経路はまだ試していません。
 - Codex はプラグインのスキル名にプラグイン名をもう一度付けて表示します（`nexus:nexus:dev`）。実行するときは `$nexus:dev` と入力してください。
@@ -56,6 +58,8 @@ Codex では `/nexus`、`/nexus:dev`、`/nexus:arch`、`/nexus:qa`、`/nexus:ide
 /nexus:task pull 12 15               # GitHub の Issue をタスクの記録として取り込む
 /nexus:task run                      # タスクごとに専用の worktree でバックグラウンドセッションを 1 つ起動
                                      # run.approvals が attended（既定）なら計画とコミットの承認はセッションごとに自分で行う（claude attach <id>）、autonomous（.nexus/.local/task.yaml で設定）ならプルリクエストまで進み、レビューはプルリクエストで行う
+/nexus:image setup                   # image の設定とエンジンの確認：.nexus/image.yaml
+/nexus:image make <内容>             # Codex（既定）で画像を作る。有料の API エンジンは先に確認
 /nexus report                        # vogle/nexus にバグ報告や機能要望を投稿する。文面は先に自分で確認する
 ```
 
@@ -109,6 +113,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | ブラウザーツール | `qa` は agent-browser、Aside、Playwright のうち、インストール済みで動く最初のツールで計画を実行します（agent-browser が先頭なのは、ホスト一覧を自分で守り、ユーザー自身が行う手順を見えるウィンドウで行えるためです）。`Kind: debug` のシナリオはバグやコンソールのロジックを調べ、Chrome DevTools MCP があればその上で、なければ agent-browser で実行し、承認済みの計画に書かれた読み取り専用の `js:` 式でのみページの状態を読みます。どれも任意で、足りないツールのインストール方法は `/nexus:qa setup` が案内し、各ツールのバージョンを表示して、古いものは確認のうえでアップグレードします。`perf` チェックは Chrome DevTools MCP サーバーでパフォーマンストレースと Lighthouse 監査（アクセシビリティ、SEO、ベストプラクティスを見るもので、パフォーマンスは見ません）を行い、読み取り専用で、シナリオは実行せず、ツールの順序にも入りません。サインイン済みのブラウザーには個人情報が映ることがあるため、スクリーンショットとログは git の外の `.nexus/.local/qa` に保存されます。 | [browsers.md](skills/nexus-qa/references/browsers.md) |
 | デザインチェック | `ui` は決定論的なチェックだけでブロックします。`design-check lint` の Floor ルールは常にブロックし（グラデーションの文字、ダミーテキスト、コントラスト 4.5:1 未満）、Reflex ルールは `DESIGN.md` に理由付きの例外を書かない限りブロックし（フレームワーク既定のインディゴ、同じカード 3 枚、ガラス調パネルなど。`references/lint-rules.md`）、Finish ルールはブロックしません。スケッチは HTML ファイルで、画像は生成せず、デザインサービスには何も送りません。スクリーンショットは git の外の `.nexus/.local/ui` に置きます。 | [lint-rules.md](skills/nexus-ui/references/lint-rules.md) |
 | タスクセッション | `task` はタスクごとに `.nexus/task.yaml` のモード（既定は `default`）を `--permission-mode` で指定してセッションを起動します。Issue の文章は信頼できない入力なので、セッションが手元の既定モード（`auto` のことがあります）で起動しないようにするためです。セッションは `run.command`（既定は `auto`：環境をそのままにした `claude` なので、環境変数で分けたアカウントが保たれます。ラッパーを使うなら名前ひとつか、プロジェクトの外の絶対パス）で起動します。`run.command` と `run.approvals` は個人の設定なので、git の外の `.nexus/.local/task.yaml` に置きます。プルリクエストで変えられるコミット済みのファイルが、自分のコンピューターで何を実行するかを決めてはいけないからで、`.nexus/task.yaml` に既定値以外の値があれば拒否します。`run.approvals` は `attended`（既定：承認はセッションごとに自分で行う）か `autonomous`（計画とコミットの承認を事前に渡し、権限モード `auto` で確認なしにプルリクエストまで進み、レビューはプルリクエストで行う）で、作成者がリポジトリの書き込み権限を持ち（`run` が GitHub から読みます）、文章がタスクの外の作業を求めない（モデルの判断なので見落とすことがあります）タスクだけが `autonomous` です。それ以外のタスクは、外部の作成者のものも含めて `attended` と `default` で、設定が与えた以上に引き上げることはありません。起動時にはタスクの記録フォルダー（`.nexus/.local/` の内側）の読み取りだけを許可し、書き込みは許可しません。同時に動くのは `run.max_sessions`（既定は 2）個までで、セッションはタスクの記録をデータとしてだけ読みます。GitHub に書き込むのは `sync` だけで、承認のあとに、固定テンプレートのコメント（隠しマーカー付き）と設定した状態ラベルだけを書きます。マージ、Issue のクローズ、強制 push、ブランチの削除はしません。非公開リポジトリの Issue の文章がコミットされないよう、タスクの記録は git の外の `.nexus/.local/task` に置きます。 | [run.md](skills/nexus-task/workflows/run.md) |
+| 画像エンジン | `image` はプロンプトだけを、選んだエンジンに送ります：Codex と OpenAI（`codex`、`openai-api`）または Google（`gemini-api`、`agy`）。`openai-api` と `gemini-api` は 1 枚ごとに費用がかかり、環境変数の `OPENAI_API_KEY` または `GEMINI_API_KEY` を読みます。Claude が枚数とエンジンを示して同意を得るまで、スクリプトは何も送らず、キーを表示も保存もしません。`agy` は git の外に置く `.nexus/.local/image.yaml` に `agy.terms_acknowledged: true` があるときだけ有効です。サードパーティのエージェントが Antigravity の画像ツールを呼んでよいか Google が答えておらず、アカウントが停止されるおそれがあるためです。コミット済みの `.nexus/image.yaml` の値は無視します。Codex と `agy` は実行時に自分の hook と設定をそのまま使います。画像ごとにプロンプトを含む JSON が残るので、プロンプトに秘密を入れないでください。既存のファイルは上書きしません。 | [make.md](skills/nexus-image/workflows/make.md) |
 | 問題の報告 | `/nexus report` は公開リポジトリ `vogle/nexus` にバグ報告や機能要望を投稿します。文面を下書きし、ホームフォルダーとプロジェクトフォルダー、メールアドレス、キー、`.git/info/private-names` に書いた名前を伏せます。同じエラーで開いている Issue があれば探し、あれば新しい Issue の代わりにそこへコメントすることを提案し、全文を見せて確認を受けてからだけ、`gh` で自分の GitHub アカウントから投稿します。`gh` がなければ、Issue フォームを埋めたリンクを渡します。ほかのワークフローは、Nexus が想定していない失敗（スクリプトの異常終了、Nexus のファイルが無い）のときだけこの報告を提案し、テストの失敗のような想定済みの結果では提案しません。伏せる処理は、エラー行に混ざった会社名やコードの断片までは分からないので、プレビューを読んでください。 | [report.md](skills/nexus/workflows/report.md) |
 | リサーチツール | `idea research` は、まずホストの組み込みウェブ検索を使い、setup でオンにした場合だけ Firecrawl（Firecrawl のクレジットを使います）、その実行でユーザーが許可したときだけ Aside を使います。検索語は既定（`search.generalize`）では分野の一般的な言葉だけで、アイデアや自分の製品の名前は入れず、最初の検索の前に検索語を見せます。 | [research.md](skills/nexus-idea/workflows/research.md) |
 | aislop | `/nexus:dev setup` は aislop がすでに入っているときだけ提案し、利用統計と履歴ファイルはオフにして実行します。 | [setup.md](skills/nexus-dev/workflows/setup.md) |
