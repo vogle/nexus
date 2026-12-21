@@ -2,7 +2,8 @@
 // Nexus report: the deterministic parts of `/nexus report` (workflows/report.md), which files a bug report or a
 // feature request on vogle/nexus after the user has seen it.
 //
-//   report.mts redact <file> --project <absolute folder> [--home <absolute folder>] [--names <file>]
+//   report.mts redact <file> --project <absolute folder> [--home <absolute folder>] [--user <name>]
+//                      [--names <file>]
 //   report.mts fingerprint [<file>|-] [--marker]
 //   report.mts duplicates <gh json file> --fingerprint <hex>
 //   report.mts link <body file> --title-file <file> --kind <bug|feature>
@@ -10,14 +11,19 @@
 // redact       Prints the text of <file> with what must not reach a public issue replaced: the project folder
 //              (`<project>`), the home folder (`~`; default: this user's) each in its plain, URL-encoded, JSON-escaped
 //              (doubled backslashes) and `/private` or non-`/private` (`/var`, `/tmp`) spelling, the user name of the
-//              home folder where it stands on its own as a word (`<user>`; not a name of fewer than 3 characters or a
-//              common word such as `user` or `runner`), e-mail addresses, the tokens and keys of the dev skill's
-//              key-scan, a JWT, an npm token and a GitLab token (`<redacted>`, a private key block whole), the value
-//              of an `Authorization` header, a lone `Bearer <value>`, the password of a URL's user info and the value
-//              of an assignment such as `password=...` or `"api_key": "..."` (`<redacted>`, the name and the quotes
-//              stay) and the names in the private-names file (`<name>`; `--names`, else `.git/info/private-names` of
-//              the project when it exists, found with `git rev-parse --git-path`, so a linked worktree works). Nothing
-//              else is changed. A one-line count of what was replaced goes to stderr and never shows a value.
+//              home folder and the login name (`--user`; default: the login name of this process) where each stands
+//              on its own as a word (`<user>`; not a name of fewer than 3 characters or a common word such as `user`
+//              or `runner`; a name that is also an English word, such as `mark` or `code`, only in a path or an
+//              address: after `/`, `\`, `~`, `@`, `%2F` or `%5C`, or right before `@`), e-mail addresses, the tokens
+//              and keys of the dev skill's key-scan, a JWT, an npm token and a GitLab token (`<redacted>`, a private
+//              key block whole), the value of an `Authorization` header, a lone `Bearer <value>`, the password of a
+//              URL's user info and the value of an assignment such as `password=...` or `"api_key": "..."`
+//              (`<redacted>`, the name and the quotes stay; the names are password, passwd, passphrase, secret, token,
+//              api_key, access_key, and `pass` or `pwd` as a name part in that letter case, such as `DB_PASS=` or
+//              `PWD=`; in an escaped JSON string such as `{\"password\":\"x\"}` the whole value goes) and the names in
+//              the private-names file (`<name>`; `--names`, else `.git/info/private-names` of the project when it
+//              exists, found with `git rev-parse --git-path`, so a linked worktree works). Nothing else is changed.
+//              A one-line count of what was replaced goes to stderr and never shows a value.
 // fingerprint  Prints a 16-character hex value for a bug, from the minor line of the Nexus version, the pack, the stage,
 //              the script name and the first error line with its quoted text, paths and numbers taken out. The facts
 //              are lines `key: value` in the file (or on standard input): version, pack, stage, script, error. Only
@@ -40,7 +46,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, userInfo } from 'node:os';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -51,7 +57,7 @@ export type Form = { template: string; fields: readonly Field[] };
 export type Kind = 'bug' | 'feature';
 
 const USAGE = [
-  'usage: report.mts redact <file> --project <absolute folder> [--home <absolute folder>] [--names <file>]',
+  'usage: report.mts redact <file> --project <absolute folder> [--home <absolute folder>] [--user <name>] [--names <file>]',
   '       report.mts fingerprint [<file>|-] [--marker]',
   '       report.mts duplicates <gh json file> --fingerprint <hex>',
   '       report.mts link <body file> --title-file <file> --kind <bug|feature>',
@@ -183,17 +189,61 @@ function replaceFolder(text: string, folder: string, replacement: string, count:
 const COMMON_USER_NAMES = new Set(['user', 'users', 'admin', 'administrator', 'root', 'runner', 'ubuntu', 'home', 'guest', 'shared',
   'public', 'default', 'test', 'tester', 'docker', 'vagrant', 'node', 'ec2-user', 'github', 'build', 'builder', 'ci', 'jenkins', 'azureuser']);
 
-/** The last part of the home folder when it can stand for a person: 3 characters or more and not a common word. */
+/**
+ * User names that are also common English words (lower case): such a name is hidden only where it stands in a path or
+ * an address, so the same word in the error text ("exit code 1", "max 3") stays readable.
+ */
+export const ENGLISH_WORD_NAMES: ReadonlySet<string> = new Set(['art', 'bill', 'buck', 'chase', 'chip', 'chuck', 'cliff', 'dawn',
+  'dean', 'don', 'drew', 'earl', 'faith', 'frank', 'gene', 'glen', 'grace', 'grant', 'guy', 'hope', 'hunter', 'iris', 'ivy', 'jack',
+  'jade', 'jay', 'joy', 'june', 'lance', 'lily', 'mark', 'mason', 'max', 'may', 'miles', 'nick', 'norm', 'pat', 'penny', 'ray', 'rich',
+  'rob', 'robin', 'rocky', 'rose', 'ruby', 'rusty', 'sandy', 'skip', 'sky', 'sterling', 'stone', 'summer', 'sunny', 'wade', 'will',
+  'code', 'coder', 'dev', 'data', 'main', 'master', 'work', 'local', 'server', 'alpha', 'beta', 'delta', 'echo', 'zero', 'null', 'void',
+  'temp', 'pro', 'mini', 'air', 'app', 'web', 'cloud', 'star', 'sun', 'moon', 'fox', 'wolf', 'bear', 'lion', 'tiger', 'hawk', 'ghost',
+  'shadow', 'storm', 'min', 'mac', 'key', 'light', 'dark', 'blue', 'red', 'green', 'black', 'white', 'gold', 'silver', 'java', 'python',
+  'rust', 'swift']);
+
+/** A name that can stand for a person: 3 characters or more and not a common word. */
+function isPersonName(name: string): boolean {
+  return name.length >= 3 && !COMMON_USER_NAMES.has(name.toLowerCase());
+}
+
+/** The last part of the home folder when it can stand for a person. */
 function userNameOf(home: string): string | null {
   const name = home.split(/[\\/]+/).filter((part) => part !== '').at(-1) ?? '';
-  return name.length < 3 || COMMON_USER_NAMES.has(name.toLowerCase()) ? null : name;
+  return isPersonName(name) ? name : null;
+}
+
+/** The user names to hide: the home folder's last part and the login name, each when it can stand for a person; each name once (ignoring case), the longest first. */
+function userNamesOf(home: string, login: string | undefined): string[] {
+  const candidates = [userNameOf(home), login !== undefined && isPersonName(login) ? login : null]
+    .filter((name): name is string => name !== null);
+  const seen = new Set<string>();
+  const unique = candidates.filter((name) => {
+    const key = name.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return unique.sort((a, b) => b.length - a.length);
 }
 
 /** The placeholders this script writes, which the user-name step must not read as a user name. */
 const PLACEHOLDER = /<(?:project|user|name|redacted)>/;
 
+/**
+ * Where a user name stands: as a whole word, or, for a name in ENGLISH_WORD_NAMES, only in a path or an address (right
+ * after `/`, `\`, `~`, `@`, `%2F` or `%5C`, or as a whole word right before `@`). Never followed by a letter, digit or `_`.
+ */
+function userNamePattern(name: string): string {
+  const word = escapeRegExp(name);
+  const end = '(?![\\p{L}\\p{N}_])';
+  if (!ENGLISH_WORD_NAMES.has(name.toLowerCase())) return `(?<![\\p{L}\\p{N}_])${word}${end}`;
+  return `(?:(?<=[/\\\\~@]|%2F|%5C)${word}|(?<![\\p{L}\\p{N}_])${word}(?=@))${end}`;
+}
+
 function replaceUserName(text: string, name: string, count: () => void): string {
-  const pattern = new RegExp(`${PLACEHOLDER.source}|(?<![\\p{L}\\p{N}_])${escapeRegExp(name)}(?![\\p{L}\\p{N}_])`, 'giu');
+  // the `i` flag also takes the hexadecimal digits of %2f and %5c in lower case
+  const pattern = new RegExp(`${PLACEHOLDER.source}|${userNamePattern(name)}`, 'giu');
   return text.replace(pattern, (match) => {
     if (match.startsWith('<') && PLACEHOLDER.test(match)) return match;
     count();
@@ -210,20 +260,68 @@ const URL_PASSWORD = /\b([A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s\/:@"'`<>]+):[^\s\/@"'`
 // The match starts at the keyword, not at the start of the name: only the value is replaced, so a prefix of any length
 // (`my_db_password=`) is kept as it is, and with no open `[\w.-]*` before the keyword the match time stays linear on a long
 // run of names without a separator (review N1).
-const ASSIGNMENT = /((?:password|passwd|secret|token|api[_-]?key)[\w.-]{0,64}\\?["']?[ \t]*[:=][ \t]*)("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^\s"'`,;&]+)/gi;
+/** The rest of the name after the keyword, an optional closing quote, and the `:` or `=` with the spaces around it. */
+const ASSIGNMENT_TAIL = /[\w.-]{0,64}\\?["']?[ \t]*[:=][ \t]*/.source;
+/**
+ * One piece of the content of an escaped string (`\"...\"`, a JSON string written inside another JSON string): an escape of
+ * the inner JSON (two backslashes, then two backslashes, a backslash-quote or one other character), a backslash and one other
+ * character, or one character that is no backslash, quote or newline. Each piece has a fixed width and the three start
+ * differently, so a text splits into them one way only and the match time stays linear.
+ */
+const ESCAPED_CONTENT = /(?:\\\\(?:\\\\|\\"|[^\\"\n])|\\[^\\"\n]|[^\\"\n])/.source;
+/** An escaped string that is closed by a backslash-quote. */
+const ESCAPED_CLOSED = new RegExp(`^\\\\"${ESCAPED_CONTENT}*\\\\"$`);
+/**
+ * The value of an assignment: an escaped string (`\"...\"`, which runs to the end of the line or the text when it is never
+ * closed), a double-quoted or single-quoted string, or a run up to a space, quote, comma, `;` or `&`.
+ */
+const ESCAPED_VALUE = `\\\\"${ESCAPED_CONTENT}*(?:\\\\"|(?=\\n|$))`;
+const PLAIN_VALUE = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^\s"'`,;&]+/.source;
+const ASSIGNMENT_VALUE = `(${ESCAPED_VALUE}|${PLAIN_VALUE})`;
+const ASSIGNMENT = new RegExp(
+  `((?:password|passwd|secret|token|api[_-]?key|access[_-]?key|passphrase)${ASSIGNMENT_TAIL})${ASSIGNMENT_VALUE}`, 'gi');
+// The short names `pass` and `pwd` (`DB_PASS=`, `dbPass=`, `MYSQL_PWD:`) are matched with their letter case, so the
+// letters around them tell a name part from a longer word (`bypass`, `passed`, `Compass`, `PASSED`): lower case not after
+// a letter, capitalized not after an upper-case letter (after a lower-case one it is camelCase), upper case not after a
+// letter; and none of them before a letter of its own case. Like ASSIGNMENT, the match starts at the keyword (review N1).
+const SHORT_PASSWORD = new RegExp(
+  `((?:(?<![A-Za-z])(?:pass|pwd)(?![a-z])|(?<![A-Z])(?:Pass|Pwd)(?![a-z])|(?<![A-Za-z])(?:PASS|PWD)(?![A-Z]))${ASSIGNMENT_TAIL})${ASSIGNMENT_VALUE}`,
+  'g');
 
 /**
  * A value that is a count or an error word, not a secret (review N2): up to 7 digits after a token count name
  * (`max_tokens=4096`, `tokens: 3`, `token_limit: 100`), or a short lowercase word after a name that is only `token` or `tokens`
- * (`Invalid token: expired`). Never after a password, secret or API key name, whose value can be digits only.
+ * (`Invalid token: expired`). Never after a password, secret, API key, access key or passphrase name, whose value can be digits only.
  */
 function isPlainWord(prefix: string, lead: string, value: string): boolean {
   // The whole name: the part before the keyword (`access_` of `access_token`) and the part from it on.
   const name = prefix + lead.replace(/\\?["']?[ \t]*[:=][ \t]*$/, '');
   // A credential name keeps its value hidden whatever the value looks like: a password or PIN can be digits only.
-  if (/password|passwd|secret|api[_-]?key/i.test(name)) return false;
+  if (/password|passwd|secret|api[_-]?key|access[_-]?key|passphrase/i.test(name)) return false;
   if (/^(?:max_)?tokens?(?:_(?:limit|count|used))?$/i.test(name) && /^\d{1,7}$/.test(value)) return true;
   return /^tokens?$/i.test(name) && /^[a-z]{1,10}$/.test(value);
+}
+
+/**
+ * The replacement function for ASSIGNMENT and SHORT_PASSWORD: hides the value and counts it as `secret`, unless it is
+ * already hidden (so a name both patterns match is counted once) or a plain word (isPlainWord).
+ */
+function hideAssignedValue(counts: Counts): (match: string, lead: string, value: string, offset: number, whole: string) => string {
+  return (match, lead, value, offset, whole) => {
+    const escaped = value.startsWith('\\"');
+    const quote = value.startsWith('"') || value.startsWith("'") ? value[0]! : '';
+    // An escaped string keeps its opening \" always and its closing \" only when it has one (ESCAPED_CLOSED: a value
+    // never closed can still end in the \" of an escaped inner quote).
+    const open = escaped ? '\\"' : quote;
+    const close = escaped ? (ESCAPED_CLOSED.test(value) ? '\\"' : '') : quote;
+    if (value === REDACTED || value === `${open}${REDACTED}${close}`) return match;
+    // At most 64 name characters before the keyword, read from the text, so the check sees the whole name; a longer
+    // prefix is cut and then never equals an exempt name, so its value is hidden.
+    const prefix = /[\w.-]{0,65}$/.exec(whole.slice(Math.max(0, offset - 65), offset))?.[0] ?? '';
+    if (isPlainWord(prefix, lead, value)) return match;
+    counts.secret += 1;
+    return `${lead}${open}${REDACTED}${close}`;
+  };
 }
 
 /** Replaces the secrets that have a shape of their own or stand in a known place; counts the shapes as `key`, the places as `secret`. */
@@ -240,19 +338,11 @@ function redactSecrets(text: string, counts: Counts): string {
   result = mask(result, GITLAB_TOKEN, 'key', () => REDACTED);
   result = mask(result, LONE_BEARER, 'secret', (lead) => `${lead}${REDACTED}`);
   result = mask(result, URL_PASSWORD, 'secret', (lead) => `${lead}:${REDACTED}@`);
-  return result.replace(ASSIGNMENT, (match, lead: string, value: string, offset: number, whole: string) => {
-    const quote = value.startsWith('"') || value.startsWith("'") ? value[0]! : '';
-    if (value === REDACTED || value === `${quote}${REDACTED}${quote}`) return match;
-    // At most 64 name characters before the keyword, read from the text, so the check sees the whole name; a longer
-    // prefix is cut and then never equals an exempt name, so its value is hidden.
-    const prefix = /[\w.-]{0,65}$/.exec(whole.slice(Math.max(0, offset - 65), offset))?.[0] ?? '';
-    if (isPlainWord(prefix, lead, value)) return match;
-    counts.secret += 1;
-    return `${lead}${quote}${REDACTED}${quote}`;
-  });
+  const hide = hideAssignedValue(counts);
+  return result.replace(ASSIGNMENT, hide).replace(SHORT_PASSWORD, hide);
 }
 
-export function redact(text: string, options: { project: string; home: string; names: readonly string[] }): { text: string; counts: Counts } {
+export function redact(text: string, options: { project: string; home: string; user?: string; names: readonly string[] }): { text: string; counts: Counts } {
   const counts: Counts = { project: 0, home: 0, user: 0, email: 0, key: 0, secret: 0, name: 0 };
   let result = text.replace(PEM_BLOCK, () => {
     counts.key += 1;
@@ -269,8 +359,9 @@ export function redact(text: string, options: { project: string; home: string; n
   });
   result = replaceFolder(result, options.project, '<project>', () => { counts.project += 1; });
   result = replaceFolder(result, options.home, '~', () => { counts.home += 1; });
-  const user = userNameOf(options.home);
-  if (user !== null) result = replaceUserName(result, user, () => { counts.user += 1; });
+  for (const user of userNamesOf(options.home, options.user)) {
+    result = replaceUserName(result, user, () => { counts.user += 1; });
+  }
   const names = [...new Set(options.names.filter((name) => name !== ''))].sort((a, b) => b.length - a.length);
   for (const name of names) {
     result = result.replace(new RegExp(escapeRegExp(name), 'giu'), () => {
@@ -460,8 +551,17 @@ function parseArgs(args: string[], valued: readonly string[], flagged: readonly 
   return parsed;
 }
 
+/** The login name of this process: the system's name when it can be read ('' from it means none), else the first non-empty of USER, LOGNAME, USERNAME, else ''. */
+export function loginName(read: () => string = () => userInfo().username, env: NodeJS.ProcessEnv = process.env): string {
+  try {
+    return read();
+  } catch {
+    return [env.USER, env.LOGNAME, env.USERNAME].find((name) => name !== undefined && name !== '') ?? '';
+  }
+}
+
 function redactMode(args: string[]): Result {
-  const parsed = parseArgs(args, ['project', 'home', 'names'], []);
+  const parsed = parseArgs(args, ['project', 'home', 'user', 'names'], []);
   if (parsed.positional.length !== 1) throw new UsageError('redact takes one file');
   const project = parsed.values.project;
   if (project === undefined) throw new UsageError('redact needs --project <absolute folder>');
@@ -471,7 +571,7 @@ function redactMode(args: string[]): Result {
   const text = readFileText(parsed.positional[0]!, 'the draft');
   const namesFile = parsed.values.names ?? defaultNamesFile(project);
   const names = namesFile === null ? [] : namesOf(readFileText(namesFile, 'the names file'));
-  const redacted = redact(text, { project, home, names });
+  const redacted = redact(text, { project, home, user: parsed.values.user ?? loginName(), names });
   return { code: 0, stdout: redacted.text, stderr: countsLine(redacted.counts) };
 }
 
