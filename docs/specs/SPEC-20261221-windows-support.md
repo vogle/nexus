@@ -3,7 +3,7 @@ id: SPEC-20261221-windows-support
 title: 사용자 기능을 Windows에서 동작하게 하고 Windows CI를 필수 검사로 올리기
 status: implemented     # draft → approved → implemented → completed
 approved: 2026-12-20, by user ("승인하고 진행"); digest: 7e6724db5a09c3ac5a2469c86360f7fd96944731a003969502901b3c655b9dd5
-completed:               # <YYYY-MM-DD>, <commit subject>
+completed: 2026-12-21, "fix: make the user-facing scripts and their tests work on Windows"
 ---
 
 # 사용자 기능을 Windows에서 동작하게 하고 Windows CI를 필수 검사로 올리기
@@ -80,5 +80,6 @@ CI에 Windows 작업(`windows`, PR #12)을 더했더니 테스트 파일 50개 �
 - AC-2: met — `node scripts/run-tests.mts` on macOS: 3175 tests in 51 files, exit 0; `checks` (Linux) passes in the same run.
 - AC-3: met — `node scripts/run-tests.mts --only windows` exit 0: every `windowsSkip` call has an allowed kind and a reason that names what it skips.
 - AC-4: met — `task-state.mts settings` gives `Read(//c/...)` for a drive path (Windows form of code.claude.com/docs/en/permissions, "How path patterns match", read 2026-12-20) and no rule for a path with no drive letter; recorded in `skills/nexus-task/workflows/run.md`; `--only task-state` passes on macOS and in the `windows` job. Not tried by hand on a Windows machine.
-- AC-5: not done here — the ruleset is changed by the user after the `windows` job passes (REQ-6).
+- AC-5: met — the ruleset `protect main` (30072694) requires `checks` and `windows`, set by the parent on 2026-12-21 after both passed on e5d54f3 (`gh api repos/vogle/nexus/rulesets/30072694` lists both contexts).
 - Real bugs found by the first run and fixed: `design-lint.mts` token file names with `\`; `state.mjs` and `sketch-import.mts` wrote through a dangling link on Windows; `state.mjs` rename onto a state file that another session replaces; the Windows path forms of `task-state.mts` (`settings`, `run.command`). Everything else was a test that assumed POSIX or a test of a development tool.
+- **리뷰 뒤 보강 (리뷰 🟢 pass).** N1: `.claude` 폴더 링크 테스트는 Windows에서 junction으로 돌아서, 프로젝트 밖 쓰기를 막는 검사가 Windows에서도 시험된다. N2: SIGINT 건너뛰기 이유를 바로잡았다(테스트의 `child.kill`만 처리기를 건너뛰고 콘솔의 Ctrl-C는 처리기를 거친다). N3: 상태 파일 rename 재시도는 Windows에서만 한다. N4: `settingsRule`은 `.`·`..` 조각이 든 경로에 규칙을 만들지 않는다. 그 뒤 Linux CI가 갤러리 서버의 경합을 잡았다: 주소를 먼저 찍고 SIGINT 처리기를 나중에 걸어서, 주소를 보자마자 보낸 SIGINT가 처리기 없이 프로세스를 끝낼 수 있었다. 처리기를 먼저 건다(e5d54f3). builder가 PR 브랜치에서 자기 문서 커밋 하나를 force push로 고쳐 썼다(금지 지시 위반, 다른 커밋 영향 없음).
