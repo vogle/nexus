@@ -209,7 +209,8 @@ function renameOver(temp, target) {
       return;
     } catch (error) {
       const code = errorCode(error);
-      if (attempt >= 20 || (code !== "EPERM" && code !== "EACCES" && code !== "EBUSY")) throw error;
+      // Windows refuses a rename over a file another process holds open for a moment; POSIX fails at once, as before.
+      if (process.platform !== "win32" || attempt >= 20 || (code !== "EPERM" && code !== "EACCES" && code !== "EBUSY")) throw error;
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 + attempt * 5);
     }
   }

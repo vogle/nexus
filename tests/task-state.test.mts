@@ -714,6 +714,13 @@ describe('settings: the --settings value of a launch, built from the real paths 
     }
   });
 
+  test('a folder with a . or .. part gives no rule, though it starts with the task folder (review N4 of PR #12)', () => {
+    assert.equal('why' in settingsRule('/work/proj', '/work/proj/.nexus/.local/../../x', 'linux'), true);
+    assert.equal('why' in settingsRule('/work/proj', '/work/proj/.nexus/.local/./task', 'linux'), true);
+    assert.equal('why' in settingsRule('C:\\p', 'C:\\p\\.nexus\\.local\\..\\..\\x', 'win32'), true);
+    assert.equal('rule' in settingsRule('/work/proj', '/work/proj/.nexus/.local/task', 'linux'), true);
+  });
+
   test('no path argument or no --project exits 2', () => {
     assertRefused(spawnScript(SCRIPT, ['settings']), 'no task folder given');
     assertRefused(spawnScript(SCRIPT, ['settings', '/tmp/x']), '--project');

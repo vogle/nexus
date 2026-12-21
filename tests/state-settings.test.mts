@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { read, SESSION, STATUSLINE, StateEnv, writeText } from './helpers/core.mts';
-import { portable, windowsSkip } from './helpers/platform.mts';
+import { ON_WINDOWS, portable, windowsSkip } from './helpers/platform.mts';
 
 const NERD_LEAD = '\u{F018C}'; // Nerd Font md-compass_outline
 
@@ -291,12 +291,12 @@ describe('attribution (reads and writes only the `attribution` key of a project 
     assert.equal(existsSync(settings()), false);
   });
 
-  test('a symlinked .claude folder inside the project is written through', { skip: windowsSkip('posix-feature', 'it makes a symbolic link, which needs extra rights on Windows') }, () => {
+  test('a symlinked .claude folder inside the project is written through (a junction on Windows, which needs no extra rights)', () => {
     const real = join(env.root, 'dot');
     mkdirSync(real);
-    symlinkSync(real, join(env.root, '.claude'), 'dir');
+    symlinkSync(real, join(env.root, '.claude'), ON_WINDOWS ? 'junction' : 'dir');
     const result = attributionJson('--mode', 'off');
-    assert.equal(result.settings_target, realpathSync(real) + '/settings.local.json');
+    assert.equal(result.settings_target, join(realpathSync(real), 'settings.local.json'));
     assert.equal(result.outside_project, false);
     assert.ok('attribution' in readJson(join(real, 'settings.local.json')));
   });
