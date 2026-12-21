@@ -448,13 +448,15 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const server = await serveGallery(options.folder, { widths: options.widths, idleMs: options.idleMinutes * 60 * 1000 });
-  out(server.url);
-  out(`serving ${resolve(options.folder)} on ${server.address} only; Ctrl-C stops it, and so do ${options.idleMinutes} minutes without a visit`);
+  // The handlers come before the address is printed: a reader that stops the server as soon as it sees the address
+  // (a pipe write is synchronous on Linux) must not meet the default handler, which ends the process with no clean-up.
   const quit = (): void => {
     void server.close();
   };
   process.once('SIGINT', quit);
   process.once('SIGTERM', quit);
+  out(server.url);
+  out(`serving ${resolve(options.folder)} on ${server.address} only; Ctrl-C stops it, and so do ${options.idleMinutes} minutes without a visit`);
   const reason = await server.stopped;
   out(reason === 'idle' ? `stopped: no visit for ${options.idleMinutes} minutes (idle)` : 'stopped');
   return 0;
