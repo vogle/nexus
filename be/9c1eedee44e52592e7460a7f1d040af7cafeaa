@@ -1,0 +1,98 @@
+tests/state-settings.test.mts
+  s_4d5978c4794109::t_429d9d9fd9b595 13,57,85,97,163,294,304
+tests/windows.test.mts
+  s_4d5978c4794109::t_0a4c42c16fb084 1-7,9-20,22-76,78-79,81-108,116,118-119
+  s_4d5978c4794109::t_d30c18d17ef92f 8,109-115,117
+  s_4d5978c4794109::t_697acd71382179 21
+  s_4d5978c4794109::t_e4a1fe2b94d460 80
+  s_4d5978c4794109::t_ca4244339794aa 77
+tests/arch-agents.test.mts
+  s_4d5978c4794109::t_a31bbf59a2db93 282
+  s_4d5978c4794109::t_c1a8fea815a68c 9
+tests/state.test.mts
+  s_4d5978c4794109::t_edc4a44c25a748 18,33,147
+tests/xlsx-corpus.test.mts
+  s_4d5978c4794109::t_69793d7d9318cf 33
+  s_4d5978c4794109::t_b783c88530969c 13
+tests/helpers/packs.mts
+  s_4d5978c4794109::t_d14218a40305e4 332-335
+  s_4d5978c4794109::t_7517e1facf2350 14-15
+tests/report.test.mts
+  s_4d5978c4794109::t_0dd355520c856e 15
+  s_4d5978c4794109::t_9a46a502e04774 10,139
+docs/specs/SPEC-20261221-windows-support.md
+  s_4d5978c4794109::t_d73679c718e3d5 4-5
+  s_4d5978c4794109::t_b47e21b9bf9136 24
+  s_4d5978c4794109::t_68a25ca42ca11c 1-3,6-23,25-77
+tests/scripts.test.mts
+  s_4d5978c4794109::t_2247c6935f5d53 10,206,376,493,534,544
+tests/sketch-gallery.test.mts
+  s_4d5978c4794109::t_e73002ef0775b5 15
+  s_4d5978c4794109::t_3fc6de2ec836f6 107-113,519
+tests/trace-check.test.mts
+  s_4d5978c4794109::t_8bcba97d77838f 717
+  s_4d5978c4794109::t_3cc7cdea42c6f1 15
+tests/xlsx-oracle.test.mts
+  s_4d5978c4794109::t_b783c88530969c 36
+  s_4d5978c4794109::t_69793d7d9318cf 154
+skills/nexus/scripts/state.mjs
+  s_4d5978c4794109::t_edc4a44c25a748 277-284
+skills/nexus-task/scripts/task-state.mts
+  s_4d5978c4794109::t_fae5978e82eac5 33-34,43-45
+  s_4d5978c4794109::t_4f7f04ba36b36e 72,504,506,528-550,557,559-564,747,778-808,829-831,841
+tests/helpers/core.mts
+  s_4d5978c4794109::t_2acf3367fa1078 9-10,98
+skills/nexus-ui/scripts/sketch-import.mts
+  s_4d5978c4794109::t_dc3ab8a0570797 179-186,188-189
+tests/agent-check.test.mts
+  s_4d5978c4794109::t_e73002ef0775b5 213
+  s_4d5978c4794109::t_7ae1c3fa456262 15
+tests/design-check.test.mts
+  s_4d5978c4794109::t_8473d543adf0bf 14,17,193,235-239,241-244,1012
+  s_4d5978c4794109::t_059ec42ba08e26 240
+tests/task-state.test.mts
+  s_4d5978c4794109::t_9caff9537b0059 15,20,254,282,317,319,509,610-615,629,641,646,691-693,696-698,706-707,710-716,723-767
+  s_4d5978c4794109::t_1073c3042edc57 708-709
+  s_4d5978c4794109::t_e72ce42add03a4 768-769
+tests/aside-evidence.test.mts
+  s_4d5978c4794109::t_8bcba97d77838f 18,21,379,722
+skills/nexus-ui/scripts/design-lint.mts
+  s_4d5978c4794109::t_551a1715c4fae2 16
+tests/run-tests.test.mts
+  s_4d5978c4794109::t_9ee4e372fb9b2a 10,96-97,105,169,206,224-225,243,265
+  s_4d5978c4794109::t_2247c6935f5d53 219
+tests/helpers/platform.mts
+  s_4d5978c4794109::t_4b8ed15990b01f 39-40,42,46,52
+  s_4d5978c4794109::t_38ea211b0a3daa 1-38,41,43-45,47-51,53-61
+skills/nexus-task/workflows/run.md
+  s_4d5978c4794109::t_a08e2cdd238398 99
+tests/evals.test.mts
+  s_4d5978c4794109::t_2247c6935f5d53 12,15,100,103,156
+  s_4d5978c4794109::t_c1a8fea815a68c 124,163,188,235,246
+tests/notices.test.mts
+  s_4d5978c4794109::t_a31bbf59a2db93 12,263
+tests/key-scan.test.mts
+  s_4d5978c4794109::t_9a46a502e04774 9,11,14,49,69,215
+tests/xlsx.test.mts
+  s_4d5978c4794109::t_69793d7d9318cf 36
+  s_4d5978c4794109::t_4b8ed15990b01f 718-720,722,892,973-975,978,1464,1615,1643,1953
+tests/xlsx-recorded.test.mts
+  s_4d5978c4794109::t_69793d7d9318cf 40
+  s_4d5978c4794109::t_b783c88530969c 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "be9c1eedee44e52592e7460a7f1d040af7cafeaa",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
