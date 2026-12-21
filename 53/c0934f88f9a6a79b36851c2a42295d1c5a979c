@@ -1,0 +1,21 @@
+README.ja.md
+  s_4d5978c4794109::t_b86e166667ac48 18,20,32,61-62,116
+README.ko.md
+  s_4d5978c4794109::t_b86e166667ac48 18,20,32,61-62,116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "53c0934f88f9a6a79b36851c2a42295d1c5a979c",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
