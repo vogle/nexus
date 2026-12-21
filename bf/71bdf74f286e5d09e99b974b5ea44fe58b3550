@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_4d5978c4794109::t_c51ad501adc249 25-28
+docs/specs/SPEC-20261221-windows-support.md
+  s_4d5978c4794109::t_0d01d3535867dc 6,83,85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bf71bdf74f286e5d09e99b974b5ea44fe58b3550",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
