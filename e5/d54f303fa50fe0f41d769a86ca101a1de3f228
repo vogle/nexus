@@ -1,0 +1,19 @@
+skills/nexus-ui/scripts/sketch-gallery.mts
+  s_4d5978c4794109::t_821835a5256582 451-452,458-459
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e5d54f303fa50fe0f41d769a86ca101a1de3f228",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
