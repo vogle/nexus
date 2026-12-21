@@ -15,8 +15,10 @@ import {
 } from 'node:fs';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { run } from '../skills/nexus-qa/scripts/aside-evidence.mts';
+import { windowsSkip } from './helpers/platform.mts';
 import { assertRefused, headerOf, importWithBadEntry, importedModules, linesOf, REPO, FIXTURES, Sandbox, spawnScript, subtest, type RunResult } from './helpers/checks.mts';
 
 const SCRIPT = join(REPO, 'skills', 'nexus-qa', 'scripts', 'aside-evidence.mts');
@@ -373,9 +375,8 @@ describe('Name', () => {
 
 describe('WriteFailure', () => {
   const t = withCase();
-  const hasShell = existsSync('/bin/sh') && process.platform !== 'win32';
 
-  test('a write that fails part way removes the files already written (a file-size limit makes the second write fail)', { skip: !hasShell && 'needs /bin/sh and ulimit' }, () => {
+  test('a write that fails part way removes the files already written (a file-size limit makes the second write fail)', { skip: windowsSkip('posix-feature', 'it limits the file size with ulimit, a POSIX shell feature') || (!existsSync('/bin/sh') && 'needs /bin/sh and ulimit') }, () => {
     const text = `${evidenceLine('a.png', 'x'.repeat(10))}\n${evidenceLine('b.png', 'y'.repeat(5000))}`;
     writeFileSync(t.current.input, envelope(text));
     // ulimit -f counts 512-byte blocks: 2 blocks are 1024 bytes, enough for the first file and not for the second.
@@ -718,7 +719,7 @@ describe('CommandLine: importing and symlinking the script', () => {
   });
 
   test('importing the script runs nothing and prints nothing', () => {
-    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `import ${JSON.stringify(SCRIPT)}`], { encoding: 'utf8', input: '' });
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `import ${JSON.stringify(pathToFileURL(SCRIPT).href)}`], { encoding: 'utf8', input: '' });
     assert.deepEqual([result.status, result.stdout, result.stderr], [0, '', '']);
   });
 

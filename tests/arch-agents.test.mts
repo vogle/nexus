@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 
 import {
   after, agentFront, AGENT_CONTRACT, AGENT_SOURCE, assertExcludes, assertIncludes, before, DEV_CONTRACT, DEV_REFERENCES,
@@ -279,7 +279,7 @@ describe('the pandoc sandbox', () => {
 
   test('the arch skill has pandoc commands to check', () => {
     const names = new Set<string>();
-    for (const path of archTextFiles()) if (pandocCommands(read(path)).length > 0) names.add(path.split('/').at(-1)!);
+    for (const path of archTextFiles()) if (pandocCommands(read(path)).length > 0) names.add(basename(path));
     for (const name of ['intake.md', 'export.md', 'reviewer.md', 'arch-reviewer.md', 'arch-reviewer.toml']) {
       subtest(name, () => assert.ok(names.has(name), `${name} has no pandoc command`));
     }

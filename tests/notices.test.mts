@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 
 import { linesOf, REPO, subtest } from './helpers/checks.mts';
 
@@ -260,7 +260,7 @@ describe('THIRD_PARTY_NOTICES', () => {
       const names = (readdirSync(join(REPO, folder), { recursive: true }) as string[]).sort();
       for (const name of names) {
         const path = join(REPO, folder, name);
-        if (!isFile(path) || path.endsWith('/THIRD_PARTY_NOTICES') || name.split('/').includes('licenses')) continue;
+        if (!isFile(path) || basename(path) === 'THIRD_PARTY_NOTICES' || name.split(/[\\/]/).includes('licenses')) continue;
         const top = head(path);
         if (top !== null) files.push({ path, top });
       }

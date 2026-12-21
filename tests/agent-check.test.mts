@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { check, markerVersion, parseArgs, render, stateOf, UsageError, type Report } from '../skills/nexus/scripts/agent-check.mts';
+import { windowsSkip } from './helpers/platform.mts';
 import { assertRefused, importedModules, REPO, Sandbox, spawnScript } from './helpers/checks.mts';
 
 const SOURCE = join(REPO, 'skills/nexus/scripts/agent-check.mts');
@@ -209,7 +210,7 @@ describe('states of an installed copy', () => {
     assert.equal(entry(check(project, skills), 'claude', 'dev-builder.md').state, 'no marker');
   });
 
-  test('unreadable: an installed copy that cannot be read is listed and the run goes on', (t) => {
+  test('unreadable: an installed copy that cannot be read is listed and the run goes on', { skip: windowsSkip('posix-feature', 'it makes a file unreadable with file mode bits (chmod 000)') }, (t) => {
     if (process.getuid?.() === 0) return t.skip('root reads every file');
     ship('dev', 'claude', 'dev-builder.md', claudeFile('builder', 15));
     ship('dev', 'claude', 'dev-slicer.md', claudeFile('slicer', 4));

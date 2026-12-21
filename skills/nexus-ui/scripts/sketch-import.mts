@@ -176,16 +176,17 @@ export function run(argv: string[]): ImportResult {
       const lines = gaps.map((gap) => `${gap.file}:${gap.line}: ${gap.kind}: ${gap.message}\n`).join('');
       return { code: 1, stdout: `${lines}sketch-import: the imported sketch fails design-check sketch (${gaps.length} gap${gaps.length === 1 ? '' : 's'}) and was not written\n`, stderr: '' };
     }
-    if (options.force) {
-      // --force replaces a regular file; a link is never followed, so what it points at stays as it is
-      let existing: ReturnType<typeof lstatSync> | null = null;
-      try {
-        existing = lstatSync(target);
-      } catch {
-        existing = null;
-      }
-      if (existing !== null && !existing.isFile()) throw new ImportError(`${shown(options.out)} exists and is not a regular file: it is not replaced`);
+    // Anything already at the name is looked at without following a link: a file is replaced only with --force, and a link
+    // (even one that leads nowhere) never. The `wx` flag below stays for a file that appears in between; on its own it
+    // would create the file a dangling link points to on Windows.
+    let existing: ReturnType<typeof lstatSync> | null = null;
+    try {
+      existing = lstatSync(target);
+    } catch {
+      existing = null;
     }
+    if (existing !== null && !options.force) throw new ImportError(`${shown(options.out)} exists: pass --force to replace it`);
+    if (existing !== null && !existing.isFile()) throw new ImportError(`${shown(options.out)} exists and is not a regular file: it is not replaced`);
     try {
       writeFileSync(target, html, { flag: options.force ? 'w' : 'wx' });
     } catch (error) {

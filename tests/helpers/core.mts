@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { homeEnv } from './platform.mts';
+
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 export interface Run {
@@ -93,7 +95,7 @@ export class StateEnv {
     this.root = join(this.temp.path, 'project');
     mkdirSync(this.home);
     mkdirSync(this.root);
-    const env: NodeJS.ProcessEnv = { ...process.env, HOME: this.home, CLAUDE_PROJECT_DIR: '/somewhere/else' };
+    const env: NodeJS.ProcessEnv = { ...process.env, ...homeEnv(this.home), CLAUDE_PROJECT_DIR: '/somewhere/else' };
     delete env.CLAUDE_CONFIG_DIR;
     // The test run inherits the live session id from Claude Code; the tests that need it set it themselves.
     delete env.CLAUDE_CODE_SESSION_ID;

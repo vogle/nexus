@@ -33,6 +33,7 @@ import {
   BOM, buildWorkbook, columnLetters, digest, FIXTURES, inspect, OPENPYXL_GAP, oneSheet, readCsv, REPO, SCRIPT, spawnXlsx, Work,
   type Cell,
 } from './helpers/xlsx.mts';
+import { portable, setTmpFolder, tmpEnv, withoutFolder } from './helpers/platform.mts';
 
 const TABLE = `# Register
 
@@ -714,10 +715,11 @@ describe('input checks', () => {
   });
 
   test('shownPath prints a path as it was typed, minus empty and . parts', () => {
-    assert.equal(shownPath('./a//b.csv'), 'a/b.csv');
-    assert.equal(shownPath('sub/../out.csv'), 'sub/../out.csv');
+    // The separator is the system's own (REQ-2): `a\\b.csv` on Windows, so the paths are compared with slashes.
+    assert.equal(portable(shownPath('./a//b.csv')), 'a/b.csv');
+    assert.equal(portable(shownPath('sub/../out.csv')), 'sub/../out.csv');
     assert.equal(shownPath(''), '.');
-    assert.equal(shownPath('/tmp/x/'), '/tmp/x');
+    assert.equal(portable(shownPath('/tmp/x/')), '/tmp/x');
   });
 });
 
@@ -887,7 +889,7 @@ describe('workbooks made before the port read to the recorded CSV', () => {
       const result = run(['read', made.path('in.xlsx'), made.path('out.csv')]);
       const expectedStdout = readFileSync(join(FIXTURES, folder, 'stdout.txt'), 'utf8');
       assert.equal(result.code, Number(readFileSync(join(FIXTURES, folder, 'exit.txt'), 'utf8').trim()), result.stderr);
-      assert.equal(result.stdout.split(`${made.dir}/`).join(''), expectedStdout);
+      assert.equal(withoutFolder(result.stdout, made.dir), expectedStdout);
       const expected = readdirSync(join(FIXTURES, folder)).filter((name) => name.endsWith('.csv')).sort();
       assert.deepEqual(made.csvNames(), expected);
       for (const name of expected) {
@@ -968,12 +970,12 @@ describe('command-line cases recorded from xlsx.py', () => {
       const before = listing(made);
       const result = spawnXlsx(spec.args, { cwd: made.dir });
       assert.equal(result.status, spec.exit, result.stderr);
-      assert.equal(result.stdout, rename(spec.stdout));
-      const first = result.stderr.trim().split('\n')[0] ?? '';
-      if (spec.stderrStarts) assert.ok(first.startsWith(rename(spec.stderrStarts)), first);
+      assert.equal(portable(result.stdout), portable(rename(spec.stdout)));
+      const first = portable(result.stderr.trim().split('\n')[0] ?? '');
+      if (spec.stderrStarts) assert.ok(first.startsWith(portable(rename(spec.stderrStarts))), first);
       else assert.equal(first, '');
       const created = listing(made).filter((name) => !before.includes(name));
-      assert.deepEqual(created.sort(), [...spec.created].sort());
+      assert.deepEqual(created.map(portable).sort(), [...spec.created].sort());
       if (existsSync(made.path('victim.txt'))) assert.equal(readFileSync(made.path('victim.txt'), 'utf8'), 'keep me');
       assert.deepEqual(readdirSync(made.dir).filter((name) => name.startsWith('.') && name !== '.csv' && !name.startsWith('.csv.')), []);
     });
@@ -1459,7 +1461,7 @@ describe('where the script writes (1.3.1)', () => {
     const made = work(t);
     for (const name of ['work', 'tmp', 'outside']) made.mkdir(name);
     const tmp = made.path('tmp');
-    return { made, work: made.path('work'), tmp, outside: made.path('outside'), env: { ...process.env, TMPDIR: tmp } };
+    return { made, work: made.path('work'), tmp, outside: made.path('outside'), env: { ...process.env, ...tmpEnv(tmp) } };
   }
 
   const go = (p: Place, args: string[]) => spawnXlsx(args, { cwd: p.work, env: p.env });
@@ -1610,12 +1612,7 @@ describe('the folder that was checked is the folder written to', () => {
   function sandbox(t: TestContext): Work {
     const made = work(t);
     for (const name of ['tmp', 'outside']) made.mkdir(name);
-    const before = process.env.TMPDIR;
-    process.env.TMPDIR = made.path('tmp');
-    t.after(() => {
-      if (before === undefined) delete process.env.TMPDIR;
-      else process.env.TMPDIR = before;
-    });
+    setTmpFolder(t, made.path('tmp'));
     return made;
   }
 
@@ -1643,7 +1640,7 @@ describe('the folder that was checked is the folder written to', () => {
     const result = run(['read', book, made.path('tmp/via/out.csv')]);
     assert.equal(result.code, 0, result.stderr);
     assert.deepEqual(readdirSync(made.path('tmp/real')), ['out.1-S.csv']);
-    assert.equal(result.stdout.includes('via/out.1-S.csv'), true, result.stdout);
+    assert.equal(portable(result.stdout).includes('via/out.1-S.csv'), true, result.stdout);
   });
 
   test('a folder replaced by a link out of the allowed folders after the check is refused, and nothing is written', (t) => {
@@ -1953,11 +1950,8 @@ describe('the file that was written is the file that is moved into place', () =>
     const made = work(t);
     for (const name of ['tmp', 'outside']) made.mkdir(name);
     made.write('outside/victim.txt', OUTSIDE_TEXT);
-    const before = process.env.TMPDIR;
-    process.env.TMPDIR = made.path('tmp');
+    setTmpFolder(t, made.path('tmp'));
     t.after(() => {
-      if (before === undefined) delete process.env.TMPDIR;
-      else process.env.TMPDIR = before;
       delete testHooks.beforeWrite;
       delete testHooks.beforeMove;
     });

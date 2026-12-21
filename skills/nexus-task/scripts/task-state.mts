@@ -30,7 +30,8 @@
 //            environment unchanged), a bare command name (no `/`), or an absolute path outside the project folder (`--project`,
 //            compared by real path), of letters, digits and `. _ / + @ -`, not starting with `-` or `.` and not a shell builtin
 //            (`source`, `eval`, `exec`, `command`, `builtin`, ...); else `command-bad`. A relative `PATH` entry (`.`, `./bin`) is
-//            not seen by this check.
+//            not seen by this check. On Windows an absolute path may also have a drive letter (`C:/tools/claude.exe`, or with
+//            backslashes, which are printed as slashes because Git Bash drops them).
 //            `approvals-bad` is a value that is not `attended` or `autonomous`. A file this small reader could mistake for the
 //            defaults (a quoted or merged key, a BOM, a key twice) is refused too. The script reads the files itself so that
 //            a value is never put on a command line before it is checked. `board --command <name>` shows the `attach` lines
@@ -39,7 +40,9 @@
 //            on one line. The project folder and the task folder are resolved by real path (a symlink is followed) and the
 //            rule is built only for a task folder strictly inside `<project>/.nexus/.local/`, of letters, digits, spaces and
 //            `. _ / + @ -`; any other is `settings-path-bad` (exit 1, no value), so neither a glob character, a symlink nor the
-//            project folder itself can widen the rule.
+//            project folder itself can widen the rule. On Windows the path in the rule is the POSIX form that Claude Code's
+//            permission rules take (`C:\Users\a` is `//c/Users/a/**`, docs: code.claude.com/docs/en/permissions, "How path
+//            patterns match"); a folder with no drive letter (a network share) gets no rule.
 // board      Each record's state, from the record, the sessions (`--agents`, the JSON of `claude agents --json --all`)
 //            and the pull requests (`--prs`, a list from `gh api repos/<owner>/<repo>/pulls?state=all`). A task in
 //            `needs-input` carries its `claude attach <id>` line. `--project` is the project folder (default: the
@@ -66,7 +69,7 @@
 // option, a missing or unreadable file or folder, a JSON file that does not parse. Needs only Node.
 
 import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, posix, resolve, win32 } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
@@ -498,8 +501,9 @@ const PERSONAL_FILE = '.nexus/.local/task.yaml';
 const COMMAND_NAME = /^[A-Za-z0-9_][A-Za-z0-9._+@-]*$/;
 /** Shell builtins and precommand modifiers: a name that is one of them would run its arguments or a file, not a program. */
 const BUILTINS = new Set(['source', 'eval', 'exec', 'command', 'builtin', 'noglob', 'nocorrect']);
-/** An absolute path to a command. */
+/** An absolute path to a command: `/dir/x`, and on Windows also `C:/dir/x` (a drive letter, as Git Bash takes it). */
 const COMMAND_PATH = /^\/[A-Za-z0-9._/+@-]+$/;
+const COMMAND_PATH_WINDOWS = /^(?:\/|[A-Za-z]:\/)[A-Za-z0-9._/+@-]+$/;
 const MAX_COMMAND = 200;
 const COMMAND_RULE = 'run.command must be `auto`, one command name (no `/`, not starting with `.`, not a shell builtin such as source or eval) or an absolute path outside the project folder, of letters, digits and . _ / + @ - (no space, option, quote or shell character)';
 
@@ -521,20 +525,43 @@ function realPathLoose(path: string): string {
   }
 }
 
-/** True when `path` is `folder` or below it (both real paths). */
-const within = (path: string, folder: string): boolean => path === folder || path.startsWith(folder.endsWith('/') ? folder : `${folder}/`);
+/** True when `path` is `folder` or below it (both real paths). Windows compares without regard to case. */
+function within(path: string, folder: string): boolean {
+  const fold = (text: string): string => (process.platform === 'win32' ? text.toLowerCase() : text);
+  const here = fold(path);
+  const root = fold(folder);
+  const part = process.platform === 'win32' ? win32.sep : posix.sep;
+  return here === root || here.startsWith(root.endsWith(part) ? root : `${root}${part}`);
+}
+
+/**
+ * The command as it goes onto a shell line. On Windows a path with a drive letter may be written with backslashes
+ * (`C:\tools\claude.exe`); Git Bash, the shell of Claude Code there, would drop them, so it is used as `C:/tools/claude.exe`.
+ * Any other value is as written.
+ */
+export function normalizeCommand(value: string, platform: string = process.platform): string {
+  return platform === 'win32' && /^[A-Za-z]:[\\/]/.test(value) ? value.replaceAll('\\', '/') : value;
+}
+
+/** A command path as the file system knows it: Git Bash's `/c/dir/x` is `C:/dir/x` on Windows. */
+function nativeCommandPath(command: string, platform: string): string {
+  const drive = platform === 'win32' ? /^\/([A-Za-z])\/(.+)$/.exec(command) : null;
+  return drive === null ? command : `${drive[1]!.toUpperCase()}:/${drive[2]!}`;
+}
 
 /**
  * Why a `run.command` value is refused, or null when it is `auto`, one command name or an absolute path. With `project`
  * (the project folder) an absolute path inside it is refused too, whatever symlinks lead there: a file of the repository
  * must not become the command that a change to the repository could swap.
  */
-export function commandProblem(value: string, project?: string): string | null {
+export function commandProblem(value: string, project?: string, platform: string = process.platform): string | null {
   if (value === 'auto') return null;
-  if (value.length > MAX_COMMAND) return `${COMMAND_RULE}; this one is over ${MAX_COMMAND} characters`;
-  if (BUILTINS.has(value) || (!COMMAND_NAME.test(value) && !COMMAND_PATH.test(value))) return `${COMMAND_RULE}; got ${JSON.stringify(plain(value).slice(0, MAX_TITLE))}`;
-  if (project !== undefined && value.startsWith('/') && within(realPathLoose(value), realPathLoose(project))) {
-    return `run.command is ${JSON.stringify(value)}, a path inside the project folder: a command must be a bare name or an absolute path outside it`;
+  const command = normalizeCommand(value, platform);
+  if (command.length > MAX_COMMAND) return `${COMMAND_RULE}; this one is over ${MAX_COMMAND} characters`;
+  const path = platform === 'win32' ? COMMAND_PATH_WINDOWS : COMMAND_PATH;
+  if (BUILTINS.has(command) || (!COMMAND_NAME.test(command) && !path.test(command))) return `${COMMAND_RULE}; got ${JSON.stringify(plain(value).slice(0, MAX_TITLE))}`;
+  if (project !== undefined && !COMMAND_NAME.test(command) && within(realPathLoose(nativeCommandPath(command, platform)), realPathLoose(project))) {
+    return `run.command is ${JSON.stringify(command)}, a path inside the project folder: a command must be a bare name or an absolute path outside it`;
   }
   return null;
 }
@@ -717,7 +744,7 @@ function commandMode(options: Options): Result {
     const why = found.command.problem ?? (found.command.value === null ? commandProblem('') : commandProblem(found.command.value, project));
     if (why !== null) problems.push({ file: personalFile ?? PERSONAL_FILE, line: found.command.line, rule: 'command-bad', message: why });
     else if (found.command.value !== 'auto') {
-      command = found.command.value;
+      command = normalizeCommand(found.command.value!);
       source = 'personal file';
     }
   }
@@ -749,6 +776,37 @@ function commandMode(options: Options): Result {
 const SETTINGS_PATH = /^\/[\p{L}\p{N} ._/+@-]+$/u;
 
 /**
+ * A real path in the form of Claude Code's permission rules (code.claude.com/docs/en/permissions, "How path patterns
+ * match", read 2026-12-20): on Windows the paths are normalized to POSIX form before matching, `C:\Users\alice` becomes
+ * `/c/Users/alice`, and `//c/...` is the absolute pattern. A path that has no drive letter (a network share, for one,
+ * which the same page says asks for its own permission) has no such form: null.
+ */
+export function rulePath(path: string, platform: string = process.platform): string | null {
+  if (platform !== 'win32') return path;
+  const drive = /^([A-Za-z]):[\\/](.*)$/.exec(path);
+  return drive === null ? null : `/${drive[1]!.toLowerCase()}/${drive[2]!.replaceAll('\\', '/')}`;
+}
+
+const SETTINGS_STRICT = 'the task folder must be strictly inside .nexus/.local/ of the project folder, by real path (a symlink that leads out, the project folder and every other folder are refused)';
+const SETTINGS_CHARS = 'the task folder must be an absolute path of letters, digits, spaces and . _ / + @ - only (a glob character, a quote or another character could widen the rule)';
+const SETTINGS_DRIVE = 'the task folder must be on a drive with a letter (C:\\...): Claude Code has no permission rule form for another Windows path';
+
+/**
+ * The `Read` allow rule for a task folder, or why there is none. Both paths are real paths (links followed); the rule is
+ * built only for a folder strictly inside `<project>/.nexus/.local/`, of letters, digits, spaces and `. _ / + @ -`.
+ */
+export function settingsRule(realProject: string, realFolder: string, platform: string = process.platform): { rule: string } | { why: string } {
+  const flavor = platform === 'win32' ? win32 : posix;
+  const fold = (text: string): string => (platform === 'win32' ? text.toLowerCase() : text);
+  const base = flavor.join(realProject, '.nexus', '.local');
+  if (!fold(realFolder).startsWith(`${fold(base)}${flavor.sep}`)) return { why: SETTINGS_STRICT };
+  const form = rulePath(realFolder, platform);
+  if (form === null) return { why: SETTINGS_DRIVE };
+  if (!SETTINGS_PATH.test(form)) return { why: SETTINGS_CHARS };
+  return { rule: `Read(/${form}/**)` };
+}
+
+/**
  * The `--settings` value of a launch: one `Read` allow rule on the task folder, or the reason there is none. Both paths are
  * resolved by real path, and the rule is built only for a task folder strictly inside `<project>/.nexus/.local/`.
  */
@@ -768,14 +826,9 @@ function settingsMode(options: Options): Result {
   } catch {
     return refuse('the project folder and the task folder must exist');
   }
-  const base = join(realProject, '.nexus', '.local');
-  if (!realFolder.startsWith(`${base}/`)) {
-    return refuse('the task folder must be strictly inside .nexus/.local/ of the project folder, by real path (a symlink that leads out, the project folder and every other folder are refused)');
-  }
-  if (!SETTINGS_PATH.test(realFolder)) {
-    return refuse('the task folder must be an absolute path of letters, digits, spaces and . _ / + @ - only (a glob character, a quote or another character could widen the rule)');
-  }
-  const settings = { permissions: { allow: [`Read(/${realFolder}/**)`] } };
+  const found = settingsRule(realProject, realFolder);
+  if ('why' in found) return refuse(found.why);
+  const settings = { permissions: { allow: [found.rule] } };
   return { code: 0, stdout: `${JSON.stringify(settings)}\n`, stderr: '' };
 }
 
@@ -785,7 +838,7 @@ function commandOf(options: Options): string {
   if (value === undefined || value === 'auto') return DEFAULT_COMMAND;
   const why = commandProblem(value, resolve(options.values.project ?? process.cwd()));
   if (why !== null) throw new UsageError(`--command: ${why}`);
-  return value;
+  return normalizeCommand(value);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

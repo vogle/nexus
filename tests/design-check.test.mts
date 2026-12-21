@@ -11,8 +11,10 @@ import { after as afterAll, before as beforeAll, describe, test } from 'node:tes
 import { MIN_TEXT_CONTRAST, contrastRatio, parseColor, ratioText } from '../skills/nexus-ui/scripts/design-color.mts';
 import { cssBlocks, cssWork, decodeEntities, scanTags, scanWork } from '../skills/nexus-ui/scripts/design-markup.mts';
 import { checkSketch, run, sketchWork } from '../skills/nexus-ui/scripts/design-check.mts';
+import { lintFiles } from '../skills/nexus-ui/scripts/design-lint.mts';
 import { parseYaml, YamlError } from '../skills/nexus-ui/scripts/design-doc.mts';
 import { RULES, tierOf } from '../skills/nexus-ui/scripts/design-rules.mts';
+import { windowsSkip } from './helpers/platform.mts';
 import { read, repoPath, subtest } from './helpers/packs.mts';
 import { spawnScript } from './helpers/checks.mts';
 
@@ -188,7 +190,7 @@ describe('lint reads the files it is given (REQ-9)', () => {
     writeFileSync(join(dir, 'src', 'a.html'), '<p>Lorem ipsum dolor sit amet</p>\n');
     writeFileSync(join(dir, 'src', 'notes.txt'), 'lorem ipsum\n');
     const result = lint([dir]);
-    assert.deepEqual(result.findings.map((f) => f.file.split('/').slice(-2).join('/')), ['src/a.html']);
+    assert.deepEqual(result.findings.map((f) => f.file.split(/[\\/]/).slice(-2).join('/')), ['src/a.html']);
   });
 
   test('a file over 1 MiB in a folder is skipped with a note', () => {
@@ -228,6 +230,16 @@ describe('lint reads the files it is given (REQ-9)', () => {
     }
     const teal = put('i2.css', ':root { --primary: #0f4c5c; }\n');
     assert.deepEqual(lint([teal]).findings.filter((f) => f.rule === 'default-indigo-primary'), []);
+  });
+
+  test('a token file is found by its name whichever separator the path has (Windows prints backslashes)', () => {
+    const raw = '.x { color: #123456; }\n';
+    for (const path of ['tokens.css', 'src/theme/tokens.css', 'src\\theme\\tokens.css', 'C:\\proj\\design-tokens.scss']) {
+      subtest(path, () => assert.deepEqual(lintFiles([{ path, text: raw }]).findings.filter((f) => f.rule === 'raw-color'), []));
+    }
+    for (const path of ['mytokens.css', 'src\\notokens.css', 'styles.css']) {
+      subtest(path, () => assert.equal(lintFiles([{ path, text: raw }]).findings.filter((f) => f.rule === 'raw-color').length, 1));
+    }
   });
 
   test('two identical cards are not a row of three, and a token file may hold raw colors', () => {
@@ -997,7 +1009,7 @@ describe('the readers stay linear on hostile input and report what they cannot r
     assert.deepEqual((JSON.parse(run(['lint', clean, '--json']).stdout) as { notes: string[] }).notes, []);
   });
 
-  test('a folder that cannot be read is bad input, not a crash', () => {
+  test('a folder that cannot be read is bad input, not a crash', { skip: windowsSkip('posix-feature', 'it makes a folder unreadable with file mode bits (chmod 000)') }, () => {
     const dir = join(work, 'locked');
     mkdirSync(join(dir, 'secret'), { recursive: true });
     writeFileSync(join(dir, 'a.css'), 'a { color: #1a1d1f; }\n');

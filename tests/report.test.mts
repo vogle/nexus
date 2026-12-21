@@ -7,11 +7,12 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { devNull, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 
 import { FORMS, KEY_PATTERN, run } from '../skills/nexus/scripts/report.mts';
+import { GIT_NULL } from './helpers/platform.mts';
 import { read, repoPath, subtest } from './helpers/packs.mts';
 
 const SCRIPT = repoPath('skills', 'nexus', 'scripts', 'report.mts');
@@ -135,7 +136,7 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
   test('with no --names it reads .git/info/private-names of the project', () => {
     const project = join(dir, 'project');
     mkdirSync(project);
-    const env = { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' };
+    const env = { ...process.env, GIT_CONFIG_GLOBAL: GIT_NULL, GIT_CONFIG_NOSYSTEM: '1' };
     assert.equal(spawnSync('git', ['init', '-q'], { cwd: project, env }).status, 0);
     mkdirSync(join(project, '.git', 'info'), { recursive: true });
     writeFileSync(join(project, '.git', 'info', 'private-names'), 'Zephyrbank\n', 'utf8');

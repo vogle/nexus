@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
+import { portable, windowsSkip } from './helpers/platform.mts';
 import { REPO, inTempFolder, runProgram, type Run } from './helpers/scripts.mts';
 
 const RUNNER = join(REPO, 'scripts', 'run-tests.mts');
@@ -92,8 +93,8 @@ describe('run-tests', { concurrency: true }, () => {
   test('prints one line per file with its tests and time', () =>
     inTempFolder(async (folder) => {
       const result = await runner(folder, { 'a.test.mts': PASSING, 'b.test.mts': SKIPPING });
-      assert.match(result.stdout, /^ok {4}tests\/a\.test\.mts {2}4 tests {2}[0-9.]+s$/m);
-      assert.match(result.stdout, /^ok {4}tests\/b\.test\.mts {2}2 tests {2}[0-9.]+s$/m);
+      assert.match(portable(result.stdout), /^ok {4}tests\/a\.test\.mts {2}4 tests {2}[0-9.]+s$/m);
+      assert.match(portable(result.stdout), /^ok {4}tests\/b\.test\.mts {2}2 tests {2}[0-9.]+s$/m);
       assert.equal(result.stdout.split('\n').filter((line) => line.startsWith('ok ')).length, 2);
     }));
 
@@ -101,7 +102,7 @@ describe('run-tests', { concurrency: true }, () => {
     inTempFolder(async (folder) => {
       const result = await runner(folder, { 'a.test.mts': PASSING, 'f.test.mts': FAILING });
       assert.equal(result.status, 1);
-      assert.match(result.stdout, /^FAIL {2}tests\/f\.test\.mts {2}2 tests/m);
+      assert.match(portable(result.stdout), /^FAIL {2}tests\/f\.test\.mts {2}2 tests/m);
       assert.ok(result.stderr.includes('broken'), result.stderr);
       assert.ok(result.stderr.includes('the values differ'), result.stderr);
       assert.match(result.stdout, /^FAILED: 1 of 2 files failed; ran 6 tests in 2 files/m);
@@ -165,7 +166,7 @@ describe('run-tests', { concurrency: true }, () => {
     inTempFolder(async (folder) => {
       const empty = await runner(folder, { 'empty.test.mts': '// no tests here\n' });
       assert.equal(empty.status, 1, output(empty));
-      assert.match(empty.stdout, /^FAIL {2}tests\/empty\.test\.mts/m);
+      assert.match(portable(empty.stdout), /^FAIL {2}tests\/empty\.test\.mts/m);
       assert.ok(empty.stderr.includes('no tests registered'), empty.stderr);
     }));
 
@@ -202,7 +203,7 @@ describe('run-tests', { concurrency: true }, () => {
       assert.ok(result.stderr.includes('no test files match --only nothing-like-this'), result.stderr);
     }));
 
-  test('--only accepts ./ paths and absolute paths', () =>
+  test('--only accepts ./ paths and absolute paths', { skip: windowsSkip('dev-tool', 'it runs scripts/run-tests.mts, whose --only compares the file names with slashes') }, () =>
     inTempFolder(async (folder) => {
       const files = { 'alpha.test.mts': PASSING, 'beta.test.mts': FAILING };
       const dotted = await runner(folder, files, '--only', './tests/alpha.test.mts');
@@ -215,13 +216,13 @@ describe('run-tests', { concurrency: true }, () => {
       assert.doesNotMatch(absolute.stdout, /beta/);
     }));
 
-  test('a file that runs too long is killed and fails the run', () =>
+  test('a file that runs too long is killed and fails the run', { skip: windowsSkip('dev-tool', 'it runs scripts/run-tests.mts with a 2 s per-file timeout, which starting node on Windows can use up') }, () =>
     inTempFolder(async (folder) => {
       const hanging = "import { test } from 'node:test';\ntest('hangs', () => new Promise(() => setInterval(() => {}, 1000)));\n";
       const result = await runner(folder, { 'a.test.mts': PASSING, 'hang.test.mts': hanging }, '--timeout', '2');
       assert.equal(result.status, 1, output(result));
-      assert.match(result.stdout, /^FAIL {2}tests\/hang\.test\.mts {2}timed out after 2s$/m);
-      assert.match(result.stdout, /^ok {4}tests\/a\.test\.mts/m);
+      assert.match(portable(result.stdout), /^FAIL {2}tests\/hang\.test\.mts {2}timed out after 2s$/m);
+      assert.match(portable(result.stdout), /^ok {4}tests\/a\.test\.mts/m);
       assert.match(result.stdout, /^FAILED: 1 of 2 files failed/m);
     }));
 
@@ -239,7 +240,7 @@ describe('run-tests', { concurrency: true }, () => {
       const exits = `${PASSING}process.on('exit', () => {\n  process.exitCode = 3;\n});\n`;
       const result = await runner(folder, { 'exits.test.mts': exits });
       assert.equal(result.status, 1, output(result));
-      assert.match(result.stdout, /^FAIL {2}tests\/exits\.test\.mts/m);
+      assert.match(portable(result.stdout), /^FAIL {2}tests\/exits\.test\.mts/m);
     }));
 
   test('--verbose shows the output of passing files too', () =>
@@ -261,7 +262,7 @@ describe('run-tests', { concurrency: true }, () => {
       assert.match(result.stdout, /ran 4 tests in 1 file,/);
     }));
 
-  test('the extensionless command runs the TypeScript runner', () =>
+  test('the extensionless command runs the TypeScript runner', { skip: windowsSkip('dev-tool', 'it runs the shell wrapper scripts/run-tests, which Windows cannot start') }, () =>
     inTempFolder(async (folder) => {
       mkdirSync(join(folder, 'tests'));
       writeFileSync(join(folder, 'tests', 'a.test.mts'), PASSING, 'utf8');

@@ -11,6 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { ON_WINDOWS } from './platform.mts';
+
 export { countOf, subtest } from './checks.mts';
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -327,7 +329,10 @@ export interface Run {
 export function runScript(name: string, args: string[] = []): Run {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const result = spawnSync(join(REPO, 'scripts', name), args, { cwd: REPO, env, encoding: 'utf8', timeout: 300_000 });
+  // Windows cannot start the extensionless shell wrapper, so the TypeScript script behind it is started with Node, as
+  // scripts/run-tests.mts is in CI. The wrapper itself is tested by tests/scripts.test.mts.
+  const [command, commandArgs] = ON_WINDOWS ? [process.execPath, [join(REPO, 'scripts', `${name}.mts`), ...args]] : [join(REPO, 'scripts', name), args];
+  const result = spawnSync(command, commandArgs, { cwd: REPO, env, encoding: 'utf8', timeout: 300_000 });
   if (result.error) throw result.error;
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }

@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { run } from '../skills/nexus-arch/scripts/trace-check.mts';
 import {
@@ -713,7 +714,7 @@ describe('CommandLine: the script started as a process, the way a user runs it',
   });
 
   test('importing the script runs nothing and prints nothing', () => {
-    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `import ${JSON.stringify(SCRIPT)}`], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `import ${JSON.stringify(pathToFileURL(SCRIPT).href)}`], { encoding: 'utf8' });
     assert.deepEqual([result.status, result.stdout, result.stderr], [0, '', '']);
   });
 });

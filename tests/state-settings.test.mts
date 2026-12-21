@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { read, SESSION, STATUSLINE, StateEnv, writeText } from './helpers/core.mts';
+import { portable, windowsSkip } from './helpers/platform.mts';
 
 const NERD_LEAD = '\u{F018C}'; // Nerd Font md-compass_outline
 
@@ -27,7 +28,6 @@ const settings = (name = 'settings.local.json'): string => join(env.root, '.clau
 const writeJson = (path: string, data: unknown): void => writeText(path, `${JSON.stringify(data, null, 4)}\n`);
 const readJson = (path: string): Json => JSON.parse(read(path)) as Json;
 const json = (stdout: string): Json => JSON.parse(stdout) as Json;
-const isWindows = process.platform === 'win32';
 
 describe('install-statusline and uninstall-statusline', () => {
   // Runs an installed status line command the way Claude Code does: with the session JSON on standard input.
@@ -54,7 +54,7 @@ describe('install-statusline and uninstall-statusline', () => {
   test('icons follow a wrapped status line that uses Nerd Font', () => {
     const script = join(env.home, 'line.sh');
     writeText(script, `echo '${NERD_LEAD} mine'\n`);
-    writeJson(settings('settings.json'), { statusLine: { type: 'command', command: `sh ${script}` } });
+    writeJson(settings('settings.json'), { statusLine: { type: 'command', command: `sh ${portable(script)}` } });
     const dry = json(env.runState(['install-statusline', '--dry-run']).stdout);
     assert.deepEqual([dry.icons, dry.suggested_icons], ['nerd', 'nerd']);
     env.runState(['install-statusline', '--icons', 'emoji']);
@@ -82,7 +82,7 @@ describe('install-statusline and uninstall-statusline', () => {
     assert.equal(existsSync(settings()), false);
   });
 
-  test('a symlinked settings file stays a symlink', { skip: isWindows && 'symlinks need extra rights on Windows' }, () => {
+  test('a symlinked settings file stays a symlink', { skip: windowsSkip('posix-feature', 'it makes a symbolic link, which needs extra rights on Windows') }, () => {
     const real = join(env.root, 'dot', 'real.json');
     writeJson(real, { theme: 'dark' });
     mkdirSync(join(env.root, '.claude'), { recursive: true });
@@ -94,7 +94,7 @@ describe('install-statusline and uninstall-statusline', () => {
     assert.ok('statusLine' in readJson(real));
   });
 
-  test('settings outside the project need --allow-outside', { skip: isWindows && 'symlinks need extra rights on Windows' }, () => {
+  test('settings outside the project need --allow-outside', { skip: windowsSkip('posix-feature', 'it makes a symbolic link, which needs extra rights on Windows') }, () => {
     const outside = env.inTemp('outside');
     const claude = join(env.root, '.claude');
     for (const name of ['file link', 'folder link']) {
@@ -160,7 +160,7 @@ describe('install-statusline and uninstall-statusline', () => {
     assert.equal(render(command), '🧭 DEV · PLAN\n');
   });
 
-  test('install replaces a symlinked copy without following it', { skip: isWindows && 'symlinks need extra rights on Windows' }, () => {
+  test('install replaces a symlinked copy without following it', { skip: windowsSkip('posix-feature', 'it makes a symbolic link, which needs extra rights on Windows') }, () => {
     const data = env.inTemp('data');
     mkdirSync(data);
     const outside = env.inTemp('outside.sh');
@@ -291,7 +291,7 @@ describe('attribution (reads and writes only the `attribution` key of a project 
     assert.equal(existsSync(settings()), false);
   });
 
-  test('a symlinked .claude folder inside the project is written through', { skip: isWindows && 'symlinks need extra rights on Windows' }, () => {
+  test('a symlinked .claude folder inside the project is written through', { skip: windowsSkip('posix-feature', 'it makes a symbolic link, which needs extra rights on Windows') }, () => {
     const real = join(env.root, 'dot');
     mkdirSync(real);
     symlinkSync(real, join(env.root, '.claude'), 'dir');
@@ -301,7 +301,7 @@ describe('attribution (reads and writes only the `attribution` key of a project 
     assert.ok('attribution' in readJson(join(real, 'settings.local.json')));
   });
 
-  test('settings outside the project need --allow-outside', { skip: isWindows && 'symlinks need extra rights on Windows' }, () => {
+  test('settings outside the project need --allow-outside', { skip: windowsSkip('posix-feature', 'it makes a symbolic link, which needs extra rights on Windows') }, () => {
     const outside = env.inTemp('outside');
     mkdirSync(outside);
     writeFileSync(join(outside, 'settings.json'), '{"theme": "dark"}\n');

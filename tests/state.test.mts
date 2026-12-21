@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { parseArgs } from '../skills/nexus/scripts/state.mjs';
+import { windowsSkip } from './helpers/platform.mts';
 import { LIVE_SESSION, SESSION, STATE, STATUSLINE, StateEnv, read, writeText } from './helpers/core.mts';
 
 let env: StateEnv;
@@ -29,7 +30,7 @@ const names = (folder: string): string[] => readdirSync(folder).sort();
 const jsonLines = (stdout: string): Array<Record<string, any>> =>
   stdout.split('\n').filter(Boolean).map((line) => JSON.parse(line) as Record<string, any>);
 const ago = (seconds: number): number => Date.now() / 1000 - seconds;
-const isPosixUser = process.platform !== 'win32' && process.getuid?.() !== 0;
+const isRoot = process.getuid?.() === 0;
 
 describe('set, clear and list', () => {
   test('set writes the state, the line file and an ignoring folder', () => {
@@ -143,7 +144,7 @@ describe('set, clear and list', () => {
     assert.equal(read(file), 'x');
   });
 
-  test('set with --data keeps an old copy it cannot replace', { skip: !isPosixUser && 'needs POSIX permissions and a non-root user' }, () => {
+  test('set with --data keeps an old copy it cannot replace', { skip: windowsSkip('posix-feature', 'it makes a file unwritable with file mode bits') || (isRoot && 'needs a non-root user') }, () => {
     const data = join(env.root, 'data');
     writeText(join(data, 'statusline.sh'), 'old\n');
     chmodSync(data, 0o555);

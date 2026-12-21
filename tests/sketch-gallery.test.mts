@@ -12,6 +12,7 @@ import { after as afterAll, before as beforeAll, describe, test } from 'node:tes
 
 import { DEFAULT_WIDTHS, listEntries, renderGallery, resolveTarget, serveGallery } from '../skills/nexus-ui/scripts/sketch-gallery.mts';
 import { importedModules, spawnScript, subtest } from './helpers/checks.mts';
+import { ON_WINDOWS, windowsSkip } from './helpers/platform.mts';
 import { read, repoPath } from './helpers/packs.mts';
 
 const SCRIPT = repoPath('skills', 'nexus-ui', 'scripts', 'sketch-gallery.mts');
@@ -103,8 +104,13 @@ describe('the gallery lists every sketch and every version at the widths given (
 
   test('names that are not a sketch or a version are left out, and a name with markup in it is never written into the page', () => {
     const { folder } = designFolder();
-    for (const name of ['gallery.html', 'notes.html', 'sketch-a.html.bak', 'sketch-.html', 'Sketch-a.html', '.sketch-z.html', 'sketch-q"><b>.html', 'sketch-a b.html']) writeFileSync(join(folder, name), '<p>x</p>');
-    writeFileSync(join(folder, 'history', 'x<y>.html'), '<p>x</p>');
+    // Windows cannot have a file name with < > " : | ? or *, so the names with markup are made on the other systems only
+    // (what the page does with such a name is the same code on both).
+    const makeable = (name: string): boolean => !ON_WINDOWS || !/[<>:"|?*]/.test(name);
+    for (const name of ['gallery.html', 'notes.html', 'sketch-a.html.bak', 'sketch-.html', 'Sketch-a.html', '.sketch-z.html', 'sketch-q"><b>.html', 'sketch-a b.html'].filter(makeable)) {
+      writeFileSync(join(folder, name), '<p>x</p>');
+    }
+    if (makeable('x<y>.html')) writeFileSync(join(folder, 'history', 'x<y>.html'), '<p>x</p>');
     mkdirSync(join(folder, 'sketch-dir.html'));
     const rels = listEntries(folder).map((e) => e.rel);
     assert.deepEqual(rels, ['sketch-a.html', 'sketch-b.html', 'history/sketch-b.v1.html', 'history/sketch-b.v2.html', 'sketch-c.html']);
@@ -510,7 +516,7 @@ describe('the command line with --serve (REQ-6)', () => {
     await assert.rejects(ask(port, '/gallery.html'), /ECONNREFUSED/);
   });
 
-  test('Ctrl-C stops it with exit 0 and frees the port', { timeout: 20000 }, async () => {
+  test('Ctrl-C stops it with exit 0 and frees the port', { timeout: 20000, skip: windowsSkip('posix-feature', 'it sends SIGINT to the process, a POSIX signal that on Windows ends a process without running its handler') }, async () => {
     const { folder } = designFolder();
     const child = start([folder, '--serve']);
     assert.ok(await until(() => /http:\/\/127\.0\.0\.1:\d+\/gallery\.html/.test(child.lines.join('\n')), 8000), child.lines.join('\n'));
