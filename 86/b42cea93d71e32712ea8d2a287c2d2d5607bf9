@@ -1,0 +1,27 @@
+CHANGELOG.md
+  s_9547d92843c974::t_4d19040bbdaaa9 9
+skills/nexus/scripts/report.mts
+  s_9547d92843c974::t_4d19040bbdaaa9 285-287,289
+tests/report.test.mts
+  s_9547d92843c974::t_b131ae10d1e742 595-597,615
+  s_9547d92843c974::t_8621040c963ed5 598-600
+skills/nexus/references/issue-format.md
+  s_9547d92843c974::t_4d19040bbdaaa9 88
+  s_9547d92843c974::t_12e543dbc8497b 91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "86b42cea93d71e32712ea8d2a287c2d2d5607bf9",
+  "prompts": {},
+  "sessions": {
+    "s_9547d92843c974": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cc900047-941f-4b12-8773-784f14fda195",
+        "model": "unknown"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
