@@ -138,6 +138,6 @@ describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => 
   test('check-names lists the task pack with its entry skill', () => {
     const result = runScript('check-names');
     assert.equal(result.status, 0, result.stderr);
-    assertRegex(result.stdout, /^7 skills, 7 packs with an entry skill, 0 errors$/m);
+    assertRegex(result.stdout, /^8 skills, 8 packs with an entry skill, 0 errors$/m);
   });
 });

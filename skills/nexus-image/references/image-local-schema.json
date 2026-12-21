@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vogle.local/nexus/image-local.schema.json",
+  "title": "Nexus image pack personal settings (.nexus/.local/image.yaml)",
+  "description": "The personal settings of the image pack: whether the user acknowledged the risk of the agy engine. The file stays out of git (.nexus/.local/ is ignored); image-run.mts refuses it when git tracks it or does not ignore it, or when it is a link. Written only by /nexus:image setup, and only after the user's explicit yes. A committed .nexus/image.yaml cannot hold this value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "agy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "terms_acknowledged": {
+          "description": "true: the user read the risk of the agy engine (Google has not said whether a third-party agent may call Antigravity's image tool; an account can be suspended) and wants it. image-run.mts reads only the unquoted word true under agy:, once; false, a quoted value, a flow map or any other form keeps the engine off.",
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

@@ -286,9 +286,9 @@ describe('the core rules are a byte copy, and the notices and licenses are copie
     assert.ok(readBytes(join(SKILL_DIR, 'THIRD_PARTY_NOTICES')).equals(readBytes(repoPath('THIRD_PARTY_NOTICES'))));
   });
 
-  test('every skill folder carries the same notices and licenses (seven folders)', () => {
+  test('every skill folder carries the same notices and licenses (eight folders)', () => {
     const folders = readdirSync(repoPath('skills')).filter((name) => statSync(repoPath('skills', name)).isDirectory());
-    assert.equal(folders.length, 7);
+    assert.equal(folders.length, 8);
     for (const folder of folders) {
       subtest(folder, () => {
         assert.ok(readBytes(repoPath('skills', folder, 'THIRD_PARTY_NOTICES')).equals(readBytes(repoPath('THIRD_PARTY_NOTICES'))));

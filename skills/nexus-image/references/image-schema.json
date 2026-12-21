@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vogle.local/nexus/image.schema.json",
+  "title": "Nexus image pack settings (.nexus/image.yaml)",
+  "description": "Settings of the image pack. Written only by /nexus:image setup. Settings every pack shares (purpose, language, protected, output_style) are in .nexus/project.yaml. There is no agy key on purpose: the acknowledgement that enables the agy engine is personal and lives in .nexus/.local/image.yaml (image-local-schema.json), because a committed file that a pull request can change must not switch on an engine that can put someone's account at risk.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "engine": {
+      "description": "The engine make uses unless the request names another. codex (the default): `codex exec` with Codex's built-in image tool, on the user's ChatGPT sign-in, no key. openai-api: the OpenAI Images API, OPENAI_API_KEY, paid per image. gemini-api: the Gemini API (Nano Banana), GEMINI_API_KEY, paid per image. agy: the Antigravity CLI on the user's Google AI sign-in; it runs only with the personal acknowledgement. The API engines are never run without the user's yes to the count and the engine.",
+      "default": "codex",
+      "enum": ["codex", "openai-api", "gemini-api", "agy"]
+    },
+    "output_dir": {
+      "description": "The folder make saves images in, relative to the project folder. Not absolute, no '..' part, not in .git or .nexus (in any letter case, and with trailing dots, which Windows drops). The script checks the same rules and refuses a folder that is, or passes through, a symbolic link.",
+      "default": "assets/generated",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!(?:.*/)?\\.(?:[gG][iI][tT]|[nN][eE][xX][uU][sS])\\.*(?:/|$))[A-Za-z0-9._/-]+$"
+    },
+    "decisions": {
+      "description": "Where each saved value came from: detected, user or default.",
+      "type": "object"
+    }
+  }
+}
