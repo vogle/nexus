@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 
-import { ENGLISH_WORD_NAMES, FORMS, KEY_PATTERN, loginName, run } from '../skills/nexus/scripts/report.mts';
+import { EMAIL, ENGLISH_WORD_NAMES, FORMS, KEY_PATTERN, loginName, run, URL_PASSWORD } from '../skills/nexus/scripts/report.mts';
 import { GIT_NULL } from './helpers/platform.mts';
 import { read, repoPath, subtest } from './helpers/packs.mts';
 
@@ -101,14 +101,15 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
     assert.equal(result.stderr, 'report: redacted e-mail 8\n');
   });
 
-  test('the e-mail pattern is linear on a long run with no @, and still finds an address after it', () => {
-    const text = `${'ab'.repeat(60000)}\n${'a_b'.repeat(40000)}\nmail dana@example.com now\n`;
-    const started = Date.now();
-    const result = redact(text);
-    const elapsed = Date.now() - started;
-    assert.equal(result.stdout, `${'ab'.repeat(60000)}\n${'a_b'.repeat(40000)}\nmail <redacted> now\n`);
+  test('the e-mail pattern takes a long run with no @ in one match, so it is linear, and still finds an address after it', () => {
+    // Counts the work, not the time: a pattern that tries again from every position inside such a run finds no match in
+    // it and takes quadratic time; this one takes the whole run at once and goes on after it.
+    for (const line of ['ab'.repeat(2000), 'a_b'.repeat(2000), 'a.b'.repeat(2000)]) {
+      assert.deepEqual([...line.matchAll(EMAIL)].map((match) => [match.index, match[0].length]), [[0, line.length]]);
+    }
+    const result = redact(`${'ab'.repeat(2000)}\nmail dana@example.com now\n`);
+    assert.equal(result.stdout, `${'ab'.repeat(2000)}\nmail <redacted> now\n`);
     assert.equal(result.stderr, 'report: redacted e-mail 1\n');
-    assert.ok(elapsed < 5000, `took ${elapsed} ms`);
   });
 
   test('a token of each key-scan format becomes <redacted>', () => {
@@ -538,14 +539,15 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
     assert.equal(redact(plain).stdout, plain);
   });
 
-  test('the URL password pattern is linear on a long run of scheme characters with no ://, and still finds a URL after it', () => {
-    const text = `${'a.b'.repeat(60000)}\n${'a-b'.repeat(60000)}\nx.https://ci:s3cr3tPw@git.example.com/x\n`;
-    const started = Date.now();
-    const result = redact(text);
-    const elapsed = Date.now() - started;
-    assert.equal(result.stdout, `${'a.b'.repeat(60000)}\n${'a-b'.repeat(60000)}\nx.https://ci:<redacted>@git.example.com/x\n`);
+  test('the URL password pattern takes a long run of scheme characters with no :// in one match, so it is linear, and still finds a URL after it', () => {
+    // Counts the work, not the time: a pattern that tries again from every word start inside such a run finds no match in
+    // it and takes quadratic time; this one takes the whole run at once and goes on after it.
+    for (const line of ['a.b'.repeat(2000), 'a-b'.repeat(2000), 'a+b'.repeat(2000)]) {
+      assert.deepEqual([...line.matchAll(URL_PASSWORD)].map((match) => [match.index, match[0].length]), [[0, line.length]]);
+    }
+    const result = redact(`${'a.b'.repeat(2000)}\nx.https://ci:s3cr3tPw@git.example.com/x\n`);
+    assert.equal(result.stdout, `${'a.b'.repeat(2000)}\nx.https://ci:<redacted>@git.example.com/x\n`);
     assert.equal(result.stderr, 'report: redacted secret 1\n');
-    assert.ok(elapsed < 5000, `took ${elapsed} ms`);
   });
 
   test('the value of an assignment whose name holds password, passwd, secret, token, api_key, access_key or passphrase goes, whatever the case', () => {
@@ -701,12 +703,29 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
   });
 
   test('a long run of names with no separator is redacted in linear time, not cubic (review N1)', () => {
-    const text = `${'a.token.'.repeat(3000)}\n${'token'.repeat(4000)}\n${'pass'.repeat(4000)}\n${'PwdPass'.repeat(3000)}\n`
-      + `${'password:\\"' + '\\\\'.repeat(20000)}\n${'token=\\"'.repeat(5000)}\n`;
-    const started = Date.now();
-    const result = redact(text);
-    assert.ok(result.stdout.length > 0);
-    assert.ok(Date.now() - started < 5000, `took ${Date.now() - started} ms`);
+    // Compares sizes, not a time bound: four times the input takes at most about four times as long when every pattern is
+    // linear (less, as a fixed cost weighs more on the small input), sixteen times when one is quadratic; the bound sits
+    // between the two. The sizes take turns and the fastest of five runs of each is used, so a slow or busy machine
+    // changes both sides alike.
+    const text = (n: number): string => `${'a.token.'.repeat(3000 * n)}\n${'token'.repeat(4000 * n)}\n${'pass'.repeat(4000 * n)}\n`
+      + `${'PwdPass'.repeat(3000 * n)}\n${'password:\\"' + '\\\\'.repeat(20000 * n)}\n${'token=\\"'.repeat(5000 * n)}\n`;
+    const time = (input: string): number => {
+      const started = performance.now();
+      const result = redact(input);
+      const elapsed = performance.now() - started;
+      assert.ok(result.stdout.length > 0);
+      return elapsed;
+    };
+    const small = text(1);
+    const large = text(4);
+    let fastestSmall = Infinity;
+    let fastestLarge = Infinity;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      fastestSmall = Math.min(fastestSmall, time(small));
+      fastestLarge = Math.min(fastestLarge, time(large));
+    }
+    const ratio = fastestLarge / fastestSmall;
+    assert.ok(ratio < 8, `four times the input took ${ratio.toFixed(1)} times as long`);
   });
 
   test('a second run changes nothing more, and the counts never show a value', () => {
