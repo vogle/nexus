@@ -15,8 +15,9 @@ Claude Code와 Codex에서 쓰는 허브 스킬과 워크플로 팩입니다. �
 | `idea` | `/nexus:idea` | 만들기 전의 아이디어 검토와 리서치: 사용자가 확인한 전제, 레드팀, 열린 질문마다 출처를 단 근거를 거쳐 `arch`가 입력으로 받을 수 있는 아이디어 브리프로 끝남 |
 | `ui` | `/nexus:ui` | AI가 만든 티가 나지 않는 화면 디자인: 서로 다른 HTML 시안 세 개, 고른 시안을 버전 이력과 함께 조금씩 다듬기, 사용자가 승인하는 `DESIGN.md`, 그 토큰으로 만든 첫 화면, 스크린샷과 결정론 린트와 독립 리뷰어가 하는 리뷰 |
 | `task` | `/nexus:task` | GitHub 이슈를 병렬 worktree 세션으로 돌림: 이슈를 작업 기록으로 가져오고, 고른 작업마다 자기 git worktree에서 백그라운드 Claude Code 세션 하나를 띄우고(각 세션이 평소의 `dev` 흐름을 따르고, 승인은 직접 하거나 `autonomous`를 고르면 미리 줌), 내가 해야 할 일을 모은 현황판을 보여 주고, 상태와 PR 링크를 이슈에 돌려줌 |
+| `image` | `/nexus:image` | 외부 엔진으로 이미지를 만들어 프로젝트로 가져옴: Codex 내장 이미지 도구(기본, 키 필요 없음), OpenAI Images API, Gemini API, Antigravity CLI(`agy`, git 밖의 개인 파일에서 약관 위험을 확인해야만 실행)를 쓰고, 이미지를 `assets/generated`에 파일을 덮어쓰지 않고(`-v2`, `-v3`) 저장하며, 프롬프트·엔진·모델·시간을 담은 JSON을 옆에 남기고, 결과를 직접 확인하고, 유료 API 엔진은 장 수와 엔진을 보여 주고 동의를 받은 뒤에 실행함 |
 
-Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`, `/nexus:ui`, `/nexus:task` 대신 `$nexus`, `$nexus:dev`, `$nexus:arch`, `$nexus:qa`, `$nexus:idea`, `$nexus:ui`, `$nexus:task`를 입력합니다.
+Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`, `/nexus:ui`, `/nexus:task`, `/nexus:image` 대신 `$nexus`, `$nexus:dev`, `$nexus:arch`, `$nexus:qa`, `$nexus:idea`, `$nexus:ui`, `$nexus:task`, `$nexus:image`를 입력합니다.
 
 ## 설치
 
@@ -28,6 +29,7 @@ Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`
 | Codex (플러그인) | `codex plugin marketplace add vogle/nexus` 다음에 `codex plugin add nexus@vogle` |
 | 어느 쪽이든 (스킬 폴더) | `npx skills add vogle/nexus --skill nexus nexus:dev nexus:arch nexus:qa nexus:idea nexus:ui nexus:task -a claude-code -a codex` |
 
+- 스킬 폴더로 `image` 팩을 추가하려면 `--skill` 뒤에 `nexus:image`를 적으세요. 예: `npx skills add vogle/nexus --skill nexus nexus:image -a claude-code -a codex`. 두 플러그인에는 이미 들어 있습니다.
 - Claude Code 플러그인이 켜져 있는 동안에는 모든 응답에 Nexus 출력 스타일(`nexus:Nexus`)이 적용되며, 사용자가 고른 스타일보다 우선합니다. 설치하거나 업데이트한 뒤에는 Claude Code를 다시 시작하세요. 특정 프로젝트에서 자신의 스타일을 쓰려면 그 프로젝트에서 본인에게만 플러그인을 끄세요: `claude plugin disable nexus@vogle --scope local` (`--scope project`로 끄면 저장소를 쓰는 모든 사람에게 꺼집니다).
 - Claude Code 플러그인에는 모든 팩의 에이전트(dev 에이전트, `arch-reviewer`, `qa-reviewer`, `idea-researcher`, `idea-reviewer`, `ui-reviewer`)가 들어 있습니다. 스킬 폴더로 설치했다면 각 팩의 setup(`/nexus:dev setup`, `/nexus:arch setup`, `/nexus:qa setup`, `/nexus:idea setup`, `/nexus:ui setup`)이 승인을 받은 뒤 에이전트를 프로젝트에 복사합니다. Codex는 신뢰한 프로젝트에서만 `.codex/agents/`를 읽습니다. Codex 플러그인에서도 setup이 같은 일을 하도록 되어 있지만, 이 경로는 아직 시험해 보지 않았습니다.
 - Codex는 플러그인 스킬 이름 앞에 플러그인 이름을 한 번 더 붙여 표시합니다(`nexus:nexus:dev`). 실행할 때는 `$nexus:dev`를 입력하세요.
@@ -56,6 +58,8 @@ Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`
 /nexus:task pull 12 15               # GitHub 이슈를 작업 기록으로 가져오기
 /nexus:task run                      # 작업마다 자기 worktree에서 백그라운드 세션 하나
                                      # run.approvals가 attended(기본)면 세션마다 계획과 커밋을 직접 승인(claude attach <id>), autonomous(.nexus/.local/task.yaml에 설정)면 PR까지 진행하고 검토는 PR에서
+/nexus:image setup                   # image 설정과 엔진 확인: .nexus/image.yaml
+/nexus:image make <내용>             # Codex(기본)로 이미지 만들기, 유료 API 엔진은 먼저 물어봄
 /nexus report                        # vogle/nexus에 버그 신고나 기능 요청 올리기. 글은 내가 먼저 확인함
 ```
 
@@ -109,6 +113,7 @@ standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰
 | 브라우저 도구 | `qa`는 agent-browser, Aside, Playwright 중 설치되어 있고 동작하는 첫 번째 도구로 계획을 실행합니다(agent-browser가 먼저인 이유는 호스트 목록을 스스로 지키고, 사용자가 직접 해야 하는 단계를 보이는 창에서 할 수 있어서입니다). `Kind: debug`로 표시한 시나리오는 버그나 콘솔 로직을 확인하며, Chrome DevTools MCP가 있으면 그 위에서, 없으면 agent-browser로 실행하고, 승인된 계획에 적힌 읽기 전용 `js:` 식으로만 페이지 상태를 읽습니다. 셋 다 선택 사항이며, 없는 도구는 `/nexus:qa setup`이 설치 방법을 알려 주고, 도구마다 버전을 보여 주며 오래된 도구는 물어본 뒤 업그레이드합니다. `perf` 검사는 Chrome DevTools MCP 서버로 성능 추적과 Lighthouse 감사(접근성, SEO, 모범 사례를 보며 성능은 보지 않습니다)를 하며, 읽기만 하고 시나리오를 실행하지 않으며 도구 순서에 들어 있지 않습니다. 로그인된 브라우저에는 개인 정보가 보일 수 있어서, 스크린샷과 로그는 git 밖의 `.nexus/.local/qa`에 저장됩니다. | [browsers.md](skills/nexus-qa/references/browsers.md) |
 | 디자인 검사 | `ui`는 결정론 검사로만 차단합니다. `design-check lint`의 Floor 규칙은 항상 막고(그라데이션 글자, 채움 문구, 대비 4.5:1 미만), Reflex 규칙은 `DESIGN.md`에 이유와 함께 예외를 적지 않으면 막으며(프레임워크 기본 인디고, 똑같은 카드 세 개, 유리 패널 등, `references/lint-rules.md`), Finish 규칙은 막지 않습니다. 시안은 HTML 파일이라 이미지를 생성하지 않고 디자인 서비스로 아무것도 보내지 않습니다. 스크린샷은 git 밖의 `.nexus/.local/ui`에 둡니다. | [lint-rules.md](skills/nexus-ui/references/lint-rules.md) |
 | 작업 세션 | `task`는 작업마다 `.nexus/task.yaml`의 모드(기본 `default`)를 `--permission-mode`로 지정해 세션을 띄웁니다. 이슈 글은 신뢰할 수 없는 입력이라, 세션이 내 기본 모드(`auto`일 수 있음)로 뜨지 않게 하기 위해서입니다. 세션은 `run.command`(기본 `auto`: 지금 환경 그대로 `claude`라서 환경 변수로 나눈 계정이 유지되고, 래퍼를 쓰면 이름 하나나 프로젝트 밖의 절대 경로)로 띄웁니다. `run.command`와 `run.approvals`는 개인 설정이라 git 밖의 `.nexus/.local/task.yaml`에 둡니다. PR로 바뀔 수 있는 커밋된 파일이 내 컴퓨터에서 실행될 것을 정하면 안 되기 때문이고, `.nexus/task.yaml`에 기본값이 아닌 값이 있으면 거부합니다. `run.approvals`는 `attended`(기본: 승인을 세션마다 직접 함)나 `autonomous`(계획·커밋 승인을 미리 주고 권한 모드 `auto`로 묻지 않고 PR까지 가며, 검토는 PR에서 함)이고, 작성자가 저장소 쓰기 권한을 가졌고(`run`이 GitHub에서 읽음) 글이 작업 밖의 일을 요구하지 않는(모델의 판단이라 놓칠 수 있음) 작업만 `autonomous`입니다. 그 밖의 작업은 외부 작성자의 것을 포함해 `attended`와 `default`이고, 설정이 준 것보다 위로 올리는 일은 없습니다. 실행할 때 작업 기록 폴더(`.nexus/.local/` 안쪽)를 읽기만 허용하고 쓰기는 허용하지 않습니다. 동시에는 `run.max_sessions`(기본 2)개까지이고, 세션은 작업 기록을 데이터로만 읽습니다. GitHub에 쓰는 것은 `sync`뿐이고, 승인한 뒤에 고정 템플릿 댓글(숨은 표시 포함)과 설정한 상태 라벨만 씁니다. 병합, 이슈 닫기, 강제 push, 브랜치 삭제는 하지 않습니다. 비공개 저장소의 이슈 글이 커밋되지 않도록 작업 기록은 git 밖의 `.nexus/.local/task`에 둡니다. | [run.md](skills/nexus-task/workflows/run.md) |
+| 이미지 엔진 | `image`는 프롬프트만, 고른 엔진으로 보냅니다: Codex와 OpenAI(`codex`, `openai-api`) 또는 Google(`gemini-api`, `agy`). `openai-api`와 `gemini-api`는 장마다 돈이 들고 환경 변수의 `OPENAI_API_KEY`나 `GEMINI_API_KEY`를 읽습니다. Claude가 장 수와 엔진을 보여 주고 동의를 받기 전에는 스크립트가 아무것도 보내지 않고, 키를 출력하거나 저장하지 않습니다. `agy`는 git 밖에 두는 `.nexus/.local/image.yaml`에 `agy.terms_acknowledged: true`가 있을 때만 켜집니다. 서드파티 에이전트가 Antigravity의 이미지 도구를 불러도 되는지 Google이 답하지 않았고, 계정이 정지될 수 있기 때문입니다. 커밋된 `.nexus/image.yaml`의 값은 무시합니다. Codex와 `agy`는 실행할 때 내 hook과 설정을 그대로 씁니다. 이미지마다 프롬프트를 담은 JSON이 남으니 프롬프트에 비밀을 넣지 마세요. 있는 파일은 덮어쓰지 않습니다. | [make.md](skills/nexus-image/workflows/make.md) |
 | 문제 신고 | `/nexus report`는 공개 저장소 `vogle/nexus`에 버그 신고나 기능 요청을 올립니다. 글을 초안으로 만들고, 홈 폴더와 프로젝트 폴더, 이메일 주소, 키, `.git/info/private-names`에 적은 이름을 가립니다. 같은 오류로 열린 이슈가 있는지 찾아 있으면 새 이슈 대신 그 이슈에 댓글을 달자고 제안하고, 글 전체를 보여 준 뒤 확인을 받아야만 `gh`로 내 GitHub 계정으로 올립니다. `gh`가 없으면 이슈 양식을 채워 둔 링크를 줍니다. 다른 워크플로는 Nexus가 계획하지 않은 실패(스크립트 충돌, 없는 Nexus 파일)에서만 이 신고를 제안하고, 테스트 실패 같은 계획된 결과에는 제안하지 않습니다. 가리기는 오류 줄에 섞인 회사 이름이나 코드 조각까지는 알 수 없으니 미리보기를 읽어 보세요. | [report.md](skills/nexus/workflows/report.md) |
 | 리서치 도구 | `idea research`는 호스트의 내장 웹 검색을 먼저 쓰고, setup에서 켠 경우에만 Firecrawl(내 Firecrawl 크레딧을 씁니다)을, 그 실행에 사용자가 허락했을 때만 Aside를 씁니다. 검색어는 기본적으로(`search.generalize`) 분야의 일반적인 말만 쓰고 아이디어나 내 제품 이름은 넣지 않으며, 첫 검색 전에 검색어를 보여 줍니다. | [research.md](skills/nexus-idea/workflows/research.md) |
 | aislop | `/nexus:dev setup`은 aislop이 이미 설치된 경우에만 제안하고, 사용 통계와 기록 파일은 끈 채로 실행합니다. | [setup.md](skills/nexus-dev/workflows/setup.md) |
