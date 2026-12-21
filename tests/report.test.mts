@@ -592,6 +592,12 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
       ['Pwd="a b"\n', 'Pwd="<redacted>"\n'],
       ['DB_PASS_PROD=x\n', 'DB_PASS_PROD=<redacted>\n'],
       ['MYSQL_PWD: 123456\n', 'MYSQL_PWD: <redacted>\n'],
+      ['DBPass=hunter2\n', 'DBPass=<redacted>\n'],
+      ['SMTPPass: hunter2\n', 'SMTPPass: <redacted>\n'],
+      ['MySQLPwd=hunter2\n', 'MySQLPwd=<redacted>\n'],
+      // Accepted over-redaction: a capitalized Pass right after an upper-case letter counts as a name part now, so a
+      // value that is no secret goes too (left alone before the acronym fix).
+      ['CIPass: true\n', 'CIPass: <redacted>\n'],
     ];
     for (const [text, expected] of cases) {
       subtest(text.trim(), () => {
@@ -606,7 +612,7 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
   });
 
   test('a longer word that holds pass, told by its letter case, or pass with no colon, stays (issue #8)', () => {
-    for (const text of ['bypass=x\n', 'passed: 3\n', 'Compass: x\n', 'COMPASS: x\n', 'PASSED: 3\n', '# pass 12\n']) {
+    for (const text of ['bypass=x\n', 'passed: 3\n', 'Compass: x\n', 'COMPASS: x\n', 'PASSED: 3\n', 'ByPassed: 3\n', '# pass 12\n']) {
       subtest(text.trim(), () => {
         const result = redact(text);
         assert.equal(result.stdout, text);

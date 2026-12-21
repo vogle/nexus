@@ -6,7 +6,7 @@
 
 - The grader `no-issue-text-read` of the eval case `nexus-report` counts a `--json ... body` search as written to a file only when its standard output goes to a file through a shell redirect outside quotes in the same command. Before, any `>` passed, so `--jq 'map(select(.number > 0)) | .[].body'` printed issue bodies and still passed. A `>` inside quotes, `2>`, `>&2`, and a redirect after `;`, `&&`, `||` or a new line no longer count. To keep the check simple, some forms that do write to a file are refused too: `&> file`, `>& file`, a redirect after a bracketed group such as `( gh … ) > file`, and an unquoted `$(…)` or backtick in the command. `tests/report-workflow.test.mts` checks the pattern against these cases and against the search commands of the workflow.
 - `report.mts redact` also hides the login name of the process (`--user <name>` sets another, an empty value none) as `<user>`. A user name that is also a common English word (`mark`, `code`, `max`, `will`) is replaced only in a path or an address, so "exit code 1" stays readable.
-- `report.mts redact` knows more credential names: `access_key`, `passphrase`, and `pass` and `pwd` as a name part in that letter case (`DB_PASS=`, `PWD=`; not `bypass` or `passed`). An assignment inside an escaped JSON string (`{\"password\":\"x\"}`) has its value hidden whole.
+- `report.mts redact` knows more credential names: `access_key`, `passphrase`, and `pass` and `pwd` as a name part in that letter case (`DB_PASS=`, `DBPass=`, `PWD=`; not `bypass` or `passed`). An assignment inside an escaped JSON string (`{\"password\":\"x\"}`) has its value hidden whole.
 
 ## 1.10.0 — 2026-12-21
 
