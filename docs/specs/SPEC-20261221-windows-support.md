@@ -1,7 +1,7 @@
 ---
 id: SPEC-20261221-windows-support
 title: 사용자 기능을 Windows에서 동작하게 하고 Windows CI를 필수 검사로 올리기
-status: approved         # draft → approved → implemented → completed
+status: implemented     # draft → approved → implemented → completed
 approved: 2026-12-20, by user ("승인하고 진행"); digest: 7e6724db5a09c3ac5a2469c86360f7fd96944731a003969502901b3c655b9dd5
 completed:               # <YYYY-MM-DD>, <commit subject>
 ---
@@ -75,3 +75,10 @@ CI에 Windows 작업(`windows`, PR #12)을 더했더니 테스트 파일 50개 �
 6. 설계 문서, CHANGELOG `## Unreleased`.
 
 ## Result
+
+- AC-1: met — CI run 50710453153 (eefdd3e): `windows` and `checks` both pass. 18 skips on Windows, each with its reason in the test (`tests/windows.test.mts` lists them).
+- AC-2: met — `node scripts/run-tests.mts` on macOS: 3175 tests in 51 files, exit 0; `checks` (Linux) passes in the same run.
+- AC-3: met — `node scripts/run-tests.mts --only windows` exit 0: every `windowsSkip` call has an allowed kind and a reason that names what it skips.
+- AC-4: met — `task-state.mts settings` gives `Read(//c/...)` for a drive path (Windows form of code.claude.com/docs/en/permissions, "How path patterns match", read 2026-12-20) and no rule for a path with no drive letter; recorded in `skills/nexus-task/workflows/run.md`; `--only task-state` passes on macOS and in the `windows` job. Not tried by hand on a Windows machine.
+- AC-5: not done here — the ruleset is changed by the user after the `windows` job passes (REQ-6).
+- Real bugs found by the first run and fixed: `design-lint.mts` token file names with `\`; `state.mjs` and `sketch-import.mts` wrote through a dangling link on Windows; `state.mjs` rename onto a state file that another session replaces; the Windows path forms of `task-state.mts` (`settings`, `run.command`). Everything else was a test that assumed POSIX or a test of a development tool.
