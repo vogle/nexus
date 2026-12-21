@@ -1,0 +1,167 @@
+skills/nexus-image/scripts/image-codex.mts
+  s_4d5978c4794109::t_2a4aa35c3e4513 35
+  s_4d5978c4794109::t_0be939a95d6289 1-17,26,28-34,36-43
+  s_4d5978c4794109::t_d3444a6b6a4f09 18-25,27
+skills/nexus-image/licenses/emotix-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/scripts/image-locations.mts
+  s_4d5978c4794109::t_514d0b6b9d5b77 1-39
+tests/arch.test.mts
+  s_4d5978c4794109::t_a7fb431984ef13 139
+skills/nexus-image/scripts/image-watch.mts
+  s_4d5978c4794109::t_9b73735174cdb5 1-73
+skills/nexus-image/references/image-local-schema.json
+  s_4d5978c4794109::t_0898b499ce8b7e 1-23
+skills/nexus-image/licenses/sleuth-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/licenses/impeccable-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-191
+skills/nexus-image/licenses/claude-cookbooks-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+packs.json
+  s_4d5978c4794109::t_313d14d15694e4 79-89
+skills/nexus-image/licenses/gstack-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/scripts/image-types.mts
+  s_4d5978c4794109::t_514d0b6b9d5b77 1-45
+tests/image-run.test.mts
+  s_4d5978c4794109::t_4553bdbc8f8c20 7,159,213-238,247-249,637,639-647,691-706
+  s_4d5978c4794109::t_b714a7cede5b20 1-2,4-6,10,15,21,25-32,34,36-148,150-158,160-183,210-211
+  s_4d5978c4794109::t_75e871173daccd 149
+  s_4d5978c4794109::t_a06f52d6026e9e 33
+  s_4d5978c4794109::t_807e1c8e2f4024 441
+  s_4d5978c4794109::t_275467582a34a4 495-564,566-636,638,648-690,707-715
+  s_4d5978c4794109::t_c2de61e3c7ad20 11-12,184-209
+  s_4d5978c4794109::t_7e838df3c0977e 565
+  s_4d5978c4794109::t_8a20e75ec53e3d 340
+  s_4d5978c4794109::t_662a532c1c53de 212,239-246,250-305
+  s_4d5978c4794109::t_ef717d9fb737ce 13
+  s_4d5978c4794109::t_229371888bf41a 3,8-9,14,17,19-20,24
+  s_4d5978c4794109::t_469b1e09d68dea 16,18,22-23
+  s_4d5978c4794109::t_1e196f80a4c09f 35
+  s_4d5978c4794109::t_ade65b52a46f9c 306-339,341-440,442-494,716
+tests/task.test.mts
+  s_4d5978c4794109::t_a7fb431984ef13 141
+skills/nexus-image/scripts/image-api.mts
+  s_4d5978c4794109::t_807e1c8e2f4024 1-137
+skills/nexus-image/licenses/humanizer-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/workflows/setup.md
+  s_4d5978c4794109::t_e181c10f1b1f98 36,44
+  s_4d5978c4794109::t_4a97455834d2f2 2-35,37-43,45-71
+  s_4d5978c4794109::t_cb8d2d69153950 1
+skills/nexus-image/licenses/ecc-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/scripts/image-agy.mts
+  s_4d5978c4794109::t_57e6f40d687ecd 1-14,17-27,29-46,48-52
+  s_4d5978c4794109::t_2a4aa35c3e4513 15-16,28,47
+skills/nexus-image/licenses/superpowers-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/references/image-local-template.yaml
+  s_4d5978c4794109::t_0898b499ce8b7e 1-10
+skills/nexus-image/SKILL.md
+  s_4d5978c4794109::t_cb8d2d69153950 8
+  s_4d5978c4794109::t_020f1d23f252a5 135
+  s_4d5978c4794109::t_f1598cb893a1d6 1-7,9-23,25-134,136-145
+  s_4d5978c4794109::t_2a4aa35c3e4513 24
+skills/nexus-image/licenses/arc42-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-428
+skills/nexus-image/THIRD_PARTY_NOTICES
+  s_4d5978c4794109::t_744a70914134b7 1-796
+skills/nexus-image/licenses/c4-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-396
+skills/nexus-image/scripts/image-personal.mts
+  s_4d5978c4794109::t_ef717d9fb737ce 13,101
+  s_4d5978c4794109::t_57e6f40d687ecd 1-12,14-100
+skills/nexus-image/licenses/design-md-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-201
+tests/fixtures/image/bin/codex
+  s_4d5978c4794109::t_4553bdbc8f8c20 9,34-37
+  s_4d5978c4794109::t_18340e6e9b82ca 1-8,10-33,38-57
+skills/nexus-image/references/image-template.yaml
+  s_4d5978c4794109::t_0898b499ce8b7e 1-18
+skills/nexus-image/scripts/image-process.mts
+  s_4d5978c4794109::t_514d0b6b9d5b77 1-24,26-43,46-51,59-69
+  s_4d5978c4794109::t_fee1ed5bcf2a60 25,44-45,52-58
+skills/nexus-image/licenses/startup-skill-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/licenses/im-not-ai-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/scripts/image-run.mts
+  s_4d5978c4794109::t_1e196f80a4c09f 25,116,118-120
+  s_4d5978c4794109::t_18340e6e9b82ca 1
+  s_4d5978c4794109::t_807e1c8e2f4024 29,86,104-106,111
+  s_4d5978c4794109::t_0be939a95d6289 2-24,26-28,31-32,34-85,87-103,112-115,122-151
+  s_4d5978c4794109::t_57e6f40d687ecd 30,33,107-110
+  s_4d5978c4794109::t_2a4aa35c3e4513 117,121
+tests/fixtures/image/bin/agy
+  s_4d5978c4794109::t_4553bdbc8f8c20 8,22-25
+  s_4d5978c4794109::t_93f12fabe28a3c 1-7,9-21,26-43
+README.md
+  s_4d5978c4794109::t_cc33c6c8de6f27 32
+  s_4d5978c4794109::t_12cda740b81359 18,20,61-62,116
+skills/nexus-image/licenses/hallmark-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/licenses/knowledge-work-plugins-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-212
+skills/nexus-image/licenses/calamine-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-23
+skills/nexus-image/licenses/textlint-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-23
+docs/specs/SPEC-20261221-image-pack.md
+  s_4d5978c4794109::t_49a31beaee10d6 35-36
+  s_4d5978c4794109::t_a7fb431984ef13 63
+  s_4d5978c4794109::t_b0b6694774573c 4-5
+  s_4d5978c4794109::t_50ca42530ccb12 1-3,6-34,37-62,64-108
+  s_4d5978c4794109::t_433145ab4677a3 109-121
+skills/nexus/references/packs.md
+  s_4d5978c4794109::t_a7fb431984ef13 14
+tests/fixtures/image/world.mts
+  s_4d5978c4794109::t_469b1e09d68dea 12,190
+  s_4d5978c4794109::t_229371888bf41a 1-5,7-8,10-11,13-58,62-85,87-91,93-189,191-203
+  s_4d5978c4794109::t_201c82614804fb 6,9,59-61,86,92
+skills/nexus-image/licenses/moai-cowork-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-202
+skills/nexus-image/licenses/moai-adk-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-216
+skills/nexus-image/scripts/image-files.mts
+  s_4d5978c4794109::t_2a4aa35c3e4513 4,12-19,48,89-102,110-111
+  s_4d5978c4794109::t_9b73735174cdb5 1-3,5-11,20-28,30-47,49-88,103-109,112-140
+  s_4d5978c4794109::t_8a20e75ec53e3d 29
+skills/nexus-image/licenses/anthropic-frontend-design-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-177
+tests/image-workflows.test.mts
+  s_4d5978c4794109::t_4553bdbc8f8c20 189,192
+  s_4d5978c4794109::t_8d2fa97061e97e 1-188,190-191,193-209
+CHANGELOG.md
+  s_4d5978c4794109::t_10d5f42f2652ae 3-13
+tests/ui.test.mts
+  s_4d5978c4794109::t_a7fb431984ef13 289,291
+skills/nexus-image/licenses/deep-research-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/workflows/make.md
+  s_4d5978c4794109::t_cb8d2d69153950 1
+  s_4d5978c4794109::t_6c87c977f4b042 2-30,32-42,44-79
+  s_4d5978c4794109::t_313d14d15694e4 31,43
+skills/nexus-image/licenses/pm-skills-LICENSE
+  s_4d5978c4794109::t_744a70914134b7 1-21
+skills/nexus-image/references/image-schema.json
+  s_4d5978c4794109::t_2a4aa35c3e4513 17,20
+  s_4d5978c4794109::t_0898b499ce8b7e 1-16,18-19,21-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4200f414aa63cc6863b64ac59b7e374c0acec61f",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
