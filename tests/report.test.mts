@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 
-import { FORMS, KEY_PATTERN, run } from '../skills/nexus/scripts/report.mts';
+import { ENGLISH_WORD_NAMES, FORMS, KEY_PATTERN, loginName, run } from '../skills/nexus/scripts/report.mts';
 import { GIT_NULL } from './helpers/platform.mts';
 import { read, repoPath, subtest } from './helpers/packs.mts';
 
@@ -52,7 +52,7 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
     writeFileSync(path, text, 'utf8');
     return path;
   };
-  const redact = (text: string, ...extra: string[]) => run(['redact', draft(text), '--project', PROJECT, '--home', HOME, ...extra]);
+  const redact = (text: string, ...extra: string[]) => run(['redact', draft(text), '--project', PROJECT, '--home', HOME, '--user', '', ...extra]);
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'nexus-report-'));
@@ -81,12 +81,12 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
 
   test('a Windows path with backslashes is replaced too', () => {
     const result = run(['redact', draft('error in C:\\Users\\dana\\shop\\src\\a.ts and C:\\Users\\dana\\.claude\n'),
-      '--project', 'C:\\Users\\dana\\shop', '--home', 'C:\\Users\\dana']);
+      '--project', 'C:\\Users\\dana\\shop', '--home', 'C:\\Users\\dana', '--user', '']);
     assert.equal(result.stdout, 'error in <project>\\src\\a.ts and ~\\.claude\n');
   });
 
   test('a project that sits outside the home folder is replaced on its own', () => {
-    const result = run(['redact', draft('see /srv/shop/a.ts and /Users/dana/x\n'), '--project', '/srv/shop', '--home', HOME]);
+    const result = run(['redact', draft('see /srv/shop/a.ts and /Users/dana/x\n'), '--project', '/srv/shop', '--home', HOME, '--user', '']);
     assert.equal(result.stdout, 'see <project>/a.ts and ~/x\n');
   });
 
@@ -141,14 +141,14 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
     mkdirSync(join(project, '.git', 'info'), { recursive: true });
     writeFileSync(join(project, '.git', 'info', 'private-names'), 'Zephyrbank\n', 'utf8');
     const file = draft('error for zephyrbank in <x>\n');
-    const result = run(['redact', file, '--project', project, '--home', HOME]);
+    const result = run(['redact', file, '--project', project, '--home', HOME, '--user', '']);
     assert.equal(result.stdout, 'error for <name> in <x>\n');
   });
 
   test('no private-names file is fine and changes nothing', () => {
     const project = join(dir, 'plain');
     mkdirSync(project);
-    const result = run(['redact', draft('error for zephyrbank\n'), '--project', project, '--home', HOME]);
+    const result = run(['redact', draft('error for zephyrbank\n'), '--project', project, '--home', HOME, '--user', '']);
     assert.equal(result.code, 0, result.stderr);
     assert.equal(result.stdout, 'error for zephyrbank\n');
   });
@@ -199,6 +199,7 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
       ['redact', file, '--project', PROJECT, '--home', 'relative'],
       ['redact', file, '--project', PROJECT, '--names', join(dir, 'missing.txt')],
       ['redact', file, '--project', PROJECT, '--unknown', 'x'],
+      ['redact', file, '--project', PROJECT, '--user', 'kimlee', '--user', 'other'],
       ['frobnicate'],
     ];
     for (const args of bad) {
@@ -212,8 +213,108 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
   });
 
   test('a home folder of / is never used as a pattern', () => {
-    const result = run(['redact', draft('a /usr/bin/x\n'), '--project', PROJECT, '--home', '/']);
+    const result = run(['redact', draft('a /usr/bin/x\n'), '--project', PROJECT, '--home', '/', '--user', '']);
     assert.equal(result.stdout, 'a /usr/bin/x\n');
+  });
+});
+
+describe('report.mts redact, the login name of --user', () => {
+  let dir: string;
+  const redactUser = (text: string, user: string, home = HOME) => {
+    const path = join(dir, 'draft.md');
+    writeFileSync(path, text, 'utf8');
+    return run(['redact', path, '--project', PROJECT, '--home', home, '--user', user]);
+  };
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'nexus-report-user-'));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test('the login name and the home folder name both become <user>', () => {
+    const result = redactUser('kimlee ran it; dana too; owner=kimlee\n', 'kimlee');
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(result.stdout, '<user> ran it; <user> too; owner=<user>\n');
+    assert.match(result.stderr, /user name 3(?!\d)/);
+  });
+
+  test('a login name stands on its own as a word, in any case', () => {
+    assert.equal(redactUser('KimLee, kimleesoft and xkimlee\n', 'kimlee').stdout, '<user>, kimleesoft and xkimlee\n');
+  });
+
+  test('a login name of 2 characters is left alone, one of 3 is replaced', () => {
+    assert.equal(redactUser('al and kim\n', 'al').stdout, 'al and kim\n');
+    assert.equal(redactUser('al and kim\n', 'kim').stdout, 'al and <user>\n');
+  });
+
+  test('a common login name is left alone', () => {
+    for (const user of ['runner', 'Admin']) {
+      subtest(user, () => {
+        assert.equal(redactUser('runner and admin\n', user).stdout, 'runner and admin\n');
+      });
+    }
+  });
+
+  test('an empty --user hides nothing extra', () => {
+    const result = redactUser('kimlee and dana\n', '');
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(result.stdout, 'kimlee and <user>\n');
+  });
+
+  test('a login name equal to the home name, whatever its case, is counted once', () => {
+    const result = redactUser('dana and Dana\n', 'DANA');
+    assert.equal(result.stdout, '<user> and <user>\n');
+    assert.match(result.stderr, /user name 2(?!\d)/);
+  });
+
+  test('a login name inside a placeholder is left alone', () => {
+    assert.equal(redactUser('<project> and <name> and <redacted>\n', 'name').stdout, '<project> and <name> and <redacted>\n');
+  });
+
+  test('no --user means the login name of this process', () => {
+    const login = loginName();
+    const path = join(dir, 'draft.md');
+    writeFileSync(path, `${login} ran it in ${PROJECT}\n`, 'utf8');
+    const withDefault = run(['redact', path, '--project', PROJECT, '--home', HOME]);
+    const withLogin = run(['redact', path, '--project', PROJECT, '--home', HOME, '--user', login]);
+    assert.equal(withDefault.code, 0, withDefault.stderr);
+    assert.equal(withDefault.stdout, withLogin.stdout);
+    assert.equal(withDefault.stderr, withLogin.stderr);
+  });
+});
+
+describe('report.mts loginName, the default of --user', () => {
+  const throws = (): string => {
+    throw new Error('no user entry');
+  };
+
+  test('the name the system gives wins over the environment', () => {
+    assert.equal(loginName(() => 'kim', { USER: 'lee' }), 'kim');
+  });
+
+  test('an empty name from the system means none, without the environment', () => {
+    assert.equal(loginName(() => '', { USER: 'lee', LOGNAME: 'park', USERNAME: 'choi' }), '');
+  });
+
+  test('when the system read fails, USER comes first', () => {
+    assert.equal(loginName(throws, { USER: 'lee', LOGNAME: 'park', USERNAME: 'choi' }), 'lee');
+  });
+
+  test('when the system read fails and USER is missing or empty, LOGNAME is next', () => {
+    assert.equal(loginName(throws, { LOGNAME: 'park', USERNAME: 'choi' }), 'park');
+    assert.equal(loginName(throws, { USER: '', LOGNAME: 'park', USERNAME: 'choi' }), 'park');
+  });
+
+  test('when the system read fails and USER and LOGNAME are missing or empty, USERNAME is last', () => {
+    assert.equal(loginName(throws, { USERNAME: 'choi' }), 'choi');
+    assert.equal(loginName(throws, { USER: '', LOGNAME: '', USERNAME: 'choi' }), 'choi');
+  });
+
+  test('when the system read fails and no variable is set, there is no name', () => {
+    assert.equal(loginName(throws, {}), '');
+    assert.equal(loginName(throws, { USER: '', LOGNAME: '', USERNAME: '' }), '');
   });
 });
 
@@ -225,7 +326,7 @@ describe('report.mts redact, the wider forms of a path and the user name (REQ-3)
   const redactAs = (text: string, project: string, home: string, ...extra: string[]) => {
     const path = join(dir, 'draft.md');
     writeFileSync(path, text, 'utf8');
-    return run(['redact', path, '--project', project, '--home', home, ...extra]);
+    return run(['redact', path, '--project', project, '--home', home, '--user', '', ...extra]);
   };
 
   beforeEach(() => {
@@ -301,12 +402,70 @@ describe('report.mts redact, the wider forms of a path and the user name (REQ-3)
   });
 });
 
+describe('report.mts redact, a user name that is also an English word (issue #8)', () => {
+  let dir: string;
+  const redactAs = (text: string, home: string, user: string) => {
+    const path = join(dir, 'draft.md');
+    writeFileSync(path, text, 'utf8');
+    return run(['redact', path, '--project', '/srv/shop', '--home', home, '--user', user]);
+  };
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'nexus-report-word-'));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test('the list is lower case and holds the words these tests use, not the plain names', () => {
+    assert.ok(ENGLISH_WORD_NAMES.has('mark'));
+    assert.ok(ENGLISH_WORD_NAMES.has('code'));
+    assert.ok(!ENGLISH_WORD_NAMES.has('dana'));
+    assert.ok(!ENGLISH_WORD_NAMES.has('project'));
+    for (const word of ENGLISH_WORD_NAMES) assert.equal(word, word.toLowerCase());
+  });
+
+  test('a home name that is an English word stays in prose', () => {
+    const text = 'mark the line, Mark said, exit code 1\n';
+    const result = redactAs(text, '/Users/mark', '');
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(result.stdout, text);
+  });
+
+  test('a home name that is an English word goes after / \\ ~ @ %2F %5C and before @', () => {
+    const text = '/mnt/Users/mark/x D:\\data\\mark\\x ~mark mark@localhost git@mark %2Fmark%2F %2fmark %5Cmark %5cMark\n';
+    const result = redactAs(text, '/Users/mark', '');
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(result.stdout,
+      '/mnt/Users/<user>/x D:\\data\\<user>\\x ~<user> <user>@localhost git@<user> %2F<user>%2F %2f<user> %5C<user> %5c<user>\n');
+    assert.match(result.stderr, /user name 9(?!\d)/);
+  });
+
+  test('a longer word in a path or before @ is not the name', () => {
+    const text = '/marked/ /marker remark@ x@marks\n';
+    assert.equal(redactAs(text, '/Users/mark', '').stdout, text);
+  });
+
+  test('a login name that is an English word follows the same rule, the other names keep the old one', () => {
+    const result = redactAs('exit code 1 in /home/code/x by dana and Dana\n', '/Users/dana', 'code');
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(result.stdout, 'exit code 1 in /home/<user>/x by <user> and <user>\n');
+    assert.match(result.stderr, /user name 3(?!\d)/);
+  });
+
+  test('running it on its own output changes nothing more', () => {
+    const once = redactAs('mark said /mnt/Users/mark/x and mark@localhost\n', '/Users/mark', 'code').stdout;
+    assert.equal(once, 'mark said /mnt/Users/<user>/x and <user>@localhost\n');
+    assert.equal(redactAs(once, '/Users/mark', 'code').stdout, once);
+  });
+});
+
 describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
   let dir: string;
   const redact = (text: string) => {
     const path = join(dir, 'draft.md');
     writeFileSync(path, text, 'utf8');
-    return run(['redact', path, '--project', PROJECT, '--home', HOME]);
+    return run(['redact', path, '--project', PROJECT, '--home', HOME, '--user', '']);
   };
   const jwt = (): string => `eyJ${token('j1', 20, ALNUM)}.eyJ${token('j2', 30, ALNUM)}.${token('j3', 40, ALNUM)}-_`;
   const npm = (): string => `npm_${token('n', 36, ALNUM)}`;
@@ -363,7 +522,7 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
     assert.equal(redact(plain).stdout, plain);
   });
 
-  test('the value of an assignment whose name holds password, passwd, secret, token or api_key goes, whatever the case', () => {
+  test('the value of an assignment whose name holds password, passwd, secret, token, api_key, access_key or passphrase goes, whatever the case', () => {
     const cases: [string, string][] = [
       ['password=hunter2\n', 'password=<redacted>\n'],
       ['PASSWD: hunter2 next\n', 'PASSWD: <redacted> next\n'],
@@ -373,6 +532,10 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
       ['?client_secret=abc123&x=1\n', '?client_secret=<redacted>&x=1\n'],
       ['access_token: abc123,\n', 'access_token: <redacted>,\n'],
       ['x-api-key: abc123\n', 'x-api-key: <redacted>\n'],
+      ['aws_access_key=abc123\n', 'aws_access_key=<redacted>\n'],
+      ['accessKey: abc123\n', 'accessKey: <redacted>\n'],
+      ['ACCESS-KEY=abc\n', 'ACCESS-KEY=<redacted>\n'],
+      ['passphrase="x y" z\n', 'passphrase="<redacted>" z\n'],
     ];
     for (const [text, expected] of cases) {
       subtest(text.trim(), () => {
@@ -391,6 +554,8 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
       'Invalid token:',
       '    at boardRows (skills/nexus-task/scripts/task-state.mts:412:19)',
       'secrets are in the vault',
+      'the access key was rotated',
+      'enter your passphrase',
       '',
     ].join('\n');
     const result = redact(text);
@@ -414,12 +579,98 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
   });
 
   test('a credential name hides a value of digits only too (security review of 1.9.1)', () => {
-    const text = 'password=123456 db_passwd: 987654 api_key=1234567890 client_secret=42 token=12345678901\n';
-    assert.equal(redact(text).stdout, 'password=<redacted> db_passwd: <redacted> api_key=<redacted> client_secret=<redacted> token=<redacted>\n');
+    const text = 'password=123456 db_passwd: 987654 api_key=1234567890 client_secret=42 token=12345678901 GPG_PASSPHRASE: 123456\n';
+    assert.equal(redact(text).stdout, 'password=<redacted> db_passwd: <redacted> api_key=<redacted> client_secret=<redacted> token=<redacted> GPG_PASSPHRASE: <redacted>\n');
+  });
+
+  test('the value after the short name pass or pwd goes, in any of its letter cases (issue #8)', () => {
+    const cases: [string, string][] = [
+      ['DB_PASS=x\n', 'DB_PASS=<redacted>\n'],
+      ['pass: x\n', 'pass: <redacted>\n'],
+      ['PWD=x\n', 'PWD=<redacted>\n'],
+      ['dbPass=x\n', 'dbPass=<redacted>\n'],
+      ['Pwd="a b"\n', 'Pwd="<redacted>"\n'],
+      ['DB_PASS_PROD=x\n', 'DB_PASS_PROD=<redacted>\n'],
+      ['MYSQL_PWD: 123456\n', 'MYSQL_PWD: <redacted>\n'],
+    ];
+    for (const [text, expected] of cases) {
+      subtest(text.trim(), () => {
+        const once = redact(text);
+        assert.equal(once.stdout, expected);
+        assert.equal(once.stderr, 'report: redacted secret 1\n');
+        const twice = redact(once.stdout);
+        assert.equal(twice.stdout, once.stdout);
+        assert.equal(twice.stderr, 'report: redacted nothing\n');
+      });
+    }
+  });
+
+  test('a longer word that holds pass, told by its letter case, or pass with no colon, stays (issue #8)', () => {
+    for (const text of ['bypass=x\n', 'passed: 3\n', 'Compass: x\n', 'COMPASS: x\n', 'PASSED: 3\n', '# pass 12\n']) {
+      subtest(text.trim(), () => {
+        const result = redact(text);
+        assert.equal(result.stdout, text);
+        assert.equal(result.stderr, 'report: redacted nothing\n');
+      });
+    }
+  });
+
+  test('a name the long keywords already hide is counted once, not again as pass (issue #8)', () => {
+    const cases: [string, string][] = [
+      ['password=hunter2\n', 'password=<redacted>\n'],
+      ['PASSWD: x\n', 'PASSWD: <redacted>\n'],
+      ['db_passwd: 987654\n', 'db_passwd: <redacted>\n'],
+      ['Password: x\n', 'Password: <redacted>\n'],
+    ];
+    for (const [text, expected] of cases) {
+      subtest(text.trim(), () => {
+        const result = redact(text);
+        assert.equal(result.stdout, expected);
+        assert.equal(result.stderr, 'report: redacted secret 1\n');
+      });
+    }
+  });
+
+  test('the value of an assignment inside an escaped JSON string goes, with its inner escapes, closed or not (issue #8)', () => {
+    // String.raw keeps each backslash as written: the texts below are what the draft holds.
+    const cases: [string, string][] = [
+      [String.raw`{\"password\":\"hunter2\"}`, String.raw`{\"password\":\"<redacted>\"}`],
+      // an escaped backslash and an escaped quote of the inner JSON are part of the value
+      [String.raw`{\"api_key\":\"a\\\\b\\\"c\", \"n\":1}`, String.raw`{\"api_key\":\"<redacted>\", \"n\":1}`],
+      // a value that ends in an escaped backslash closes at the \" right after it
+      [String.raw`{\"token\":\"ab\\\\\"}`, String.raw`{\"token\":\"<redacted>\"}`],
+      // never closed: the value runs to the end of the line, the next line stays
+      [`${String.raw`{\"secret\":\"abc`}\nnext line`, `${String.raw`{\"secret\":\"<redacted>`}\nnext line`],
+      // never closed, and its last content is an escaped inner quote: still not closed
+      [`${String.raw`{\"secret\":\"abc\\\"`}\nnext line`, `${String.raw`{\"secret\":\"<redacted>`}\nnext line`],
+      [String.raw`{\"pass\":\"x\"}`, String.raw`{\"pass\":\"<redacted>\"}`],
+      [String.raw`{\"DB_PASS\": \"x\"}`, String.raw`{\"DB_PASS\": \"<redacted>\"}`],
+      ['{"password":"x"}', '{"password":"<redacted>"}'],
+    ];
+    for (const [text, expected] of cases) {
+      subtest(text, () => {
+        const once = redact(`${text}\n`);
+        assert.equal(once.stdout, `${expected}\n`);
+        assert.equal(once.stderr, 'report: redacted secret 1\n');
+        const twice = redact(once.stdout);
+        assert.equal(twice.stdout, once.stdout);
+        assert.equal(twice.stderr, 'report: redacted nothing\n');
+      });
+    }
+  });
+
+  test('the escaped Authorization header of a JSON string still goes, and a second run changes nothing (issue #8)', () => {
+    const value = token('auth', 30, ALNUM);
+    const once = redact(`${String.raw`{\"Authorization\":\"Bearer `}${value}${String.raw`\"}`}\n`);
+    assert.equal(once.stdout, `${String.raw`{\"Authorization\":\"Bearer <redacted>\"}`}\n`);
+    const twice = redact(once.stdout);
+    assert.equal(twice.stdout, once.stdout);
+    assert.equal(twice.stderr, 'report: redacted nothing\n');
   });
 
   test('a long run of names with no separator is redacted in linear time, not cubic (review N1)', () => {
-    const text = `${'a.token.'.repeat(3000)}\n${'token'.repeat(4000)}\n`;
+    const text = `${'a.token.'.repeat(3000)}\n${'token'.repeat(4000)}\n${'pass'.repeat(4000)}\n${'PwdPass'.repeat(3000)}\n`
+      + `${'password:\\"' + '\\\\'.repeat(20000)}\n${'token=\\"'.repeat(5000)}\n`;
     const started = Date.now();
     const result = redact(text);
     assert.ok(result.stdout.length > 0);
@@ -853,7 +1104,7 @@ describe('the script as a program', () => {
   test('redact prints the redacted text on stdout and the counts on stderr, exit 0', () => {
     const file = join(dir, 'd.md');
     writeFileSync(file, `in ${PROJECT}/a mail x@y.example\n`, 'utf8');
-    const result = spawnSync(process.execPath, [SCRIPT, 'redact', file, '--project', PROJECT, '--home', HOME], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [SCRIPT, 'redact', file, '--project', PROJECT, '--home', HOME, '--user', ''], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, 'in <project>/a mail <redacted>\n');
     assert.match(result.stderr, /^report: redacted /);
