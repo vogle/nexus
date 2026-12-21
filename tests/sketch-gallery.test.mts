@@ -516,7 +516,7 @@ describe('the command line with --serve (REQ-6)', () => {
     await assert.rejects(ask(port, '/gallery.html'), /ECONNREFUSED/);
   });
 
-  test('Ctrl-C stops it with exit 0 and frees the port', { timeout: 20000, skip: windowsSkip('posix-feature', 'it sends SIGINT to the process, a POSIX signal that on Windows ends a process without running its handler') }, async () => {
+  test('Ctrl-C stops it with exit 0 and frees the port', { timeout: 20000, skip: windowsSkip('posix-feature', 'the test sends SIGINT with child.kill, which on Windows ends the process without running its handler (a Ctrl-C typed in the console still runs it)') }, async () => {
     const { folder } = designFolder();
     const child = start([folder, '--serve']);
     assert.ok(await until(() => /http:\/\/127\.0\.0\.1:\d+\/gallery\.html/.test(child.lines.join('\n')), 8000), child.lines.join('\n'));

@@ -799,6 +799,8 @@ export function settingsRule(realProject: string, realFolder: string, platform: 
   const flavor = platform === 'win32' ? win32 : posix;
   const fold = (text: string): string => (platform === 'win32' ? text.toLowerCase() : text);
   const base = flavor.join(realProject, '.nexus', '.local');
+  // A real path has no `.` or `..` part; one that does could climb out of the folder after the prefix check.
+  if (realFolder.split(/[\\/]/).some((part) => part === '.' || part === '..')) return { why: SETTINGS_STRICT };
   if (!fold(realFolder).startsWith(`${fold(base)}${flavor.sep}`)) return { why: SETTINGS_STRICT };
   const form = rulePath(realFolder, platform);
   if (form === null) return { why: SETTINGS_DRIVE };
