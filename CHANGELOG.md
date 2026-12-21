@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### core
+
+- `state.mjs` works on Windows as it does elsewhere: it does not write through a `.gitignore` link that leads nowhere (the `wx` flag stops that on POSIX only), and it tries a rename onto a state file again for a moment when another session is replacing it (Windows refuses that rename where POSIX allows it).
+
+### ui
+
+- `design-check.mts lint` knows a token file (`tokens.css`, `theme.css`, ...) by a path with backslashes too, so on Windows it no longer reports raw colors in it. `sketch-import.mts` refuses an `--out` that is a link, also one that leads nowhere, on Windows too.
+
+### task
+
+- `task-state.mts settings` gives the read rule of a launch on Windows in the form Claude Code's permission rules document (`Read(//c/Users/me/proj/.nexus/.local/<task>/**)` for `C:\Users\me\proj\...`), and no rule (`settings-path-bad`) for a path with no drive letter. `run.command` and `board --command` accept a path with a drive letter on Windows (`C:/tools/claude.exe`, or with backslashes, printed with slashes because Git Bash drops them).
+
+### repository
+
+- The CI job `windows` runs the tests of the user-facing scripts on `windows-latest` under Git Bash. A test is skipped on Windows only for a development tool of `scripts/` or a POSIX feature (a symbolic link, a file mode, a signal), through `windowsSkip` with its reason; `tests/windows.test.mts` lists every skip and fails on one that breaks that rule.
+
 ### arch
 
 - `xlsx.mts` (`read`, `write`) keeps each temporary file open until it is checked and moved into place. It used to close the file first and then compare inode numbers, and Linux reuses a freed inode number at once, so a file swapped in at that moment could pass the check. Found by the first CI run on Linux.
