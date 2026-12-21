@@ -259,7 +259,10 @@ const NPM_TOKEN = /(?<![A-Za-z0-9])npm_[A-Za-z0-9]{36,}/g;
 const GITLAB_TOKEN = /(?<![\w-])glpat-[A-Za-z0-9_-]{20,}/g;
 const AUTH_HEADER = /(\bAuthorization\\?["']?\s*[:=]\s*\\?["']?(?:Bearer|Basic|token)[ \t]+)[^\s"'`\\,;<>]+/gi;
 const LONE_BEARER = /(\bBearer[ \t]+)(?=[A-Za-z0-9._~+\/=-]*\d)[A-Za-z0-9._~+\/=-]{8,}/gi;
-const URL_PASSWORD = /\b([A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s\/:@"'`<>]+):[^\s\/@"'`<>]+@/g;
+// From `://` on the pattern is optional, so that a run of scheme characters is taken whole even with no `://` after it,
+// and the next try starts after the run: a required `://` would scan a run such as `a.b.a.b` to its end from every
+// word start in it, which takes quadratic time. Only a match that holds the rest has a password to hide.
+const URL_PASSWORD = /\b([A-Za-z][A-Za-z0-9+.-]*)(?:(:\/\/[^\s\/:@"'`<>]+):[^\s\/@"'`<>]+@)?/g;
 // The match starts at the keyword, not at the start of the name: only the value is replaced, so a prefix of any length
 // (`my_db_password=`) is kept as it is, and with no open `[\w.-]*` before the keyword the match time stays linear on a long
 // run of names without a separator (review N1).
@@ -341,7 +344,11 @@ function redactSecrets(text: string, counts: Counts): string {
   result = mask(result, NPM_TOKEN, 'key', () => REDACTED);
   result = mask(result, GITLAB_TOKEN, 'key', () => REDACTED);
   result = mask(result, LONE_BEARER, 'secret', (lead) => `${lead}${REDACTED}`);
-  result = mask(result, URL_PASSWORD, 'secret', (lead) => `${lead}:${REDACTED}@`);
+  result = result.replace(URL_PASSWORD, (match: string, scheme: string, rest: string | undefined) => {
+    if (rest === undefined) return match;
+    counts.secret += 1;
+    return `${scheme}${rest}:${REDACTED}@`;
+  });
   const hide = hideAssignedValue(counts);
   return result.replace(ASSIGNMENT, hide).replace(SHORT_PASSWORD, hide);
 }

@@ -538,6 +538,16 @@ describe('report.mts redact, the wider kinds of secret (REQ-4)', () => {
     assert.equal(redact(plain).stdout, plain);
   });
 
+  test('the URL password pattern is linear on a long run of scheme characters with no ://, and still finds a URL after it', () => {
+    const text = `${'a.b'.repeat(60000)}\n${'a-b'.repeat(60000)}\nx.https://ci:s3cr3tPw@git.example.com/x\n`;
+    const started = Date.now();
+    const result = redact(text);
+    const elapsed = Date.now() - started;
+    assert.equal(result.stdout, `${'a.b'.repeat(60000)}\n${'a-b'.repeat(60000)}\nx.https://ci:<redacted>@git.example.com/x\n`);
+    assert.equal(result.stderr, 'report: redacted secret 1\n');
+    assert.ok(elapsed < 5000, `took ${elapsed} ms`);
+  });
+
   test('the value of an assignment whose name holds password, passwd, secret, token, api_key, access_key or passphrase goes, whatever the case', () => {
     const cases: [string, string][] = [
       ['password=hunter2\n', 'password=<redacted>\n'],
