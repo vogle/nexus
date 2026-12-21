@@ -1,0 +1,28 @@
+tests/sketch-gallery.test.mts
+  s_4d5978c4794109::t_0a3f06f12d3ab4 519
+skills/nexus/scripts/state.mjs
+  s_4d5978c4794109::t_0a3f06f12d3ab4 212-213
+tests/state-settings.test.mts
+  s_4d5978c4794109::t_cd977fafb9a032 13,297
+  s_4d5978c4794109::t_0a3f06f12d3ab4 294,299
+tests/task-state.test.mts
+  s_4d5978c4794109::t_bb7135ec7ad310 717-723
+skills/nexus-task/scripts/task-state.mts
+  s_4d5978c4794109::t_0a3f06f12d3ab4 802-803
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "06adcd2b5377bab5581d2457ed89e265ad7c7437",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
