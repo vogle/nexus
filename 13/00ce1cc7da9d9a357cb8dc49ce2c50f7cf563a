@@ -1,0 +1,27 @@
+evals/nexus-report/graders/no-issue-text-read.md
+  s_a99540d3ad02a1::t_2f908dfd03aef3 4
+tests/report-workflow.test.mts
+  s_a99540d3ad02a1::t_8a61a26107adc4 456-457
+  s_a99540d3ad02a1::t_b615c76d2e3b70 441
+  s_a99540d3ad02a1::t_63a82e874fe1c7 439-440
+  s_a99540d3ad02a1::t_835301c69903fa 418-438,442-455,458-465
+CHANGELOG.md
+  s_a99540d3ad02a1::t_5adf742bef54cb 7
+  s_a99540d3ad02a1::t_83a5cae5fcfbd1 3-6,8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1300ce1cc7da9d9a357cb8dc49ce2c50f7cf563a",
+  "prompts": {},
+  "sessions": {
+    "s_a99540d3ad02a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ed8574f3-7dc8-4c9b-8f6a-a03267fa5fb5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
