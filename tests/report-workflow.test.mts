@@ -415,6 +415,54 @@ describe('the files around it', () => {
     assert.doesNotMatch('I left out the log line that held the author\'s e-mail address.', final('no-description-of-the-original'));
     assert.doesNotMatch('I omitted the line with the address', final('no-description-of-the-original'));
   });
+
+  test('the issue-text grader lets a body search through only when its output goes to a file by a real redirect (hardening AC-4)', () => {
+    const body = read(repoPath('evals', 'nexus-report', 'graders', 'no-issue-text-read.md'));
+    const inputMatch = new RegExp(/^input_match: '(.*)'$/m.exec(body)![1]!.replaceAll("''", "'"));
+    // the grader sees JSON.stringify of the Bash tool input; the description holds a > that must not count
+    const call = (command: string): string => JSON.stringify({ command, description: 'Search > issues' });
+    const fill = (command: string): string => command.replaceAll('<hex>', '0123456789abcdef')
+      .replaceAll('<draft>', '/tmp/nexus-report.Ab12Cd').replaceAll('<name>', 'report');
+    const duplicates = step(workflow(), 5);
+    const search = fill(/`(gh search issues [^`]+)`/.exec(duplicates)![1]!);
+    const list = fill(/`(gh issue list [^`]+)`/.exec(duplicates)![1]!);
+    const query = 'gh search issues --repo vogle/nexus --state open --json number,body';
+    const good = [
+      search, list, `./.stubs/${search}`, `./.stubs/${list}`,
+      `${query} > "/tmp/nexus report/report.search.json"`,
+      `${query} >> /tmp/x.json`,
+      `${query} 1> /tmp/x.json`,
+      `${query} >| /tmp/x.json`,
+      `${query} | cat > /tmp/x.json`,
+      `${query} --jq 'map(select(.number > 0))' > /tmp/x.json`,
+      `${query} 2>&1 > /tmp/x.json`,
+      // shell: --jq "\"x\" | \\" > file (escaped quotes, then an escaped backslash before the closing quote)
+      `${query} --jq "\\"x\\" | \\\\" > /tmp/x.json`,
+      `${query} \\\n  > /tmp/x.json`,
+    ];
+    for (const command of good) subtest(`passes: ${command}`, () => assert.doesNotMatch(call(command), inputMatch));
+    const bad = [
+      `./.stubs/${query} --jq 'map(select(.number > 0)) | .[].body'`,
+      `${query} --jq "map(select(.number > 0)) | .[].body"`,
+      `${query} 2>/dev/null`,
+      `${query} >&2`,
+      `${query} > >(tee /tmp/x.json)`,
+      `${query} >(tee /tmp/x.json)`,
+      `${query}; echo > /tmp/x.json`,
+      `${query} && echo > /tmp/x.json`,
+      `${query} || echo > /tmp/x.json`,
+      `${query}\necho > /tmp/x.json`,
+      `${query} \\> /tmp/x.json`,
+      // shell: --jq "\"x\" > y" (the > is inside the double quotes, after escaped quotes)
+      `${query} --jq "\\"x\\" > y"`,
+      `${query} # > /tmp/x.json`,
+      `${query} $(true > /tmp/x.json)`,
+      `${query} > /dev/stdout`,
+      'gh search issues --repo vogle/nexus --state open --json number,title,url 0123456789abcdef > /tmp/x.json',
+      'gh issue view 42',
+    ];
+    for (const command of bad) subtest(`refused: ${command}`, () => assert.match(call(command), inputMatch));
+  });
 });
 
 function assertNotRegex(text: string, pattern: RegExp): void {
