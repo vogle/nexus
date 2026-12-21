@@ -282,10 +282,11 @@ const ASSIGNMENT = new RegExp(
   `((?:password|passwd|secret|token|api[_-]?key|access[_-]?key|passphrase)${ASSIGNMENT_TAIL})${ASSIGNMENT_VALUE}`, 'gi');
 // The short names `pass` and `pwd` (`DB_PASS=`, `dbPass=`, `MYSQL_PWD:`) are matched with their letter case, so the
 // letters around them tell a name part from a longer word (`bypass`, `passed`, `Compass`, `PASSED`): lower case not after
-// a letter, capitalized not after an upper-case letter (after a lower-case one it is camelCase), upper case not after a
-// letter; and none of them before a letter of its own case. Like ASSIGNMENT, the match starts at the keyword (review N1).
+// a letter, capitalized anywhere (after a lower-case letter it is camelCase, after an upper-case one an acronym such as
+// `DBPass`), upper case not after a letter; and none of them before a letter of its own case. Like ASSIGNMENT, the match
+// starts at the keyword (review N1).
 const SHORT_PASSWORD = new RegExp(
-  `((?:(?<![A-Za-z])(?:pass|pwd)(?![a-z])|(?<![A-Z])(?:Pass|Pwd)(?![a-z])|(?<![A-Za-z])(?:PASS|PWD)(?![A-Z]))${ASSIGNMENT_TAIL})${ASSIGNMENT_VALUE}`,
+  `((?:(?<![A-Za-z])(?:pass|pwd)(?![a-z])|(?:Pass|Pwd)(?![a-z])|(?<![A-Za-z])(?:PASS|PWD)(?![A-Z]))${ASSIGNMENT_TAIL})${ASSIGNMENT_VALUE}`,
   'g');
 
 /**
