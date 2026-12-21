@@ -302,6 +302,17 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 - **지나치게 가리는 쪽을 택했다.** `token: 12`처럼 비밀이 아닌 값도 가려질 수 있다. 가린 개수가 미리보기에 종류별로 나오고 사용자가 전체를 읽는다. 모든 비밀 형식을 찾는 것은 목표가 아니다(이스케이프된 JSON 안의 대입문과 모르는 형식의 토큰은 남을 수 있다).
 - **정리 전 원본은 말하지 않는다.** 1.9.0 eval에서 모델이 정리 전 원본을 보고 "이메일이 든 줄"을 스스로 빼고 그렇게 말했다. 스크립트는 그 이메일을 가렸을 것이라 뺄 필요가 없었고, 1.9.0 SPEC 결과의 AC-4 줄이 이를 "스크립트가 놓친 이메일"로 적은 것은 잘못이어서 고쳤다. 초안은 모델이 쓰므로 모델이 원본을 보는 것은 막을 수 없다. 그래서 사용자에게는 정리된 사본과 개수 줄만으로 말하라고 지시하고(원본의 값을 이름 붙이거나 인용하거나 설명하지 않는다), eval이 마지막 메시지에서 원본 값과 "줄을 뺐다"는 말을 채점한다.
 
+### 사용자 기능을 Windows에서 돌리기 (`SPEC-20261221-windows-support`)
+
+- **범위는 사용자 기능만이다.** 스킬이 부르는 스크립트, hook, 상태줄, `key-scan`은 Windows용 Claude Code처럼 Git Bash 아래에서 Node로 돈다. `scripts/`의 저장소 도구와 eval은 macOS와 Linux 전용으로 두고, 그 도구를 시험하는 테스트만 Windows에서 건너뛴다(사용자 결정, 2026-12-20). CI의 `windows` 작업은 `node scripts/run-tests.mts`로 시험을 시작한다.
+- **첫 실행의 실패 22개 파일을 세 종류로 가렸다.** 테스트가 POSIX를 가정한 것(대부분: 경로를 `/`로 자르거나 비교, 임시 폴더를 `TMPDIR`로만 지정, 홈을 `HOME`으로만 지정, `GIT_CONFIG_GLOBAL=os.devNull`), 사용자 스크립트의 실제 버그 4건, 개발 도구 시험이다. 분류표는 SPEC의 Result에 요약했다.
+- **고친 실제 버그.** (1) `design-lint.mts`의 토큰 파일 판별이 `/`만 알아서 `\` 경로의 토큰 파일이 raw color로 걸렸다. (2) `state.mjs`와 (3) `sketch-import.mts`는 `wx`로 파일을 만들 때 Windows에서는 끊어진 심볼릭 링크가 가리키는 파일을 만들어 버렸다(POSIX는 `EEXIST`). 쓰기 전에 `lstat`으로 먼저 본다. (4) 아래 task의 경로 형식.
+- **출력의 경로는 그 시스템의 방식 그대로 둔다(REQ-2).** `xlsx.mts`는 Windows에서 `sub\out.1-S.csv`를 찍는다. 테스트는 `tests/helpers/platform.mts`의 `portable`, `withoutFolder`로 양쪽에서 맞게 비교하고 건너뛰지 않는다(REQ-4).
+- **건너뛰기는 두 종류만, 이유와 함께(REQ-3).** `windowsSkip('dev-tool' | 'posix-feature', 이유)` 한 함수로만 건너뛰고, `tests/windows.test.mts`가 모든 호출을 읽어 이유가 없거나 종류가 틀리거나, 개발 도구 건너뛰기가 `skills/`·`hooks/`를 이름에 올리면 실패한다. 테스트 파일이 `process.platform`을 직접 읽는 것도 막는다. 신호(`SIGINT`)와 `ulimit`는 심볼릭 링크·파일 모드와 같은 POSIX 기능으로 보아 `posix-feature`에 넣었다(SPEC 예시에는 없으므로 사용자가 정할 일).
+- **`runScript`는 Windows에서 확장자 없는 sh 래퍼 대신 `.mts`를 Node로 돌린다.** 래퍼 자체의 시험(`scripts.test.mts`)만 건너뛴다. 그래서 `check-names`, `render-agents --check`, `check-private-names`를 부르는 테스트는 Windows에서도 돈다.
+- **task의 읽기 규칙(REQ-5).** 공식 문서(code.claude.com/docs/en/permissions, "How path patterns match", 2026-12-20 읽음)가 Windows 경로를 매칭 전에 POSIX 형식으로 바꾼다고 적는다: `C:\Users\alice`는 `/c/Users/alice`, 절대 패턴은 `//c/...`. 그래서 `task-state.mts settings`는 `Read(//c/Users/alice/.../**)`를 준다. 드라이브 글자가 없는 경로(네트워크 공유)는 규칙을 주지 않고 `settings-path-bad`로 빠진다. 손으로 Windows에서 시험하지는 않았다. `run.command`는 Windows에서 `C:/dir/claude.exe`(백슬래시로 써도 슬래시로 바꿔 출력, Git Bash가 백슬래시를 지우므로)도 받는다.
+- **남은 것.** 시험은 CI의 `windows` 작업이 하고 그 작업은 아직 필수 검사가 아니다. 필수로 올리는 일(REQ-6)은 ruleset을 바꾸는 별도 단계다.
+
 ### 2026-12-16 TS 전환
 
 - **스크립트와 테스트를 TypeScript로 옮겼다.** 테스트마다 `node`를 새 프로세스로 띄우던 구조(전체 14.5초, 느린 모듈 여섯 개가 각각 6~15초)가 개발 속도를 막았다. 검사 스크립트와 저장소 스크립트는 `.mts`로, 테스트는 `node:test`로 바꿔 스크립트 함수를 직접 부른다. 프로세스는 CLI 동작(인자, 종료 코드, 표준 입력)을 볼 때만 띄운다. `xlsx.py`와 그 테스트만 Python으로 남았다가 같은 날 아래처럼 옮겼다. 근거는 `docs/specs/SPEC-20261216-ts-migration.md`.

@@ -196,6 +196,26 @@ function readJson(file) {
 // (a settings file managed as a dotfile); without it, a symlink is replaced
 // by a regular file and never followed.
 /**
+ * Moves `temp` over `target`. On Windows a rename onto a file that another process is replacing or has open fails for a
+ * moment (EPERM, EACCES or EBUSY), where POSIX never does; the sessions of one project write the same state files at once,
+ * so the move is tried again a few times before the error is given up.
+ * @param {string} temp
+ * @param {string} target
+ */
+function renameOver(temp, target) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      fs.renameSync(temp, target);
+      return;
+    } catch (error) {
+      const code = errorCode(error);
+      if (attempt >= 20 || (code !== "EPERM" && code !== "EACCES" && code !== "EBUSY")) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 + attempt * 5);
+    }
+  }
+}
+
+/**
  * @param {string} file
  * @param {string | Buffer} text
  * @param {WriteOptions} [options]
@@ -218,7 +238,7 @@ function writeText(file, text, { follow = false } = {}) {
   try {
     fs.writeFileSync(temp, text, { encoding: "utf8", mode: mode ?? 0o644 });
     if (mode !== null) fs.chmodSync(temp, mode);
-    fs.renameSync(temp, target);
+    renameOver(temp, target);
   } catch (error) {
     fs.rmSync(temp, { force: true });
     throw error;
