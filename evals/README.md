@@ -47,3 +47,5 @@ The held-out cases (`review-pipe-hides-failure`, `skill-finish-no-verdict`) are 
 ## Adding a case
 
 One folder per case: `case.yaml` (with `context.scaffold_script: fixture.sh`), `prompt.md`, `fixture.sh` (POSIX `sh`, passes `sh -n`) and at least one grader in `graders/`. Tag it `reviewer`, `skill`, `arch`, `qa`, `idea`, `ui` or `task`, a reviewer case also `defect` or `control`, and every case `tuning` or `held-out`; list it in the table above. Build any key a fixture needs at run time; never write a real one. A case for the core `/nexus report` route is tagged `report`.
+
+A regex grader matches fixed tokens only: a URL, a marker, a command or the count line. Whether free text describes, paraphrases or admits something is a question of meaning, in any language, and a regex cannot settle it: five review rounds of a regex for such a grader in the `nexus-report` case (#9) each found clean messages it failed or bad ones it missed. Leave such a check to the workflow rule and the user's review instead of grading it with a pattern.
