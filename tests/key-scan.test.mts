@@ -6,11 +6,12 @@ import assert from 'node:assert/strict';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { devNull, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, describe, test, type TestContext } from 'node:test';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 import { REPO, subtest } from './helpers/checks.mts';
+import { GIT_NULL, portable } from './helpers/platform.mts';
 
 const SCRIPT = join(REPO, 'skills', 'nexus-dev', 'scripts', 'key-scan');
 
@@ -45,7 +46,7 @@ describe('key-scan', () => {
   beforeEach(() => {
     repo = mkdtempSync(join(tmpdir(), 'nexus-keyscan-'));
     env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
-    env.GIT_CONFIG_GLOBAL = devNull;
+    env.GIT_CONFIG_GLOBAL = GIT_NULL;
     env.GIT_CONFIG_NOSYSTEM = '1';
     git('init', '-q');
   });
@@ -65,7 +66,7 @@ describe('key-scan', () => {
   }
 
   function scan(cwd = repo, scanEnv = env): SpawnSyncReturns<string> {
-    return spawnSync('sh', [SCRIPT], { cwd, env: scanEnv, encoding: 'utf8' });
+    return spawnSync('sh', [portable(SCRIPT)], { cwd, env: scanEnv, encoding: 'utf8' });
   }
 
   test('each key format is found with file and line and masked', () => {
@@ -211,7 +212,7 @@ describe('key-scan', () => {
       const bin = mkdtempSync(join(tmpdir(), 'nexus-keyscan-bin-'));
       writeFileSync(join(bin, 'mktemp'), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
       cleanups.push(bin);
-      return { ...env, PATH: `${bin}:${env.PATH ?? ''}` };
+      return { ...env, PATH: `${bin}${delimiter}${env.PATH ?? ''}` };
     }
 
     function noTempEnvs(): Array<[string, NodeJS.ProcessEnv]> {

@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
+import { windowsSkip } from './helpers/platform.mts';
 import { AGENTS, REPO, sandboxed, skillText, type Run, type Sandbox } from './helpers/scripts.mts';
 
 const output = (run: Run): string => run.stdout + run.stderr;
@@ -202,7 +203,7 @@ describe('render-agents', { concurrency: true }, () => {
       }
     }));
 
-  test('the extensionless command runs the TypeScript script, also through a symlink', () =>
+  test('the extensionless command runs the TypeScript script, also through a symlink', { skip: windowsSkip('dev-tool', 'it runs the shell wrapper scripts/render-agents through a symbolic link, which Windows cannot start') }, () =>
     sandboxed(async (sb) => {
       const direct = await sb.runCommand('render-agents', ['--check']);
       assert.equal(direct.status, 0, output(direct));
@@ -372,7 +373,7 @@ describe('check-names', { concurrency: true }, () => {
       assert.equal(result.stderr, 'usage: scripts/check-names\n');
     }));
 
-  test('the extensionless command runs the TypeScript script', () =>
+  test('the extensionless command runs the TypeScript script', { skip: windowsSkip('dev-tool', 'it runs the shell wrapper scripts/check-names, which Windows cannot start') }, () =>
     sandboxed(async (sb) => {
       const result = await sb.runCommand('check-names');
       assert.equal(result.status, 0, output(result));
@@ -489,7 +490,7 @@ describe('check-private-names', { concurrency: true }, () => {
       assert.equal(output(result), '');
     }));
 
-  test('a file that cannot be read is a usage error', () =>
+  test('a file that cannot be read is a usage error', { skip: windowsSkip('dev-tool', 'it runs scripts/check-private-names, whose message names the unreadable path as the Windows system resolves it') }, () =>
     withList(async (sb) => {
       const result = await sb.run('check-private-names', ['--text', 'missing.md']);
       assert.equal(result.status, 2);
@@ -530,7 +531,7 @@ describe('check-private-names', { concurrency: true }, () => {
       await assertStagedHit(sb, '한글/노트.md:1: Acme Pilot');
     }));
 
-  test('the extensionless command is what the git hooks call', () =>
+  test('the extensionless command is what the git hooks call', { skip: windowsSkip('dev-tool', 'it runs the shell wrapper scripts/check-private-names that the git hooks call, which Windows cannot start') }, () =>
     withList(async (sb) => {
       await stage(sb, 'a.md', 'Used by Acme Pilot.\n');
       const result = await sb.runCommand('check-private-names', ['--staged']);
@@ -540,7 +541,7 @@ describe('check-private-names', { concurrency: true }, () => {
 });
 
 describe('typecheck', () => {
-  test('the wrapper exists, is executable and names the pinned packages', () => {
+  test('the wrapper exists, is executable and names the pinned packages', { skip: windowsSkip('posix-feature', 'it checks the executable bit of scripts/typecheck, a file mode that a Windows checkout does not have') }, () => {
     const path = `${REPO}/scripts/typecheck`;
     assert.ok((statSync(path).mode & 0o111) !== 0, 'scripts/typecheck is not executable');
     const text = readFileSync(path, 'utf8');

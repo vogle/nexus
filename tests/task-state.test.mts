@@ -12,11 +12,12 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync,
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
-import { checkComment, commandProblem, commentBody, languageOf, run } from '../skills/nexus-task/scripts/task-state.mts';
+import { checkComment, commandProblem, commentBody, languageOf, normalizeCommand, rulePath, run, settingsRule } from '../skills/nexus-task/scripts/task-state.mts';
 import {
   assertRefused, Docs, headerOf, importWithBadEntry, importedModules, REPO, Sandbox, spawnScript, subtest,
 } from './helpers/checks.mts';
 import { runScript } from './helpers/packs.mts';
+import { ON_WINDOWS, portable } from './helpers/platform.mts';
 import {
   BEGIN, END, fieldsOf, LABELS, titleLine, PROJECT, recordName, recordText, SAMPLE_AGENTS, SAMPLE_ISSUES, SAMPLE_PRS,
   SAMPLE_RECORDS, SCRIPT, STATES,
@@ -250,7 +251,7 @@ describe('the command line and bad input (REQ-8: exit 0, 1 or 2)', () => {
 function makeProject(name = 'proj'): string {
   const project = sandbox.path(name);
   mkdirSync(join(project, '.nexus', '.local', 'task'), { recursive: true });
-  return realpathSync(project);
+  return realpathSync.native(project);
 }
 
 describe('command: run.command and run.approvals are read from the personal file (SPEC-20261220-task-run-hardening, AC-1, REQ-1, REQ-2, REQ-3)', () => {
@@ -278,7 +279,7 @@ describe('command: run.command and run.approvals are read from the personal file
 
   test('an absolute path inside the project folder is refused, one outside is accepted, and a symlink into the project is inside', () => {
     const project = makeProject();
-    const outside = realpathSync(sandbox.root);
+    const outside = realpathSync.native(sandbox.root);
     mkdirSync(join(project, 'tools'), { recursive: true });
     writeFileSync(join(project, 'tools', 'x.sh'), '#!/bin/sh\n', 'utf8');
     symlinkSync(join(project, 'tools', 'x.sh'), join(outside, 'link-to-x'));
@@ -313,9 +314,9 @@ describe('command: run.command and run.approvals are read from the personal file
   });
 
   test('a configured name or absolute path is printed as the command, quoted or not', () => {
-    const outside = realpathSync(sandbox.root);
+    const outside = realpathSync.native(sandbox.root);
     for (const [line, value] of [['claude-work', 'claude-work'], ['"claude-work"', 'claude-work'], ["'/opt/x/claude'", '/opt/x/claude'],
-      ['claude-work   # my work account', 'claude-work'], [`${outside}/claude-work`, `${outside}/claude-work`]] as const) {
+      ['claude-work   # my work account', 'claude-work'], [`${outside}/claude-work`, `${portable(outside)}/claude-work`]] as const) {
       subtest(line, () => {
         const result = command(`schema_version: 1\nrun:\n  command: ${line}\n`);
         assert.equal(result.code, 0, result.stdout + result.stderr);
@@ -505,7 +506,7 @@ describe('command: run.command and run.approvals are read from the personal file
 
   test('the personal file must be the real file <project>/.nexus/.local/task.yaml: a link, another path or a link in the way is personal-file-bad, exit 1, nothing read (B1)', () => {
     const project = makeProject();
-    const outside = realpathSync(sandbox.root);
+    const outside = realpathSync.native(sandbox.root);
     const body = 'schema_version: 1\nrun:\n  approvals: autonomous\n  command: claude-work\n';
     docs.write('settings.yaml', 'schema_version: 1\n');
     const call = (personal: string, ...extra: string[]): { code: number; stdout: string; stderr: string } =>
@@ -606,6 +607,12 @@ describe('command: run.command and run.approvals are read from the personal file
   });
 });
 
+/** The `Read` rule Claude Code takes for a real folder: `//` and the POSIX path; on Windows `C:\\a\\b` is `//c/a/b` (its documented form). */
+function readRule(folder: string): string {
+  const posixForm = ON_WINDOWS ? folder.replace(/^([A-Za-z]):/, (_, drive: string) => `/${drive.toLowerCase()}`).replaceAll('\\', '/') : folder;
+  return `Read(/${posixForm}/**)`;
+}
+
 describe('settings: the --settings value of a launch, built from the real paths of the project and the task folder (SPEC-20261220-task-run-hardening, AC-2, REQ-5)', () => {
   const settings = (project: string, folder: string): { code: number; stdout: string; stderr: string } => run(['settings', folder, '--project', project]);
   const refused = (project: string, folder: string): void => {
@@ -619,7 +626,7 @@ describe('settings: the --settings value of a launch, built from the real paths 
     const project = makeProject();
     const result = settings(project, join(project, '.nexus', '.local', 'task'));
     assert.equal(result.code, 0, result.stdout + result.stderr);
-    assert.equal(result.stdout, `{"permissions":{"allow":["Read(/${project}/.nexus/.local/task/**)"]}}\n`);
+    assert.equal(result.stdout, `{"permissions":{"allow":["${readRule(join(project, '.nexus', '.local', 'task'))}"]}}\n`);
     const parsed = JSON.parse(result.stdout) as { permissions: { allow: string[] } };
     assert.deepEqual(Object.keys(parsed), ['permissions']);
     assert.deepEqual(Object.keys(parsed.permissions), ['allow']);
@@ -631,12 +638,12 @@ describe('settings: the --settings value of a launch, built from the real paths 
     mkdirSync(join(project, '.nexus', '.local', 'task', 'a_b+c@d-e.f'), { recursive: true });
     assert.equal(settings(project, `${join(project, '.nexus', '.local', 'task')}/`).code, 0);
     assert.equal(settings(project, join(project, '.nexus', '.local', 'task', 'a_b+c@d-e.f')).stdout,
-      `{"permissions":{"allow":["Read(/${project}/.nexus/.local/task/a_b+c@d-e.f/**)"]}}\n`);
+      `{"permissions":{"allow":["${readRule(join(project, '.nexus', '.local', 'task', 'a_b+c@d-e.f'))}"]}}\n`);
     const link = sandbox.path('project-link');
     symlinkSync(project, link);
     const viaLink = settings(link, join(link, '.nexus', '.local', 'task'));
     assert.equal(viaLink.code, 0, viaLink.stdout);
-    assert.equal(viaLink.stdout, `{"permissions":{"allow":["Read(/${project}/.nexus/.local/task/**)"]}}\n`);
+    assert.equal(viaLink.stdout, `{"permissions":{"allow":["${readRule(join(project, '.nexus', '.local', 'task'))}"]}}\n`);
   });
 
   test('. , the project folder, .nexus/.local itself, .nexus and a folder of the project outside .nexus/.local are refused (REQ-5)', () => {
@@ -681,10 +688,14 @@ describe('settings: the --settings value of a launch, built from the real paths 
     refused(project, join(project, '.nexus', '.local', 'a-file'));
   });
 
+  const BAD_NAMES = ['a*b', 'a?b', 'a[b]', 'a{b}', 'a!b', 'a"b"', "a'b", 'a$b', 'a\\b', 'a`b`', 'a,b', 'a#b', 'a\nb', 'a~b', 'a;b', 'a&b', 'a|b', 'a(b)', 'a<b',
+    'a=b', 'a:b', 'a‮b'];
+
   test('a folder name with a glob character, a quote or another character outside letters, digits, spaces and . _ + @ - is refused with a reason, exit 1, no value', () => {
     const project = makeProject();
-    for (const name of ['a*b', 'a?b', 'a[b]', 'a{b}', 'a!b', 'a"b"', "a'b", 'a$b', 'a\\b', 'a`b`', 'a,b', 'a#b', 'a\nb', 'a~b', 'a;b', 'a&b', 'a|b', 'a(b)', 'a<b',
-      'a=b', 'a:b', 'a‮b']) {
+    // Windows cannot have a folder named with a control character or one of < > : " | ? * \, so those are tried below without a folder.
+    const makeable = (name: string): boolean => !ON_WINDOWS || !/[\u0000-\u001f<>:"|?*\\/]/.test(name);
+    for (const name of BAD_NAMES.filter(makeable)) {
       subtest(JSON.stringify(name), () => {
         mkdirSync(join(project, '.nexus', '.local', name), { recursive: true });
         refused(project, join(project, '.nexus', '.local', name));
@@ -692,9 +703,67 @@ describe('settings: the --settings value of a launch, built from the real paths 
     }
   });
 
+  test('every one of those names is refused by the rule builder too, on any system, with no folder made', () => {
+    for (const platform of ['linux', 'win32']) {
+      // On Windows a backslash separates folders, so `a\\b` is two folders there, and the rule for it is fine.
+      for (const name of BAD_NAMES.filter((candidate) => platform !== 'win32' || !candidate.includes('\\'))) {
+        const real = platform === 'win32' ? 'C:\\work\\proj' : '/work/proj';
+        const folder = `${real}${platform === 'win32' ? '\\' : '/'}.nexus${platform === 'win32' ? '\\' : '/'}.local${platform === 'win32' ? '\\' : '/'}${name}`;
+        subtest(`${platform} ${JSON.stringify(name)}`, () => assert.equal('why' in settingsRule(real, folder, platform), true));
+      }
+    }
+  });
+
   test('no path argument or no --project exits 2', () => {
     assertRefused(spawnScript(SCRIPT, ['settings']), 'no task folder given');
     assertRefused(spawnScript(SCRIPT, ['settings', '/tmp/x']), '--project');
+  });
+});
+
+describe('Windows: the rule path of a launch and the command path (SPEC-20261221-windows-support, REQ-5)', () => {
+  // The form is the one code.claude.com/docs/en/permissions documents ("How path patterns match", read 2026-12-20): on
+  // Windows `C:\\Users\\alice` becomes `/c/Users/alice` before matching, so `//c/Users/alice/**` is the absolute pattern.
+  test('a drive path is written as /<drive>/..., with a lower case drive letter and slashes', () => {
+    assert.equal(rulePath('C:\\Users\\alice', 'win32'), '/c/Users/alice');
+    assert.equal(rulePath('d:/a/b c', 'win32'), '/d/a/b c');
+    assert.equal(rulePath('/Users/alice', 'darwin'), '/Users/alice');
+    assert.equal(rulePath('/home/alice', 'linux'), '/home/alice');
+  });
+
+  test('a path with no drive letter has no form: a network share, a device path and a relative path', () => {
+    for (const path of ['\\\\server\\share\\x', '\\\\?\\UNC\\server\\share\\x', 'relative\\x', '\\x']) {
+      subtest(path, () => assert.equal(rulePath(path, 'win32'), null));
+    }
+  });
+
+  test('settingsRule builds the rule from real paths, strictly inside .nexus/.local, on either system', () => {
+    const win = settingsRule('C:\\Users\\alice\\proj', 'C:\\Users\\alice\\proj\\.nexus\\.local\\task-1', 'win32');
+    assert.deepEqual(win, { rule: 'Read(//c/Users/alice/proj/.nexus/.local/task-1/**)' });
+    assert.deepEqual(settingsRule('/home/alice/proj', '/home/alice/proj/.nexus/.local/task-1', 'linux'), { rule: 'Read(//home/alice/proj/.nexus/.local/task-1/**)' });
+    assert.deepEqual(settingsRule('C:\\P', 'c:\\p\\.nexus\\.local\\t', 'win32'), { rule: 'Read(//c/p/.nexus/.local/t/**)' }, 'Windows ignores case');
+    for (const [project, folder] of [['C:\\p', 'C:\\p\\.nexus\\.local'], ['C:\\p', 'C:\\p'], ['C:\\p', 'C:\\p-other\\.nexus\\.local\\t'], ['C:\\p', 'D:\\p\\.nexus\\.local\\t']]) {
+      subtest(folder, () => assert.equal('why' in settingsRule(project!, folder!, 'win32'), true));
+    }
+  });
+
+  test('a task folder on a network share gets no rule, and says why', () => {
+    const found = settingsRule('\\\\srv\\sh\\p', '\\\\srv\\sh\\p\\.nexus\\.local\\t', 'win32');
+    assert.equal('why' in found, true);
+    assert.match('why' in found ? found.why : '', /drive/);
+  });
+
+  test('a command written with a drive letter is used with slashes, on Windows only', () => {
+    assert.equal(normalizeCommand('C:\\tools\\claude.exe', 'win32'), 'C:/tools/claude.exe');
+    assert.equal(normalizeCommand('C:/tools/claude.exe', 'win32'), 'C:/tools/claude.exe');
+    assert.equal(normalizeCommand('claude', 'win32'), 'claude');
+    assert.equal(normalizeCommand('C:\\tools\\claude.exe', 'linux'), 'C:\\tools\\claude.exe');
+    for (const value of ['C:\\tools\\claude.exe', 'C:/tools/claude.exe', '/c/tools/claude', 'claude-work']) {
+      subtest(`win32 ${value}`, () => assert.equal(commandProblem(value, undefined, 'win32'), null));
+    }
+    for (const value of ['C:\\tools\\a b.exe', 'C:\\x;y', 'C:claude', 'C:\\', 'tools\\claude', 'C:\\a\\$HOME', '\\\\srv\\sh\\claude']) {
+      subtest(`win32 refused ${value}`, () => assert.notEqual(commandProblem(value, undefined, 'win32'), null));
+    }
+    assert.notEqual(commandProblem('C:/tools/claude.exe', undefined, 'linux'), null, 'a drive letter means nothing outside Windows');
   });
 });
 

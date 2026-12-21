@@ -16,6 +16,7 @@ import { describe, test } from 'node:test';
 import { run } from '../skills/nexus-arch/scripts/xlsx.mts';
 import { GENERATED_NAMES, MADE, RECORDED, slugOf, type Case } from './helpers/xlsx-cases.mts';
 import { Work } from './helpers/xlsx.mts';
+import { withoutFolder } from './helpers/platform.mts';
 
 const CASES: Case[] = [...MADE, ...GENERATED_NAMES.map((name) => ({ id: `generated:${name}`, bytes: () => readFileSync(join(RECORDED, `${slugOf(`generated:${name}`)}.xlsx`)) }))];
 
@@ -36,7 +37,7 @@ describe('hand-made and generated workbooks read to the recorded output', () => 
       writeFileSync(made.path('in.xlsx'), item.bytes());
       const result = run(['read', made.path('in.xlsx'), made.path('out.csv')]);
       assert.equal(result.code, Number(readFileSync(join(folder, 'exit.txt'), 'utf8').trim()), result.stderr);
-      assert.equal(result.stdout.split(`${made.dir}/`).join(''), readFileSync(join(folder, 'stdout.txt'), 'utf8'));
+      assert.equal(withoutFolder(result.stdout, made.dir), readFileSync(join(folder, 'stdout.txt'), 'utf8'));
       const expected = readdirSync(folder).filter((name) => name.endsWith('.csv')).sort();
       assert.deepEqual(made.csvNames(), expected);
       for (const name of expected) {

@@ -9,9 +9,10 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, sta
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { describe, test } from 'node:test';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { linesOf, REPO, subtest } from './helpers/checks.mts';
+import { portable } from './helpers/platform.mts';
 
 const EVALS = join(REPO, 'evals');
 const GRADER_TYPES = new Set(['regex', 'tool_used', 'tool_order', 'file_exists', 'llm', 'baseline']);
@@ -96,10 +97,10 @@ function caseProblems(folder: string): string[] {
   if (script) {
     const path = join(folder, script);
     if (!existsSync(path)) problems.push(`scaffold script ${script} is missing`);
-    else if (spawnSync('sh', ['-n', path]).status !== 0) problems.push(`${script} does not pass sh -n`);
+    else if (spawnSync('sh', ['-n', portable(path)]).status !== 0) problems.push(`${script} does not pass sh -n`);
   }
   for (const path of filesBelow(folder)) {
-    if (KEY_SHAPES.test(read(path))) problems.push(`${path.split('/').at(-1)} holds something shaped like a key`);
+    if (KEY_SHAPES.test(read(path))) problems.push(`${basename(path)} holds something shaped like a key`);
   }
   return problems;
 }
@@ -120,7 +121,7 @@ describe('the shape of the eval suite (SPEC-20261213-eval-suite AC-1)', () => {
   });
 
   test('every case is well formed', () => {
-    for (const folder of cases()) subtest(folder.split('/').at(-1)!, () => assert.deepEqual(caseProblems(folder), []));
+    for (const folder of cases()) subtest(basename(folder), () => assert.deepEqual(caseProblems(folder), []));
   });
 
   test('a case without a grader is caught', () => {
@@ -152,14 +153,14 @@ describe('the shape of the eval suite (SPEC-20261213-eval-suite AC-1)', () => {
   test('the readme names every case', () => {
     const readme = read(join(EVALS, 'README.md'));
     for (const folder of cases()) {
-      const name = folder.split('/').at(-1)!;
+      const name = basename(folder);
       subtest(name, () => assert.ok(readme.includes(`\`${name}\``)));
     }
   });
 
   test('every case is tuning or held-out', () => {
     for (const folder of cases()) {
-      subtest(folder.split('/').at(-1)!, () => {
+      subtest(basename(folder), () => {
         const tags = tagsOf(folder);
         assert.equal(['tuning', 'held-out'].filter((tag) => tags.has(tag)).length, 1);
       });
@@ -184,7 +185,7 @@ describe('the regular expressions of the graders compile the way the runner buil
       const graders = join(folder, 'graders');
       if (!existsSync(graders)) continue;
       for (const name of readdirSync(graders).filter((entry) => entry.endsWith('.md'))) {
-        subtest(`${folder.split('/').at(-1)}/${name}`, () => {
+        subtest(`${basename(folder)}/${name}`, () => {
           const text = read(join(graders, name));
           const flags = valueOf(text, 'flags') ?? '';
           const pattern = valueOf(text, 'pattern');
@@ -231,7 +232,7 @@ describe('the cases (SPEC-20261213-eval-suite AC-2 and AC-3)', () => {
     assert.equal(defects.length, 3);
     assert.ok(controls.length >= 1);
     for (const folder of reviewer) {
-      subtest(folder.split('/').at(-1)!, () => {
+      subtest(basename(folder), () => {
         assert.ok(caseYaml(folder)['context.scaffold_script'], 'a reviewer case needs a fixture');
         assert.ok(graderTypes(folder).includes('regex'));
       });
@@ -242,7 +243,7 @@ describe('the cases (SPEC-20261213-eval-suite AC-2 and AC-3)', () => {
     const skill = byTag('skill');
     assert.equal(skill.length, 3);
     for (const folder of skill) {
-      subtest(folder.split('/').at(-1)!, () => {
+      subtest(basename(folder), () => {
         const types = graderTypes(folder);
         assert.ok(types.length > 0);
         assert.ok(types.every((type) => DETERMINISTIC.has(type)));

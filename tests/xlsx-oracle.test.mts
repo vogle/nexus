@@ -33,6 +33,7 @@ import { after, describe, test } from 'node:test';
 import { run } from '../skills/nexus-arch/scripts/xlsx.mts';
 import { FIXTURES, REPO } from './helpers/xlsx.mts';
 import { type Case, GENERATED_NAMES, MADE, RECORDED, slugOf } from './helpers/xlsx-cases.mts';
+import { withoutFolder } from './helpers/platform.mts';
 
 const OLD_COMMIT = '29b3433';
 const OLD_PATH = 'skills/nexus-arch/scripts/xlsx.py';
@@ -150,7 +151,7 @@ function runNew(bytes: Buffer): Observed {
   const dir = freshDir('new');
   writeFileSync(join(dir, 'in.xlsx'), bytes);
   const result = run(['read', join(dir, 'in.xlsx'), join(dir, 'out.csv')]);
-  return observe(dir, result.code, result.stdout.split(`${dir}/`).join(''));
+  return observe(dir, result.code, withoutFolder(result.stdout, dir));
 }
 
 /** Where two observations differ, as the tokens DELIBERATE uses. */

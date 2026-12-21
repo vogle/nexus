@@ -274,6 +274,14 @@ function stateDir(root, { create = false } = {}) {
 function ensureLocal(root) {
   stateDir(root, { create: true });
   const ignore = path.join(localDir(root), ".gitignore");
+  // Anything at that name (a file, a folder, a link, even one that leads nowhere) is left as it is. The `wx` flag alone
+  // refuses a link on POSIX but, on Windows, creates the file the link points to.
+  try {
+    fs.lstatSync(ignore);
+    return;
+  } catch (error) {
+    if (errorCode(error) !== "ENOENT") throw error;
+  }
   try {
     fs.writeFileSync(ignore, "# Nexus local state; never committed.\n*\n", { flag: "wx" });
   } catch (error) {

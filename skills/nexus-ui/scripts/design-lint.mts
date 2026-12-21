@@ -13,7 +13,7 @@ export type Finding = { file: string; line: number; rule: string; tier: Tier; me
 
 export const EXTENSIONS = ['.html', '.css', '.scss', '.jsx', '.tsx', '.vue', '.svelte', '.astro'] as const;
 
-const TOKEN_FILE = /(?:^|\/)(?:tokens?|theme|colors?|variables|design-tokens)\.(?:css|scss)$/i;
+const TOKEN_FILE = /(?:^|[\\/])(?:tokens?|theme|colors?|variables|design-tokens)\.(?:css|scss)$/i;
 const RAW_COLOR = /(?<![\w&])#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/;
 const SNIPPET = 50;
 

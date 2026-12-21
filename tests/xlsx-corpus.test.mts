@@ -10,6 +10,7 @@ import { describe, test } from 'node:test';
 
 import { run } from '../skills/nexus-arch/scripts/xlsx.mts';
 import { FIXTURES, Work } from './helpers/xlsx.mts';
+import { withoutFolder } from './helpers/platform.mts';
 
 const CORPUS = join(FIXTURES, 'corpus');
 const folders = readdirSync(CORPUS).filter((name) => name.endsWith('.expected')).sort();
@@ -29,7 +30,7 @@ describe('the corpus of workbooks from other software', () => {
       copyFileSync(join(CORPUS, `${stem}.xlsx`), made.path('in.xlsx'));
       const result = run(['read', made.path('in.xlsx'), made.path('out.csv')]);
       assert.equal(result.code, Number(readFileSync(join(CORPUS, folder, 'exit.txt'), 'utf8').trim()), result.stderr);
-      assert.equal(result.stdout.split(`${made.dir}/`).join(''), readFileSync(join(CORPUS, folder, 'stdout.txt'), 'utf8'));
+      assert.equal(withoutFolder(result.stdout, made.dir), readFileSync(join(CORPUS, folder, 'stdout.txt'), 'utf8'));
       const expected = readdirSync(join(CORPUS, folder)).filter((name) => name.endsWith('.csv')).sort();
       assert.deepEqual(made.csvNames(), expected);
       for (const name of expected) {
