@@ -95,6 +95,22 @@ describe('report.mts redact (AC-1, REQ-4)', () => {
     assert.equal(result.stdout, 'mail <redacted> failed; uses @types/node@22 and pkg@1.2.3\n');
   });
 
+  test('an address that runs on right after another one is hidden too (review of the linear-time fix)', () => {
+    const result = redact('a@b.com.c@d.org a@b.com-c@d.org a@b.com_c@d.org a@b.com1c@d.org\n');
+    assert.equal(result.stdout, '<redacted><redacted> <redacted><redacted> <redacted><redacted> <redacted><redacted>\n');
+    assert.equal(result.stderr, 'report: redacted e-mail 8\n');
+  });
+
+  test('the e-mail pattern is linear on a long run with no @, and still finds an address after it', () => {
+    const text = `${'ab'.repeat(60000)}\n${'a_b'.repeat(40000)}\nmail dana@example.com now\n`;
+    const started = Date.now();
+    const result = redact(text);
+    const elapsed = Date.now() - started;
+    assert.equal(result.stdout, `${'ab'.repeat(60000)}\n${'a_b'.repeat(40000)}\nmail <redacted> now\n`);
+    assert.equal(result.stderr, 'report: redacted e-mail 1\n');
+    assert.ok(elapsed < 5000, `took ${elapsed} ms`);
+  });
+
   test('a token of each key-scan format becomes <redacted>', () => {
     for (const [name, key] of Object.entries(keys())) {
       subtest(name, () => {

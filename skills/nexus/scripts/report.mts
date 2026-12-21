@@ -116,7 +116,10 @@ const PEM_BLOCK = new RegExp(
   '-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----(?:[\\s\\S]*?-----END (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----|(?:(?:\\r?\\n|(?:\\\\r)?\\\\n)[A-Za-z0-9+/=]{32,})*)',
   'g',
 );
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+// The domain is optional so that a run of local-part characters is taken whole even with no `@` after it, and the
+// next try starts after the run: a required `@` would scan a long run with no `@` to its end from every position,
+// which takes quadratic time. Only a match that holds an `@` is an address (`redact` keeps the others).
+const EMAIL = /[A-Za-z0-9._%+-]+(?:@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})?/g;
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -354,7 +357,8 @@ export function redact(text: string, options: { project: string; home: string; u
     return key !== undefined ? `${lead ?? ''}${REDACTED}` : REDACTED;
   });
   result = redactSecrets(result, counts);
-  result = result.replace(EMAIL, () => {
+  result = result.replace(EMAIL, (match: string) => {
+    if (!match.includes('@')) return match;
     counts.email += 1;
     return REDACTED;
   });
