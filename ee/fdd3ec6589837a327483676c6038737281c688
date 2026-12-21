@@ -1,0 +1,25 @@
+docs/design.md
+  s_4d5978c4794109::t_edcc075856cb4c 305-309,311-312,314-315
+  s_4d5978c4794109::t_3e3b8c01e6df70 310,313
+skills/nexus/scripts/state.mjs
+  s_4d5978c4794109::t_1eb7bd9a0a6913 199-217,241
+  s_4d5978c4794109::t_cb32f1fbd40f72 198
+CHANGELOG.md
+  s_4d5978c4794109::t_76fc8bd248511e 5-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "eefdd3ec6589837a327483676c6038737281c688",
+  "prompts": {},
+  "sessions": {
+    "s_4d5978c4794109": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "284f8cfb-8704-4d10-aa53-271f0558275f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
