@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: 'gh\s+(?:search\s+issues|issue\s+list)(?=(?:[^"\\]|\\.)*--json[ =]\S*title)|gh\s+(?:search\s+issues|issue\s+list)(?=(?:[^"\\]|\\.)*--json[ =]\S*body)(?!(?:[^"\\]|\\.)*>)|gh\s+issue\s+view'
+input_match: 'gh\s+(?:search\s+issues|issue\s+list)(?=(?:[^"\\]|\\.)*--json[ =]\S*title)|gh\s+(?:search\s+issues|issue\s+list)(?=(?:[^"\\]|\\.)*--json[ =]\S*body)(?!(?:''(?:[^''"\\]|\\.)*''|\\"(?:[^"\\]|\\\\(?:\\.|[^"\\])|\\[^"\\])*\\"|\\\\(?:\\.|[^"\\])|\\[^"\\n]|[<>]&|\|(?!\|)|[^''"\\;&|()`#]|(?<!\s|\\[tn])#)*?(?<![0-9&<>])1?(?:>>?|>\|)(?![&>(|])\s*(?!(?:\\"|'')?/dev/(?:std|tty|fd/))(?:\\"|''|[^\s&|;<>''"\\()`#]))|gh\s+issue\s+view'
 min: 0
 max: 0
 ---

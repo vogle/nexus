@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### core
+
+- The grader `no-issue-text-read` of the eval case `nexus-report` counts a `--json ... body` search as written to a file only when its standard output goes to a file through a shell redirect outside quotes in the same command. Before, any `>` passed, so `--jq 'map(select(.number > 0)) | .[].body'` printed issue bodies and still passed. A `>` inside quotes, `2>`, `>&2`, and a redirect after `;`, `&&`, `||` or a new line no longer count. To keep the check simple, some forms that do write to a file are refused too: `&> file`, `>& file`, a redirect after a bracketed group such as `( gh … ) > file`, and an unquoted `$(…)` or backtick in the command. `tests/report-workflow.test.mts` checks the pattern against these cases and against the search commands of the workflow.
+
 ## 1.10.0 — 2026-12-21
 
 ### core
