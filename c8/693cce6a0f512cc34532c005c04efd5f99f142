@@ -1,0 +1,21 @@
+tests/task-workflows-watch.test.mts
+  s_6b464e10b5369b::t_890bc12f079c5c 227-230
+tests/task-workflows.test.mts
+  s_6b464e10b5369b::t_890bc12f079c5c 1227,1229-1232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c8693cce6a0f512cc34532c005c04efd5f99f142",
+  "prompts": {},
+  "sessions": {
+    "s_6b464e10b5369b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1865624-19cd-4a47-b9df-660d145b4f8b",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
