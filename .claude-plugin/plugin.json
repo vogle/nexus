@@ -1,6 +1,6 @@
 {
   "name": "nexus",
-  "version": "1.10.1",
+  "version": "1.11.0",
   "description": "Nexus agent kit: a shared hub skill (/nexus) and workflow packs such as dev (/nexus:dev) for code changes, arch (/nexus:arch) for RFP-to-design documents, qa (/nexus:qa) for browser testing, idea (/nexus:idea) for idea review and research, ui (/nexus:ui) for screen design and task (/nexus:task) for GitHub issues as parallel worktree sessions, with their agents.",
   "author": {
     "name": "vogle"
