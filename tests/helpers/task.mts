@@ -18,7 +18,7 @@ export const FORMATS = join(REFERENCES, 'formats.md');
 export const SCRIPT = join(SKILL_DIR, 'scripts', 'task-state.mts');
 export const FIXTURES = repoPath('tests', 'fixtures', 'task');
 
-export const ROUTES = ['setup', 'pull', 'run', 'sync'];
+export const ROUTES = ['setup', 'pull', 'run', 'sync', 'watch'];
 export const STATES = ['imported', 'running', 'needs-input', 'pr-open', 'done', 'failed'];
 
 export function workflow(name: string): string {

@@ -67,7 +67,7 @@
       }
     },
     "task": {
-      "description": "Task runner: pull GitHub issues, run each one as its own worktree session with the dev workflow, see the board and sync state back to the issue",
+      "description": "Task runner: pull GitHub issues, run each one as its own worktree session with the dev workflow, see the board, watch what the sessions do and sync state back to the issue",
       "domain": "engineering",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],

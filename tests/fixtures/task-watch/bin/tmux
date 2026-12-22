@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// Fake `tmux` for tests/task-watch.test.mts. It never touches a real tmux server: it records every call as one JSON line in
+// $FAKE_HOST_LOG ({tool, kind, args}) and answers the two commands the script sends.
+//   FAKE_FAIL_OPEN=<n>     the n-th split-window fails (1 is the first)
+//   FAKE_MISSING=<a>,<b>   kill-pane of these pane ids says the pane does not exist
+//   FAKE_REFUSE=<a>,<b>    kill-pane of these pane ids fails for another reason
+//   FAKE_NO_ID=1           split-window succeeds but prints no pane id
+//   FAKE_STEAL_LOCK=<p>    split-window replaces the lock file at <p> with the lock of another run (pid 999999, token other-run)
+//   FAKE_BREAK_WATCH=<p>   split-window makes a folder at <p> (so that the script cannot write watch.json there)
+const fs = require('node:fs');
+
+// The script names the server it means with `-S <socket>` before the command: the fake records the socket, and the rest as before.
+const raw = process.argv.slice(2);
+const socket = raw[0] === '-S' ? raw[1] : undefined;
+const args = socket === undefined ? raw : raw.slice(2);
+const log = process.env.FAKE_HOST_LOG;
+const earlier = (kind) => {
+  if (!log || !fs.existsSync(log)) return 0;
+  return fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((entry) => entry.tool === 'tmux' && entry.kind === kind).length;
+};
+const record = (kind) => {
+  if (log) fs.appendFileSync(log, JSON.stringify({ tool: 'tmux', kind, args, socket }) + '\n');
+};
+const list = (name) => (process.env[name] || '').split(',').filter(Boolean);
+
+if (args[0] === 'split-window') {
+  const n = earlier('open') + 1;
+  record('open');
+  if (Number(process.env.FAKE_FAIL_OPEN) === n) {
+    process.stderr.write('no space for new pane\n');
+    process.exit(1);
+  }
+  if (process.env.FAKE_STEAL_LOCK) fs.writeFileSync(process.env.FAKE_STEAL_LOCK, '999999 other-run\n');
+  if (process.env.FAKE_BREAK_WATCH) fs.mkdirSync(process.env.FAKE_BREAK_WATCH);
+  if (!process.env.FAKE_NO_ID) process.stdout.write(`%${100 + n}\n`);
+} else if (args[0] === 'kill-pane') {
+  record('close');
+  const target = args[args.indexOf('-t') + 1];
+  if (list('FAKE_MISSING').includes(target)) {
+    process.stderr.write(`can't find pane: ${target}\n`);
+    process.exit(1);
+  }
+  if (list('FAKE_REFUSE').includes(target)) {
+    process.stderr.write('pane is locked\n');
+    process.exit(1);
+  }
+} else {
+  record('other');
+  process.stderr.write('unknown command\n');
+  process.exit(1);
+}

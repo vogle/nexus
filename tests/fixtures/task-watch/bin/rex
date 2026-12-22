@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// Fake `rex` for tests/task-watch.test.mts: whoami, split and api call block.close, recorded in $FAKE_HOST_LOG.
+//   FAKE_DOWN=1            whoami fails (no server)
+//   FAKE_FAIL_OPEN=<n>     the n-th split fails
+//   FAKE_MISSING=<a>,<b>   block.close of these block ids says not_found
+//   FAKE_REFUSE=<a>,<b>    block.close of these block ids fails for another reason
+//   FAKE_NO_ID=1           split succeeds but names no new block
+const fs = require('node:fs');
+
+const autostart = !process.argv.includes('--autostart=false');
+const args = process.argv.slice(2).filter((arg) => arg !== '--autostart=false');
+const log = process.env.FAKE_HOST_LOG;
+const earlier = (kind) => {
+  if (!log || !fs.existsSync(log)) return 0;
+  return fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((entry) => entry.tool === 'rex' && entry.kind === kind).length;
+};
+const record = (kind) => {
+  if (log) fs.appendFileSync(log, JSON.stringify({ tool: 'rex', kind, args, autostart }) + '\n');
+};
+const list = (name) => (process.env[name] || '').split(',').filter(Boolean);
+
+if (args[0] === 'whoami') {
+  record('detect');
+  if (process.env.FAKE_DOWN) {
+    process.stderr.write('no server\n');
+    process.exit(1);
+  }
+  process.stdout.write(JSON.stringify({ account: 'someone', session_id: 'session:0aa1-fake', window_id: 'window:0bb2-fake', block_id: 'block:0cc3-main' }) + '\n');
+} else if (args[0] === 'split') {
+  const n = earlier('open') + 1;
+  record('open');
+  if (Number(process.env.FAKE_FAIL_OPEN) === n) {
+    process.stderr.write('cannot split\n');
+    process.exit(1);
+  }
+  process.stdout.write(JSON.stringify({ anchor_id: 'block:0cc3-main', block_ids: process.env.FAKE_NO_ID ? [] : [`block:new-${n}`], split_ids: ['split:s1'], revision: n }) + '\n');
+} else if (args[0] === 'api' && args[1] === 'call') {
+  record('close');
+  const block = JSON.parse(args[args.length - 1]).block_id;
+  if (list('FAKE_MISSING').includes(block)) {
+    process.stderr.write('not_found: no such block\n');
+    process.exit(1);
+  }
+  if (list('FAKE_REFUSE').includes(block)) {
+    process.stderr.write('permission denied\n');
+    process.exit(1);
+  }
+  process.stdout.write(JSON.stringify({ block_id: block, revision: 9 }) + '\n');
+} else {
+  record('other');
+  process.exit(1);
+}

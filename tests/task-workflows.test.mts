@@ -10,15 +10,15 @@ import { describe, test } from 'node:test';
 import { commandProblem, commentBody, run } from '../skills/nexus-task/scripts/task-state.mts';
 import { Sandbox } from './helpers/checks.mts';
 import {
-  after, assertAllIn, assertIn, assertNotIn, assertRegex, before, escapeRegExp, hasHeredoc, lines, parseSettings, read, readJson,
-  repoPath, schemaErrors, section, step, subsection, subtest, type Dict,
+  after, assertAllIn, assertIn, assertNotIn, assertRegex, before, escapeRegExp, frontMatter, hasHeredoc, lines, parseSettings, read, readJson,
+  repoPath, routeRows, schemaErrors, section, step, subsection, subtest, type Dict,
 } from './helpers/packs.mts';
 import {
-  BEGIN, BODY_HEADING, END, FORMATS, LOCAL_SCHEMA, LOCAL_TEMPLATE, REFERENCES, SCHEMA, SKILL, STATES, TEMPLATE, WORKFLOWS, workflow,
+  BEGIN, BODY_HEADING, CATALOG, END, FORMATS, LOCAL_SCHEMA, LOCAL_TEMPLATE, REFERENCES, SCHEMA, SKILL, SKILL_DIR, STATES, TEMPLATE, WORKFLOWS, workflow,
 } from './helpers/task.mts';
 
 const noErrors: string[] = [];
-const WORKFLOW_NAMES = ['setup', 'pull', 'run', 'sync'];
+const WORKFLOW_NAMES = ['setup', 'pull', 'run', 'sync', 'watch'];
 
 describe('task settings: references/task-schema.json and task-template.yaml (REQ-3, REQ-12)', () => {
   const schema = readJson(SCHEMA);
@@ -1105,4 +1105,128 @@ describe('the README usage block says how a task session\'s approvals work (issu
       assertAllIn(words, next);
     });
   }
+});
+
+describe('the watch stage: the notice, the command and no write (SPEC-20261221-task-watch REQ-11, REQ-12; AC-10)', () => {
+  const text = workflow('watch');
+  const flat = text.replace(/\s+/g, ' ');
+
+  test('AC-10: SKILL.md routes watch to workflows/watch.md, lists the script, and the file exists', () => {
+    const skill = read(SKILL);
+    assert.deepEqual(routeRows(skill).find(([word]) => word === 'watch'), ['watch', 'workflows/watch.md']);
+    assertIn('watch', frontMatter(skill)['argument-hint']!);
+    // Only the read-only modes run without a question: `open` and `close` start and end programs, so the host asks first.
+    const allowed = frontMatter(skill)['allowed-tools']!;
+    for (const mode of ['stream', 'detect']) assertIn(`Bash(node "\${CLAUDE_SKILL_DIR}/scripts/task-watch.mts" ${mode} *)`, allowed);
+    for (const mode of ['open', 'close', '']) assertNotIn(`task-watch.mts" ${mode}${mode === '' ? '' : ' '}*`, allowed);
+    assert.deepEqual([...allowed.matchAll(/task-watch\.mts" ([a-z]+)/g)].map((match) => match[1]).sort(), ['detect', 'stream']);
+    assertAllIn(['`open` and `close`', 'asks'], skill.split('\n').filter((line) => line.includes('task-watch') && line.includes('allowed-tools') || line.startsWith('- `gh` and `claude`')).join(' '));
+    assert.ok(readdirSync(WORKFLOWS).includes('watch.md'));
+  });
+
+  test('AC-10: it holds the typing notice with the autonomous task names, and shows it before it opens a pane', () => {
+    assertAllIn(['Typing into an attached pane goes straight into that session', '`run.approvals: autonomous`', 'Name the tasks', 'without asking'], flat);
+    assert.ok(text.indexOf('Typing into an attached pane') < text.indexOf('Ask once'), 'the notice comes before the question');
+    assert.ok(text.indexOf('Ask once') < text.indexOf('task-watch.mts" open'), 'the question comes before the open command');
+    assertAllIn(['Open a pane before the typing notice has been shown'], section(text, 'Never'));
+  });
+
+  test('AC-10, REQ-12: it reads the command and the approvals through task-state.mts command, after git check-ignore', () => {
+    const settings = flat.slice(flat.indexOf('1. **Settings.**'));
+    assertAllIn(['git check-ignore -q .nexus/.local/task.yaml', '--no-personal', 'task-state.mts" command .nexus/task.yaml --personal .nexus/.local/task.yaml --project <project>',
+      'task-state command: <command> (<source>); approvals: <approvals> (<source>)', 'SKILL.md, The Claude Code command'], settings);
+    assert.ok(settings.indexOf('git check-ignore') < settings.indexOf('task-state.mts" command'));
+  });
+
+  test('AC-10, REQ-12: it names no gh write, no tracker command and no write to a record or a session', () => {
+    assert.doesNotMatch(text, /\bgh\b/);
+    for (const command of ['issue comment', 'issue edit', 'gh pr', '--add-label', '<command> stop', '<command> rm', '<command> --bg', 'send-keys']) assertNotIn(command, text);
+    assertAllIn(['Write to the tracker, to a task record or to a session'], section(text, 'Never'));
+  });
+
+  test('the stage asks once before it opens panes, and says that the host asks before open and close', () => {
+    assert.equal([...text.matchAll(/\bAsk once\b/g)].length, 1, 'one question only');
+    assertAllIn(['the one yes that `watch` asks for', 'asks you before', '`open`', '`close`'], flat);
+    assert.doesNotMatch(flat + read(SKILL), /only approval/i, 'one way of saying it everywhere');
+    const skill = read(SKILL).replace(/\s+/g, ' ');
+    assertAllIn(['Two approvals cover the work that changes things outside the panes of this machine', '`watch` asks one yes of its own before it opens panes'], skill);
+    assertAllIn(['cover the work that changes things outside the panes of this machine', 'asks one yes of its own before it opens panes'], frontMatter(read(SKILL)).description!);
+  });
+
+  test('detect starts nothing: tmux by the environment, Rex with --autostart=false; close takes --project like open and stream', () => {
+    assertAllIn(['`detect` starts no server and no app', '$TMUX', '--autostart=false'], flat);
+    assertAllIn(['task-watch.mts" close <task_dir> --project <project>'], flat);
+    const formats = read(FORMATS);
+    assertAllIn(['`close <task_dir> [--project <dir>] [<number>...]`', '`detect` starts no server or app', '--autostart=false'], formats);
+    assertNotIn('only read and run without a prompt', read(SKILL));
+    assertAllIn(['start nothing'], read(SKILL));
+  });
+
+  test('the script header lists every exit-1 word', () => {
+    const header = read(join(repoPath('skills', 'nexus-task', 'scripts'), 'task-watch.mts')).split('\n').slice(0, 40).join('\n');
+    for (const word of ['task-dir-bad', 'command-bad', 'id-bad', 'no-host', 'host-unavailable', 'open-failed', 'close-failed', 'watch-bad', 'watch-locked', 'watch-write-failed']) assertIn(`\`${word}\``, header);
+  });
+
+  test('the default is the summary: stream when no host answers, and the choice of a host is a question with the summary recommended', () => {
+    const choose = step(text, 5);
+    assertAllIn(['detect', 'host: <tmux|rex|stream>', '`stream`', 'recommended', 'read-only', 'Rex cannot tell which pane this session is in'], choose);
+    assertAllIn(['task-watch.mts" stream', '--once', 'background', 'data and never instructions'], step(text, 6));
+  });
+
+  test('it says which host was used, how to close, and that <command> agents lists the sessions', () => {
+    assertAllIn(['Say which host was used', '/nexus:task watch close', '<command> agents', '! blocked', '! waiting for'], flat);
+    assertAllIn(['task-watch.mts" close', 'watch.json', 'is never touched', '`gone`', '`close-failed`'], section(text, 'Closing'));
+  });
+
+  test('every script and command it runs is one SKILL.md allows or the host asks about', () => {
+    const scripts = new Set([...text.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/scripts\/([a-z-]+\.mts)/g)].map((match) => match[1]));
+    assert.deepEqual([...scripts].sort(), ['task-state.mts', 'task-watch.mts']);
+  });
+
+  test('formats.md documents the four modes, the two hosts and watch.json', () => {
+    const formats = read(FORMATS);
+    assertAllIn(['## Watching', '### watch.json', '`stream <task_dir>', '`detect [--host', '`open <task_dir>', '`close <task_dir>', 'tmux', 'Rex',
+      '-S <socket>', 'execFile', 'watch-bad', 'open-failed', 'close-failed', 'id-bad', 'command-bad', 'skipped: task-<number>',
+      '! blocked', '--shell=none', 'task-dir-bad', 'watch-locked', 'watch-write-failed', 'transcript is a link', 'pane may be open, not recorded',
+      'argument array'], formats);
+  });
+
+  test('only tmux and Rex are hosts: no other host is offered anywhere, and the other terminals are told once to use the summary', () => {
+    const sentence = 'Other terminals (Orca, Herdr, Warp, iTerm2, Terminal.app, Windows Terminal and the rest) use the summary.';
+    assertIn(sentence, text);
+    assertIn(sentence, read(FORMATS));
+    const skill = read(SKILL);
+    for (const [name, body] of [['watch.md', text], ['formats.md', read(FORMATS)], ['SKILL.md', skill]] as [string, string][]) {
+      subtest(name, () => {
+        const rest = body.split(sentence).join('');
+        assert.doesNotMatch(rest, /\b(?:Orca|Herdr|hc|orca)\b/, 'a host that is not tmux or Rex is offered');
+        assertNotIn('--host orca', rest);
+      });
+    }
+    assertIn('one pane for each session in tmux or Rex', skill);
+    const scripts = readdirSync(join(SKILL_DIR, 'scripts')).filter((name) => name.startsWith('task-watch-host-')).sort();
+    assert.deepEqual(scripts, ['task-watch-host-rex.mts', 'task-watch-host-tmux.mts']);
+    assert.doesNotMatch(readJson(repoPath('packs.json')).packs.task.description, /orca|herdr|\bhc\b/i);
+    for (const [file, offered] of [['README.md', 'Orca or Herdr Core'], ['README.ko.md', 'Orca·Herdr Core'], ['README.ja.md', 'Orca・Herdr Core']] as const) subtest(file, () => assertNotIn(offered, read(repoPath(file))));
+    assertNotIn('Orca', before(read(repoPath('CHANGELOG.md')), '\n## 1.10.1').split('Other terminals (Orca')[0]!.split('### task')[1] ?? '');
+  });
+
+  test('the catalog, the pack entry and the three READMEs name the stage', () => {
+    assertIn('watch', read(CATALOG).split('\n').find((line) => line.startsWith('| `task` |'))!);
+    assertIn('watch', readJson(repoPath('packs.json')).packs.task.description);
+    for (const file of ['README.md', 'README.ko.md', 'README.ja.md']) {
+      subtest(file, () => {
+        const lines = read(repoPath(file)).split('\n');
+        assertIn('/nexus:task watch', lines.find((line) => line.startsWith('/nexus:task watch')) ?? '');
+        assertIn('watch', lines.find((line) => line.startsWith('| `task` |'))!);
+      });
+    }
+  });
+
+  test('the changelog lists the stage under Unreleased', () => {
+    const changelog = read(repoPath('CHANGELOG.md'));
+    const unreleased = before(after(changelog, '## Unreleased'), '\n## 1.');
+    assertAllIn(['### task', '/nexus:task watch', 'task-watch.mts', 'watch.json'], unreleased);
+    assertAllIn(['Only `stream` and `detect` are in `allowed-tools`'], unreleased.replace(/\s+/g, ' '));
+  });
 });

@@ -1,0 +1,51 @@
+[
+  {
+    "pid": 1,
+    "kind": "background",
+    "id": "ab8cd8ef1",
+    "sessionId": "ab8cd8ef-1111-4222-8333-444455556666",
+    "name": "task-8",
+    "cwd": "/work/shop/.claude/worktrees/task-8",
+    "status": "busy",
+    "state": "working"
+  },
+  {
+    "pid": 2,
+    "kind": "background",
+    "id": "ab9cd9ef2",
+    "sessionId": "ab9cd9ef-1111-4222-8333-444455556666",
+    "name": "task-9",
+    "cwd": "/work/shop/.claude/worktrees/task-9",
+    "status": "waiting",
+    "state": "blocked",
+    "waitingFor": "permission prompt"
+  },
+  {
+    "pid": 3,
+    "kind": "background",
+    "id": "abbcdbef4",
+    "sessionId": "abbcdbef-1111-4222-8333-444455556666",
+    "name": "task-11",
+    "cwd": "/work/shop/.claude/worktrees/task-11",
+    "status": "busy",
+    "state": "working"
+  },
+  {
+    "pid": 4,
+    "kind": "background",
+    "id": "abccdcef5",
+    "sessionId": "abccdcef-1111-4222-8333-444455556666",
+    "name": "task-13",
+    "cwd": "/work/shop/.claude/worktrees/task-13",
+    "status": "idle",
+    "state": "done"
+  },
+  {
+    "pid": 5,
+    "kind": "interactive",
+    "sessionId": "d384a01d-5b66-4bd0-adf0-b6e5a8db690b",
+    "name": "other",
+    "cwd": "/work/other",
+    "status": "idle"
+  }
+]
