@@ -14,7 +14,8 @@ const HOSTS: readonly HostName[] = ['tmux', 'rex'];
 export type Ctx = { env: NodeJS.ProcessEnv; run: Runner };
 /** What `detect` found: whether the host can be used, the evidence for it, and what `open` needs from it (a Rex session and block). */
 export type Detection = { ok: boolean; evidence: string; info: Record<string, string> };
-export type OpenRequest = { number: number; id: string; command: string; info: Record<string, string> };
+/** What a pane runs: `argv` is the program and its arguments, started without a shell; `label` names the pane where the host has labels. */
+export type OpenRequest = { label: string; argv: string[]; info: Record<string, string> };
 /** A pane that is open: its id in the host and, where the host needs one to close it, the scope it belongs to. */
 type Opened = { pane: string; scope?: string };
 export type OpenResult = { ok: true; opened: Opened } | { ok: false; why: string };

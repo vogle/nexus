@@ -19,8 +19,8 @@ pull:                            # Which open issues pull lists. Empty filters m
   assignee: ""                   # A GitHub login.
   milestone: ""                  # A milestone title.
 
-# run.command and run.approvals are personal settings: they live in .nexus/.local/task.yaml (references/task-local-template.yaml),
-# which stays out of git, and a value other than auto / attended here is refused (`setting-committed`).
+# run.command, run.approvals and run.watch are personal settings: they live in .nexus/.local/task.yaml (references/task-local-template.yaml),
+# which stays out of git, and a value other than auto / attended / off here is refused (`setting-committed`).
 run:
   permission_mode: default       # default | plan | acceptEdits | auto. Passed as --permission-mode on every launch. Issue text is untrusted: auto can run without asking, so choose it only on purpose. A task of an external author starts in default whatever this says, and so does a task whose text asks for work outside the task (the model's judgment, so it can miss a case). With approvals: autonomous (personal file) the tasks of authors with write permission start in auto and this setting applies to none of them.
   max_sessions: 2                # The most task sessions running at the same time (1 to 8). Each one adds to the usage.

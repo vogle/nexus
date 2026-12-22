@@ -1,7 +1,7 @@
 // The tmux adapter. A pane is opened beside the pane this session runs in (`$TMUX_PANE`) with `split-window`, and closed with
 // `kill-pane` by its pane id. Every call names the socket of the server in `$TMUX` (`-S`), so it goes to the server this session
 // runs in, and a pane is closed on the server that opened it. tmux runs the command directly, without a shell, when it gets it as
-// separate arguments.
+// separate arguments (an argument that ends with `;` is still read by tmux as a command separator, so `open` refuses one).
 
 import { failureOf, findOnPath, openFailure, unrecorded } from './task-watch-exec.mts';
 import type { Adapter, CloseResult, Ctx, Detection, OpenRequest, OpenResult, PaneRef } from './task-watch-hosts.mts';
@@ -27,12 +27,15 @@ function serverOf(tmux: string | undefined): { socket: string; pid: string } | u
 const toServer = (server: { socket: string }): string[] => ['-S', server.socket];
 
 async function open(ctx: Ctx, request: OpenRequest): Promise<OpenResult> {
+  // tmux reads an argument that ends with `;` as the end of a command (man tmux), even when the command is given as separate arguments.
+  const separator = request.argv.find((word) => word.endsWith(';'));
+  if (separator !== undefined) return { ok: false, why: 'an argument of the pane command ends with ;, which tmux reads as a command separator, so no pane is opened' };
   // The pane is recorded with the pid of the tmux server, which `close` needs: without it nothing is opened.
   const server = serverOf(ctx.env.TMUX);
   if (server === undefined) return { ok: false, why: 'the tmux socket and server pid cannot be read from $TMUX, so no pane is opened' };
   // Beside the pane this session runs in, when tmux says which it is; the new pane does not take the focus (-d).
   const beside = ctx.env.TMUX_PANE !== undefined && PANE.test(ctx.env.TMUX_PANE) ? ['-t', ctx.env.TMUX_PANE] : [];
-  const done = await ctx.run('tmux', [...toServer(server), 'split-window', '-d', '-P', '-F', '#{pane_id}', ...beside, '--', request.command, 'attach', request.id]);
+  const done = await ctx.run('tmux', [...toServer(server), 'split-window', '-d', '-P', '-F', '#{pane_id}', ...beside, '--', ...request.argv]);
   if (done.code !== 0) return { ok: false, why: openFailure(done, 'tmux') };
   const pane = done.stdout.trim();
   if (!PANE.test(pane)) return { ok: false, why: unrecorded('tmux printed no pane id') };

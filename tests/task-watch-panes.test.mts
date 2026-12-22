@@ -213,7 +213,7 @@ describe('AC-11: the real tmux, on an isolated server (REQ-5, REQ-7)', { skip: R
 
     // The stand-in for `<command>`: an executable outside the project that sleeps, whatever it is asked to attach to.
     const stand = join(scratch, 'sleeper');
-    writeFileSync(stand, '#!/bin/sh\nexec sleep 300\n');
+    writeFileSync(stand, '#!/bin/sh\nexec /bin/sleep 300\n');
     chmodSync(stand, 0o755);
 
     const world = new World();

@@ -537,7 +537,7 @@ describe('the reply language of the task pack: record field, comment language se
     const text = workflow('setup');
     const steps = step(text, 3);
     assertAllIn(['comments.language', '`auto`', '`ko`', '`ja`', '`en`', 'record'], steps);
-    assertAllIn(['At most seven questions'], steps);
+    assertAllIn(['At most eight questions'], steps);
     assertIn('comments.language', step(text, 4));
   });
 
@@ -648,9 +648,9 @@ describe('the run options: run.command, run.approvals and the read-only settings
     assertAllIn(['without asking', 'pull request', 'external', 'auto', 'repository permission', 'write'], approvals.description);
   });
 
-  test('the personal schema holds schema_version and the two run keys and nothing else (REQ-1)', () => {
+  test('the personal schema holds schema_version and the three run keys and nothing else (REQ-1)', () => {
     assert.deepEqual(Object.keys(local.properties).sort(), ['run', 'schema_version']);
-    assert.deepEqual(Object.keys(local.properties.run.properties).sort(), ['approvals', 'command']);
+    assert.deepEqual(Object.keys(local.properties.run.properties).sort(), ['approvals', 'command', 'watch']);
     assert.equal(local.additionalProperties, false);
     assert.equal(local.properties.run.additionalProperties, false);
     assert.deepEqual(checkLocal({ schema_version: 1 }), noErrors);
@@ -662,23 +662,24 @@ describe('the run options: run.command, run.approvals and the read-only settings
     assertAllIn(['.nexus/.local/task.yaml', 'out of git', 'personal'], local.description);
   });
 
-  test('the project schema keeps the two keys only at their defaults and says they belong to the personal file (REQ-1, REQ-2)', () => {
+  test('the project schema keeps the three keys only at their defaults and says they belong to the personal file (REQ-1, REQ-2)', () => {
     const run = schema.properties.run.properties;
-    for (const key of ['command', 'approvals']) subtest(key, () => assertAllIn(['personal file only', '.nexus/.local/task.yaml', 'setting-committed'], run[key].description));
-    assert.deepEqual(check({ schema_version: 1, run: { command: 'auto', approvals: 'attended' } }), noErrors);
-    for (const run2 of [{ command: 'claude-work' }, { command: './tools/x.sh' }, { approvals: 'autonomous' }]) {
+    for (const key of ['command', 'approvals', 'watch']) subtest(key, () => assertAllIn(['personal file only', '.nexus/.local/task.yaml', 'setting-committed'], run[key].description));
+    assert.deepEqual(check({ schema_version: 1, run: { command: 'auto', approvals: 'attended', watch: 'off' } }), noErrors);
+    for (const run2 of [{ command: 'claude-work' }, { command: './tools/x.sh' }, { approvals: 'autonomous' }, { watch: 'panes' }, { watch: 'summary' }]) {
       subtest(run2, () => assert.ok(check({ schema_version: 1, run: run2 }).length > 0));
     }
   });
 
-  test('the templates: the project one no longer ships command or approvals, the personal one ships both and says it is not committed (REQ-1)', () => {
+  test('the templates: the project one no longer ships command, approvals or watch, the personal one ships all three and says it is not committed (REQ-1)', () => {
     assert.equal(template.run.command, undefined);
     assert.equal(template.run.approvals, undefined);
+    assert.equal(template.run.watch, undefined);
     assert.deepEqual(check(template), noErrors);
-    assertAllIn(['.nexus/.local/task.yaml', 'run.command', 'run.approvals', 'personal'], read(TEMPLATE));
-    assert.deepEqual(localTemplate, { schema_version: 1, run: { command: 'auto', approvals: 'attended' } });
+    assertAllIn(['.nexus/.local/task.yaml', 'run.command', 'run.approvals', 'run.watch', 'personal'], read(TEMPLATE));
+    assert.deepEqual(localTemplate, { schema_version: 1, run: { command: 'auto', approvals: 'attended', watch: 'off' } });
     assert.deepEqual(checkLocal(localTemplate), noErrors);
-    assertAllIn(['references/task-local-schema.json', 'personal', 'out of git', 'Do not commit', 'auto | one command name or an absolute path', 'attended | autonomous', 'account',
+    assertAllIn(['references/task-local-schema.json', 'personal', 'out of git', 'Do not commit', 'auto | one command name or an absolute path', 'attended | autonomous', 'off | summary | panes', 'account',
       'setting-committed', '/nexus:task setup'], read(LOCAL_TEMPLATE));
   });
 
@@ -690,7 +691,7 @@ describe('the run options: run.command, run.approvals and the read-only settings
     assertAllIn(['.nexus/.local/task.yaml', 'out of git', 'setting-committed', 'never from `.nexus/task.yaml`'], settings.replace(/\s+/g, ' '));
     const command = section(text, 'The Claude Code command');
     assertAllIn(['`<command>`', '`claude`', 'run.command', 'task-state.mts" command .nexus/task.yaml --personal .nexus/.local/task.yaml --project <project>',
-      'task-state command: <command> (<source>); approvals: <approvals> (<source>)', 'command-bad', 'approvals-bad', 'setting-committed', 'environment', 'unchanged',
+      'task-state command: <command> (<source>); approvals: <approvals> (<source>); watch: <watch> (<source>)', 'command-bad', 'approvals-bad', 'watch-setting-bad', 'setting-committed', 'environment', 'unchanged',
       'account', '--version', 'absolute path outside the project folder', 'bare name'], command.replace(/\s+/g, ' '));
   });
 
@@ -710,7 +711,7 @@ describe('the run options: run.command, run.approvals and the read-only settings
     const asks = step(workflow('setup'), 3);
     assertAllIn(['`run.command`', '`auto`', 'one command name or path', 'absolute path outside the project folder', 'wrapper', 'environment', 'account'], asks);
     assertAllIn(['`run.approvals`', '`attended`', '`autonomous`', 'in advance', 'without asking', 'pull request', 'external author', 'repository permission'], asks);
-    assertAllIn(['At most seven questions', '.nexus/.local/task.yaml', 'not committed'], asks);
+    assertAllIn(['At most eight questions', '.nexus/.local/task.yaml', 'not committed'], asks);
     assertAllIn(['references/task-local-template.yaml', '.nexus/.local/task.yaml', 'run.command', 'run.approvals'], step(workflow('setup'), 4));
     const text = workflow('setup').replace(/\s+/g, ' ');
     assertAllIn(['only after the user approves', 'not committed', 'personal file'], text);
@@ -1157,13 +1158,13 @@ describe('the watch stage: the notice, the command and no write (SPEC-20261221-t
     assertAllIn(['`detect` starts no server and no app', '$TMUX', '--autostart=false'], flat);
     assertAllIn(['task-watch.mts" close <task_dir> --project <project>'], flat);
     const formats = read(FORMATS);
-    assertAllIn(['`close <task_dir> [--project <dir>] [<number>...]`', '`detect` starts no server or app', '--autostart=false'], formats);
+    assertAllIn(['`close <task_dir> [--project <dir>] [--summary \\| <number>...]`', '`detect` starts no server or app', '--autostart=false'], formats);
     assertNotIn('only read and run without a prompt', read(SKILL));
     assertAllIn(['start nothing'], read(SKILL));
   });
 
   test('the script header lists every exit-1 word', () => {
-    const header = read(join(repoPath('skills', 'nexus-task', 'scripts'), 'task-watch.mts')).split('\n').slice(0, 40).join('\n');
+    const header = read(join(repoPath('skills', 'nexus-task', 'scripts'), 'task-watch.mts')).split('\n').slice(0, 60).join('\n');
     for (const word of ['task-dir-bad', 'command-bad', 'id-bad', 'no-host', 'host-unavailable', 'open-failed', 'close-failed', 'watch-bad', 'watch-locked', 'watch-write-failed']) assertIn(`\`${word}\``, header);
   });
 

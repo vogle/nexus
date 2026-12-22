@@ -1,7 +1,7 @@
 # .nexus/.local/task.yaml: the personal settings of the task pack (GitHub issues as parallel worktree sessions).
 # Written by `/nexus:task setup` (Claude Code) or `$nexus:task setup` (Codex). Do not commit this file: .nexus/.local/ is
-# kept out of git (setup checks that). These two settings are personal on purpose: a committed file must not choose what runs
-# on another person's machine, so a non-default value of either in the committed .nexus/task.yaml is refused (`setting-committed`).
+# kept out of git (setup checks that). These three settings are personal on purpose: a committed file must not choose what runs
+# on another person's machine, so a non-default value of any of them in the committed .nexus/task.yaml is refused (`setting-committed`).
 # Format: references/task-local-schema.json. Edit by hand or run setup again.
 
 schema_version: 1
@@ -9,3 +9,4 @@ schema_version: 1
 run:
   command: auto                  # auto | one command name or an absolute path outside the project folder. The command run calls Claude Code with. auto: claude, with this session's own environment unchanged (a setup that separates accounts by environment variables keeps its account). Task sessions run with the account of that command. A relative path (./x, tools/x) or a path inside the project is refused (command-bad).
   approvals: attended            # attended | autonomous. attended: you give the plan and commit approvals of nexus:dev in each session. autonomous: sessions get them in advance, start in permission mode auto and run to a pull request, where you review; they edit files and run commands without asking. Only a task whose author has write permission on the repository (admin, maintain or write) and whose text asks for nothing outside the task (the model's judgment, so it can miss a case) is autonomous; any other task is attended, in default mode.
+  watch: off                     # off | summary | panes. What run does after it starts the sessions. off: nothing more (the board only). summary: a read-only summary; one read-only pane beside this session in tmux or Rex, else the state once and the command that keeps following. panes: one pane per session running claude attach, where typing goes straight into that session (without tmux or Rex it acts as summary). A request can set it for one run with --watch <value>.

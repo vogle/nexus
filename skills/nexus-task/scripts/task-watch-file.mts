@@ -18,14 +18,17 @@ const MAX_BYTES = 1024 * 1024;
 const TIME = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,16}Z$/;
 
 /** One pane that is open: the host, the task, the session it shows, the pane id in the host, a scope some hosts need, and when. */
-export type Entry = { host: HostName; task: number; session: string; pane: string; scope?: string; opened: string };
+export type SessionEntry = { kind?: undefined; host: HostName; task: number; session: string; pane: string; scope?: string; opened: string };
+/** The summary pane (`open --summary`): it shows no one session, so it has no task and no session. Only this form carries `kind`. */
+export type SummaryEntry = { kind: 'summary'; host: HostName; pane: string; scope?: string; opened: string };
+export type Entry = SessionEntry | SummaryEntry;
 
 /** The file is not one `open` wrote: the message says what is wrong with it. */
 export class WatchError extends Error {}
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const ENTRY_KEYS = new Set(['host', 'task', 'session', 'pane', 'scope', 'opened']);
+const ENTRY_KEYS = new Set(['host', 'kind', 'task', 'session', 'pane', 'scope', 'opened']);
 const FILE_KEYS = new Set(['version', 'panes']);
 
 function entryOf(value: unknown, index: number): Entry {
@@ -33,15 +36,21 @@ function entryOf(value: unknown, index: number): Entry {
   if (!isObject(value)) throw bad('not an object');
   const unknown = Object.keys(value).filter((key) => !ENTRY_KEYS.has(key));
   if (unknown.length > 0) throw bad(`unknown field ${unknown[0]}`);
-  const { host, task, session, pane, scope, opened } = value;
+  const { host, kind, task, session, pane, scope, opened } = value;
   if (typeof host !== 'string' || !isHost(host)) throw bad('host is not one of tmux, rex');
-  if (typeof task !== 'number' || !Number.isInteger(task) || task < 1) throw bad('task is not a task number');
-  if (typeof session !== 'string' || !SESSION_ID.test(session)) throw bad('session is not a session id');
+  if (kind !== undefined && kind !== 'summary') throw bad('kind is not summary');
+  if (kind === 'summary') {
+    if (task !== undefined || session !== undefined) throw bad('a summary entry has no task or session');
+  } else {
+    if (typeof task !== 'number' || !Number.isInteger(task) || task < 1) throw bad('task is not a task number');
+    if (typeof session !== 'string' || !SESSION_ID.test(session)) throw bad('session is not a session id');
+  }
   const adapter = ADAPTERS[host];
   if (typeof pane !== 'string' || !adapter.validPane(pane)) throw bad(`pane is not a ${host} pane id`);
   if (scope !== undefined && (typeof scope !== 'string' || !adapter.validScope(scope))) throw bad(`scope is not a ${host} scope`);
   if (typeof opened !== 'string' || !TIME.test(opened)) throw bad('opened is not a time');
-  return { host, task, session, pane, ...(scope === undefined ? {} : { scope }), opened };
+  const rest = { pane, ...(scope === undefined ? {} : { scope }), opened };
+  return kind === 'summary' ? { kind, host, ...rest } : { host, task: task as number, session: session as string, ...rest };
 }
 
 /** The recorded panes; none when there is no file. A file that is a link, too big or not in the form `open` writes is a WatchError. */

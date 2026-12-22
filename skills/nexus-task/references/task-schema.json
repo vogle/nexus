@@ -71,6 +71,11 @@
           "description": "A personal setting, kept in the personal file only: run.approvals is read from .nexus/.local/task.yaml (references/task-local-schema.json), never from this committed file, because a change to a committed file must not turn on sessions that run without asking on someone else's machine. Here it may only be attended (the default) or missing; any other value is reported as setting-committed by task-state.mts command, which names the personal file.",
           "default": "attended",
           "const": "attended"
+        },
+        "watch": {
+          "description": "A personal setting, kept in the personal file only: run.watch is read from .nexus/.local/task.yaml (references/task-local-schema.json), never from this committed file, because a change to a committed file must not open panes on someone else's machine. Here it may only be off (the default) or missing; any other value is reported as setting-committed by task-state.mts command, which names the personal file.",
+          "default": "off",
+          "const": "off"
         }
       }
     },

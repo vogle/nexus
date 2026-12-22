@@ -166,6 +166,11 @@ export class World {
     return this.run(['open', this.taskDir, '--agents', this.agents, '--project', this.project, '--host', host, '--command', 'claude', ...extra], more);
   }
 
+  /** `open --summary` with the fake host `host` forced and `extra` arguments (task numbers, options). */
+  openSummary(host: string, extra: string[] = [], more: Record<string, string> = {}): Promise<Run> {
+    return this.run(['open', this.taskDir, '--agents', this.agents, '--project', this.project, '--host', host, '--summary', ...extra], more);
+  }
+
   close(extra: string[] = [], more: Record<string, string> = {}): Promise<Run> {
     return this.run(['close', this.taskDir, ...extra], more);
   }
@@ -177,7 +182,7 @@ export class World {
   }
 
   /** `watch.json` of the task folder, parsed; null when there is none. */
-  watch(): { version: number; panes: { host: string; task: number; session: string; pane: string; scope?: string; opened: string }[] } | null {
+  watch(): { version: number; panes: { host: string; kind?: string; task?: number; session?: string; pane: string; scope?: string; opened: string }[] } | null {
     const path = join(this.taskDir, 'watch.json');
     return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
   }
