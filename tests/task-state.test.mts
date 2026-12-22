@@ -527,7 +527,7 @@ describe('command: run.command and run.approvals are read from the personal file
         const result = command('schema_version: 1\nrun:\n  command: claude-work\n', yaml);
         assert.equal(result.code, 1, result.stdout);
         assert.deepEqual(rulesOf(result.stdout), ['setting-committed']);
-        assert.match(result.stdout, /\.nexus\/\.local\/task\.yaml/);
+        assert.match(result.stdout, /\.nexus[\\/]\.local[\\/]task\.yaml/);
         assert.match(result.stdout, /task-state command: refused/);
         assert.doesNotMatch(result.stdout, /^task-state command: [^r]/m);
       });
