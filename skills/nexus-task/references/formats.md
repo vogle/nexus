@@ -73,6 +73,50 @@ How a state is worked out, in this order, for a record that passed `check`:
 
 The title of a task is shown in quotes, without control characters, cut at 80 characters. The output is one block for each task, in the order `needs-input`, `pr-open`, `running`, `imported`, `failed`, `done`, with `--json` as a list of objects. A record that fails `check` is named as a problem and left out of the board; the exit code is then 1.
 
+## Watching
+
+`scripts/task-watch.mts` shows what the running sessions are doing (`workflows/watch.md`). It reads the records through `task-state.mts` (a record that fails `check` is left out), takes the sessions from the same `--agents` file as `board` (`<command> agents --json --all`), and has four modes. It makes no network call, starts only the host programs named below, writes nothing but `watch.json` (and its lock), and prints one line per finding; exit 0 means nothing is wrong, 1 a pane was not opened or closed or a value was refused, 2 bad input (the reason goes to stderr). Every mode but `detect` checks the task folder with the rule of `task-state.mts settings`: strictly inside `<project>/.nexus/.local/` by real path, not a link, else `task-dir-bad: <why>` (exit 1); `--project` (default: the current folder) names the project. In Claude Code only `stream` and `detect` are in `allowed-tools`: `open` and `close` start and end programs, so the host asks before each run.
+
+| Mode | Does |
+| --- | --- |
+| `stream <task_dir> --agents <file> [--project <dir>] [--transcripts <dir>] [--last <n>] [--once] [<number>...]` | Follows the transcript of each chosen running session and prints `[task-<number>] <step>`. A step is the first line of what the session said, or `<Tool> <short input>` for a tool it used; the line is at most 200 characters and holds no control character (an escape sequence is removed whole, and so are the format and invisible characters: soft hyphen, zero-width and bidirectional controls, the Arabic letter mark, tag characters, variation selectors; a run of combining marks is cut to three). `[task-<number>] ! waiting for: <text>` marks a session that waits, and `[task-<number>] ! blocked` one that is blocked without saying what it waits for (both from the agents file). The last `--last` steps (default 20) of each transcript come first; without `--once` it then follows until interrupted (`NEXUS_TASK_WATCH_POLL_MS`, default 1000). A task with no running session or no transcript gives one `skipped: task-<number> (<reason>)` line: `no record`, `record failed the check`, `no session, state <state>`, `no session found`, `session finished`, `transcript missing`, `transcript is a link`, `session id not valid`. The transcript is only read |
+| `detect [--host <host>]` | Prints `host: <tmux\|rex\|stream>` and one line of evidence for each host it asked, in the order tmux (inside tmux: `TMUX` set and `tmux` on `PATH`; no call is made), then Rex (`rex whoami --json --autostart=false` answers). `detect` starts no server or app: tmux is told by the environment alone, and `--autostart=false` keeps Rex from starting a server (its help: `--autostart` starts a missing local server, default true). `stream` when none answers; `--host` asks about that host only, and any other value is refused (exit 2) with a message that names tmux and rex. Other terminals (Orca, Herdr, Warp, iTerm2, Terminal.app, Windows Terminal and the rest) use the summary. |
+| `open <task_dir> --agents <file> --command <command> [--host <host>] [--project <dir>] [<number>...]` | Opens one pane or terminal of the host for each chosen running session, running `<command> attach <id>`, and records it in `watch.json` as soon as it is open. A session that already has a pane of that host is `already-open`. `command-bad` and `id-bad` (exit 1, nothing opened) refuse a command that the rules of `task-state.mts command` refuse and a session id that is not letters, digits, `-` and `_` (at most 64 and not starting with `-` or `_`); `host-unavailable` (the host asked for with `--host` does not answer) and `no-host` (none does) exit 1; `open-failed: task-<number> (<host>)` exits 1, keeps the panes already opened and tries no more, and a detail `pane may be open, not recorded` says that the host may have made a pane the script could not name (cut off, or no id in the answer); `watch-write-failed: task-<number> (<host> <pane>)` exits 1 when a pane that was just opened could not be written to `watch.json` (close it by hand); `watch-locked` exits 1 when another `open` or `close` holds `watch.json.lock` (an exclusive file that names the process and a token of the run; it is removed when the run ends, only if it is still that run's, and taken over only when the process it names is gone, or when it names none and is older than ten minutes) |
+| `close <task_dir> [--project <dir>] [<number>...]` | Closes the panes recorded in `watch.json` (those of the named tasks, or all) and removes each closed entry from the file. A pane that no longer exists is `gone` and removed; one the host refuses to close is `close-failed` and stays recorded (exit 1); a pane that is not recorded is never passed to a host, and neither is the pane this session runs in (see below) |
+
+The transcripts are the JSONL files of Claude Code (a link is never followed: not the file, not the slug folder, and the real path of the file must stay inside the real `<projects>`), `<projects>/<slug of the session's cwd>/<session id>.jsonl`, where the slug is the folder with every character that is not a letter or a digit written as `-`; `<projects>` is `--transcripts`, else `NEXUS_TASK_WATCH_PROJECTS`, else `projects` in `CLAUDE_CONFIG_DIR` or `~/.claude`. When the file is not at that place, the same file name is looked for in the other folders directly under `<projects>`. Only the lines of the assistant carry steps; a line of another kind, a line that is not JSON and a part of a kind the script does not know are skipped.
+
+Every host program is started with `execFile` and an argument array, never through a shell. tmux and Rex (with `--shell=none`) run the command and its arguments directly, with no shell to read them; every tmux call names the socket of the server in `$TMUX` (`-S <socket>`). What each host runs (`<id>` is the session id `<command> agents` lists, `<command>` the checked command):
+
+| Host | open | close |
+| --- | --- | --- |
+| tmux | `tmux -S <socket> split-window -d -P -F '#{pane_id}' [-t $TMUX_PANE] -- <command> attach <id>`; the pane id it prints is recorded, with the pid of the tmux server in `$TMUX` as `scope` (required: when the pid cannot be read, nothing is opened) | `tmux -S <socket> kill-pane -t <pane id>`; a pane of another tmux server or with no `scope`, and the pane of `$TMUX_PANE`, are `close-failed`, a pane tmux cannot find is `gone` |
+| Rex | `rex --autostart=false split -s <session> -b <block> --split=right --focus=false --json --label task-<number> --shell=none -- <command> attach <id>`, with the session and block of `rex whoami --json`; the first of `block_ids` is recorded, with the Rex session as `scope`. Rex cannot tell which pane this session is in, so the new pane is beside the focused pane of the visible tab | `rex --autostart=false api call -s <session> block.close '{"block_id":"<block>"}'`; `not_found` is `gone`; the block of `$REX_BLOCK` or of `rex whoami` is `close-failed` |
+
+### watch.json
+
+`<task_dir>/watch.json` is written by `open` and `close` only (to a temporary file beside it, renamed over it) and holds the panes that stay open. It stays out of git with the rest of `<task_dir>`.
+
+```
+{
+  "version": 1,
+  "panes": [
+    { "host": "tmux", "task": 8, "session": "ab8cd8ef1", "pane": "%101", "scope": "4242", "opened": "2026-12-21T10:00:00.000Z" }
+  ]
+}
+```
+
+| Field | Value |
+| --- | --- |
+| `host` | `tmux` or `rex` |
+| `task` | the issue number |
+| `session` | the session id the pane is attached to |
+| `pane` | the id of the pane in its host: a tmux pane `%<n>`, a Rex block `block:<id>` |
+| `scope` | what the host needs besides the pane to find it again: the tmux server pid, the Rex session |
+| `opened` | the time it was opened (UTC) |
+
+The file is read strictly: a link, a file that is not JSON, an entry with a host that is not tmux or rex, a pane id that does not have the form of its host or any field that is not as above is `watch-bad` (exit 1), and then nothing in it is passed to a host program.
+
 ## Tracker commands
 
 Every call to GitHub in the pack is one of these; the user's own `gh` login is used and no other service is called.
