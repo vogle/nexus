@@ -1224,9 +1224,12 @@ describe('the watch stage: the notice, the command and no write (SPEC-20261221-t
     }
   });
 
-  test('the changelog lists the stage under Unreleased', () => {
+  test('the changelog lists the stage, under Unreleased or the release that shipped it', () => {
     const changelog = read(repoPath('CHANGELOG.md'));
-    const unreleased = before(after(changelog, '## Unreleased'), '\n## 1.');
+    const section = changelog.split(/\n(?=## )/).find((part) => part.startsWith('## ') && part.includes('/nexus:task watch'));
+    assert.ok(section, 'no changelog section names /nexus:task watch');
+    assertRegex(section!.split('\n')[0]!, /^## (Unreleased|\d+\.\d+\.\d+ — \d{4}-\d{2}-\d{2})$/);
+    const unreleased = section!;
     assertAllIn(['### task', '/nexus:task watch', 'task-watch.mts', 'watch.json'], unreleased);
     assertAllIn(['Only `stream` and `detect` are in `allowed-tools`'], unreleased.replace(/\s+/g, ' '));
   });
