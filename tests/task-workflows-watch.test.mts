@@ -224,7 +224,10 @@ describe('watch.md, formats.md, the READMEs and the changelog say what `open --s
     }
     assertAllIn(['합니다'], read(repoPath('README.ko.md')).split('`run.watch`')[1]!.slice(0, 400));
     assertAllIn(['ます'], read(repoPath('README.ja.md')).split('`run.watch`')[1]!.slice(0, 400));
-    const unreleased = before(after(read(repoPath('CHANGELOG.md')), '## Unreleased'), '\n## 1.');
+    const section = read(repoPath('CHANGELOG.md')).split(/\n(?=## )/).find((part) => part.startsWith('## ') && part.includes('`run.watch`'));
+    assert.ok(section, 'no changelog section names run.watch');
+    assert.match(section!.split('\n')[0]!, /^## (Unreleased|\d+\.\d+\.\d+ — \d{4}-\d{2}-\d{2})$/);
+    const unreleased = section!;
     assertAllIn(['`run.watch`', '`watch-setting-bad`', 'Watch after start:', 'open --summary', 'close --summary', '"kind": "summary"', 'stream --wait', 'when `--host` names the host'], unreleased);
   });
 });
