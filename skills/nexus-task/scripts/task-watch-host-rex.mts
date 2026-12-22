@@ -32,8 +32,8 @@ async function open(ctx: Ctx, request: OpenRequest): Promise<OpenResult> {
   if (session === undefined || block === undefined) return { ok: false, why: 'no Rex session and block' };
   // To the right of the block `whoami` names, without taking the focus; the block of the new pane is `block_ids[0]` of the answer.
   const done = await ctx.run('rex', [
-    '--autostart=false', 'split', '-s', session, '-b', block, '--split=right', '--focus=false', '--json', '--label', `task-${request.number}`,
-    '--shell=none', '--', request.command, 'attach', request.id,
+    '--autostart=false', 'split', '-s', session, '-b', block, '--split=right', '--focus=false', '--json', '--label', request.label,
+    '--shell=none', '--', ...request.argv,
   ]);
   if (done.code !== 0) return { ok: false, why: openFailure(done, 'rex') };
   let created: unknown;

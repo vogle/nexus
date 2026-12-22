@@ -308,7 +308,7 @@ describe('command: run.command and run.approvals are read from the personal file
       subtest(JSON.stringify(personal), () => {
         const result = command(personal);
         assert.equal(result.code, 0, result.stdout + result.stderr);
-        assert.match(result.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\)$/m);
+        assert.match(result.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\); watch: off \(default\)$/m);
       });
     }
   });
@@ -320,7 +320,7 @@ describe('command: run.command and run.approvals are read from the personal file
       subtest(line, () => {
         const result = command(`schema_version: 1\nrun:\n  command: ${line}\n`);
         assert.equal(result.code, 0, result.stdout + result.stderr);
-        assert.ok(result.stdout.includes(`task-state command: ${value} (personal file); approvals: attended (default)\n`), result.stdout);
+        assert.ok(result.stdout.includes(`task-state command: ${value} (personal file); approvals: attended (default); watch: off (default)\n`), result.stdout);
       });
     }
   });
@@ -358,7 +358,7 @@ describe('command: run.command and run.approvals are read from the personal file
 
   test('--json gives the command, where it came from and the problems', () => {
     const good = JSON.parse(command('schema_version: 1\nrun:\n  command: claude-work\n', undefined, '--json').stdout) as Record<string, unknown>;
-    assert.deepEqual(good, { command: 'claude-work', source: 'personal file', approvals: 'attended', approvals_source: 'default', problems: [] });
+    assert.deepEqual(good, { command: 'claude-work', source: 'personal file', approvals: 'attended', approvals_source: 'default', watch: 'off', watch_source: 'default', problems: [] });
     const bad = command('schema_version: 1\nrun:\n  command: a b\n', undefined, '--json');
     assert.equal(bad.code, 1);
     const parsed = JSON.parse(bad.stdout) as { command: unknown; problems: { rule: string }[] };
@@ -371,12 +371,92 @@ describe('command: run.command and run.approvals are read from the personal file
       subtest(line, () => {
         const result = command(`schema_version: 1\nrun:\n  approvals: ${line}\n  command: claude-work\n`);
         assert.equal(result.code, 0, result.stdout + result.stderr);
-        assert.match(result.stdout, new RegExp(`^task-state command: claude-work \\(personal file\\); approvals: ${approvals} \\(personal file\\)$`, 'm'));
+        assert.match(result.stdout, new RegExp(`^task-state command: claude-work \\(personal file\\); approvals: ${approvals} \\(personal file\\); watch: off \\(default\\)$`, 'm'));
       });
     }
     const json = JSON.parse(command('schema_version: 1\nrun:\n  approvals: autonomous\n', undefined, '--json').stdout) as Record<string, unknown>;
     assert.equal(json.approvals, 'autonomous');
     assert.equal(json.approvals_source, 'personal file');
+  });
+
+  test('AC-1: the last line ends with `; watch: off (default)` without the personal file or the key, and `; watch: <value> (personal file)` with it', () => {
+    for (const personal of [null, '', 'schema_version: 1\n', 'schema_version: 1\nrun:\n  command: auto\n']) {
+      subtest(`default: ${JSON.stringify(personal)}`, () => {
+        const result = command(personal);
+        assert.equal(result.code, 0, result.stdout + result.stderr);
+        assert.match(result.stdout, /; watch: off \(default\)\n$/);
+      });
+    }
+    for (const value of ['off', 'summary', 'panes']) {
+      subtest(`personal: ${value}`, () => {
+        const result = command(`schema_version: 1\nrun:\n  watch: ${value}\n`);
+        assert.equal(result.code, 0, result.stdout + result.stderr);
+        assert.ok(result.stdout.endsWith(`; watch: ${value} (personal file)\n`), result.stdout);
+        assert.match(result.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\); watch: /m, 'the front of the line is unchanged');
+      });
+    }
+    for (const line of ['"panes"  # on purpose', "'summary'", 'summary # comment']) {
+      subtest(`quoted or commented: ${line}`, () => {
+        const result = command(`schema_version: 1\nrun:\n  watch: ${line}\n  command: claude-work\n  approvals: autonomous\n`);
+        assert.equal(result.code, 0, result.stdout + result.stderr);
+        assert.match(result.stdout, /^task-state command: claude-work \(personal file\); approvals: autonomous \(personal file\); watch: (?:panes|summary) \(personal file\)$/m);
+      });
+    }
+    const json = JSON.parse(command('schema_version: 1\nrun:\n  watch: panes\n', undefined, '--json').stdout) as Record<string, unknown>;
+    assert.equal(json.watch, 'panes');
+    assert.equal(json.watch_source, 'personal file');
+  });
+
+  test('AC-1: --no-personal gives watch off (default) whatever the personal file holds', () => {
+    const project = makeProject();
+    docs.write('settings.yaml', 'schema_version: 1\n');
+    writeFileSync(join(project, '.nexus', '.local', 'task.yaml'), 'schema_version: 1\nrun:\n  watch: panes\n', 'utf8');
+    const result = run(['command', docs.path('settings.yaml'), '--no-personal', '--project', project]);
+    assert.equal(result.code, 0, result.stdout);
+    assert.ok(result.stdout.endsWith('; watch: off (default)\n'), result.stdout);
+  });
+
+  test('AC-2: any other run.watch in the personal file is watch-setting-bad, exit 1, naming the personal file, and no command is printed as good', () => {
+    for (const line of ['loud', 'Panes', 'on', 'true', '""', '', '"summary extra"', 'panes summary']) {
+      subtest(JSON.stringify(line), () => {
+        const result = command(`schema_version: 1\nrun:\n  watch: ${line}\n`);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['watch-setting-bad']);
+        assert.match(result.stdout, /\.nexus\/\.local\/task\.yaml/);
+        assert.match(result.stdout, /task-state command: refused/);
+        assert.doesNotMatch(result.stdout, /^task-state command: [^r]/m);
+      });
+    }
+    for (const [why, yaml] of [['a twice-written key', 'schema_version: 1\nrun:\n  watch: off\n  watch: panes\n'], ['a value on the next line', 'schema_version: 1\nrun:\n  watch: panes\n    extra\n']] as const) {
+      subtest(why, () => {
+        const result = command(yaml);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['watch-setting-bad']);
+      });
+    }
+    const json = JSON.parse(command('schema_version: 1\nrun:\n  watch: loud\n', undefined, '--json').stdout) as { watch: unknown; problems: { rule: string }[] };
+    assert.equal(json.watch, null);
+    assert.deepEqual(json.problems.map((problem) => problem.rule), ['watch-setting-bad']);
+  });
+
+  test('AC-3: a run.watch other than off in the committed .nexus/task.yaml is setting-committed, exit 1, naming the personal file; off there passes', () => {
+    for (const value of ['panes', 'summary', '"panes"', 'loud']) {
+      subtest(value, () => {
+        const result = command('schema_version: 1\nrun:\n  watch: summary\n', `schema_version: 1\nrun:\n  watch: ${value}\n`);
+        assert.equal(result.code, 1, result.stdout);
+        assert.deepEqual(rulesOf(result.stdout), ['setting-committed']);
+        assert.match(result.stdout, /\.nexus\/\.local\/task\.yaml/);
+        assert.match(result.stdout, /run\.watch/);
+        assert.match(result.stdout, /task-state command: refused/);
+      });
+    }
+    for (const project of ['schema_version: 1\nrun:\n  watch: off\n', 'schema_version: 1\nrun:\n  watch: "off"  # the default\n']) {
+      subtest(project, () => {
+        const result = command(null, project);
+        assert.equal(result.code, 0, result.stdout + result.stderr);
+        assert.ok(result.stdout.endsWith('; watch: off (default)\n'), result.stdout);
+      });
+    }
   });
 
   test('any other run.approvals is approvals-bad, exit 1, and no command or approvals is printed as good', () => {
@@ -428,7 +508,7 @@ describe('command: run.command and run.approvals are read from the personal file
       subtest(project, () => {
         const result = command(null, project);
         assert.equal(result.code, 0, result.stdout + result.stderr);
-        assert.match(result.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\)$/m);
+        assert.match(result.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\); watch: off \(default\)$/m);
       });
     }
   });
@@ -581,7 +661,7 @@ describe('command: run.command and run.approvals are read from the personal file
     writeFileSync(file, 'schema_version: 1\nrun:\n  approvals: autonomous\n  command: claude-work\n', 'utf8');
     const off = run(['command', docs.path('settings.yaml'), '--no-personal', '--project', project]);
     assert.equal(off.code, 0, off.stdout);
-    assert.match(off.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\)$/m);
+    assert.match(off.stdout, /^task-state command: claude \(auto\); approvals: attended \(default\); watch: off \(default\)$/m);
     const offBad = run(['command', docs.path('settings-bad.yaml'), '--no-personal', '--project', project]);
     assert.deepEqual(rulesOf(offBad.stdout), ['setting-committed']);
     const both = run(['command', docs.path('settings.yaml'), '--personal', file, '--no-personal', '--project', project]);

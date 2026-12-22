@@ -19,9 +19,9 @@
 //            (Hangul, Kana and Latin letters; code, links and the fixed lines `pull` writes are not counted; too few
 //            letters, Han characters alone, or a tie give en). `pull` writes the printed value into the record, so the
 //            model never chooses it and the issue text never goes through a command line.
-// command    The command the pack runs Claude Code with and the approvals mode. Both are personal settings: they are read only
+// command    The command the pack runs Claude Code with, the approvals mode and the watch mode. All three are personal settings: they are read only
 //            from the personal file (`.nexus/.local/task.yaml`, kept out of git; a missing file means the defaults), from its
-//            `run.command` and `run.approvals`. The file must be the real file `<project>/.nexus/.local/task.yaml`: when `.nexus`,
+//            `run.command`, `run.approvals` and `run.watch`. The file must be the real file `<project>/.nexus/.local/task.yaml`: when `.nexus`,
 //            `.nexus/.local` or the file is a symlink, or its real path is any other, it is `personal-file-bad` (exit 1) and
 //            nothing is read from it, so a link committed to the repository cannot stand in for it. `--no-personal` ignores it
 //            (the caller found that git does not ignore it); `--draft` (setup only) reads a draft kept elsewhere. A non-default value in the committed settings file (`.nexus/task.yaml`) is
@@ -32,7 +32,8 @@
 //            (`source`, `eval`, `exec`, `command`, `builtin`, ...); else `command-bad`. A relative `PATH` entry (`.`, `./bin`) is
 //            not seen by this check. On Windows an absolute path may also have a drive letter (`C:/tools/claude.exe`, or with
 //            backslashes, which are printed as slashes because Git Bash drops them).
-//            `approvals-bad` is a value that is not `attended` or `autonomous`. A file this small reader could mistake for the
+//            `approvals-bad` is a value that is not `attended` or `autonomous`; `watch-setting-bad` is a `run.watch` that is not `off`,
+//            `summary` or `panes` (`off`, the default, shows nothing after `run` starts the sessions). A file this small reader could mistake for the
 //            defaults (a quoted or merged key, a BOM, a key twice) is refused too. The script reads the files itself so that
 //            a value is never put on a command line before it is checked. `board --command <name>` shows the `attach` lines
 //            with that command instead of `claude`.
@@ -495,7 +496,7 @@ function derive(record: TaskRecord, agent: Agent | undefined, pull: Pull | undef
 
 /** The command the pack runs Claude Code with when `run.command` is `auto` or missing. */
 const DEFAULT_COMMAND = 'claude';
-/** The personal settings file, relative to the project folder: it holds `run.command` and `run.approvals` and stays out of git. */
+/** The personal settings file, relative to the project folder: it holds `run.command`, `run.approvals` and `run.watch` and stays out of git. */
 const PERSONAL_FILE = '.nexus/.local/task.yaml';
 /** A bare command name: found on PATH, no `/`. It goes first on a shell line, so no space, option, quote or shell character may be in it. */
 const COMMAND_NAME = /^[A-Za-z0-9_][A-Za-z0-9._+@-]*$/;
@@ -567,7 +568,10 @@ export function commandProblem(value: string, project?: string, platform: string
 }
 
 type RunValue = { value: string | null; line: number; problem?: string };
-type RunSettings = { problems: { line: number; message: string; approvals: boolean }[]; command: RunValue | null; approvals: RunValue | null };
+type RunKey = 'command' | 'approvals' | 'watch';
+type RunSettings = { problems: { line: number; message: string; key: RunKey }[]; command: RunValue | null; approvals: RunValue | null; watch: RunValue | null };
+/** The rule a problem of each key is reported as. */
+const KEY_RULE: Record<RunKey, string> = { command: 'command-bad', approvals: 'approvals-bad', watch: 'watch-setting-bad' };
 
 /** The scalar after `key:` of a settings line: a plain, a single-quoted or a double-quoted value, without the trailing comment. */
 function scalarOf(rest: string): string | null {
@@ -589,14 +593,14 @@ function scalarOf(rest: string): string | null {
 const blankOrComment = (line: string): boolean => line.trim() === '' || line.trimStart().startsWith('#');
 
 /**
- * `run.command` and `run.approvals` of a settings file (`.nexus/task.yaml`), read from the lines of its `run:` block. A key
+ * `run.command`, `run.approvals` and `run.watch` of a settings file (`.nexus/task.yaml`), read from the lines of its `run:` block. A key
  * that is missing is null. Whatever this small reader cannot be sure of would silently read as the default, so it is a
  * problem instead: a byte order mark, a `run:` written inline, quoted or twice, a quoted, merged or complex key in the
  * block, a key twice, and a value that goes on to the next line.
  */
 function runSettingsOf(text: string): RunSettings {
-  const out: RunSettings = { problems: [], command: null, approvals: null };
-  const fail = (line: number, message: string, approvals = false): void => { out.problems.push({ line, message, approvals }); };
+  const out: RunSettings = { problems: [], command: null, approvals: null, watch: null };
+  const fail = (line: number, message: string, key: RunKey = 'command'): void => { out.problems.push({ line, message, key }); };
   if (text.startsWith('﻿')) {
     fail(1, 'the file starts with a byte order mark, so its keys cannot be read: save it as UTF-8 without one');
     return out;
@@ -626,12 +630,11 @@ function runSettingsOf(text: string): RunSettings {
       fail(index + 1, 'the run block has a quoted, merged or complex key, which cannot be read: write plain keys');
       continue;
     }
-    const found = /^(command|approvals)[ \t]*:(?:[ \t]+(.*))?$/.exec(body);
+    const found = /^(command|approvals|watch)[ \t]*:(?:[ \t]+(.*))?$/.exec(body);
     if (found === null) continue;
-    const key = found[1] as 'command' | 'approvals';
-    const isApprovals = key === 'approvals';
+    const key = found[1] as RunKey;
     if (out[key] !== null) {
-      fail(index + 1, `run.${key} is written twice: keep one`, isApprovals);
+      fail(index + 1, `run.${key} is written twice: keep one`, key);
       continue;
     }
     let problem: string | undefined;
@@ -647,6 +650,7 @@ function runSettingsOf(text: string): RunSettings {
 }
 
 const APPROVALS = ['attended', 'autonomous'];
+const WATCH = ['off', 'summary', 'panes'];
 
 /** A file's text; a file that does not exist is empty (the settings are then the defaults). Any other problem is bad input. */
 function readOptionalFile(path: string): string {
@@ -692,10 +696,10 @@ function personalFileProblem(file: string, project: string): string | null {
   return found === wanted ? null : `the personal file must be the real file ${PERSONAL_FILE} in the project folder (${wanted}); ${JSON.stringify(plain(file).slice(0, MAX_TITLE))} resolves elsewhere`;
 }
 
-/** The problems of a settings file that this reader cannot read with certainty, as `command-bad` or `approvals-bad`. */
+/** The problems of a settings file that this reader cannot read with certainty, as `command-bad`, `approvals-bad` or `watch-setting-bad`. */
 function readerProblems(found: RunSettings, file: string): Problem[] {
   return found.problems.map((problem) => ({
-    file, line: problem.line, rule: problem.approvals ? 'approvals-bad' : 'command-bad', message: problem.message,
+    file, line: problem.line, rule: KEY_RULE[problem.key], message: problem.message,
   }));
 }
 
@@ -705,11 +709,11 @@ function readerProblems(found: RunSettings, file: string): Problem[] {
  */
 function committedProblems(found: RunSettings, file: string): Problem[] {
   const out: Problem[] = [];
-  for (const [key, normal] of [['command', 'auto'], ['approvals', 'attended']] as const) {
+  for (const [key, normal] of [['command', 'auto'], ['approvals', 'attended'], ['watch', 'off']] as const) {
     const entry = found[key];
     if (entry === null) continue;
     if (entry.problem !== undefined) {
-      out.push({ file, line: entry.line, rule: key === 'approvals' ? 'approvals-bad' : 'command-bad', message: entry.problem });
+      out.push({ file, line: entry.line, rule: KEY_RULE[key], message: entry.problem });
     } else if (entry.value !== normal) {
       const shown = JSON.stringify(plain(entry.value ?? '').slice(0, MAX_TITLE));
       out.push({
@@ -721,7 +725,7 @@ function committedProblems(found: RunSettings, file: string): Problem[] {
   return out;
 }
 
-/** The command and the approvals: `claude` and `attended` for a missing key, else the value of the personal file or a problem. */
+/** The command, the approvals and the watch mode: `claude`, `attended` and `off` for a missing key, else the value of the personal file or a problem. */
 function commandMode(options: Options): Result {
   const project = projectOf(options);
   const committedFile = options.folder;
@@ -760,16 +764,29 @@ function commandMode(options: Options): Result {
       approvalsSource = 'personal file';
     }
   }
+  let watch: string | null = 'off';
+  let watchSource = 'default';
+  if (found.watch !== null) {
+    const value = found.watch.value;
+    if (found.watch.problem !== undefined || value === null || !WATCH.includes(value)) {
+      const message = found.watch.problem ?? `run.watch must be off, summary or panes; got ${JSON.stringify(plain(value ?? '').slice(0, MAX_TITLE))}`;
+      problems.push({ file: personalFile ?? PERSONAL_FILE, line: found.watch.line, rule: 'watch-setting-bad', message });
+    } else {
+      watch = value;
+      watchSource = 'personal file';
+    }
+  }
   const code = problems.length > 0 ? 1 : 0;
   if (code === 1) {
     command = null;
     approvals = null;
+    watch = null;
   }
   if (options.json) {
-    const report = { command, source: command === null ? null : source, approvals, approvals_source: approvals === null ? null : approvalsSource, problems };
+    const report = { command, source: command === null ? null : source, approvals, approvals_source: approvals === null ? null : approvalsSource, watch, watch_source: watch === null ? null : watchSource, problems };
     return { code, stdout: `${JSON.stringify(report, null, 2)}\n`, stderr: '' };
   }
-  const summary = command === null ? 'task-state command: refused\n' : `task-state command: ${command} (${source}); approvals: ${approvals} (${approvalsSource})\n`;
+  const summary = command === null ? 'task-state command: refused\n' : `task-state command: ${command} (${source}); approvals: ${approvals} (${approvalsSource}); watch: ${watch} (${watchSource})\n`;
   return { code, stdout: problemLines(problems) + summary, stderr: '' };
 }
 

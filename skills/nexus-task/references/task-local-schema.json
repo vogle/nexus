@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vogle.local/nexus/task-local.schema.json",
   "title": "Nexus task pack personal settings (.nexus/.local/task.yaml)",
-  "description": "The personal settings of the task pack: which command starts Claude Code and who gives the approvals of nexus:dev in a task session. They differ from person to person (account, the choice between convenience and control), and a committed file must not choose what runs on someone else's machine, so they live here and not in .nexus/task.yaml. The file .nexus/.local/task.yaml stays out of git (.nexus/.local/ is ignored). Written only by /nexus:task setup. task-state.mts command reads it and reports a bad value as command-bad or approvals-bad.",
+  "description": "The personal settings of the task pack: which command starts Claude Code, who gives the approvals of nexus:dev in a task session, and how run lets the user watch the sessions it started. They differ from person to person (account, the choice between convenience and control), and a committed file must not choose what runs on someone else's machine, so they live here and not in .nexus/task.yaml. The file .nexus/.local/task.yaml stays out of git (.nexus/.local/ is ignored). Written only by /nexus:task setup. task-state.mts command reads it and reports a bad value as command-bad, approvals-bad or watch-setting-bad.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version"],
@@ -24,6 +24,11 @@
           "description": "Who gives the approvals of nexus:dev in a task session. attended (the default): the session starts as before, in the configured permission mode, and the user gives the plan and commit approvals in the session (claude attach). autonomous: the session gets those approvals in advance, starts in permission mode auto and runs to a pull request, which is where the user reviews; it edits files and runs commands without asking, and is told to commit only after its own independent review passes, to push only its task branch and never to merge. These limits are instructions in the first prompt, not permission rules: what stands between issue text and the user's credentials is Claude Code's auto mode classifier. Only a task whose author has repository permission admin, maintain or write (read from the tracker at run) and whose text asks for nothing outside the task (the model's judgment, so it can miss a case) is autonomous; any other task, and the task of an external author, is attended, in permission mode default, whatever this says, and this setting never raises a task above that.",
           "default": "attended",
           "enum": ["attended", "autonomous"]
+        },
+        "watch": {
+          "description": "What run does after it has started the sessions. off (the default): nothing more, as before. summary: a read-only summary of what the sessions do; inside tmux or Rex run opens one read-only pane beside this session that follows the summary (typing in it never reaches a session), anywhere else it shows the current state once and prints the command that keeps following, to run in another terminal tab. panes: inside tmux or Rex run opens one pane for each started session running claude attach, so typing in a pane goes straight into that session; without tmux or Rex it acts as summary. A request can set it for one run (--watch <off|summary|panes>), never issue text or a record. A personal setting, so it is never read from the committed file.",
+          "default": "off",
+          "enum": ["off", "summary", "panes"]
         }
       }
     }
