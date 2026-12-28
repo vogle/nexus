@@ -22,7 +22,7 @@ $nexus report       (Codex)
 
 | First word | Does | Read |
 | --- | --- | --- |
-| `setup` | Detect and confirm the shared settings, write `.nexus/project.yaml` after approval, offer the Nexus output style (skill folders only) and status line | `workflows/setup.md` |
+| `setup` | Detect and confirm the shared settings, write `.nexus/project.yaml` after approval, offer the Nexus output style (skill folders only) and status line (under the plugin only on request) | `workflows/setup.md` |
 | `status` or nothing | Show the installed packs, their settings files, name clashes, work in progress, and what to run next | `workflows/status.md` |
 | `report` | File a bug report or a feature request on `vogle/nexus`: draft it, hide private paths, names and keys, look for an open issue about the same error, show the whole text and post it only after the user's yes | `workflows/report.md` |
 | (anything else) | Run `status`, then name the pack skill that fits the request | `workflows/status.md` |

@@ -125,4 +125,4 @@ completed: 2026-12-28, feat(core): show running agents above the prompt without 
 
 해 보지 않은 것: 2.1.358보다 오래된 Claude Code, 창을 따로 쓰는 팀원, `dev` 세션이 PR 검사를 기다리며 스스로 메모를 적는 것.
 
-리뷰: 막는 지적 없음. 막지 않는 지적 4건 중 3건을 고쳤어요(setup의 요청 경로, 지원 버전 표현, 남는 줄의 한계). `skills/nexus/SKILL.md`의 setup 설명은 쓰기 범위 밖이라 남겼어요.
+리뷰: 막는 지적 없음. 막지 않는 지적 4건 중 3건을 고쳤어요(setup의 요청 경로, 지원 버전 표현, 남는 줄의 한계). `skills/nexus/SKILL.md`의 setup 설명은 쓰기 범위 밖이라, 사용자의 확인을 받고 README의 버전 표현과 함께 같은 PR의 다음 커밋에서 고쳤어요.
