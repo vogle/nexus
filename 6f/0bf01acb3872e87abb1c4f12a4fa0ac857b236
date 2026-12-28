@@ -1,0 +1,34 @@
+CHANGELOG.md
+  s_5292c43457a75f::t_f01f4a1fa1c1a9 3-8
+CONTRIBUTING.md
+  s_5292c43457a75f::t_f01f4a1fa1c1a9 26,34
+skills/nexus-dev/SKILL.md
+  s_5292c43457a75f::t_fcbfe3145fa69d 93
+README.ja.md
+  s_5292c43457a75f::t_f01f4a1fa1c1a9 108
+README.ko.md
+  s_5292c43457a75f::t_f01f4a1fa1c1a9 108
+skills/nexus/references/guard.md
+  s_5292c43457a75f::t_f01f4a1fa1c1a9 3,26-33,43
+  s_5292c43457a75f::t_fcbfe3145fa69d 44
+docs/design.md
+  s_5292c43457a75f::t_fcbfe3145fa69d 186
+README.md
+  s_5292c43457a75f::t_f01f4a1fa1c1a9 108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6f0bf01acb3872e87abb1c4f12a4fa0ac857b236",
+  "prompts": {},
+  "sessions": {
+    "s_5292c43457a75f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7ef2065-78e7-4c54-8c5a-be56e19aa9bc",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
