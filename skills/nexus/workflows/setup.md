@@ -46,7 +46,11 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
    - present and different: show the diff and ask: update it (recommended when the user has not edited it), keep theirs, or stop.
    On install, copy the file byte for byte to `.claude/output-styles/Nexus.md` and read it back. Never edit any `settings*.json`. Claude Code lists style files only when a session starts, so tell the user to restart it (`claude --continue` resumes this conversation) and then run `/output-style Nexus`, which saves the choice to `.claude/settings.local.json`. Record the answer as `output_style: installed` or `declined` (show it as a one-line diff before writing).
 
-9. **Status line (Claude Code only, optional).** Skip this step in Codex, and when `node` is not found (`command -v node`; say why). The Nexus status line keeps the status line in use now and adds one line under it, only while a Nexus pack is working in this session (`references/state.md`):
+9. **Status line (Claude Code only, optional).** Skip this step in Codex, and when `node` is not found (`command -v node`; say why).
+
+   **Under the Claude Code plugin** (`SKILL.md` → How Nexus is installed), offer it only when the user asks for it: the plugin already draws the Nexus stage and the running agents above the prompt (a recent Claude Code; `ctrl+x ctrl+a` folds and shows them). Say so in one line and run `<state> install-statusline --dry-run`. When the user did not ask for the status line and the `action` is not `already-installed`, end the step there. Otherwise go on below, and say that the stage line above the prompt stays hidden while the Nexus status line is installed.
+
+   The Nexus status line keeps the status line in use now and adds one line under it, only while a Nexus pack is working in this session (`references/state.md`):
 
    | Icons | Looks like | Needs |
    | --- | --- | --- |

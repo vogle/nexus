@@ -11,6 +11,15 @@ export type Stage = {
   stage: string;
   title: string;
   progress: string;
+  note: string;
+};
+
+/** What the agent line takes of an agent of `$.agent.list()`. */
+export type Agent = {
+  type: string;
+  status: string;
+  label: string;
+  startTime: number;
 };
 
 export type Row = {
@@ -25,6 +34,7 @@ export type Row = {
 };
 
 type Words = {
+  agents: (count: number) => string;
   quiet: (minutes: number) => string;
   waiting: string;
   failed: string;
@@ -34,13 +44,37 @@ type Words = {
 
 export const QUIET_LIMIT_MS = 3 * 60_000;
 const NAME_WIDTH = 14;
+/** How many agents the agent line names; the rest are counted. */
+const NAMED_AGENTS = 3;
+const LIVE_STATUSES: ReadonlySet<string> = new Set(['pending', 'running', 'waiting']);
 // WRAP_TAG of skills/nexus/scripts/state.mjs, which install-statusline puts in the command it writes.
 const WRAP_TAG = '# nexus-wrap:';
 
 const WORDS: Readonly<Record<Lang, Words>> = {
-  ko: { quiet: (minutes) => `${minutes}분째 변화 없음`, waiting: '대기 중', failed: '실패', stopped: '중단됨', completed: '완료' },
-  ja: { quiet: (minutes) => `${minutes}分間変化なし`, waiting: '待機中', failed: '失敗', stopped: '中断', completed: '完了' },
-  en: { quiet: (minutes) => `no change for ${minutes}m`, waiting: 'waiting', failed: 'failed', stopped: 'stopped', completed: 'completed' },
+  ko: {
+    agents: (count) => `에이전트 ${count}개`,
+    quiet: (minutes) => `${minutes}분째 변화 없음`,
+    waiting: '대기 중',
+    failed: '실패',
+    stopped: '중단됨',
+    completed: '완료',
+  },
+  ja: {
+    agents: (count) => `エージェント ${count}件`,
+    quiet: (minutes) => `${minutes}分間変化なし`,
+    waiting: '待機中',
+    failed: '失敗',
+    stopped: '中断',
+    completed: '完了',
+  },
+  en: {
+    agents: (count) => `${count} ${count === 1 ? 'agent' : 'agents'}`,
+    quiet: (minutes) => `no change for ${minutes}m`,
+    waiting: 'waiting',
+    failed: 'failed',
+    stopped: 'stopped',
+    completed: 'completed',
+  },
 };
 
 const CHECK_MARKS: ReadonlyMap<string, string> = new Map([['pass', '✅'], ['fail', '❌'], ['running', '⏳']]);
@@ -108,6 +142,20 @@ export const agentBody = (row: Row, lang: Lang): string => {
     .join(' · ');
 };
 
+/** The agents still at work, newest first; an idle or ended one is left out. */
+export const liveAgents = (agents: readonly Agent[]): Agent[] =>
+  agents.filter((agent) => LIVE_STATUSES.has(agent.status)).sort((a, b) => b.startTime - a.startTime);
+
+/** The line above the prompt for the agents at work, or null when there is none. */
+export const agentLine = (agents: readonly Agent[], nowMs: number, lang: Lang): string | null => {
+  const live = liveAgents(agents);
+  if (live.length === 0) return null;
+  const named = live.slice(0, NAMED_AGENTS).map((agent) => `${shortType(agent.type)} ${duration(nowMs - agent.startTime)}`);
+  const unnamed = live.length - named.length;
+  const label = live.length === 1 ? oneLine(live[0]!.label) : '';
+  return [`🚀 ${WORDS[lang].agents(live.length)}`, ...named, unnamed > 0 && `+${unnamed}`, label].filter(Boolean).join(' · ');
+};
+
 // A `conversation` line of the block, its value plain or quoted, with an optional comment.
 const CONVERSATION = /^conversation:\s+(["']?)(ko|ja|en)\1(?:\s+#.*)?\s*$/;
 
@@ -151,12 +199,12 @@ export const branchOf = (headText: string | null): string | null =>
   /^ref: refs\/heads\/(.+)$/.exec(headText?.trim() ?? '')?.[1] ?? null;
 
 /**
- * The line file of skills/nexus/scripts/state.mjs: eight lines, the last one a note that is not drawn. The branch is
- * not drawn either: it stays as state.mjs wrote it, so that it can equal what branchOf reads from HEAD.
+ * The line file of skills/nexus/scripts/state.mjs: eight lines, the last one a note, empty when there is none. The
+ * branch is not drawn: it stays as state.mjs wrote it, so that it can equal what branchOf reads from HEAD.
  */
 export const parseStage = (text: string): Stage | null => {
   const lines = text.split('\n');
-  const [expires, , checks, pack, stage, title, progress] = lines.map(oneLine);
+  const [expires, , checks, pack, stage, title, progress, note] = lines.map(oneLine);
   const branch = (lines[1] ?? '').replace(/\r$/, '');
   if (!expires || !/^\d+$/.test(expires) || !pack || !stage) return null;
   return {
@@ -167,6 +215,7 @@ export const parseStage = (text: string): Stage | null => {
     stage,
     title: title ?? '',
     progress: progress ?? '',
+    note: note ?? '',
   };
 };
 

@@ -134,7 +134,7 @@ This skill runs from the Claude Code plugin `nexus` when `${CLAUDE_PLUGIN_ROOT}`
 
 ## Session state
 
-Record what this session is doing, so the Nexus status line and `/nexus status` can show it (`references/state.md` in the `nexus` skill folder). Every command starts with this prefix, written as shown:
+Record what this session is doing, so the line above the prompt, the Nexus status line and `/nexus status` can show it (`references/state.md` in the `nexus` skill folder). Every command starts with this prefix, written as shown:
 
 ```
 node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLAUDE_PROJECT_DIR}" --session "${CLAUDE_SESSION_ID}" --data "${CLAUDE_PLUGIN_DATA}"
@@ -147,9 +147,11 @@ node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLA
 | build: a check failed | `set --pack dev --stage build --checks fail` | the fix's first tool call |
 | review: the verdict is in | `set --pack dev --stage review --checks pass` for `pass`, `--checks fail` for `fail`, `--checks none` for `blocked` | the next tool call, or alone when the stage has none left |
 | finish committed, or the user dropped the change | `clear --pack dev` | the call after `git commit` (such as `git log -1`), or alone |
+| finish: a wait for pull request checks starts | `set --pack dev --stage finish --title '<task in a few words>' --note '<what it waits for, in the conversation language>'` | the call that starts the wait |
+| finish: that wait ended | `clear --pack dev` | the next tool call, or alone |
 
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
-- Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep secrets out of it; it shows on the screen.
+- Put the title and the note in single quotes and write a `'` inside them as `'\''`, so the shell changes nothing in them. Keep secrets out of them; they show on the screen.
 - These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing, or installed in another place than this skill, such as globally while this skill is in the project), or when `node` is missing; do not mention a failure unless the user asks.
 
 ## Handoff between stages

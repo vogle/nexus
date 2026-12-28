@@ -4,7 +4,14 @@
 
 ### core
 
+- New: a line above the prompt for the agents running now, whether or not a Nexus stage is recorded: their number, and the name and elapsed time of the three newest (with one agent, its current work too). It is gone when no agent runs (a teammate whose own terminal pane was closed may stay listed, because Claude Code still reports it as running), and it shows where the Nexus status line is installed as well. The new plugin option `agent_line` (on by default, `/config`) turns it off. The mod's one new engine call is `$.agent.list`.
+- The stage line above the prompt ends with the state's `note`, such as what the session waits for.
+- `/nexus setup`: under the Claude Code plugin the Nexus status line is offered only when you ask for it, because the lines above the prompt show the same and installing it hides the stage line. An installed one is left alone.
 - Docs: the guard page and the READMEs said Codex has no guard hook. The plugin registers it there too: Codex runs it after you trust it in `/hooks`, and it denies the git commands but does not ask before file edits.
+
+### dev
+
+- After the commit, the session records a note while it waits for pull request checks, and clears it when the wait ends.
 
 ## 1.12.0 — 2026-12-28
 

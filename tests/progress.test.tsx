@@ -39,9 +39,21 @@ const plain = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, '').replace(/ 
 const textOf = (node: any): string =>
   typeof node === 'string' ? node : (node.children ?? []).map(textOf).join('|')
 
-/** The engine beneath the mod: a session in /p over the given files, and its own band and row. */
+/** Every Text of a drawn tree, each with whether a Box above it keeps its width. */
+const textsOf = (node: any, isKept = false): Array<{ text: string; wrap: unknown; isKept: boolean }> => {
+  if (typeof node === 'string') return []
+  if (node.type === 'Text') return [{ text: textOf(node), wrap: node.props?.wrap, isKept }]
+  const isKeptBelow = isKept || node.props?.flexShrink === 0
+  return (node.children ?? []).flatMap((child: any) => textsOf(child, isKeptBelow))
+}
+
+/** The engine beneath the mod: a session in /p over the given files and agents, and its own band and row. */
 const serve = (on: any, files: Readonly<Record<string, string>>) => {
-  const disk = { files, row: undefined as any, reads: [] as string[] }
+  const disk = { files, row: undefined as any, reads: [] as string[], agents: [] as object[], isListFailing: false, lists: 0 }
+  on('agent.list', () => {
+    disk.lists += 1
+    return disk.isListFailing ? { deny: 'failed: no list' } : { value: disk.agents }
+  })
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   on('session.root', () => ({ value: '/p' }))
   on('session.id', () => ({ value: 's1' }))
@@ -329,9 +341,151 @@ test(`${SPEC} AC-5: one option on starts one 5 second timer`, { options: { agent
   expect((await timers($, on)).started).toEqual([5000])
 })
 
-test(`${SPEC} AC-5: with both options off no timer starts and nothing is read`, { options: { agent_rows: false, stage_line: false } }, async ($, on) => {
+test(`${SPEC} AC-5: with all three options off no timer starts and nothing is read`, { options: { agent_rows: false, stage_line: false, agent_line: false } }, async ($, on) => {
   const { started, disk } = await timers($, on)
   expect(started).toEqual([])
   expect(disk.reads).toEqual([])
+  expect(disk.lists).toBe(0)
   expect(await band($)).toBe(ENGINE_BAND)
+})
+
+// The agent line and the note of the stage line (SPEC-20261228-running-line).
+const RUNNING = 'SPEC-20261228-running-line'
+
+const LISTED = {
+  id: 'a1', description: 'x', type: 'nexus:dev-builder', status: 'running', kind: 'local_agent', taskStatus: 'running',
+  label: 'Writing the test', startTime: NOW - 191_000, cwd: '/p',
+} as const
+const NEWER = { ...LISTED, id: 'a2', type: 'nexus:dev-reviewer', label: 'Reviewing', startTime: NOW - 40_000 } as const
+
+const ONE = `🚀 1 agent · dev-builder 3m11s · Writing the test|${ENGINE_BAND}`
+const KOREAN = { [YAML_PATH]: 'language:\n  conversation: ko\n' }
+
+/** A started session over the files, with these agents already running at its first read. */
+const running = async ($: any, on: any, files: Readonly<Record<string, string>>, agents: object[]) => {
+  const clock = mock.clock(on, { now: NOW })
+  const disk = serve(on, files)
+  disk.agents = agents
+  await $.session.start(START)
+  return { clock, disk }
+}
+
+test(`${RUNNING} AC-1: one agent in Korean, then two with the newer first and no label`, async ($, on) => {
+  const { clock, disk } = await running($, on, KOREAN, [LISTED])
+  expect(await band($)).toBe(`🚀 에이전트 1개 · dev-builder 3m11s · Writing the test|${ENGINE_BAND}`)
+  disk.agents = [LISTED, NEWER]
+  await clock.advance(5000)
+  expect(await band($)).toBe(`🚀 에이전트 2개 · dev-reviewer 45s · dev-builder 3m16s|${ENGINE_BAND}`)
+})
+
+test(`${RUNNING} AC-1: idle and ended agents alone draw nothing`, async ($, on) => {
+  await running($, on, {}, ['idle', 'completed', 'failed', 'killed'].map(status => ({ ...LISTED, id: status, status })))
+  expect(await band($)).toBe(ENGINE_BAND)
+})
+
+test(`${RUNNING} AC-1: with agent_line off no agent line is drawn and no list is read`, { options: { agent_line: false } }, async ($, on) => {
+  const { clock, disk } = await running($, on, VALID, [LISTED])
+  await clock.advance(5000)
+  expect(await band($)).toBe(stageText('2/5 slices', 4))
+  expect(disk.lists).toBe(0)
+})
+
+test(`${RUNNING} AC-1: agent_line alone starts the timer and reads the language`, { options: { agent_rows: false, stage_line: false } }, async ($, on) => {
+  const { clock, disk } = await running($, on, { ...VALID, ...KOREAN }, [LISTED])
+  await clock.advance(5000)
+  expect(await band($)).toBe(`🚀 에이전트 1개 · dev-builder 3m16s · Writing the test|${ENGINE_BAND}`)
+  expect(disk.reads.filter(path => path !== YAML_PATH)).toEqual([])
+})
+
+test(`${RUNNING} AC-3: the agent line is drawn with no state file`, async ($, on) => {
+  await running($, on, {}, [LISTED])
+  expect(await band($)).toBe(ONE)
+})
+
+test(`${RUNNING} AC-3: the agent line is drawn where the Nexus status line hides the stage line`, async ($, on) => {
+  const settings = JSON.stringify({ statusLine: { type: 'command', command: 'sh line.sh\n# nexus-wrap:abc' } })
+  await running($, on, { ...VALID, [SETTINGS_PATH]: settings }, [LISTED])
+  expect(await band($)).toBe(ONE)
+})
+
+test(`${RUNNING} AC-3: both lines, the stage line first, as rows of a column`, async ($, on) => {
+  await running($, on, VALID, [LISTED])
+  expect(await band($)).toBe(`💠 DEV|BUILD|Add retries  ${squares(4)}  2/5 slices  ✅|${ONE}`)
+  const ui = await $.ui.mount(BAND)
+  expect(JSON.stringify(await ui.drawn())).toContain('"flexDirection":"column"')
+  await ui.unmount()
+})
+
+test(`${RUNNING} AC-3: a survey keeps the engine's band from the agent line too`, async ($, on) => {
+  await running($, on, VALID, [LISTED])
+  const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, hasSurvey: true } })
+  expect(textOf(await ui.drawn())).toBe(ENGINE_BAND)
+  await ui.unmount()
+})
+
+test(`${RUNNING} AC-4: on a mounted band an agent appears, its time moves and it leaves, each within 5 seconds`, async ($, on) => {
+  const { clock, disk } = await running($, on, {}, [])
+  const ui = await $.ui.mount(BAND)
+  const drawn = async () => textOf(await ui.drawn())
+  expect(await drawn()).toBe(ENGINE_BAND)
+  disk.agents = [{ ...LISTED, startTime: NOW }]
+  await clock.advance(4999)
+  expect(await drawn()).toBe(ENGINE_BAND)
+  await clock.advance(1)
+  expect(await drawn()).toBe(`🚀 1 agent · dev-builder 5s · Writing the test|${ENGINE_BAND}`)
+  await clock.advance(5000)
+  expect(await drawn()).toBe(`🚀 1 agent · dev-builder 10s · Writing the test|${ENGINE_BAND}`)
+  disk.agents = [{ ...LISTED, startTime: NOW, status: 'completed' }]
+  await clock.advance(5000)
+  expect(await drawn()).toBe(ENGINE_BAND)
+  await ui.unmount()
+})
+
+test(`${RUNNING} AC-4: the band is redrawn on each tick with a live agent and once after the last`, async ($, on) => {
+  let redraws = 0
+  on('ui.invalidate', () => {
+    redraws += 1
+    return { value: undefined }
+  })
+  const { clock, disk } = await running($, on, {}, [])
+  await clock.advance(10_000)
+  expect(redraws).toBe(0)
+  disk.agents = [LISTED]
+  await clock.advance(10_000)
+  expect(redraws).toBe(2)
+  disk.agents = []
+  await clock.advance(5000)
+  expect(redraws).toBe(3)
+  await clock.advance(10_000)
+  expect(redraws).toBe(3)
+})
+
+test(`${RUNNING} AC-5: a list that rejects leaves the stage line and fails no hook`, async ($, on) => {
+  const { clock, disk } = await running($, on, VALID, [LISTED])
+  const ui = await $.ui.mount(BAND)
+  const drawn = async () => textOf(await ui.drawn())
+  disk.isListFailing = true
+  disk.files = { ...VALID, [LINE_PATH]: LINE.replace('2/5', '3/5') }
+  await clock.advance(5000)
+  expect(await drawn()).toBe(stageText('3/5 slices', 6))
+  // The hook still works: the line is back with the list.
+  disk.isListFailing = false
+  await clock.advance(5000)
+  expect(await drawn()).toBe(`💠 DEV|BUILD|Add retries  ${squares(6)}  3/5 slices  ✅|🚀 1 agent · dev-builder 3m21s · Writing the test|${ENGINE_BAND}`)
+  await ui.unmount()
+})
+
+test(`${RUNNING} AC-6: the note is last on the stage line`, async ($, on) => {
+  const noted = LINE.replace('2/5 slices\n\n', '2/5 slices\nPR 검사 기다리는 중\n')
+  await running($, on, { ...VALID, [LINE_PATH]: noted }, [])
+  expect(await band($)).toBe(`💠 DEV|BUILD|Add retries  ${squares(4)}  2/5 slices  ✅  PR 검사 기다리는 중|${ENGINE_BAND}`)
+})
+
+test(`${RUNNING} AC-6: a long line is cut at its end, and the pack and stage keep their width`, async ($, on) => {
+  const noted = LINE.replace('2/5 slices\n\n', `2/5 slices\n${'waiting '.repeat(30)}\n`)
+  await running($, on, { ...VALID, [LINE_PATH]: noted }, [{ ...LISTED, label: 'long '.repeat(60) }])
+  const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns: 40 } })
+  const texts = textsOf(await ui.drawn()).filter(one => one.text !== ENGINE_BAND)
+  await ui.unmount()
+  expect(texts.map(one => (one.isKept ? 'kept' : one.wrap))).toEqual(['kept', 'kept', 'truncate-end', 'truncate-end'])
 })
