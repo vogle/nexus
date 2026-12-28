@@ -37,11 +37,13 @@ jobs:
       - name: Skill names and pack catalog
         run: scripts/check-names
 
+      - name: Claude Code
+        # Pinned to the version the mod was tested with, for every step that runs `claude`: this check is required, and
+        # a new release must not block merges.
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+
       - name: Agent progress mod
-        # Pinned to the version the mod was tested with: this check is required, and a new release must not block merges.
-        run: |
-          npm install -g @anthropic-ai/claude-code@2.1.358
-          claude plugin test .
+        run: claude plugin test .
 
       - name: Tests
         run: scripts/run-tests
@@ -53,7 +55,7 @@ jobs:
         run: node skills/nexus-dev/scripts/spec-check.mts docs/specs
 
       - name: Plugin and marketplace manifests
-        run: npx -y @anthropic-ai/claude-code plugin validate .
+        run: claude plugin validate .
 
   # Windows: only what runs on a user's machine (skill scripts, hooks, the status line), run by Node under Git Bash as
   # Claude Code on Windows does. The repository's own tools (scripts/*) stay macOS and Linux only, so the tests are
