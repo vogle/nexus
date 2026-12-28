@@ -106,6 +106,7 @@ standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰
 | 무엇 | 하는 일 | 자세히 |
 | --- | --- | --- |
 | 가드 hook | Claude Code 플러그인에서만 동작합니다. Claude가 보호 경로나 검사 설정(`.nexus/*.yaml`, CI, git hook, 린트·테스트 설정)을 고치기 전에 Claude Code가 확인을 묻습니다. hook을 건너뛰는 git 명령(`--no-verify`)과 강제 push는 거부됩니다. 꼭 필요하면 `! <명령>`이나 터미널에서 직접 실행하세요. | [guard.md](skills/nexus/references/guard.md) |
+| 에이전트 진행 표시 | Claude Code 플러그인에서만, 2.1.287 이상에서 동작합니다(에이전트 줄은 2.1.326 이상). 서브에이전트 줄마다 이름, 모델, effort, 시간, 토큰, 상태, 현재 작업을 보여 주고, 토큰이 3분 동안 그대로면 `⚠️`를 붙입니다(긴 테스트 중에도 뜰 수 있습니다). 입력창 위에는 Nexus 단계를 보여 주며, Nexus 상태 줄을 설치한 프로젝트에서는 숨깁니다. `/config`에서 `agent_rows`, `stage_line`을 끌 수 있습니다. 격리 없이 사용자 권한으로 돌지만 파일을 읽고 화면을 그리기만 합니다. | [register.tsx](hooks/progress/register.tsx) |
 | `.nexus/.local/` | 세션 상태와 빌드 실행 기록이 들어 있어, 중간에 끊긴 빌드를 이어 갈 수 있습니다. git에서 스스로 제외되니 커밋하지 마세요. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 다른 도구로 리뷰 | 기본은 꺼져 있습니다. `.nexus/dev.yaml`에서 `review.other_host`를 `true`로 설정하면, 서브에이전트를 쓸 수 없을 때 다른 도구의 CLI(PATH의 `codex`나 `claude`)로 리뷰하고, 리뷰어가 읽는 파일은 보호 파일까지 그 도구의 서비스로 전송됩니다. | [review.md](skills/nexus-dev/workflows/review.md) |
 | 글쓰기 규칙 | `skills/nexus/references/writing/`에 한국어·일본어·영어 글쓰기 규칙이 있습니다. 문서와 커밋 글을 쓰는 에이전트는 `prose-check`를 돌려 `hard` 항목을 고칩니다. | [writing/](skills/nexus/references/writing/) |
@@ -129,6 +130,7 @@ scripts/check-names                    # 스킬 이름 규칙과 packs.json
 scripts/run-tests                      # 스크립트 테스트 (병렬 실행, 파일마다 한 줄 출력, --only <패턴>으로 파일 선택)
 scripts/typecheck                      # 모든 .mts와 hook 스크립트의 타입 검사 (npx 필요)
 claude plugin validate .               # 플러그인과 마켓플레이스 매니페스트
+claude plugin test .                   # 에이전트 진행 표시 mod 테스트
 ```
 
 [`evals/`](evals/README.md)에는 `claude plugin eval`로 리뷰어와 dev 스킬을 점검하는 사례가 있습니다. 전체 규칙은 `AGENTS.md`에 있습니다.

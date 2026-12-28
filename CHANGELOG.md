@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### core
+
+- New: agent progress, a display-only Claude Code mod in the plugin (`hooks/progress/`). Each subagent's row, Nexus or not, shows name, model and effort, elapsed time, tokens, state mark and current work, with `⚠️` and the minutes when a running agent's token count has not changed for 3 minutes or more (a long test run can cause it too). One line above the prompt shows the pack, stage, title, bar, progress and check result, and is hidden where the Nexus status line is installed. Its words follow `language.conversation` (`ko`, `ja`, otherwise English).
+- Plugin options `agent_rows` and `stage_line`, both on by default, changed in `/config`.
+- Claude Code plugin only (not Codex, not `npx skills`): mods need Claude Code 2.1.287 and the agent rows 2.1.326. On 2.1.200 and 2.1.286 the guard hook kept working beside it.
+- The mod runs unsandboxed with the user's permissions. It reads the session's state file, `.git/HEAD` (or a worktree's), `.claude/settings.local.json` and `.nexus/project.yaml`, and draws; it writes nothing, starts nothing, uses no network and calls no model. `tests/progress-mod.test.mts` holds the allowlist of its hooks and calls.
+- The mod is named in `hooks/claude.json`, not `hooks/hooks.json`, because Codex 0.180.0 drops a whole hooks file that has a `modules` key, and the guard with it.
+- New Codex manifest `.codex-plugin/plugin.json`, naming the skills and `hooks/hooks.json`. Its version must equal that of the Claude Code manifest; a test fails when they differ.
+
 ## 1.11.0 — 2026-12-21
 
 ### image

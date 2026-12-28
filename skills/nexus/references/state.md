@@ -18,7 +18,7 @@ Under the project (the folder Claude Code was started in), in `.nexus/.local/sta
   | `note` | one short phrase, optional; the status line shows it as written |
   | `branch`, `updated_at` | set by the script |
 
-- `<session id>.line`, written with it for the status line, one value per line: the expiry (epoch seconds, 12 hours after the update), the branch, the check result, the pack and the stage (in capitals), the title, the progress text (`2/5 slices`) and the note. Icons and colors are added by `statusline.sh`, so they change without new state.
+- `<session id>.line`, written with it for the status line, one value per line: the expiry (epoch seconds, 12 hours after the update), the branch, the check result, the pack and the stage (in capitals), the title, the progress text (`2/5 slices`) and the note. Icons and colors are added by `statusline.sh`, so they change without new state. The stage line of the plugin's agent progress mod (`hooks/progress/`, Claude Code only) reads the same file under the same expiry and branch conditions; like the status line, it draws the stage when the current branch cannot be read (a detached HEAD, or a session started in a subfolder of the repository). It is hidden in a project where the Nexus status line is installed, since both show the same values.
 
 Pack and stage names, and the progress unit, are lowercase words (`[a-z][a-z0-9-]*`). Text is cut to one line, without control characters.
 

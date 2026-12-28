@@ -11,5 +11,20 @@
     "agents",
     "nexus"
   ],
-  "outputStyles": "./skills/nexus/references/output-style.md"
+  "outputStyles": "./skills/nexus/references/output-style.md",
+  "hooks": "./hooks/claude.json",
+  "userConfig": {
+    "agent_rows": {
+      "type": "boolean",
+      "title": "Agent progress rows",
+      "description": "Show each subagent's model, effort, time, tokens and current work on its row.",
+      "default": true
+    },
+    "stage_line": {
+      "type": "boolean",
+      "title": "Nexus stage line",
+      "description": "Show the current Nexus stage above the prompt.",
+      "default": true
+    }
+  }
 }

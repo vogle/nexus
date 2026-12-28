@@ -37,6 +37,12 @@ jobs:
       - name: Skill names and pack catalog
         run: scripts/check-names
 
+      - name: Agent progress mod
+        # Pinned to the version the mod was tested with: this check is required, and a new release must not block merges.
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.358
+          claude plugin test .
+
       - name: Tests
         run: scripts/run-tests
 

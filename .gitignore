@@ -46,6 +46,10 @@ npm-debug.log*
 /.codex/config.toml
 /skills-lock.json
 
+# ---------------------------------------------------------------- Claude Code mod
+# The mod API types Claude Code lays beside a hooks module it loads from this folder.
+.claude-plugin/types/
+
 # ---------------------------------------------------------------- scratch
 *.log
 tmp/
