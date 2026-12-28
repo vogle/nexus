@@ -1,0 +1,83 @@
+README.ja.md
+  s_5292c43457a75f::t_7e7680a4135489 109,133
+.codex-plugin/plugin.json
+  s_5292c43457a75f::t_c3f9a4648e6690 1-16
+hooks/progress/register.tsx
+  s_5292c43457a75f::t_a1728ece0aaf64 23,89-90,92,94
+  s_5292c43457a75f::t_9c36ca2150d893 1-2,4-22,24-88,91,93,95-130
+  s_5292c43457a75f::t_db8ee91e7ce662 3,131
+tests/progress-mod.test.mts
+  s_5292c43457a75f::t_f83211ca785d13 3-4,6-12,14-20,23-25,56-66,68-96,99-111,114-116,118,120,122-128,130-165,167-184,187-190,200-201,242-243
+  s_5292c43457a75f::t_59c6cfec33ad77 1-2,5,13,21-22,26-55,97-98,112-113,117,119,121,129,166,185-186,191-199,202-241
+  s_5292c43457a75f::t_4021bf6c1267c6 67
+skills/nexus/references/state.md
+  s_5292c43457a75f::t_a1728ece0aaf64 21
+CHANGELOG.md
+  s_5292c43457a75f::t_7e7680a4135489 3-8,10-13
+  s_5292c43457a75f::t_8b9d5f548ec832 9
+docs/specs/SPEC-20261228-agent-progress.md
+  s_6b464e10b5369b::t_b109be3645b465 1-3,6-41,44-62,64,66,69-71,74-79,83,85-87,89-94,96,98-115,117,120-123
+  s_5292c43457a75f::t_afdddf19eb7e08 5,42
+  s_5292c43457a75f::t_7e7680a4135489 4,124-136,138-139
+  s_5292c43457a75f::t_26a7108132595d 137,141
+  s_5292c43457a75f::t_96660a93677fe2 43,63,65,67-68,72-73,80-82,84,88,95,97,116,118-119
+  s_5292c43457a75f::t_97816800e84147 140
+tests/progress.test.tsx
+  s_5292c43457a75f::t_f69edc0af46e4c 17,19,234
+  s_5292c43457a75f::t_44262155e08d28 31
+  s_5292c43457a75f::t_405af2711ef20e 1-16,18,20-30,32-114,116-122,137-138,157-233,235-246,248,250-253,258-337
+  s_5292c43457a75f::t_25e86ff783f234 139-156,247,249,254-257
+  s_5292c43457a75f::t_9681e966bde935 115,123-136
+hooks/progress/format.mts
+  s_5292c43457a75f::t_399a84a22edbff 161,167
+  s_5292c43457a75f::t_3c5fd78702d668 1-49,54,56-152,157,162-163,165-166,168-186
+  s_5292c43457a75f::t_897311091e2b78 153-156,158-160,164
+  s_5292c43457a75f::t_a1728ece0aaf64 50-53,55
+AGENTS.md
+  s_5292c43457a75f::t_7e7680a4135489 24,55,57
+docs/design.md
+  s_5292c43457a75f::t_7e7680a4135489 316-323
+README.ko.md
+  s_5292c43457a75f::t_7e7680a4135489 109,133
+README.md
+  s_5292c43457a75f::t_7e7680a4135489 109,133
+tests/progress-format.test.mts
+  s_5292c43457a75f::t_367828f9bfe6e0 1-101,121-124,128-293,324-356
+  s_5292c43457a75f::t_9681e966bde935 125-127,298-321
+  s_5292c43457a75f::t_25e86ff783f234 102-120
+  s_5292c43457a75f::t_14dabed1dff5af 294-297,322-323
+hooks/claude.json
+  s_5292c43457a75f::t_c3f9a4648e6690 1-5
+.github/workflows/checks.yml
+  s_5292c43457a75f::t_fc6e458f041c0f 40,42,44-45
+  s_5292c43457a75f::t_a1728ece0aaf64 41,43
+.claude-plugin/plugin.json
+  s_5292c43457a75f::t_c3f9a4648e6690 15
+  s_5292c43457a75f::t_db8ee91e7ce662 14,16-29
+.gitignore
+  s_5292c43457a75f::t_a56139be5c84f6 49-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "667eb590c45487a6f9d1bfbebd356ee49fe56e32",
+  "prompts": {},
+  "sessions": {
+    "s_5292c43457a75f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7ef2065-78e7-4c54-8c5a-be56e19aa9bc",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    },
+    "s_6b464e10b5369b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1865624-19cd-4a47-b9df-660d145b4f8b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
