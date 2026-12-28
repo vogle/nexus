@@ -106,6 +106,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | 何 | 内容 | 詳細 |
 | --- | --- | --- |
 | ガードフック | Claude Code プラグインでのみ動作します。Claude が保護パスやチェック設定(`.nexus/*.yaml`、CI、git フック、リントとテストの設定)を編集する前に Claude Code が確認します。フックを飛ばす git コマンド(`--no-verify`)と強制 push は拒否されます。必要なときは `! <コマンド>` かターミナルで自分で実行してください。 | [guard.md](skills/nexus/references/guard.md) |
+| エージェントの進行表示 | Claude Code プラグインでのみ、2.1.287 以降で動作します(エージェント行は 2.1.326 以降)。サブエージェントの各行に名前、モデル、effort、経過時間、トークン、状態、現在の作業を表示し、トークンが 3 分間変わらないと `⚠️` を付けます(長いテスト中にも出ます)。入力欄の上には Nexus のステージを表示し、Nexus のステータスラインを入れたプロジェクトでは隠します。`/config` で `agent_rows` と `stage_line` をオフにできます。サンドボックスなしでユーザーの権限で動きますが、ファイルを読んで描画するだけです。 | [register.tsx](hooks/progress/register.tsx) |
 | `.nexus/.local/` | セッションの状態とビルドの実行記録が入り、中断したビルドを再開できます。git では自分自身を除外するので、コミットしないでください。 | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 別のツールでレビュー | 既定ではオフです。`.nexus/dev.yaml` で `review.other_host` を `true` にすると、サブエージェントを使えないときに別のツールの CLI(PATH 上の `codex` か `claude`)でレビューし、レビュアーが読むファイルは保護ファイルも含めてそのツールのサービスに送られます。 | [review.md](skills/nexus-dev/workflows/review.md) |
 | 文章ルール | `skills/nexus/references/writing/` に韓国語・日本語・英語の文章ルールがあります。文書とコミット文を書くエージェントは `prose-check` を実行し、`hard` の指摘を直します。 | [writing/](skills/nexus/references/writing/) |
@@ -129,6 +130,7 @@ scripts/check-names                    # スキル名のルールと packs.json
 scripts/run-tests                      # スクリプトのテスト(並列実行、ファイルごとに1行を表示、--only <パターン> でファイルを選択)
 scripts/typecheck                      # すべての .mts とフックスクリプトの型チェック(npx が必要)
 claude plugin validate .               # プラグインとマーケットプレイスのマニフェスト
+claude plugin test .                   # エージェント進行表示 mod のテスト
 ```
 
 [`evals/`](evals/README.md) には、`claude plugin eval` でレビュアーと dev スキルを確かめるケースがあります。ルールの全体は `AGENTS.md` にあります。

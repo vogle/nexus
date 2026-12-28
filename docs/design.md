@@ -313,6 +313,14 @@ MVP(`core`, `dev`)는 끝났고 이 저장소와 첫 파일럿 프로젝트에�
 - **task의 읽기 규칙(REQ-5).** 공식 문서(code.claude.com/docs/en/permissions, "How path patterns match", 2026-12-20 읽음)가 Windows 경로를 매칭 전에 POSIX 형식으로 바꾼다고 적는다: `C:\Users\alice`는 `/c/Users/alice`, 절대 패턴은 `//c/...`. 그래서 `task-state.mts settings`는 `Read(//c/Users/alice/.../**)`를 준다. 드라이브 글자가 없는 경로(네트워크 공유)는 규칙을 주지 않고 `settings-path-bad`로 빠진다. 손으로 Windows에서 시험하지는 않았다. `run.command`는 Windows에서 `C:/dir/claude.exe`(백슬래시로 써도 슬래시로 바꿔 출력, Git Bash가 백슬래시를 지우므로)도 받는다.
 - **남은 것.** 시험은 CI의 `windows` 작업이 하고 그 작업은 아직 필수 검사가 아니다. 필수로 올리는 일(REQ-6)은 ruleset을 바꾸는 별도 단계다.
 
+### 에이전트 진행 표시 mod (`SPEC-20261228-agent-progress`)
+
+- **`subagentStatusLine`이나 상태 줄이 아니라 mod로 한다.** `subagentStatusLine`은 Claude Code가 곧 없앤다고 알리는 설정이고, 상태 줄은 에이전트 값을 받지 못한다. mod는 Claude Code가 이미 가진 값과 Nexus 상태 파일만 읽어 그리므로 에이전트가 따로 보고하지 않고 토큰이 더 들지 않는다. Nexus가 아닌 서브에이전트의 줄도 같은 모양으로 그린다.
+- **hooks 파일을 나누고 Codex 매니페스트를 둔다.** Codex 0.180.0은 hooks 파일에 `modules`가 있으면 파일 전체를 버려서 가드 훅까지 꺼진다. 매니페스트 안에 적으면 Claude Code가 읽지 않는다. 그래서 mod는 `hooks/claude.json`에만 적고, `hooks/hooks.json`은 그대로 두며, `.codex-plugin/plugin.json`이 스킬과 `hooks.json`만 가리킨다. 매니페스트가 둘이라 릴리스 때 버전을 함께 올려야 하고, 다르면 테스트가 실패한다.
+- **하는 일은 허용 목록 테스트로 묶는다.** mod는 격리 없이 사용자 권한으로 돈다. 그래서 `claude plugin validate`가 보여 주는 hook과 호출이 `tests/progress-mod.test.mts`의 목록과 같아야 한다. 파일 쓰기, 프로세스 실행, 네트워크, 모델 호출, 도구 호출 변경은 목록에 없다.
+- **옵션은 기본으로 켠다.** 화면 표시만 하고, 꺼 두면 있는 줄 모르기 쉽다. `.nexus` 파일이 아니라 플러그인 옵션(`agent_rows`, `stage_line`)이라 `/config`에서 바로 끄고, 커밋된 파일이 남의 화면을 정하지 않는다.
+- **겹치는 단계 줄은 숨긴다.** Nexus 상태 줄을 설치한 프로젝트에서는 같은 내용이 두 번 나오므로 단계 줄을 그리지 않는다. 이미 설치한 설정은 바꾸지 않는다.
+
 ### 2026-12-16 TS 전환
 
 - **스크립트와 테스트를 TypeScript로 옮겼다.** 테스트마다 `node`를 새 프로세스로 띄우던 구조(전체 14.5초, 느린 모듈 여섯 개가 각각 6~15초)가 개발 속도를 막았다. 검사 스크립트와 저장소 스크립트는 `.mts`로, 테스트는 `node:test`로 바꿔 스크립트 함수를 직접 부른다. 프로세스는 CLI 동작(인자, 종료 코드, 표준 입력)을 볼 때만 띄운다. `xlsx.py`와 그 테스트만 Python으로 남았다가 같은 날 아래처럼 옮겼다. 근거는 `docs/specs/SPEC-20261216-ts-migration.md`.

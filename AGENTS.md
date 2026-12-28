@@ -21,6 +21,7 @@ scripts/check-names                    # skill naming rule (nexus, nexus:<pack>)
 scripts/run-tests                      # every test file in parallel (node:test); `scripts/run-tests --only <name>` runs the files whose name holds <name>
 scripts/typecheck                      # tsc type check of every .mts and the JSDoc'd .mjs (tsconfig.json, typescript@5, @types/node@22)
 claude plugin validate .               # the plugin and marketplace manifests (.claude-plugin/)
+claude plugin test .                   # the tests of the agent progress mod (hooks/progress/)
 ```
 
 After changing an agent source (`skills/*/references/agents/*.md`), run `scripts/render-agents` to regenerate its outputs (the skill's `claude/` and `codex/` files and the plugin's root `agents/`).
@@ -51,6 +52,6 @@ git tag -a vX.Y.Z -m "Nexus X.Y.Z" && git push origin vX.Y.Z
 
 A yes in an earlier change does not carry over. `git.push: auto` in `.nexus/dev.yaml` pushes the change's own branch (`branch_per_change: always`), never `main` directly and never `stable`.
 
-Bump `.claude-plugin/plugin.json` `version` for every release: an installed plugin updates only when the version changes. `npx skills` reads the default branch (`main`), so skill-folder installs are not held back by `stable`.
+Bump `.claude-plugin/plugin.json` `version` for every release: an installed plugin updates only when the version changes. Give `.codex-plugin/plugin.json`, the manifest Codex reads, the same version; a test fails when the two differ. `npx skills` reads the default branch (`main`), so skill-folder installs are not held back by `stable`.
 
-Change the version only when releasing, never in a feature or fix commit. Between releases, add each change to a `## Unreleased` section at the top of `CHANGELOG.md`. At release, pick the next version once from what that section holds (a new feature: minor; fixes only: patch; a breaking change: major), rename the section to `## X.Y.Z — <date>`, and set `plugin.json` to it, so each release is one step after the last one.
+Change the version only when releasing, never in a feature or fix commit. Between releases, add each change to a `## Unreleased` section at the top of `CHANGELOG.md`. At release, pick the next version once from what that section holds (a new feature: minor; fixes only: patch; a breaking change: major), rename the section to `## X.Y.Z — <date>`, and set `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` to it, so each release is one step after the last one.

@@ -1,0 +1,5 @@
+{
+  "description": "Claude Code only: the display-only mod that shows agent progress and the Nexus stage, kept out of hooks.json because Codex drops a hooks file that has a modules key.",
+  "modules": ["./progress/register.tsx"],
+  "hooks": {}
+}

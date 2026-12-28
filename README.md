@@ -106,6 +106,7 @@ Commit both files. Setup shows a new file in full, and an existing one as a diff
 | What | What it does | Details |
 | --- | --- | --- |
 | A guard hook | Claude Code plugin only. Before Claude edits a protected path or a check config (`.nexus/*.yaml`, CI, git hooks, lint and test settings), Claude Code asks you. Git commands that skip hooks (`--no-verify`) or force-push are refused; run them yourself with `! <command>` or in a terminal. | [guard.md](skills/nexus/references/guard.md) |
+| Agent progress | Claude Code plugin only, 2.1.287 or later (agent rows 2.1.326). Each subagent's row shows name, model, effort, time, tokens, state and current work, with `⚠️` after 3 minutes without a token change (a long test run can cause it). A line above the prompt shows the Nexus stage, unless the Nexus status line is installed. Turn `agent_rows` or `stage_line` off in `/config`. It runs unsandboxed with your permissions; it only reads files and draws. | [register.tsx](hooks/progress/register.tsx) |
 | `.nexus/.local/` | Session state and build run records, so an interrupted build can resume. It ignores itself in git; never commit it. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | Review on the other host | Off by default. When you set `review.other_host` to `true` in `.nexus/dev.yaml`, a review that cannot use a subagent runs on the other tool's CLI (`codex` or `claude` on the PATH), and the files it reads, protected ones included, go to that tool's service. | [review.md](skills/nexus-dev/workflows/review.md) |
 | Writing rules | `skills/nexus/references/writing/` holds writing rules for Korean, Japanese and English. Agents that write documents and commit messages run `prose-check` and fix its `hard` findings. | [writing/](skills/nexus/references/writing/) |
@@ -129,6 +130,7 @@ scripts/check-names                    # skill naming rule and packs.json
 scripts/run-tests                      # tests for the scripts, in parallel, one line per file; --only <pattern> picks files
 scripts/typecheck                      # type check of every .mts and the hook scripts (needs npx)
 claude plugin validate .               # plugin and marketplace manifests
+claude plugin test .                   # tests of the agent progress mod
 ```
 
 [`evals/`](evals/README.md) holds cases that check the reviewer and the dev skill with `claude plugin eval`. `AGENTS.md` has the full rules.
