@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### core
+
+- Docs: the guard page and the READMEs said Codex has no guard hook. The plugin registers it there too: Codex runs it after you trust it in `/hooks`, and it denies the git commands but does not ask before file edits.
+
 ## 1.12.0 — 2026-12-28
 
 ### core

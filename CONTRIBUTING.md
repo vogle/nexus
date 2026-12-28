@@ -23,6 +23,7 @@ scripts/check-names             # skill naming rule and pack catalog
 scripts/run-tests               # every test file (node:test)
 scripts/typecheck               # TypeScript type check
 claude plugin validate .        # plugin and marketplace manifests
+claude plugin test .            # agent progress mod (hooks/progress/)
 ```
 
 After changing an agent source (`skills/*/references/agents/*.md`), run `scripts/render-agents` to regenerate its outputs. You need Node 22.18 or newer.
@@ -30,7 +31,7 @@ After changing an agent source (`skills/*/references/agents/*.md`), run `scripts
 ## Commits and versions
 
 - Commit messages use `<type>: <description>`, with the types `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf` and `ci`.
-- Do not change the version in `.claude-plugin/plugin.json`. Add your change under `## Unreleased` at the top of `CHANGELOG.md`; the version is set when a release is made.
+- Do not change the version in `.claude-plugin/plugin.json` or `.codex-plugin/plugin.json`; the two must stay equal, and a test fails when they differ. Add your change under `## Unreleased` at the top of `CHANGELOG.md`; the version is set when a release is made.
 
 ## Pull requests
 
