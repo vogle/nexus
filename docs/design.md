@@ -183,7 +183,7 @@ builder 단위는 세 단 중 하나에서 돈다: default(sonnet · high / gpt-
 
 Claude Code가 주 도구이고 Codex는 비용이 거의 들지 않는 범위에서만 지원한다.
 
-1. 설계는 Claude Code 기준이다. Codex에 없는 기능(플러그인으로 에이전트 배포, hook, 출력 스타일)은 Claude Code에서만 쓰고 Codex에서는 "지원 안 함"으로 둔다. Codex 때문에 Claude Code 기능을 포기하지 않는다.
+1. 설계는 Claude Code 기준이다. Codex에 없는 기능(플러그인으로 에이전트 배포, 편집 전에 묻는 hook, 출력 스타일)은 Claude Code에서만 쓰고 Codex에서는 "지원 안 함"으로 둔다. Codex 때문에 Claude Code 기능을 포기하지 않는다.
 2. Codex 전용 작업은 만들지 않는다. 같은 원본에서 자동으로 나오는 것(스킬, `render-agents`가 만드는 `.toml`)만 지원한다.
 3. 스킬 글의 Codex 분기는 `$<팩>` 호출 표기, 읽기 전용이 강제되지 않는다는 경고, 프로젝트 신뢰 안내 정도로 둔다.
 
