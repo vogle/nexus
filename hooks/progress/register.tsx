@@ -1,10 +1,12 @@
-// The agent progress mod (SPEC-20261228-agent-progress): each agent's model, time, tokens and current work on its
-// row, and the Nexus stage above the prompt. Display only: it reads files and draws.
+// The agent progress mod (SPEC-20261228-agent-progress, SPEC-20261228-running-line): each agent's model, time, tokens
+// and current work on its row, and above the prompt the Nexus stage and the agents at work. Display only: it reads
+// files and the agent list, and draws.
 
 import type { EngineInterface, Register } from 'claude-code'
 
 import {
   agentBody,
+  agentLine,
   bar,
   branchOf,
   checkMark,
@@ -13,13 +15,14 @@ import {
   isCurrent,
   isEnded,
   languageOf,
+  liveAgents,
   parseStage,
 } from './format.mts'
-import type { Lang, Stage } from './format.mts'
+import type { Agent, Lang, Stage } from './format.mts'
 
 const TICK_MS = 5000
 
-type Shown = { rows: boolean; stageLine: boolean }
+type Shown = { rows: boolean; stageLine: boolean; agentLine: boolean }
 type Seen = { status: string; tokens: number; changedAt: number; endedAt?: number; isLive: boolean }
 
 const readOrNull = async ($: EngineInterface, path: string) => {
@@ -50,30 +53,48 @@ const readStage = async ($: EngineInterface, root: string): Promise<Stage | null
   return isShown ? stage : null
 }
 
+const readAgents = async ($: EngineInterface): Promise<Agent[]> => {
+  try {
+    return liveAgents(await $.agent.list())
+  } catch {
+    return [] // An older Claude Code has no such call, or refuses it: no agent line, and the stage line stays.
+  }
+}
+
 // Module state: starts over on a reload, which only resets the quiet timers.
 let stage: Stage | null = null
+let agents: readonly Agent[] = []
 let lang: Lang = 'en'
 let seen: ReadonlyMap<string, Seen> = new Map()
 
 const tick = async ($: EngineInterface, shown: Shown) => {
   const root = await $.session.root()
   const latestStage = shown.stageLine ? await readStage($, root) : null
-  const latestLang = shown.rows ? languageOf(await readOrNull($, `${root}/.nexus/project.yaml`)) : 'en'
+  const latestAgents = shown.agentLine ? await readAgents($) : []
+  const hasWords = shown.rows || shown.agentLine
+  const latestLang = hasWords ? languageOf(await readOrNull($, `${root}/.nexus/project.yaml`)) : 'en'
   const isChanged = latestLang !== lang || JSON.stringify(latestStage) !== JSON.stringify(stage)
+  // The agent line's times move on every tick, and the tick after the last agent takes the line away.
+  const hasAgentLine = latestAgents.length > 0 || agents.length > 0
   stage = latestStage
+  agents = latestAgents
   lang = latestLang
   // A live row is redrawn for its quiet mark even when no file changed.
-  if (isChanged || [...seen.values()].some(one => one.isLive)) {
+  if (isChanged || hasAgentLine || [...seen.values()].some(one => one.isLive)) {
     $.ui.invalidate('ui.render')
   }
 }
 
 export const register: Register = (on, options) => {
-  const shown: Shown = { rows: options.agent_rows !== false, stageLine: options.stage_line !== false }
+  const shown: Shown = {
+    rows: options.agent_rows !== false,
+    stageLine: options.stage_line !== false,
+    agentLine: options.agent_line !== false,
+  }
 
   on('session.start', async ($, e, next) => {
     const result = await next(e)
-    if (shown.rows || shown.stageLine) {
+    if (shown.rows || shown.stageLine || shown.agentLine) {
       await tick($, shown)
       $.clock.every(TICK_MS, () => tick($, shown))
     }
@@ -114,17 +135,30 @@ export const register: Register = (on, options) => {
     return next({ ...e, props: { ...agent, body } })
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, ($, e, next) => {
-    if (stage === null || e.props.hasSurvey) return next(e)
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.props.hasSurvey) return next(e)
+    const current = stage
+    const line = agents.length > 0 ? agentLine(agents, await $.clock.now(), lang) : null
+    if (current === null && line === null) return next(e)
     const { Box, Text } = $.ui.resolve(e)
-    const squares = bar(stage.progress)
     return (
-      <Box gap={1}>
-        <Text bold color="ansi256(141)">{`💠 ${stage.pack}`}</Text>
-        <Text bold color="ansi256(75)">{stage.stage}</Text>
-        <Text wrap="truncate-end">
-          {[stage.title, squares, stage.progress, checkMark(stage.checks)].filter(Boolean).join('  ')}
-        </Text>
+      <Box flexDirection="column">
+        {current !== null && (
+          <Box gap={1}>
+            <Box flexShrink={0}>
+              <Text bold color="ansi256(141)">{`💠 ${current.pack}`}</Text>
+            </Box>
+            <Box flexShrink={0}>
+              <Text bold color="ansi256(75)">{current.stage}</Text>
+            </Box>
+            <Text wrap="truncate-end">
+              {[current.title, bar(current.progress), current.progress, checkMark(current.checks), current.note]
+                .filter(Boolean)
+                .join('  ')}
+            </Text>
+          </Box>
+        )}
+        {line !== null && <Text wrap="truncate-end">{line}</Text>}
       </Box>
     )
   })

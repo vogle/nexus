@@ -61,10 +61,13 @@ interface Surface {
   calls: string[];
 }
 
-/** REQ-10: the mod draws and reads. A new entry here lets it do more on every user's machine. */
+/**
+ * REQ-10: the mod draws and reads. A new entry here lets it do more on every user's machine.
+ * `$.agent.list` is the one call SPEC-20261228-running-line AC-8 adds.
+ */
 const ALLOWED: Surface = {
   hooks: ['session.start', 'ui.render{component=AgentRow}', 'ui.render{component=AbovePrompt}'],
-  calls: ['$.clock.every', '$.clock.now', '$.fs.read', '$.session.id', '$.session.root', '$.ui.invalidate', '$.ui.resolve'],
+  calls: ['$.agent.list', '$.clock.every', '$.clock.now', '$.fs.read', '$.session.id', '$.session.root', '$.ui.invalidate', '$.ui.resolve'],
 };
 
 const claude = (args: string[], env?: NodeJS.ProcessEnv) =>
@@ -181,10 +184,12 @@ describe('the mod hooks and calls only what the allowlist holds', () => {
 });
 
 describe('the manifests of the mod', () => {
-  test('SPEC-20261228-agent-progress AC-10: plugin.json declares the two options, on by default', () => {
+  // SPEC-20261228-running-line AC-8: `agent_line`, on by default.
+  test('SPEC-20261228-agent-progress AC-10: plugin.json declares the three options, on by default', () => {
     const { userConfig } = json<Manifest>(MANIFEST);
     const declared = Object.entries(userConfig ?? {}).map(([name, option]) => [name, option.type, option.default]);
     assert.deepEqual(declared.sort(), [
+      ['agent_line', 'boolean', true],
       ['agent_rows', 'boolean', true],
       ['stage_line', 'boolean', true],
     ]);

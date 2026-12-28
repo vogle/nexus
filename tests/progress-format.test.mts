@@ -7,6 +7,7 @@ import { describe, test } from 'node:test';
 
 import {
   agentBody,
+  agentLine,
   bar,
   branchOf,
   checkMark,
@@ -16,12 +17,14 @@ import {
   isCurrent,
   isEnded,
   languageOf,
+  liveAgents,
   oneLine,
   parseStage,
   QUIET_LIMIT_MS,
   shortModel,
   shortType,
   tokens,
+  type Agent,
   type Lang,
   type Row,
   type Stage,
@@ -266,7 +269,7 @@ describe('the stage line', () => {
   const stage = parseStage(lineText(LINE)) as Stage;
 
   test('the eight lines of the state file', () => {
-    const expected = { expires: 2_000_000_000, branch: 'main', checks: 'pass', pack: 'DEV', stage: 'BUILD', title: 'Add retries', progress: '2/5 slices' };
+    const expected = { expires: 2_000_000_000, branch: 'main', checks: 'pass', pack: 'DEV', stage: 'BUILD', title: 'Add retries', progress: '2/5 slices', note: 'note' };
     assert.deepEqual(parseStage(lineText(LINE)), expected);
     assert.deepEqual(parseStage(lineText(LINE).replaceAll('\n', '\r\n')), expected);
   });
@@ -279,7 +282,7 @@ describe('the stage line', () => {
       const written = parseStage(read(env.stateFile('line')));
       assert.ok(written);
       const { expires, ...texts } = written;
-      assert.deepEqual(texts, { branch: 'main', checks: 'pass', pack: 'DEV', stage: 'BUILD', title: 'Add retries', progress: '2/5 slices' });
+      assert.deepEqual(texts, { branch: 'main', checks: 'pass', pack: 'DEV', stage: 'BUILD', title: 'Add retries', progress: '2/5 slices', note: '' });
       assert.ok(isCurrent(written, (expires - 1) * 1000, 'main'));
     } finally {
       env.cleanup();
@@ -352,5 +355,102 @@ describe('the stage line', () => {
     assert.deepEqual(['pass', 'fail', 'running'].map(checkMark), ['✅', '❌', '⏳']);
     // Names every object inherits are not results.
     for (const checks of ['', 'PASS', 'constructor', 'toString', '__proto__']) assert.equal(checkMark(checks), '', checks);
+  });
+});
+
+const RUNNING = 'SPEC-20261228-running-line';
+const AT = 1_000_000;
+
+const agent = (change: Partial<Agent> = {}): Agent => ({
+  type: 'nexus:dev-builder',
+  status: 'running',
+  label: 'writing tests',
+  startTime: AT - 191_000,
+  ...change,
+});
+
+const reviewer = agent({ type: 'nexus:dev-reviewer', label: 'reviewing', startTime: AT - 40_000 });
+
+/** Agents named a0, a1, ... with a0 the oldest, so the newest has the highest number. */
+const many = (count: number): Agent[] =>
+  Array.from({ length: count }, (_, at) => agent({ type: `a${at}`, startTime: AT - (count - at) * 1000 }));
+
+describe('the agent line', () => {
+  test(`${RUNNING} AC-1: one agent, with its label last`, () => {
+    assert.equal(agentLine([agent()], AT, 'ko'), '🚀 에이전트 1개 · dev-builder 3m11s · writing tests');
+  });
+
+  test(`${RUNNING} AC-1: two agents, the newer first and no label, the input left as it was`, () => {
+    const agents = Object.freeze([agent(), reviewer]);
+    assert.equal(agentLine(agents, AT, 'ko'), '🚀 에이전트 2개 · dev-reviewer 40s · dev-builder 3m11s');
+    assert.deepEqual(agents, [agent(), reviewer]);
+  });
+
+  test(`${RUNNING} AC-1: pending, running and waiting are counted, the others neither counted nor named`, () => {
+    for (const status of ['pending', 'running', 'waiting']) {
+      assert.equal(agentLine([agent({ status })], AT, 'en'), '🚀 1 agent · dev-builder 3m11s · writing tests', status);
+    }
+    for (const status of ['idle', 'completed', 'failed', 'killed', '']) {
+      const other = agent({ type: 'gone', status, startTime: AT });
+      assert.equal(agentLine([other], AT, 'en'), null, status);
+      assert.equal(agentLine([other, agent()], AT, 'en'), '🚀 1 agent · dev-builder 3m11s · writing tests', status);
+    }
+  });
+
+  test(`${RUNNING} AC-1: no agent gives no line, an empty label no part`, () => {
+    assert.equal(agentLine([], AT, 'en'), null);
+    assert.equal(agentLine([agent({ label: ' \n ' })], AT, 'en'), '🚀 1 agent · dev-builder 3m11s');
+  });
+
+  test(`${RUNNING} AC-2: three agents are all named, four give +1 and five +2`, () => {
+    assert.equal(agentLine(many(3), AT, 'en'), '🚀 3 agents · a2 1s · a1 2s · a0 3s');
+    assert.equal(agentLine(many(4), AT, 'en'), '🚀 4 agents · a3 1s · a2 2s · a1 3s · +1');
+    assert.equal(agentLine(many(5), AT, 'en'), '🚀 5 agents · a4 1s · a3 2s · a2 3s · +2');
+  });
+
+  test(`${RUNNING} AC-2: the live ones, newest first`, () => {
+    const agents = Object.freeze([agent(), agent({ status: 'completed' }), reviewer]);
+    assert.deepEqual(liveAgents(agents), [reviewer, agent()]);
+  });
+
+  test(`${RUNNING} AC-7: a name and a label from outside stay on one line without controls`, () => {
+    const line = agentLine([agent({ type: `nexus:${HOSTILE}`, label: HOSTILE })], AT, 'en');
+    assert.ok(line);
+    assert.doesNotMatch(line, UNSAFE);
+    assert.equal(line, `🚀 1 agent · ${oneLine(HOSTILE)} 3m11s · ${oneLine(HOSTILE)}`);
+  });
+
+  test(`${RUNNING} AC-7: three languages, three count words`, () => {
+    const counted = (count: number) => LANGS.map((lang) => agentLine(many(count), AT, lang)?.split(' · ')[0]);
+    assert.deepEqual(counted(1), ['🚀 에이전트 1개', '🚀 エージェント 1件', '🚀 1 agent']);
+    assert.deepEqual(counted(2), ['🚀 에이전트 2개', '🚀 エージェント 2件', '🚀 2 agents']);
+  });
+});
+
+describe('the note of the state file', () => {
+  const noteOf = (lines: Array<string | number>) => parseStage(lineText(lines))?.note;
+  const HEAD = LINE.slice(0, 7);
+
+  test(`${RUNNING} AC-6: the eighth line, empty when empty or absent`, () => {
+    assert.equal(noteOf([...HEAD, 'PR 검사 기다리는 중']), 'PR 검사 기다리는 중');
+    assert.equal(noteOf([...HEAD, '']), '');
+    assert.equal(noteOf(HEAD), '');
+    assert.equal(parseStage(HEAD.join('\n'))?.note, '');
+  });
+
+  test(`${RUNNING} AC-6: the note state.mjs writes`, () => {
+    const env = new StateEnv();
+    try {
+      const set = env.setState('--pack', 'dev', '--stage', 'finish', '--note', 'PR 검사 기다리는 중');
+      assert.equal(set.status, 0, set.stderr);
+      assert.equal(parseStage(read(env.stateFile('line')))?.note, 'PR 검사 기다리는 중');
+    } finally {
+      env.cleanup();
+    }
+  });
+
+  test(`${RUNNING} AC-7: a note from outside stays on one line without controls`, () => {
+    const note = noteOf([...HEAD, 'a\x1b[31mb\u009bc\u2028d\u2029e\rf']);
+    assert.equal(note, 'a [31mb c d e f');
   });
 });

@@ -25,6 +25,12 @@
       "title": "Nexus stage line",
       "description": "Show the current Nexus stage above the prompt.",
       "default": true
+    },
+    "agent_line": {
+      "type": "boolean",
+      "title": "Running agents line",
+      "description": "Show the running agents and their elapsed time above the prompt.",
+      "default": true
     }
   }
 }

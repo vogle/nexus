@@ -15,10 +15,10 @@ Under the project (the folder Claude Code was started in), in `.nexus/.local/sta
   | `title` | the task in a few words, optional |
   | `progress` | `{done, total, unit}`, such as 2 of 5 `slices`, optional |
   | `checks` | `pass`, `fail` or `running`, optional |
-  | `note` | one short phrase, optional; the status line shows it as written |
+  | `note` | one short phrase, optional, such as what the session waits for; the status line and the stage line above the prompt show it as written |
   | `branch`, `updated_at` | set by the script |
 
-- `<session id>.line`, written with it for the status line, one value per line: the expiry (epoch seconds, 12 hours after the update), the branch, the check result, the pack and the stage (in capitals), the title, the progress text (`2/5 slices`) and the note. Icons and colors are added by `statusline.sh`, so they change without new state. The stage line of the plugin's agent progress mod (`hooks/progress/`, Claude Code only) reads the same file under the same expiry and branch conditions; like the status line, it draws the stage when the current branch cannot be read (a detached HEAD, or a session started in a subfolder of the repository). It is hidden in a project where the Nexus status line is installed, since both show the same values.
+- `<session id>.line`, written with it for the status line, one value per line: the expiry (epoch seconds, 12 hours after the update), the branch, the check result, the pack and the stage (in capitals), the title, the progress text (`2/5 slices`) and the note. Icons and colors are added by `statusline.sh`, so they change without new state. The stage line of the plugin's agent progress mod (`hooks/progress/`, Claude Code only) reads the same file under the same expiry and branch conditions; like the status line, it draws the stage when the current branch cannot be read (a detached HEAD, or a session started in a subfolder of the repository). It is hidden in a project where the Nexus status line is installed, since both show the same values. The mod's second line, the agents running now, reads no state file and shows there too.
 
 Pack and stage names, and the progress unit, are lowercase words (`[a-z][a-z0-9-]*`). Text is cut to one line, without control characters.
 
@@ -70,7 +70,7 @@ node ".../state.mjs" list --project "${CLAUDE_PROJECT_DIR}"
 - Under a plugin install, `install-statusline --data <plugin data folder>` copies `statusline.sh` there and the command points at the copy, because the plugin's own folder changes with every update. `set --data` replaces the copy whenever it differs from the script's own `statusline.sh`. The data folder is one per plugin, shared by every project: two projects on different plugin versions can replace each other's copy, and a line written in another format then shows nothing until the next `set` — never a wrong line. Without `--data` the command points at the skill's script.
 - When the script (or its copy) is gone, the command runs the wrapped status line alone.
 - When `.claude/settings.local.json` or the `.claude` folder is a symlink, the script writes the file it leads to and reports it as `settings_target`. If that file is outside the project, it refuses unless given `--allow-outside`, so a cloned repository cannot make it write to another settings file.
-- `/nexus setup` step 9 installs and removes it.
+- `/nexus setup` step 9 installs and removes it. Under the Claude Code plugin it offers it only when the user asks.
 
 ## Commit attribution (Claude Code)
 
