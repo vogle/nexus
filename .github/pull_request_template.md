@@ -13,6 +13,7 @@ Closes #
 - [ ] `scripts/render-agents --check`
 - [ ] `scripts/check-names`
 - [ ] `claude plugin validate .`
+- [ ] `claude plugin test .`
 
 ## Notes for the reviewer
 

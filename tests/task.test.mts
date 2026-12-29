@@ -9,9 +9,9 @@ import { describe, test } from 'node:test';
 
 import {
   after, assertAllIn, assertIn, assertNotIn, assertRegex, before, frontMatter, read, readJson, routeRows, runScript,
-  section, stateCommands, subtest, type Dict,
+  repoPath, section, stateCommands, subtest, type Dict,
 } from './helpers/packs.mts';
-import { CATALOG, PACKS, ROUTES, SKILL, SKILL_DIR } from './helpers/task.mts';
+import { CATALOG, PACKS, ROUTES, SCHEMA, SKILL, SKILL_DIR, workflow } from './helpers/task.mts';
 
 describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => {
   const pack = readJson(PACKS).packs.task as Dict;
@@ -35,7 +35,8 @@ describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => 
   test('the skill is named nexus:task', () => {
     const front = frontMatter(text);
     assert.equal(front.name, 'nexus:task');
-    assertIn('setup|pull|run|sync', front['argument-hint']!);
+    assertIn(`[${ROUTES.join('|')}]`, front['argument-hint']!);
+    assertIn('<text of a new issue>', front['argument-hint']!);
     assertIn('/nexus:task', front.description!);
     assertIn('$nexus:task', front.description!);
   });
@@ -139,5 +140,89 @@ describe('the pack entry, the entry skill and its routes (REQ-1, REQ-2)', () => 
     const result = runScript('check-names');
     assert.equal(result.status, 0, result.stderr);
     assertRegex(result.stdout, /^8 skills, 8 packs with an entry skill, 0 errors$/m);
+  });
+});
+
+describe('every list of the stages names push, the second stage that writes to the tracker (SPEC-20261229-task-push REQ-12, AC-8)', () => {
+  const skill = read(SKILL);
+  const front = frontMatter(skill);
+  const flat = skill.replace(/\s+/g, ' ');
+  const stages = ROUTES.join(', ');
+  const READMES = ['README.md', 'README.ko.md', 'README.ja.md'];
+  const readmeLines = (file: string) => read(repoPath(file)).split('\n');
+
+  test('the description names the stage, says what it does and stays within 1024 characters', () => {
+    const description = front.description!;
+    assertAllIn(['setup, pull, push, run, sync and watch', "registers a new issue from the user's words after showing it",
+      'create a GitHub issue', '`push` and `sync` each ask once'], description);
+    // The Agent Skills limit of a description.
+    assert.ok(description.length <= 1024, `${description.length} characters`);
+  });
+
+  test('the usage examples and the routes name it, and it also reads the record steps of pull', () => {
+    assertRegex(skill, /^\/nexus:task push \S.*$/m);
+    assert.match(section(skill, 'Routes'), /\| `push` \|[^\n]*\| `workflows\/push\.md` \|/);
+    assertIn('`push` also reads steps 5 to 7 of `workflows/pull.md`', section(skill, 'Routes'));
+  });
+
+  test('the picker lists six stages, offers four in the question tool and never recommends push', () => {
+    const picker = before(after(skill, '### Stage picker'), '\n## ');
+    assertAllIn(['at most four options', 'six stages', '`push` and `watch` are stages too, never the recommended one'], picker);
+    assertNotIn('five stages', skill);
+    assertNotIn('| `push` |', picker);
+  });
+
+  test('the settings table lists what push uses', () => {
+    const table = before(after(skill, '## Project settings'), '\n## ');
+    for (const setting of ['tracker.repo', 'comments.language']) subtest(setting, () => {
+      const rows = table.split('\n').filter((line) => line.startsWith(`| \`${setting}\``));
+      assert.ok(rows.some((row) => /\| [^|]*\bpush\b[^|]*\|$/.test(row)), rows.join('\n'));
+    });
+    assertIn('`pull`, `push` and `run` need `tracker.repo`', table);
+  });
+
+  test('the rules name the two kinds of approval, both writes and the one draft that is prose', () => {
+    const rules = section(skill, 'Rules for every stage').replace(/\s+/g, ' ');
+    assertAllIn(['starting sessions', 'writing to the tracker', '`push` asks once', '`sync` asks once', '`push` creates one issue',
+      '`sync` writes only the comments and labels', '`prose-check` is not run on that draft'], rules);
+    assertAllIn(['Apart from the new issue that `push` registers'], section(skill, 'Privacy'));
+  });
+
+  test('the handoff table says what push leaves', () => {
+    const row = after(skill, '## Handoff between stages').split('\n').find((line) => line.startsWith('| push |')) ?? '';
+    assertAllIn(['<task_dir>/.cache/push/', 'new issue', '`imported`'], row);
+  });
+
+  test('the run and setup workflows and the schema name it', () => {
+    assertIn('Only `push` (a new issue) and `sync` (comments and labels) write to it', section(workflow('run'), 'Never'));
+    assertIn('`pull`, `push`, `run` and `sync` stop at once', workflow('setup'));
+    const schema = readJson(SCHEMA);
+    assertIn('pull, push, run and sync stop', schema.properties.tracker.properties.status.description);
+    assertIn('push', schema.properties.comments.properties.language.description);
+  });
+
+  test('the catalog, the pack entry and the three READMEs name it', () => {
+    assertIn(stages, read(CATALOG).split('\n').find((line) => line.startsWith('| `task` |')) ?? '');
+    assertRegex(readJson(PACKS).packs.task.description, /\bpush\b/);
+    for (const file of READMES) subtest(file, () => {
+      const lines = readmeLines(file);
+      assertIn('`push`', lines.find((line) => line.startsWith('| `task` |')) ?? '');
+      const [pull, push, run] = ['pull', 'push', 'run'].map((word) => lines.findIndex((line) => line.startsWith(`/nexus:task ${word} `)));
+      assert.ok(pull! >= 0 && push! > pull! && run! > push!, `${file}: pull ${pull}, push ${push}, run ${run}`);
+    });
+  });
+
+  test('the READMEs say that push and sync write to GitHub', () => {
+    for (const [file, head] of [['README.md', '| Task sessions |'], ['README.ko.md', '| 작업 세션 |'], ['README.ja.md', '| タスクセッション |']] as const) {
+      subtest(file, () => assertAllIn(['`push`', '`sync`'], readmeLines(file).find((line) => line.startsWith(head)) ?? ''));
+    }
+  });
+
+  test('no text says that only sync writes to the tracker', () => {
+    const texts: [string, string][] = [['SKILL.md', flat], ['run.md', workflow('run')], ['setup.md', workflow('setup')],
+      ...READMES.map((file): [string, string] => [file, read(repoPath(file))])];
+    for (const [name, text] of texts) {
+      subtest(name, () => assert.doesNotMatch(text, /only `sync`|`sync` is the only|`sync`뿐|`sync` だけ/i));
+    }
   });
 });

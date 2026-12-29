@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### task
+
+- New stage `push` (`/nexus:task push <what the issue should say>`, `$nexus:task push` in Codex): registers one new GitHub issue from your words. GitHub only.
+- Before it posts, it hides the project and home folders, your user name, e-mail addresses and keys of known forms, reads the text for other keys and passwords, checks the draft against the project's private-names list (where the project has that check) and with `scripts/task-draft.mts check`, and shows the whole title and body, the labels, assignees, repository, visibility, account, every `@name` that would be notified and what was hidden or not checked. It then asks once: register, edit or stop.
+- It creates the issue with one `gh issue create` call, only while the draft's digest is the one of the text shown. When the call fails or its result is unknown, it looks the issue up and never retries by itself.
+- It reads the new issue back and writes its task record, so `/nexus:task run <number>` can start it; it starts no session itself.
+- Two stages now write to the tracker, `push` and `sync`, each after its own yes.
+
+### repository
+
+- The pull request template lists `claude plugin test .` among the checks.
+
 ## 1.13.0 — 2026-12-28
 
 ### core

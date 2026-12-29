@@ -56,7 +56,7 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
 
 ## When gh is missing or not logged in
 
-Say so in the report, and write the settings anyway, with `tracker.status: unavailable` and the repository you could read, so the answers are not lost. `pull`, `run` and `sync` stop at once on that status and point back to `setup`, which finds a working `gh` once it is there. Show the commands for the user to run; setup never runs them:
+Say so in the report, and write the settings anyway, with `tracker.status: unavailable` and the repository you could read, so the answers are not lost. `pull`, `push`, `run` and `sync` stop at once on that status and point back to `setup`, which finds a working `gh` once it is there. Show the commands for the user to run; setup never runs them:
 
 | Missing | What to do |
 | --- | --- |

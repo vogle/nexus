@@ -10,7 +10,7 @@ import { after, assertAllIn, assertIn, assertNotIn, before, frontMatter, parseSe
 import { FORMATS, LOCAL_SCHEMA, LOCAL_TEMPLATE, SCHEMA, SKILL, TEMPLATE, workflow } from './helpers/task.mts';
 
 const flat = (text: string): string => text.replace(/\s+/g, ' ');
-const WORKFLOW_NAMES = ['setup', 'pull', 'run', 'sync', 'watch'];
+const WORKFLOW_NAMES = ['setup', 'push', 'pull', 'run', 'sync', 'watch'];
 
 describe('run: the watch mode in the plan, before the one approval (SPEC-20261222-task-run-watch REQ-11; AC-9)', () => {
   const run = workflow('run');
