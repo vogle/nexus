@@ -1,0 +1,92 @@
+.github/pull_request_template.md
+  s_fd925f15210b80::t_ed8de7f845e855 16
+skills/nexus-task/scripts/task-draft.mts
+  s_fd925f15210b80::t_22717f148b6327 59,308,314
+  s_fd925f15210b80::t_d822768a68bfa1 1-7,9-11,13-31,34-42,45-58,60-79,81-138,140-307,309-313
+  s_fd925f15210b80::t_e5c9bff1f7a062 8,12,32-33,43-44,80,139
+tests/task-workflows-watch.test.mts
+  s_fd925f15210b80::t_496aa39db7a662 13
+README.ko.md
+  s_fd925f15210b80::t_921aa0906dadb5 118
+  s_fd925f15210b80::t_2957dbb01da263 17,59
+README.ja.md
+  s_fd925f15210b80::t_2957dbb01da263 17,59
+  s_fd925f15210b80::t_7039f4d9269594 118
+docs/specs/SPEC-20261229-task-push.md
+  s_fd925f15210b80::t_ed8de7f845e855 4,106-131
+  s_fd925f15210b80::t_2cf89eedaccbf0 1-3,6-66,68-105
+  s_fd925f15210b80::t_69af57cbff4e4b 67
+  s_fd925f15210b80::t_3193750beb5f1f 5
+skills/nexus-task/references/formats.md
+  s_fd925f15210b80::t_b311f3d97705b1 26-27,36,147-150,153,162-167,169-177,257,259
+  s_fd925f15210b80::t_6a1477da35d8af 151
+  s_fd925f15210b80::t_7039f4d9269594 152,168,179
+  s_fd925f15210b80::t_e8708b2c67e1fd 178
+tests/task-push.test.mts
+  s_fd925f15210b80::t_7fc3521c4bd499 243-258
+  s_fd925f15210b80::t_7039f4d9269594 533
+  s_fd925f15210b80::t_1677e8ffde3459 239
+  s_fd925f15210b80::t_364cb0d867f1f0 26
+  s_fd925f15210b80::t_496aa39db7a662 1-10,12-18,20-25,27-163,273-459,495-519,535-550
+  s_fd925f15210b80::t_c0b668b447ed33 178
+  s_fd925f15210b80::t_548a47b1b6d343 11,19,164-177,179-238,240-242,259-272,460-494,520-532,534
+README.md
+  s_fd925f15210b80::t_2957dbb01da263 17,59
+  s_fd925f15210b80::t_7039f4d9269594 118
+CHANGELOG.md
+  s_fd925f15210b80::t_7039f4d9269594 8
+  s_fd925f15210b80::t_ed8de7f845e855 3-7,9-16
+tests/task-draft.test.mts
+  s_fd925f15210b80::t_e7827e05a225c3 361
+  s_fd925f15210b80::t_22717f148b6327 1-99,102-104,111-173,177-211,219-360,362-399
+  s_fd925f15210b80::t_bbbf2bb66c3439 100-101,105-110,174-176,212-218
+skills/nexus-task/SKILL.md
+  s_fd925f15210b80::t_2957dbb01da263 3-4,10,17,35,42,70-72,82,98,118-119,123,130,137,179
+  s_fd925f15210b80::t_1dc4aee89aa4fb 92
+  s_fd925f15210b80::t_b311f3d97705b1 5,143
+  s_fd925f15210b80::t_411cac26e59185 44
+  s_fd925f15210b80::t_7fc3521c4bd499 147
+tests/task.test.mts
+  s_fd925f15210b80::t_65814378c76c0f 12,14,38-39,145-177,180-227
+  s_fd925f15210b80::t_1dc4aee89aa4fb 178-179
+  s_fd925f15210b80::t_fe2e4f5df6d359 228
+skills/nexus-task/workflows/run.md
+  s_fd925f15210b80::t_2957dbb01da263 124
+tests/task-workflows.test.mts
+  s_fd925f15210b80::t_496aa39db7a662 21
+packs.json
+  s_fd925f15210b80::t_2957dbb01da263 70
+skills/nexus-task/references/task-schema.json
+  s_fd925f15210b80::t_2957dbb01da263 23,101
+skills/nexus/references/packs.md
+  s_fd925f15210b80::t_2957dbb01da263 13
+skills/nexus-task/workflows/setup.md
+  s_fd925f15210b80::t_2957dbb01da263 59
+docs/design.md
+  s_fd925f15210b80::t_ed8de7f845e855 215,218,265
+  s_fd925f15210b80::t_7039f4d9269594 33
+tests/helpers/task.mts
+  s_fd925f15210b80::t_65814378c76c0f 21
+skills/nexus-task/workflows/push.md
+  s_fd925f15210b80::t_7039f4d9269594 18,30-34,42-43,47-49,60,76,88
+  s_fd925f15210b80::t_f51eb111305367 3-13,15-17,19-28,35-41,44-46,50-59,61-69,71-75,77,79-83,85-87,89-95
+  s_fd925f15210b80::t_921aa0906dadb5 70
+  s_fd925f15210b80::t_7fc3521c4bd499 78
+  s_fd925f15210b80::t_496aa39db7a662 1-2,14,29,84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d0f5590f390886b455689130bc725f63954fb59f",
+  "prompts": {},
+  "sessions": {
+    "s_fd925f15210b80": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f27e3cd-ad2d-4120-9f36-8d349d7c2f3f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
