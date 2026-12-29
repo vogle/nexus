@@ -14,6 +14,10 @@
 
 - The pull request template lists `claude plugin test .` among the checks.
 
+### docs
+
+- The READMEs now say that Codex support is experimental, with what was checked, what does not work and what was not tried, and that it is reviewed at the end of January 2027.
+
 ## 1.13.0 — 2026-12-28
 
 ### core

@@ -1,6 +1,6 @@
 # Contributing to Nexus
 
-Thank you for helping. Nexus is a Claude Code and Codex plugin made of skills, agents and hooks; most changes are Markdown workflows and small TypeScript scripts run by Node.
+Thank you for helping. Nexus is a Claude Code plugin, with experimental Codex support, made of skills, agents and hooks; most changes are Markdown workflows and small TypeScript scripts run by Node.
 
 ## Before you start
 
