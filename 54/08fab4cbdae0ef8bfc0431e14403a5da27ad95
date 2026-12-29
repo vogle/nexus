@@ -1,0 +1,35 @@
+CHANGELOG.md
+  s_fd925f15210b80::t_7199482b302f28 17-20
+docs/design.md
+  s_fd925f15210b80::t_7199482b302f28 189
+  s_fd925f15210b80::t_3b1ea92b11f668 191-193
+README.md
+  s_fd925f15210b80::t_3b1ea92b11f668 49,51,60,66-67,69
+  s_fd925f15210b80::t_7199482b302f28 5-7,45-48,50,52-59,61-65,68,70-72,139
+README.ko.md
+  s_fd925f15210b80::t_7199482b302f28 5-7,45-48,50,52-59,61-65,68,70-72,139
+  s_fd925f15210b80::t_3b1ea92b11f668 49,51,60,66-67,69
+CONTRIBUTING.md
+  s_fd925f15210b80::t_3b1ea92b11f668 3
+README.ja.md
+  s_fd925f15210b80::t_3b1ea92b11f668 49,51,55,60,66-67,69
+  s_fd925f15210b80::t_6fa5ebf5ccd00b 139
+  s_fd925f15210b80::t_7199482b302f28 5-7,45-48,50,52-54,56-59,61-65,68,70-71
+  s_fd925f15210b80::t_e3321bdd239283 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5408fab4cbdae0ef8bfc0431e14403a5da27ad95",
+  "prompts": {},
+  "sessions": {
+    "s_fd925f15210b80": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f27e3cd-ad2d-4120-9f36-8d349d7c2f3f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
