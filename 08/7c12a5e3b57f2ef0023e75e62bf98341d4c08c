@@ -1,0 +1,23 @@
+.claude-plugin/plugin.json
+  s_fd925f15210b80::t_9f903570ee36a8 3
+.codex-plugin/plugin.json
+  s_fd925f15210b80::t_ef11dde0398046 3
+CHANGELOG.md
+  s_fd925f15210b80::t_2f4c7e113bf798 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "087c12a5e3b57f2ef0023e75e62bf98341d4c08c",
+  "prompts": {},
+  "sessions": {
+    "s_fd925f15210b80": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f27e3cd-ad2d-4120-9f36-8d349d7c2f3f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
