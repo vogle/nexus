@@ -2,7 +2,9 @@
 
 [English](README.md) · 한국어 · [日本語](README.ja.md)
 
-Claude Code와 Codex에서 쓰는 허브 스킬과 워크플로 팩입니다. 팩마다 한 종류의 작업을 명시적인 승인을 거치는 짧은 단계들로 나누고, 범위가 좁은 일은 전담 에이전트에게 맡깁니다.
+Claude Code에서 쓰는 허브 스킬과 워크플로 팩이며, Codex 지원은 실험적입니다. 팩마다 한 종류의 작업을 명시적인 승인을 거치는 짧은 단계들로 나누고, 범위가 좁은 일은 전담 에이전트에게 맡깁니다.
+
+Nexus는 Claude Code에서 만들고 확인합니다. Codex 지원은 실험적입니다. 스킬은 Codex에서 로드되지만 여러 부분이 동작하지 않고, 1.0.0 이후에 추가한 기능은 Codex에서 시험하지 않았습니다. 자세한 내용은 [Codex 지원 (실험적)](#codex-지원-실험적)에 있습니다.
 
 ## 팩
 
@@ -39,6 +41,34 @@ Codex에서는 `/nexus`, `/nexus:dev`, `/nexus:arch`, `/nexus:qa`, `/nexus:idea`
   [plugins."nexus@vogle"]
   enabled = false
   ```
+
+## Codex 지원 (실험적)
+
+확인한 것:
+
+- 2026-12-11에 Codex CLI 0.175에서 `nexus`와 `dev` 스킬이 인식되었습니다. 2026-12-12에는 `$nexus:dev`로 `dev` 스킬이 실행되었습니다.
+- 같은 확인에서 `.codex/agents/`의 `dev-researcher` 에이전트 파일이 서브에이전트로 실행되었습니다. Codex는 신뢰한 프로젝트에서만 이 폴더를 읽습니다.
+- 2026-12-28에 Codex CLI 0.180.0에 플러그인이 경고 없이 설치되었습니다(스킬 8개와 가드 hook). 거기서 실행해 본 것은 없습니다.
+
+Codex에서 동작하지 않는 것:
+
+- 파일을 고치기 전에 묻지 않습니다. 가드 hook은 `/hooks`에서 신뢰한 뒤 git 명령을 거부하는 일만 하도록 되어 있습니다.
+- 에이전트 진행 표시, 상태 줄, 출력 스타일이 없습니다.
+- `allowed-tools`는 무시되므로 팩의 스크립트를 미리 허용하지 않습니다.
+- 읽기 전용 에이전트가 강제되지 않습니다.
+- 플러그인에 에이전트를 담을 수 없어서, 각 팩의 setup이 프로젝트에 복사하도록 되어 있습니다.
+- `/nexus:task run`과 `watch`는 Claude Code 세션만 띄우고 읽습니다. Codex 세션은 띄우지 못합니다.
+
+시험하지 않은 것:
+
+- Codex 플러그인에서 setup 실행.
+- 에이전트 파일의 모델과 effort가 적용되는지.
+- `dev`의 변경 하나를 plan부터 finish까지 진행하는 전체 흐름.
+- 다른 팩의 실행, 그리고 `task`의 `push`처럼 1.0.0 이후에 추가한 기능의 실행.
+
+새 기능은 Claude Code용으로만 만들고 시험합니다. Codex 지원은 2027년 1월 말에 다시 검토합니다. 쓰는 사람이 있다는 신호가 없으면 이후의 메이저 버전에서 제거합니다. Codex에서 Nexus를 쓰신다면 이슈를 남겨 주세요.
+
+Claude Code 안에서 Codex CLI를 쓰는 기능(image 팩의 `codex` 엔진, 다른 도구로 하는 리뷰)은 이와 별개이며 그대로 유지합니다.
 
 ## 빠른 시작
 
@@ -106,7 +136,7 @@ standard와 large 변경은 두 번 멈춰 승인을 받습니다. 코드를 쓰
 
 | 무엇 | 하는 일 | 자세히 |
 | --- | --- | --- |
-| 가드 hook | 플러그인으로 설치했을 때만 동작합니다. Claude가 보호 경로나 검사 설정(`.nexus/*.yaml`, CI, git hook, 린트·테스트 설정)을 고치기 전에 Claude Code가 확인을 묻습니다. hook을 건너뛰는 git 명령(`--no-verify`)과 강제 push는 거부됩니다. 꼭 필요하면 `! <명령>`이나 터미널에서 직접 실행하세요. Codex에서는 `/hooks`에서 hook을 신뢰한 뒤 git 명령 거부만 동작합니다. | [guard.md](skills/nexus/references/guard.md) |
+| 가드 hook | 플러그인으로 설치했을 때만 동작합니다. Claude가 보호 경로나 검사 설정(`.nexus/*.yaml`, CI, git hook, 린트·테스트 설정)을 고치기 전에 Claude Code가 확인을 묻습니다. hook을 건너뛰는 git 명령(`--no-verify`)과 강제 push는 거부됩니다. 꼭 필요하면 `! <명령>`이나 터미널에서 직접 실행하세요. Codex에서는 `/hooks`에서 hook을 신뢰한 뒤 git 명령 거부만 동작하도록 되어 있습니다. | [guard.md](skills/nexus/references/guard.md) |
 | 에이전트 진행 표시 | Claude Code 플러그인에서만, 2.1.287 이상에서 동작합니다(서브에이전트마다 나오는 줄은 2.1.326 이상). 서브에이전트 줄마다 이름, 모델, effort, 시간, 토큰, 상태, 현재 작업을 보여 주고, 토큰이 3분 동안 그대로면 `⚠️`를 붙입니다(긴 테스트 중에도 뜰 수 있습니다). 입력창 위에는 두 줄을 보여 줍니다. 하나는 Nexus 단계와 기다리는 일이고(Nexus 상태 줄을 설치한 프로젝트에서는 숨김), 다른 하나는 지금 도는 에이전트로 단계가 없어도 나옵니다. 둘 다 없으면 줄도 없습니다. 지금 도는 에이전트 줄은 2.1.358에서 시험했고, 오래된 Claude Code에서는 나오지 않을 수 있습니다. `[-]`나 `ctrl+x ctrl+a`로 접고, `ctrl+x ctrl+a`로 다시 폅니다. `/config`에서 `agent_rows`, `stage_line`, `agent_line`을 끌 수 있습니다. 격리 없이 사용자 권한으로 돌지만 파일과 에이전트 목록을 읽고 화면을 그리기만 합니다. | [register.tsx](hooks/progress/register.tsx) |
 | `.nexus/.local/` | 세션 상태와 빌드 실행 기록이 들어 있어, 중간에 끊긴 빌드를 이어 갈 수 있습니다. git에서 스스로 제외되니 커밋하지 마세요. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 다른 도구로 리뷰 | 기본은 꺼져 있습니다. `.nexus/dev.yaml`에서 `review.other_host`를 `true`로 설정하면, 서브에이전트를 쓸 수 없을 때 다른 도구의 CLI(PATH의 `codex`나 `claude`)로 리뷰하고, 리뷰어가 읽는 파일은 보호 파일까지 그 도구의 서비스로 전송됩니다. | [review.md](skills/nexus-dev/workflows/review.md) |

@@ -2,7 +2,9 @@
 
 English · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-A hub skill and workflow packs for Claude Code and Codex. Each pack turns one kind of work into a short series of stages with explicit approvals, and hands the narrow parts to focused agents.
+A hub skill and workflow packs for Claude Code, with experimental Codex support. Each pack turns one kind of work into a short series of stages with explicit approvals, and hands the narrow parts to focused agents.
+
+Nexus is built and checked in Claude Code. Codex support is experimental: the skills load there, several parts do not work, and features added since 1.0.0 were not tried in Codex. See [Codex support (experimental)](#codex-support-experimental).
 
 ## Packs
 
@@ -39,6 +41,34 @@ Use one method per tool. Two methods in the same tool load every skill twice; `/
   [plugins."nexus@vogle"]
   enabled = false
   ```
+
+## Codex support (experimental)
+
+Checked:
+
+- On 2026-12-11, with Codex CLI 0.175, Codex recognized the `nexus` and `dev` skills. On 2026-12-12, `$nexus:dev` ran the `dev` skill.
+- In the same check, the `dev-researcher` agent file in `.codex/agents/` ran as a subagent. Codex reads that folder only in a trusted project.
+- On 2026-12-28, the plugin installed in Codex CLI 0.180.0 without a warning (eight skills and the guard hook). Nothing was run there.
+
+Does not work in Codex:
+
+- No question before a file edit. The guard hook is meant only to refuse git commands, after you trust it in `/hooks`.
+- No agent progress lines, status line or output style.
+- `allowed-tools` is ignored, so it does not pre-approve the packs' scripts.
+- Read-only agents are not enforced.
+- The plugin cannot ship agents, so each pack's setup is written to copy them into the project.
+- `/nexus:task run` and `watch` start and read Claude Code sessions only. They cannot start a Codex session.
+
+Not tried:
+
+- Setup under the Codex plugin.
+- Whether the model and effort in the agent files apply.
+- A whole `dev` change, from plan to finish.
+- Running the other packs, and the features added since 1.0.0, such as `task` `push`.
+
+New features are built and tested for Claude Code only. Codex support is reviewed at the end of January 2027: with no sign that anyone uses it, it is removed in a later major version. If you use Nexus in Codex, please open an issue.
+
+Using the Codex CLI from inside Claude Code (the image pack's `codex` engine, and review by the other tool) is a different thing and stays.
 
 ## Quick start
 
@@ -106,7 +136,7 @@ Commit both files. Setup shows a new file in full, and an existing one as a diff
 
 | What | What it does | Details |
 | --- | --- | --- |
-| A guard hook | Plugin only. Before Claude edits a protected path or a check config (`.nexus/*.yaml`, CI, git hooks, lint and test settings), Claude Code asks you. Git commands that skip hooks (`--no-verify`) or force-push are refused; run them yourself with `! <command>` or in a terminal. In Codex, only the git part works, after you trust the hook in `/hooks`. | [guard.md](skills/nexus/references/guard.md) |
+| A guard hook | Plugin only. Before Claude edits a protected path or a check config (`.nexus/*.yaml`, CI, git hooks, lint and test settings), Claude Code asks you. Git commands that skip hooks (`--no-verify`) or force-push are refused; run them yourself with `! <command>` or in a terminal. In Codex, only the git part is meant to work, after you trust the hook in `/hooks`. | [guard.md](skills/nexus/references/guard.md) |
 | Agent progress | Claude Code plugin only, 2.1.287 or later (each subagent's row 2.1.326). Each subagent's row shows name, model, effort, time, tokens, state and current work, with `⚠️` after 3 minutes without a token change (a long test run can cause it). Above the prompt, one line shows the Nexus stage and what it waits for (not where the Nexus status line is installed), and one the agents running now, with or without a stage; with neither there is no line. The running agents line may be missing on an older Claude Code; it was tested on 2.1.358. `[-]` or `ctrl+x ctrl+a` folds both, `ctrl+x ctrl+a` shows them again. Turn `agent_rows`, `stage_line` or `agent_line` off in `/config`. It runs unsandboxed with your permissions; it only reads files and the agent list, and draws. | [register.tsx](hooks/progress/register.tsx) |
 | `.nexus/.local/` | Session state and build run records, so an interrupted build can resume. It ignores itself in git; never commit it. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | Review on the other host | Off by default. When you set `review.other_host` to `true` in `.nexus/dev.yaml`, a review that cannot use a subagent runs on the other tool's CLI (`codex` or `claude` on the PATH), and the files it reads, protected ones included, go to that tool's service. | [review.md](skills/nexus-dev/workflows/review.md) |
