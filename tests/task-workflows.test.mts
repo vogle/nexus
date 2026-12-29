@@ -18,7 +18,7 @@ import {
 } from './helpers/task.mts';
 
 const noErrors: string[] = [];
-const WORKFLOW_NAMES = ['setup', 'pull', 'run', 'sync', 'watch'];
+const WORKFLOW_NAMES = ['setup', 'push', 'pull', 'run', 'sync', 'watch'];
 
 describe('task settings: references/task-schema.json and task-template.yaml (REQ-3, REQ-12)', () => {
   const schema = readJson(SCHEMA);

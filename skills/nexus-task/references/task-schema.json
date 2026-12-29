@@ -20,7 +20,7 @@
           "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
         },
         "status": {
-          "description": "ok: gh is installed and logged in. unavailable: setup did not find a working gh; pull, run and sync stop until setup is run again.",
+          "description": "ok: gh is installed and logged in. unavailable: setup did not find a working gh; pull, push, run and sync stop until setup is run again.",
           "enum": ["ok", "unavailable"]
         }
       }
@@ -98,7 +98,7 @@
       "additionalProperties": false,
       "properties": {
         "language": {
-          "description": "The language of the comments sync writes. auto: the language of each task record (its language field, which pull works out from the issue text, so a comment is in the language the issue was written in). ko, ja or en: that language for every comment. A file without comments is auto. This is not language.conversation (what the skill says to the user); it is what the people who read the issue see.",
+          "description": "The language of the comments sync writes. auto: the language of each task record (its language field, which pull works out from the issue text, so a comment is in the language the issue was written in). ko, ja or en: that language for every comment. A file without comments is auto. This is not language.conversation (what the skill says to the user); it is what the people who read the issue see. A fixed ko, ja or en is also the language push writes a new issue in, unless the user or the project's rules name another.",
           "default": "auto",
           "enum": ["auto", "ko", "ja", "en"]
         }

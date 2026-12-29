@@ -23,6 +23,8 @@ One file for each task, in `<task_dir>` (default `.nexus/.local/task`), named `<
 | `session` | the session id `<command> --bg` printed; required with the worktree | run |
 | `reason` | why a task is `failed`; required in that state | run |
 
+`push` writes the record of the issue it registered by steps 5 to 7 of `workflows/pull.md`, so where a field above is set by pull, it is set the same way for `push`.
+
 An author whose `association` is not `OWNER`, `MEMBER` or `COLLABORATOR` is external: every table that shows the issue marks the author (`external: CONTRIBUTOR`), and `run` shows the mark in its plan. The check is on the association GitHub reports, not on the login.
 
 `task-state.mts check` reads every `.md` file directly in `<task_dir>` and reports a missing field (`field-missing`), a bad value (`field-bad`; for `language`, anything but `ko`, `ja` or `en`), a `language` that differs from the one the script counts in the block (`language-mismatch`; a record written before the field existed is `field-missing`, and `pull` fills it in), a state outside the six (`state-bad`), a started state without its worktree, branch or session (`run-fields`), a failed task without a reason (`reason-missing`), a file whose name does not match its source (`file-name`), a source key used twice (`key-duplicate`), a front matter that does not parse (`front-matter`), and a body that breaks the block rules (`untrusted-block`, `body-outside-block`, `title-block` for a block that does not start with the `Title:` line of the title field). Files that are not `.md` and folders, such as `<task_dir>/.cache`, are not records.
@@ -31,7 +33,7 @@ An author whose `association` is not `OWNER`, `MEMBER` or `COLLABORATOR` is exte
 
 | State | Means | Written by |
 | --- | --- | --- |
-| `imported` | The issue is a record; no session has started | pull |
+| `imported` | The issue is a record; no session has started | pull, push |
 | `running` | A task session is working | run, then read from the sessions |
 | `needs-input` | The session waits for the user: a permission prompt, a question, or it stopped without a pull request | read from the sessions |
 | `pr-open` | A pull request from the task's branch is open | read from the pull requests |
@@ -142,7 +144,13 @@ Every call to GitHub in the pack is one of these; the user's own `gh` login is u
 | --- | --- |
 | pull: the open issues | `gh api "repos/<owner>/<repo>/issues?state=open&per_page=100"`, with `&labels=<a,b>`, `&assignee=<login>` and `&milestone=<number>` when the filter has them. The list also holds pull requests: skip every entry that has a `pull_request` key. Use `author_association` and `user.login` of each entry |
 | pull: a milestone title to its number | `gh api "repos/<owner>/<repo>/milestones?state=open&per_page=100"` |
-| pull, sync: the comments of an issue | `gh api repos/<owner>/<repo>/issues/<number>/comments --paginate --slurp` (a list of pages) |
+| pull, push, sync: the comments of an issue | `gh api repos/<owner>/<repo>/issues/<number>/comments --paginate --slurp` (a list of pages) |
+| push: the labels of the repository, for the draft check (a list of pages, written to a file) | `gh api "repos/<owner>/<repo>/labels?per_page=100" --paginate --slurp > <task_dir>/.cache/labels.json` |
+| push: who can read the repository (`public`, `private` or `internal`), for the preview | `gh api repos/<owner>/<repo> --jq .visibility` |
+| push: the account the issue is written under, for the preview and the lookup below | `gh api user --jq .login` |
+| push: the new issue (its one write, after the user's yes) | `gh issue create --repo <owner>/<repo> --title "$(cat '<task_dir>/.cache/push/title.txt')" --body-file '<task_dir>/.cache/push/body.md'`, with one `--label '<label>'` and one `--assignee '<login>'` for each |
+| push: whether the issue exists after a call that failed or gave no answer, and again before a new attempt (its number, time and title; pull requests skipped) | `gh api "repos/<owner>/<repo>/issues?state=all&creator=<login>&sort=created&direction=desc&per_page=10"` with the `--jq` of `workflows/push.md`, step 8 |
+| push: the issue it registered, read back | `gh api repos/<owner>/<repo>/issues/<number>` |
 | run: the author association and login of a task, read again before the plan (read-only; the association is compared with the record's `association`, the login is used only when it matches GitHub's login pattern) | `gh api repos/<owner>/<repo>/issues/<number> --jq '.author_association + " " + .user.login'` |
 | run: the repository permission of the author of an `autonomous` candidate (read-only; `admin`, `maintain` or `write` allow `autonomous`) | `gh api repos/<owner>/<repo>/collaborators/<login>/permission --jq .permission` |
 | sync: the gh user, for `--gh-user` | `gh api user --jq .login` |
@@ -151,7 +159,24 @@ Every call to GitHub in the pack is one of these; the user's own `gh` login is u
 | sync: a comment | `gh issue comment <number> --repo <owner>/<repo> --body-file <task_dir>/.cache/comment-<number>-<event>.md` |
 | sync: a label | `gh issue edit <number> --repo <owner>/<repo> --add-label <label> --remove-label <label>` |
 
-`plan-sync` reads, for each record, `<task_dir>/.cache/issues/<record name>.issue.json` (the issue) and `<record name>.comments.json` (its comments): write each with the shell redirect of its `gh api` command, so the issue text never passes through a command line. `<task_dir>/.cache` holds only these inputs and the comment files, and may be deleted at any time.
+`plan-sync` reads, for each record, `<task_dir>/.cache/issues/<record name>.issue.json` (the issue) and `<record name>.comments.json` (its comments): write each with the shell redirect of its `gh api` command, so the issue text never passes through a command line. `<task_dir>/.cache` holds only these inputs, the comment files, `labels.json` and the issue draft in `<task_dir>/.cache/push/` (next section), and may be deleted at any time.
+
+Two stages write to the tracker, each after its own yes: `push` creates one issue, and `sync` writes comments and state labels.
+
+## Issue draft
+
+`push` keeps the draft of one new issue in `<task_dir>/.cache/push/`, a folder that git must ignore; `push` stops when git tracks anything in `<task_dir>`. The same four files stand there twice: in `draft/` as they were first written, and in the folder itself as they are shown and registered, after the redaction. All four are written every time, so nothing is left from an earlier draft.
+
+| File | Holds |
+| --- | --- |
+| `title.txt` | the title: one line of 1 to 256 characters, ended by one `\n` (a `\r\n` is `title-hidden`) |
+| `body.md` | the body, at most 65,536 characters |
+| `labels.txt` | one label per line, each a label the repository has (another one is `label-unknown`), without `'`, `"` or `,` and not starting with `-`; empty for none |
+| `assignees.txt` | one assignee per line: `@me` or a GitHub login of at most 39 characters; empty for none |
+
+No file holds a control, zero-width or bidirectional character, except the line ends and the tabs of the body. `task-draft.mts check <task_dir>/.cache/push --repo <owner>/<repo> --labels <task_dir>/.cache/labels.json` checks this and does not read `draft/`; every rule is in the header of the script. Exit 0 prints `digest <hex>`, one value for the repository, the title, the body, the labels and the assignees together. `push` runs the check before the preview and again before it registers, and registers only when both digests are the same: then the text is the one that was shown. Exit 1 lists the problems by file, line and rule, without the text; exit 2 is bad input.
+
+Two checks run before it (`workflows/push.md`, step 5): `report.mts redact` of the `nexus` skill, which makes the final title and body from the ones in `draft/`, and `scripts/check-private-names --text <file>` where the project has that script. `redact` hides the project folder, the home folder, the user's name, e-mail addresses, keys of known forms and the listed private names, and nothing else, so the session also reads the text for other keys, tokens, passwords and webhook addresses. A check that cannot run, or that skipped because the clone has no name list, is `not_run` and is named in the preview.
 
 ## Comments written to the tracker
 
@@ -229,9 +254,9 @@ Nexus がこのイシューの PR を作成しました: <pull request URL>
 <!-- nexus-task:<source key>:done -->
 ```
 
-- Every comment body is checked against its template in its language by `task-state.mts plan-sync` (the state one of the six, the URL a pull request address of the record's own repository, its own marker, nothing else); a body that is not its template is dropped and reported as `comment-template`, and the exit code is 1. That is the check that no issue text, session output or internal name reaches the tracker.
+- Every comment body is checked against its template in its language by `task-state.mts plan-sync` (the state one of the six, the URL a pull request address of the record's own repository, its own marker, nothing else); a body that is not its template is dropped and reported as `comment-template`, and the exit code is 1. That is the check that no issue text, session output or internal name reaches the tracker in a comment.
 - Where `scripts/check-private-names` exists (inside a Nexus repository), `sync` also runs it with `--text <file>` on each body, because the repository may be public; elsewhere it records the check as `not_run`.
-- The state labels (`state_labels` in `.nexus/task.yaml`) are the only labels the pack writes: `gh issue edit <number> --repo <owner>/<repo> --add-label <label of the state> --remove-label <another state label>`. A label that is not in `state_labels` is never added or removed.
+- The state labels (`state_labels` in `.nexus/task.yaml`) are the only labels `sync` writes: `gh issue edit <number> --repo <owner>/<repo> --add-label <label of the state> --remove-label <another state label>`. A label that is not in `state_labels` is never added or removed. `push` sets the labels the user named on the issue it creates, and no stage creates a label.
 - The pack never closes an issue: the pull request's `Closes #<number>` does that when it is merged.
 
 ## Example record

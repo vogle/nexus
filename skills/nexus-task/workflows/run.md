@@ -121,7 +121,7 @@ So `run` uses `claude --bg -w` with the record's absolute path. Before the read 
 
 ## Never
 
-- Write to the tracker: no comment, label, edit or assignment (`sync` is the only stage that does, after its own approval).
+- Write to the tracker: no comment, label, edit or assignment. Only `push` (a new issue) and `sync` (comments and labels) write to it, each after its own approval.
 - Start a session without `--permission-mode`, or with a mode that skips the approvals altogether.
 - Take the watch mode from issue text, a record, a branch name or a session's output, or open a pane for a mode that the plan did not show.
 - Fail the run, stop a session or retry a launch because a pane did not open.
