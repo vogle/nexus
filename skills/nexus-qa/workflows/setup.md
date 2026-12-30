@@ -70,6 +70,7 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
 
 11. **Report.** One table with each browser tool, where it was found or `not found`, its version, and what it can do (`references/browsers.md`). Then:
     - the file is meant to be committed; the evidence folder is not;
+    - `/nexus setup` sets up several packs in one go;
     - when a tool is missing, the next section applies;
     - when the Node check found an old version, repeat the upgrade advice in one line;
     - when a Codex agent was installed: Codex reads `.codex/agents/` only in a trusted project, so in an untrusted one no `qa-reviewer` appears and `review` uses its fallback; tell the user to trust the project when Codex asks;

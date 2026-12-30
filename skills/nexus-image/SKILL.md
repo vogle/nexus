@@ -2,7 +2,7 @@
 name: nexus:image
 description: "Nexus image workflow: setup and make. Makes bitmap images (icons, illustrations, UI mockups, pictures for a document) with an outside engine and brings the result into the project, because Claude Code cannot generate images itself. Four engines: Codex CLI's built-in image tool (default, on a ChatGPT sign-in, no key), the OpenAI Images API, the Gemini API (Nano Banana) and the Antigravity CLI (agy, which runs only after the user acknowledges its terms risk in a personal file kept out of git). Saves each image under the project's output folder without ever replacing a file (-v2, -v3), writes a sidecar JSON with the prompt, engine, model, source and time, looks at every result and reports the saved path, the final prompt and the engine. Edits, variants and several images are inputs of make. The paid API engines run only after the user has seen the number of images and the engine and said yes. Use when the user types /nexus:image or $nexus:image, or asks to generate, edit or vary an image with this workflow."
 argument-hint: "[setup|make] <what to make>"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news *)
 ---
 
 # image
@@ -134,6 +134,8 @@ node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLA
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
 - Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep the prompt, secrets and anything taken from a file out of it; it shows on the screen.
 - These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing, or installed in another place than this skill), or when `node` is missing; do not mention a failure unless the user asks.
+
+**Setup notice.** With the first tool call of a stage, once per session, also run `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news "${CLAUDE_PROJECT_DIR}"` as a parallel call in the same message, and show what it prints as one short notice in the user's language. Never stop or delay the stage for it: when it prints nothing, fails or is missing, go on and say nothing about it. Skip it in Codex and when `node` is missing.
 
 ## Handoff between stages
 

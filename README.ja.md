@@ -73,27 +73,23 @@ Claude Code の中から Codex CLI を使う機能（image パックの `codex` 
 ## クイックスタート
 
 ```
-/nexus setup                         # 共有設定：.nexus/project.yaml
-/nexus:dev setup                     # dev の設定とエージェント：.nexus/dev.yaml
+/nexus setup                         # 共有設定と、選んだパックの設定：.nexus/*.yaml
 /nexus:dev plan add payment retries  # 変更を始める
 /nexus:arch intake                   # RFP を要件一覧にまとめる
-/nexus:qa setup                      # qa の設定とブラウザーツール：.nexus/qa.yaml
 /nexus:qa plan checkout-smoke        # 作成済みの Web アプリのブラウザーテスト計画
-/nexus:idea setup                    # idea の設定とリサーチツール：.nexus/idea.yaml
 /nexus:idea review <idea>            # アイデアを検討する。先に前提を確認してもらう
 /nexus:idea research <id>            # ブリーフの未解決の質問ごとに出典を探す
-/nexus:ui setup                      # ui の設定、スタック、ブラウザーツール：.nexus/ui.yaml
 /nexus:ui direction <id>             # ブリーフ、スケッチ 3 つ、選んだ案を磨く、承認する DESIGN.md
-/nexus:task setup                    # task の設定：.nexus/task.yaml
 /nexus:task pull 12 15               # GitHub の Issue をタスクの記録として取り込む
 /nexus:task push <内容>              # 新しい GitHub の Issue を登録。全文を確認して承認してから投稿
 /nexus:task run                      # タスクごとに専用の worktree でバックグラウンドセッションを 1 つ起動
                                      # run.approvals が attended（既定）なら計画とコミットの承認はセッションごとに自分で行う（claude attach <id>）、autonomous（.nexus/.local/task.yaml で設定）ならプルリクエストまで進み、レビューはプルリクエストで行う
 /nexus:task watch [12 15]            # 動いているセッションの様子を一目で：要約行（既定、読み取り専用）、または tmux・Rex のセッションごとのペイン、閉じるのは /nexus:task watch close
-/nexus:image setup                   # image の設定とエンジンの確認：.nexus/image.yaml
 /nexus:image make <内容>             # Codex（既定）で画像を作る。有料の API エンジンは先に確認
 /nexus report                        # vogle/nexus にバグ報告や機能要望を投稿する。文面は先に自分で確認する
 ```
+
+`/nexus setup` を 1 回実行すれば、共有設定とパックの設定をまとめて行えます。インストール済みの各パックに setup が必要かを表示し、どれを設定するかを尋ねてから、1 回のプレビューと 1 回の承認でファイルを書き込みます。エージェントのコピーなど、その後の手順は別に確認します。`task` は setup が必須、`dev` は推奨で、ほかのパックは setup なしでも動きます。`/nexus setup dev qa` のようにパックを指定でき、各パックの setup（`/nexus:dev setup` など）も引き続き単独で使えます。パックを新しくインストールしたとき、または前回の確認時点で設定ファイルがあったパックのテンプレートに設定項目が増えたときは、次の `/nexus setup` か、パックのコマンドで最初にステージを実行するときに 1 回だけ知らせます。
 
 `/nexus:dev` を何も付けずに実行すると、次のステージを選べます。
 
@@ -128,7 +124,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | ファイル | 作成元 | 内容 |
 | --- | --- | --- |
 | `.nexus/project.yaml` | `/nexus setup` | 目的、言語、保護パス |
-| `.nexus/dev.yaml` | `/nexus:dev setup` | テストとリントのコマンド、git とコミットのルール、エージェントのモデル |
+| `.nexus/dev.yaml` | `/nexus:dev setup` または `/nexus setup` | テストとリントのコマンド、git とコミットのルール、エージェントのモデル |
 
 両方のファイルをコミットしてください。setup は書き込む前に、新しいファイルは全体を、既存のファイルは diff を表示します。
 
@@ -141,7 +137,7 @@ standard と large の変更は二回止まって承認を求めます。コー�
 | `.nexus/.local/` | セッションの状態とビルドの実行記録が入り、中断したビルドを再開できます。git では自分自身を除外するので、コミットしないでください。 | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | 別のツールでレビュー | 既定ではオフです。`.nexus/dev.yaml` で `review.other_host` を `true` にすると、サブエージェントを使えないときに別のツールの CLI(PATH 上の `codex` か `claude`)でレビューし、レビュアーが読むファイルは保護ファイルも含めてそのツールのサービスに送られます。 | [review.md](skills/nexus-dev/workflows/review.md) |
 | 文章ルール | `skills/nexus/references/writing/` に韓国語・日本語・英語の文章ルールがあります。文書とコミット文を書くエージェントは `prose-check` を実行し、`hard` の指摘を直します。 | [writing/](skills/nexus/references/writing/) |
-| Node 22.18 以上 | チェックスクリプト(`prose-check`、`trace-check`、`report-check`、`brief-check`、`design-check`、`aside-evidence`、`agent-check`)は Node が直接実行する TypeScript ファイル(`.mts`)なので、Node 22.18 以上が必要です(22.18 と 23.6 から type stripping が既定でオンです)。setup が `node --version` を確認し、上げ方を案内します。フックとステータスラインは JavaScript なので、古い Node でも動きます。 | [nodejs.org](https://nodejs.org/api/typescript.html) |
+| Node 22.18 以上 | チェックスクリプト(`prose-check`、`trace-check`、`report-check`、`brief-check`、`design-check`、`aside-evidence`、`agent-check`、`setup-check`)は Node が直接実行する TypeScript ファイル(`.mts`)なので、Node 22.18 以上が必要です(22.18 と 23.6 から type stripping が既定でオンです)。setup が `node --version` を確認し、上げ方を案内します。フックとステータスラインは JavaScript なので、古い Node でも動きます。 | [nodejs.org](https://nodejs.org/api/typescript.html) |
 | RFP ファイル | `arch` は RFP ファイルをお使いのマシン上で読みます。ファイルのテキストはセッションがすでに使っているモデルサービスにだけ送られ、それ以外は何もアップロードしません。Excel ファイルは Node（22.18 以上）だけで読み書きでき、希望すれば CSV でも書き出せます。 | [export.md](skills/nexus-arch/workflows/export.md) |
 | ブラウザーツール | `qa` は agent-browser、Aside、Playwright のうち、インストール済みで動く最初のツールで計画を実行します（agent-browser が先頭なのは、ホスト一覧を自分で守り、ユーザー自身が行う手順を見えるウィンドウで行えるためです）。`Kind: debug` のシナリオはバグやコンソールのロジックを調べ、Chrome DevTools MCP があればその上で、なければ agent-browser で実行し、承認済みの計画に書かれた読み取り専用の `js:` 式でのみページの状態を読みます。どれも任意で、足りないツールのインストール方法は `/nexus:qa setup` が案内し、各ツールのバージョンを表示して、古いものは確認のうえでアップグレードします。`perf` チェックは Chrome DevTools MCP サーバーでパフォーマンストレースと Lighthouse 監査（アクセシビリティ、SEO、ベストプラクティスを見るもので、パフォーマンスは見ません）を行い、読み取り専用で、シナリオは実行せず、ツールの順序にも入りません。サインイン済みのブラウザーには個人情報が映ることがあるため、スクリーンショットとログは git の外の `.nexus/.local/qa` に保存されます。 | [browsers.md](skills/nexus-qa/references/browsers.md) |
 | デザインチェック | `ui` は決定論的なチェックだけでブロックします。`design-check lint` の Floor ルールは常にブロックし（グラデーションの文字、ダミーテキスト、コントラスト 4.5:1 未満）、Reflex ルールは `DESIGN.md` に理由付きの例外を書かない限りブロックし（フレームワーク既定のインディゴ、同じカード 3 枚、ガラス調パネルなど。`references/lint-rules.md`）、Finish ルールはブロックしません。スケッチは HTML ファイルで、画像は生成せず、デザインサービスには何も送りません。スクリーンショットは git の外の `.nexus/.local/ui` に置きます。 | [lint-rules.md](skills/nexus-ui/references/lint-rules.md) |

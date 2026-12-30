@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### core
+
+- `/nexus setup` now also sets up the packs in one run: after the shared settings it shows a table of the packs (installed, setup need, settings state), asks one question about which to set up, follows each picked pack's own setup, and writes their files after one preview and one approval. The steps a pack's setup has after its write, such as agents, folders and git checks, keep their own questions, and the `agy` terms acknowledgement of `image` is still its own yes. `/nexus status` shows the need and the settings state too.
+- `/nexus setup <pack>...` (such as `/nexus setup dev qa`) picks the packs without asking. Each pack's own setup still works alone.
+- Each pack has a setup need, `required` (`core`, `task`), `recommended` (`dev`) or `optional` (the others), in the core catalog and as `setup` in `packs.json`.
+- New: a one-time notice, at the next `/nexus setup` or when a pack command first runs a stage in a session, of a newly installed pack, and of settings keys a pack's template gained since the last check, for a pack that already had its settings file (`scripts/setup-check.mts`, Node 22.18 or newer). It needs a `.nexus` folder, keeps what it has seen in `.nexus/.local/seen.json` outside git, and says nothing the first time.
+
 ### task
 
 - New stage `push` (`/nexus:task push <what the issue should say>`, `$nexus:task push` in Codex): registers one new GitHub issue from your words. GitHub only.

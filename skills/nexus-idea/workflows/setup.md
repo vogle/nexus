@@ -57,6 +57,7 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
 
 9. **Report.** One table with each research tool, where it was found or `not found`, and whether research may use it. Then:
    - the file is meant to be committed;
+   - `/nexus setup` sets up several packs in one go;
    - when the Node check found an old version, repeat the upgrade advice in one line;
    - what a query can reveal: research sends queries to outside services, and the next section says how `search.generalize` limits it;
    - when a Codex agent was installed: Codex reads `.codex/agents/` only in a trusted project, so in an untrusted one no `idea-researcher` or `idea-reviewer` appears and research uses its fallbacks; tell the user to trust the project when Codex asks;

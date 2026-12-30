@@ -49,6 +49,7 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
 
 9. **Report.** One table with `gh`, its login, the repository, the command and its version, the approvals mode, the watch mode, the permission mode, the cap and the filter. Then:
    - `.nexus/task.yaml` is meant to be committed; the task folder and the personal file `.nexus/.local/task.yaml` (the command, the approvals mode and the watch mode) are not: the personal file is not committed, and a value of those three settings in the committed file is refused;
+   - `/nexus setup` sets up several packs in one go;
    - when the tracker is unavailable, the next section applies;
    - when the Node check found an old version, repeat the upgrade advice in one line;
    - the next stage is `pull`;

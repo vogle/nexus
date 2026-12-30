@@ -2,7 +2,7 @@
 
 # setup
 
-Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. Detect what the project already shows, confirm it with the user, ask only what cannot be read, and write nothing before the user approves the preview. Each pack's own settings are set by that pack's setup (`/nexus:dev setup` for `.nexus/dev.yaml`).
+Create or update `.nexus/project.yaml`, the settings every Nexus pack shares. Detect what the project already shows, confirm it with the user, ask only what cannot be read, and write nothing before the user approves the preview. Each pack's own settings are set by that pack's setup (`/nexus:dev setup` for `.nexus/dev.yaml`); this workflow also runs those setups for several packs at once (**Packs** below).
 
 Reply to the user in `language.conversation` (SKILL.md, Language).
 
@@ -11,6 +11,7 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
 ## When
 
 - `/nexus setup` (Claude Code) or `$nexus setup` (Codex).
+- `/nexus setup dev qa` sets up those packs after the shared settings.
 - A pack skill found no `.nexus/project.yaml` and the user chose to set it up.
 - Run it again whenever a language or the protected paths change.
 
@@ -67,16 +68,61 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
    - neither: say in one line that commits and pull requests carry Claude Code's text by default, then ask one question: keep it (recommended), hide it (the commit text, the pull request text and the session link), or use other text. For other text, ask for the commit text, the pull request text or both; a text the user leaves out keeps Claude Code's default, and an empty one hides it. For hide and for other text, then ask where: only for me (`.claude/settings.local.json`, not committed) or for the whole team (`.claude/settings.json`, committed).
    Run the command with `--dry-run` first: `--mode off`, or `--mode custom` with `--commit '<text>'`, `--pr '<text>'` or both (only the texts the user gave; write a `'` inside as `'\''`), and `--scope local` or `--scope project`. Show the change as a diff of that key, and on yes run it without `--dry-run`, then read the file back. `settings_target` and `outside_project` mean what they mean in step 9, and `--allow-outside` is added only on the same yes. When the script exits 1 (one of the three settings files is not valid JSON), it wrote nothing: show its message. A user who later wants the default back runs it with `--mode default`. Record `attribution: set` after a write, or `attribution: declined` when the user keeps the default (one-line diff before writing). Hiding the text changes only what Claude Code adds; it says nothing about who wrote the change, and a project's own rules on disclosing AI help still apply.
 
-11. **Report.** One table of the saved values, then:
+11. **Packs.** Set up the packs as **Packs** below says. It comes after the optional steps because steps 8 and 10 still write `.nexus/project.yaml`: the shared settings are then finished before any pack's setup reads them.
+
+12. **Report.** One table of the saved values, then:
    - the file is meant to be committed;
    - if `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there, and never edit them yourself;
    - when the Node check found an old version, repeat the upgrade advice in one line;
-   - the next step from `workflows/status.md` step 5 (usually the setup of each installed pack, such as `/nexus:dev setup`).
+   - when packs were set up: one table of the files written and not written, and for each pack the notes of its setup's Report step;
+   - the next step from `workflows/status.md` step 5: `/nexus setup` only while `.nexus/project.yaml` is missing or an installed `recommended` pack is `missing`, otherwise the pack skill that fits. List each installed `required` pack other than `core` that is `missing` with the note that it needs its setup before its first use (`/nexus setup <pack>`); that alone is no reason to recommend `/nexus setup`. List each `optional` pack without settings as working with its defaults.
+
+## Packs
+
+Step 11: set up several packs with one question, one preview and one approval. `<setup-check>` is defined in `SKILL.md` → Setup check.
+
+Once `.nexus/project.yaml` exists, and before step 1, run the `<setup-check>` command once with `news` in place of `status`, and show what it prints as one short notice. It records what it has seen in `.nexus/.local/seen.json` and creates that folder with a `.gitignore` that keeps it out of git, which a pack's personal file needs (`git check-ignore`). When it prints nothing or fails, go on and say nothing about it.
+
+1. **Table.** Run `<setup-check>` and show one table: pack, installed, need, settings state, and what was detected when known. The state is `missing`, `saved`, `new-keys` with the key names, `unreadable` with the reason, or `-` for a pack that is not installed. Detected means something this session already saw that bears on a pack, such as a web app for `qa` and `ui` or a GitHub remote for `task`; leave it empty otherwise and run nothing to fill it. For `new-keys`, say in the table's note that the pack works without those keys (its defaults apply) and that some keys are names the user chooses, so skipping is fine. `unreadable` means that the narrow reader of `setup-check.mts` could not read the file (for example one with an anchor or an alias): the file may still be valid YAML and the pack may still work, and `/nexus:<pack> setup` (`/nexus setup` for `core`) reads the file itself and shows what it finds.
+   The script looks only at the folders next to this skill. With skill folders, a pack it shows as `no` may be installed elsewhere: check as `workflows/status.md` step 1b does, count a pack found there as installed, and take `missing` or `saved` from whether its settings file exists. When the script cannot run (`node` missing or older than 22.18) or exits 2, build the table that way from `references/packs.md` and say that new keys were not checked.
+
+2. **Pick.** `core` is the shared settings above and is never offered.
+   - Names after the command (`/nexus setup dev qa`) pick the packs; ask no question. `core` as a name means the shared settings only. A name that is unknown or not installed: name it, skip it and go on with the others.
+   - Without names, when no installed pack but `core` is `missing` or `new-keys`: say that every pack is set up, name any `unreadable` file with its reason, and ask nothing about packs.
+   - Otherwise ask one question, laid out as `references/output-style.md` → Questions says: which installed packs to set up now. The host's question tool takes at most four options, so never offer one option per pack. Offer:
+     - the installed packs that are `missing` and `required` or `recommended`, named in the description (recommended);
+     - all installed packs that are `missing` or `new-keys`;
+     - none for now.
+
+     The user can also type pack names as free text. When the first option would name no pack, leave it out and recommend none for now. Never preselect a pack only for `new-keys`. With no pack picked, skip steps 3 to 6.
+
+3. **Prepare** each picked pack, in the order of the catalog (`references/packs.md`). At its turn read its `workflows/setup.md` in the folder where step 1 found that pack (the `nexus-<pack>` folder next to this one, or the project or global skill folder), and do not load the others. In that file, `references/`, `scripts/`, `SKILL.md` and `${CLAUDE_SKILL_DIR}` are those of the pack's own skill folder. How Nexus is installed (the plugin or skill folders) is what the core skill's `SKILL.md` → How Nexus is installed says for this session, never what an unfilled `${CLAUDE_PLUGIN_ROOT}` in a pack file read this way suggests; so under the plugin, offer no Claude Code agent copy. Follow it for reading the current file, detection, questions, building and checking its files, and write none of the pack's settings files yet: its preview and its write wait for step 4. The pack's own limits on questions stay. Never invent a setting: what a pack's file holds comes from that pack's `workflows/setup.md`, template and schema. The `agy` terms acknowledgement of the `image` pack is asked as its own explicit yes, as the image setup has it; the approval of step 4 never gives it.
+
+4. **Preview and approve once.** When the files of every picked pack are built and checked, show all of them in one preview: a new file in full, an existing file as its changed lines (a diff). A personal file such as `.nexus/.local/task.yaml` is shown too and named as personal (never committed). A value the user edited by hand is never replaced silently: show the conflict and ask which to keep. Above that question, list on one line each every value in the preview that widens what runs without asking, sends data to another service, or opens something on the user's screen. Name each of these when it is present:
+   - `run.approvals: autonomous`;
+   - a `run.permission_mode` more open than `default` (`acceptEdits` or `auto`);
+   - a `run.command` other than `auto`;
+   - `run.watch` set to `summary` or `panes`;
+   - `review.other_host: true`;
+   - `git.commit` or `git.push` set to `auto`;
+   - `approvals.plan` set to `auto`;
+   - `research.firecrawl: true` or `search.generalize: false`;
+   - an `engine` other than `codex`;
+   - `agy.terms_acknowledged: true` (this one still needs its own explicit yes, step 3);
+   - a host other than `localhost` and `127.0.0.1` in the `qa` pack's `targets.*.hosts` or the `ui` pack's `hosts`;
+   - an `evidence_dir` or `task_dir` that git does not ignore;
+   - any value a pack's setup moves from a committed file into a personal file.
+
+   These are examples: name a value of the same kind that is not among them too. Say that there is none, in one line, only after reading every previewed file for such values. Then ask one approval: write these files (recommended), change an answer, or stop. Without the approval, write no pack settings file. After a change, rebuild that pack's files, check them again and show the whole preview again.
+
+5. **Write.** After the approval, write each file with the file-writing tool and read it back, in the same catalog order and under the conditions of that pack's write step (such as git ignoring a personal file, or a check command it runs on the written file). A file that such a condition holds back is reported as not written, with the reason. When a write or a read-back fails, stop: report which files were written and which were not, run no later step, and never retry silently.
+
+6. **The rest of each setup.** Then run the steps that come after the write in each pack's setup (agents, evidence or task folder and git checks, templates), pack by pack, each with its own question exactly as that setup has it; the approval of step 4 covers none of them. Its Report step goes into step 12.
 
 ## Never
 
-- Write any file other than `.nexus/project.yaml` and, each after its own approval, `.claude/output-styles/Nexus.md` (step 8), what `state.mjs install-statusline` or `uninstall-statusline` writes (step 9: only the `statusLine` key of `.claude/settings.local.json`), and what `state.mjs attribution` writes (step 10: only the `attribution` key of `.claude/settings.local.json` or `.claude/settings.json`).
-- Write a pack's settings file (`.nexus/<pack>.yaml`); that pack's setup owns it.
+- Write any file other than `.nexus/project.yaml`, what `setup-check.mts news` records (**Packs**: `.nexus/.local/seen.json` and that folder's `.gitignore`) and, each after its own approval, `.claude/output-styles/Nexus.md` (step 8), what `state.mjs install-statusline` or `uninstall-statusline` writes (step 9: only the `statusLine` key of `.claude/settings.local.json`), what `state.mjs attribution` writes (step 10: only the `attribution` key of `.claude/settings.local.json` or `.claude/settings.json`), and what the `workflows/setup.md` of a picked pack writes, as that file says (**Packs**).
+- Write a pack's settings file (`.nexus/<pack>.yaml`, or its personal file under `.nexus/.local/`) other than by following that pack's `workflows/setup.md` (Packs), after the one approval; that pack's setup owns what the file holds.
 - Edit `.codex/config.toml`, `CLAUDE.md`, `AGENTS.md`, or any `settings*.json` other than through `state.mjs` in steps 9 and 10.
 - Install or upgrade Node. The version check only reads; the user upgrades it.
 - Put secrets, tokens or absolute home paths into the file.

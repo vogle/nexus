@@ -2,7 +2,7 @@
 name: nexus:ui
 description: "Nexus UI design workflow for web screens that should not look generated: setup, direction, build and review. Records the current state of an existing UI, writes a brief, shows three different HTML sketches of the first screen, refines the one the user picks in small steps with a version history and a local gallery, fixes the direction in a DESIGN.md (tokens, type pair, color roles, bans with reasons), builds the first screen with those tokens, and reviews the result with screenshots at several widths, a deterministic lint (Floor, Reflex, Finish rules), an accessibility check, a writing check and an independent reviewer. One user approval: the DESIGN.md, before build changes any file. Use when the user types /nexus:ui or $nexus:ui, or asks to design, restyle or review the look of a web screen with this workflow."
 argument-hint: "[setup|direction|build|review] <id> [--import <path>]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/design-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/sketch-gallery.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/sketch-import.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus-qa/scripts/aside-evidence.mts" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/design-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/sketch-gallery.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/sketch-import.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus-qa/scripts/aside-evidence.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news *)
 ---
 
 # ui
@@ -159,6 +159,8 @@ node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLA
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
 - Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep secrets and anything taken from a page out of it; it shows on the screen.
 - These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing, or installed in another place than this skill), or when `node` is missing; do not mention a failure unless the user asks.
+
+**Setup notice.** With the first tool call of a stage, once per session, also run `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news "${CLAUDE_PROJECT_DIR}"` as a parallel call in the same message, and show what it prints as one short notice in the user's language. Never stop or delay the stage for it: when it prints nothing, fails or is missing, go on and say nothing about it. Skip it in Codex and when `node` is missing.
 
 ## Handoff between stages
 
