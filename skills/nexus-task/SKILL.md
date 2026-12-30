@@ -2,7 +2,7 @@
 name: nexus:task
 description: "Nexus task workflow for GitHub issues: setup, pull, push, run, sync and watch. Pulls open issues as task records kept out of git; registers a new issue from the user's words after showing it; runs each picked task as its own background Claude Code session in its own git worktree (the usual nexus:dev flow, with its own approvals or, when the user chose autonomous, with plan and commit approval given in advance); shows a board of what needs the user and what running sessions are doing (a read-only summary, or a pane for each in tmux or Rex); writes the state and pull request link back to the issue as fixed comments. Two user approvals cover the work that changes things outside the panes of this machine: starting sessions, and writing to the tracker (`push` and `sync` each ask once); `watch` asks one yes of its own before it opens panes. Use when the user types /nexus:task or $nexus:task, or asks to create a GitHub issue or work on issues in parallel sessions with this workflow."
 argument-hint: "[setup|pull|push|run|sync|watch] [<issue number>...|<text of a new issue>]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/report.mts" redact *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/task-draft.mts" check *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/task-watch.mts" stream *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/task-watch.mts" detect *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/report.mts" redact *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/task-state.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/task-draft.mts" check *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/task-watch.mts" stream *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/task-watch.mts" detect *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news *)
 ---
 
 # task
@@ -167,6 +167,8 @@ node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLA
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
 - Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep secrets and anything taken from an issue out of it; it shows on the screen.
 - These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing, or installed in another place than this skill), or when `node` is missing; do not mention a failure unless the user asks.
+
+**Setup notice.** With the first tool call of a stage, once per session, also run `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news "${CLAUDE_PROJECT_DIR}"` as a parallel call in the same message, and show what it prints as one short notice in the user's language. Never stop or delay the stage for it: when it prints nothing, fails or is missing, go on and say nothing about it. Skip it in Codex and when `node` is missing.
 
 ## Handoff between stages
 

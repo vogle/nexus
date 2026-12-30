@@ -2,7 +2,7 @@
 name: nexus:arch
 description: "Nexus architecture workflow for an awarded project: setup, intake, design, review and export. Reads RFP files (PDF, DOCX, Excel) into a requirements register that keeps the RFP's own ids, writes a design document and a requirements traceability matrix from the approved register, has an independent agent review them, and exports DOCX and XLSX. One user approval: the register, before design starts. Use when the user types /nexus:arch or $nexus:arch, or asks to turn an RFP or requirements documents into a design document or a traceability matrix with this workflow."
 argument-hint: "[setup|intake|design|review|export] <rfp files or project id>"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/trace-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/xlsx.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news *)
 ---
 
 # arch
@@ -135,6 +135,8 @@ node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLA
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
 - Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep secrets and anything taken from the RFP out of it; it shows on the screen.
 - These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing, or installed in another place than this skill), or when `node` is missing; do not mention a failure unless the user asks.
+
+**Setup notice.** With the first tool call of a stage, once per session, also run `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news "${CLAUDE_PROJECT_DIR}"` as a parallel call in the same message, and show what it prints as one short notice in the user's language. Never stop or delay the stage for it: when it prints nothing, fails or is missing, go on and say nothing about it. Skip it in Codex and when `node` is missing.
 
 ## Handoff between stages
 

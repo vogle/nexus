@@ -72,6 +72,7 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
 
 11. **Report.** One table of the saved values, then:
    - the file is meant to be committed (finish can include it in the next commit);
+   - `/nexus setup` sets up several packs in one go;
    - if `CLAUDE.md` or `AGENTS.md` contradicts a saved value, name the conflict; those files win, so offer a sentence the user can paste there, and never edit them yourself;
    - commands that were not found are `null`; build will report those levels as `not_run`;
    - when the Node check found an old version, repeat the upgrade advice in one line;

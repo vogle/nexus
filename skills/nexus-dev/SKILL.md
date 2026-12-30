@@ -2,7 +2,7 @@
 name: nexus:dev
 description: "Nexus development workflow for code changes: setup, plan, spec, build, review and finish. Sizes the change first and runs only the stages it needs, with two user approvals (the plan, then the commit, which a setting can make automatic). Use when the user types /nexus:dev or $nexus:dev (in Claude Code /dev also works), or asks to set up, plan, specify, implement, review or wrap up a code change with this workflow."
 argument-hint: "[setup|plan|spec|build|review|finish] <task>"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(sh "${CLAUDE_SKILL_DIR}/scripts/key-scan"), Bash(node "${CLAUDE_SKILL_DIR}/scripts/spec-check.mts" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(sh "${CLAUDE_SKILL_DIR}/scripts/key-scan"), Bash(node "${CLAUDE_SKILL_DIR}/scripts/spec-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news *)
 ---
 
 # dev
@@ -153,6 +153,8 @@ node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLA
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
 - Put the title and the note in single quotes and write a `'` inside them as `'\''`, so the shell changes nothing in them. Keep secrets out of them; they show on the screen.
 - These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing, or installed in another place than this skill, such as globally while this skill is in the project), or when `node` is missing; do not mention a failure unless the user asks.
+
+**Setup notice.** With the first tool call of a stage, once per session, also run `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news "${CLAUDE_PROJECT_DIR}"` as a parallel call in the same message, and show what it prints as one short notice in the user's language. Never stop or delay the stage for it: when it prints nothing, fails or is missing, go on and say nothing about it. Skip it in Codex and when `node` is missing.
 
 ## Handoff between stages
 

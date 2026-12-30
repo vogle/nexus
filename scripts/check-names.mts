@@ -18,7 +18,8 @@
 // Also checks that every skill folder (skills/<folder>/SKILL.md) is listed in
 // packs.json under a name matching its SKILL.md and its folder, and that the
 // core catalog (packs.md) has exactly one row per pack with an existing entry
-// skill. A listed skills/<folder> path that does not exist yet is reported as
+// skill, and that every pack has a `setup` need (required, recommended or
+// optional) that its catalog row repeats in the Setup column. A listed skills/<folder> path that does not exist yet is reported as
 // planned, not as an error.
 //
 // Usage: scripts/check-names
@@ -37,7 +38,9 @@ const HUB = ['core', 'nexus'] as const;
 const CATALOG = join(SKILLS, 'nexus', 'references', 'packs.md');
 const CATALOG_REL = 'skills/nexus/references/packs.md';
 const NAME_LINE = /^name:\s*(\S+)\s*$/m;
-const CATALOG_ROW = /^\| `([a-z0-9-]+)` \| `([a-z0-9:-]+)` \|/gm;
+// Pack, entry skill and, when the row has them, the Settings cell and the Setup cell.
+const CATALOG_ROW = /^\| `([a-z0-9-]+)` \| `([a-z0-9:-]+)` \|(?:[^|\n]*\|(?: `([a-z]+)` \|)?)?/gm;
+const NEEDS: readonly unknown[] = ['required', 'recommended', 'optional'];
 const SAFE_PATH = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]+$/;
 
 type Skill = { name: string; path: string };
@@ -173,16 +176,37 @@ function checkPacks(packs: Packs, errors: string[], notes: string[]): [Map<strin
   return [seen, entries];
 }
 
-function checkCatalog(errors: string[], entries: Map<string, string>): void {
+// Every pack says how much it needs its setup.
+function checkNeeds(packs: Packs, errors: string[]): void {
+  for (const [packId, pack] of Object.entries(packs)) {
+    if (!NEEDS.includes(pack.setup)) {
+      errors.push(`${PACKS_NAME}: pack ${packId}: setup must be required, recommended or optional`);
+    }
+  }
+}
+
+// The catalog repeats each valid setup need of packs.json.
+function checkRowNeeds(packs: Packs, needs: Map<string, string | undefined>, errors: string[]): void {
+  for (const [packId, pack] of Object.entries(packs)) {
+    const here = needs.get(packId);
+    if (!needs.has(packId) || !NEEDS.includes(pack.setup) || here === pack.setup) continue;
+    errors.push(`${CATALOG_REL}: pack ${packId}: setup is ${here ?? 'missing'} here and ${String(pack.setup)} in ${PACKS_NAME}`);
+  }
+}
+
+function checkCatalog(errors: string[], entries: Map<string, string>, packs: Packs): void {
   if (!isFile(CATALOG)) {
     errors.push(`${CATALOG_REL}: missing`);
     return;
   }
   const listed = new Map<string, string>();
-  for (const [, pack, entry] of readText(CATALOG).matchAll(CATALOG_ROW)) {
+  const needs = new Map<string, string | undefined>();
+  for (const [, pack, entry, need] of readText(CATALOG).matchAll(CATALOG_ROW)) {
     if (listed.has(pack as string)) errors.push(`${CATALOG_REL}: pack ${pack} has more than one row`);
     listed.set(pack as string, entry as string);
+    needs.set(pack as string, need);
   }
+  checkRowNeeds(packs, needs, errors);
   for (const [pack, entry] of [...entries].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
     if (listed.get(pack) !== entry) errors.push(`${CATALOG_REL}: no row for pack ${pack} (entry skill ${entry})`);
   }
@@ -203,7 +227,8 @@ export function main(args: string[]): number {
   let entries = new Map<string, string>();
   if (packs !== null) {
     [seen, entries] = checkPacks(packs, errors, notes);
-    checkCatalog(errors, entries);
+    checkNeeds(packs, errors);
+    checkCatalog(errors, entries, packs);
   }
   for (const note of notes) process.stderr.write(`note: ${note}\n`);
   for (const error of errors) process.stderr.write(`error: ${error}\n`);

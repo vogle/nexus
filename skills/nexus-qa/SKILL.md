@@ -2,7 +2,7 @@
 name: nexus:qa
 description: "Nexus browser QA workflow for a built web app: setup, plan, run and review. Writes a test plan from a SPEC's acceptance criteria, an arch traceability matrix, the user's description or an exploratory pass, runs it in a real browser (agent-browser, then Aside, then Playwright) with screenshots, console errors and failed requests as evidence, writes a report, and has an independent agent check the report against the evidence. One user approval: the plan, before the run starts. Use when the user types /nexus:qa or $nexus:qa, or asks to test a built web app in a browser, to write a QA plan or to review a QA report with this workflow."
 argument-hint: "[setup|plan|run|review] <id> [Q-<n>]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mts" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/prose-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/agent-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/report-check.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/scripts/aside-evidence.mts" *), Bash(node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news *)
 ---
 
 # qa
@@ -146,6 +146,8 @@ node "${CLAUDE_SKILL_DIR}/../nexus/scripts/state.mjs" <command> --project "${CLA
 - **No extra round trip:** send each command as a parallel tool call in the same message as the call named above, never in a message of its own when another call is due. Do not wait for it or read its output.
 - Put the title in single quotes and write a `'` inside it as `'\''`, so the shell changes nothing in it. Keep secrets and anything taken from a page out of it; it shows on the screen.
 - These commands never block or delay a stage. Skip them in Codex (the paths above stay unfilled there), when that script does not exist (the `nexus` skill is missing, or installed in another place than this skill), or when `node` is missing; do not mention a failure unless the user asks.
+
+**Setup notice.** With the first tool call of a stage, once per session, also run `node "${CLAUDE_SKILL_DIR}/../nexus/scripts/setup-check.mts" news "${CLAUDE_PROJECT_DIR}"` as a parallel call in the same message, and show what it prints as one short notice in the user's language. Never stop or delay the stage for it: when it prints nothing, fails or is missing, go on and say nothing about it. Skip it in Codex and when `node` is missing.
 
 ## Handoff between stages
 

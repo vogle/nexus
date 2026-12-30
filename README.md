@@ -73,27 +73,23 @@ Using the Codex CLI from inside Claude Code (the image pack's `codex` engine, an
 ## Quick start
 
 ```
-/nexus setup                         # shared settings: .nexus/project.yaml
-/nexus:dev setup                     # dev settings and agents: .nexus/dev.yaml
+/nexus setup                         # shared settings, then the packs you pick: .nexus/*.yaml
 /nexus:dev plan add payment retries  # start a change
 /nexus:arch intake                   # read an RFP into a requirements register
-/nexus:qa setup                      # qa settings and browser tools: .nexus/qa.yaml
 /nexus:qa plan checkout-smoke        # plan a browser test of a built web app
-/nexus:idea setup                    # idea settings and research tools: .nexus/idea.yaml
 /nexus:idea review <idea>            # judge an idea; you confirm its premises first
 /nexus:idea research <id>            # find sources for the open questions of a brief
-/nexus:ui setup                      # ui settings, stack and browser tools: .nexus/ui.yaml
 /nexus:ui direction <id>             # brief, three sketches, refine the pick, a DESIGN.md you approve
-/nexus:task setup                    # task settings: .nexus/task.yaml
 /nexus:task pull 12 15               # GitHub issues as task records
 /nexus:task push <what>              # register a new GitHub issue; you see the whole text and say yes first
 /nexus:task run                      # one background session per task, in its own worktree
                                      # with run.approvals: attended (the default) you approve each session's plan and commit (claude attach <id>); with autonomous, set in .nexus/.local/task.yaml, sessions run to a pull request you review
 /nexus:task watch [12 15]            # what the running sessions are doing: summary lines (default, read-only), or a pane for each in tmux or Rex; /nexus:task watch close closes them
-/nexus:image setup                   # image settings and engines: .nexus/image.yaml
 /nexus:image make <what>             # make an image with Codex (default); a paid API engine asks first
 /nexus report                        # file a bug report or a feature request on vogle/nexus; you confirm the text first
 ```
+
+One `/nexus setup` covers the shared settings and the packs: it shows whether each installed pack needs setup, asks which ones to set up, and writes their files after one preview and one approval; later steps, such as copying agents, still ask their own questions. `task` requires setup, `dev` is recommended, and the other packs work without it. `/nexus setup dev qa` names the packs, and each pack's own setup (such as `/nexus:dev setup`) still works alone. Once, at the next `/nexus setup` or the first stage of a pack command, Nexus tells you of a newly installed pack, and of settings keys a pack's template gained since the last check, for a pack that already had its settings file.
 
 Run `/nexus:dev` with nothing after it to pick the next stage.
 
@@ -128,7 +124,7 @@ Agents do the narrow parts; the session running `/nexus:dev` keeps the order, th
 | File | Written by | Holds |
 | --- | --- | --- |
 | `.nexus/project.yaml` | `/nexus setup` | purpose, languages, protected paths |
-| `.nexus/dev.yaml` | `/nexus:dev setup` | test and lint commands, git and commit rules, agent models |
+| `.nexus/dev.yaml` | `/nexus:dev setup` or `/nexus setup` | test and lint commands, git and commit rules, agent models |
 
 Commit both files. Setup shows a new file in full, and an existing one as a diff, before it writes.
 
@@ -141,7 +137,7 @@ Commit both files. Setup shows a new file in full, and an existing one as a diff
 | `.nexus/.local/` | Session state and build run records, so an interrupted build can resume. It ignores itself in git; never commit it. | [run-record.md](skills/nexus-dev/references/run-record.md) |
 | Review on the other host | Off by default. When you set `review.other_host` to `true` in `.nexus/dev.yaml`, a review that cannot use a subagent runs on the other tool's CLI (`codex` or `claude` on the PATH), and the files it reads, protected ones included, go to that tool's service. | [review.md](skills/nexus-dev/workflows/review.md) |
 | Writing rules | `skills/nexus/references/writing/` holds writing rules for Korean, Japanese and English. Agents that write documents and commit messages run `prose-check` and fix its `hard` findings. | [writing/](skills/nexus/references/writing/) |
-| Node 22.18+ | The check scripts (`prose-check`, `trace-check`, `report-check`, `brief-check`, `design-check`, `aside-evidence`, `agent-check`) are TypeScript files (`.mts`) that Node runs directly, which needs Node 22.18 or newer (type stripping is on by default from 22.18 and 23.6). Setup checks `node --version` and says how to upgrade. The hooks and the status line are JavaScript and keep working on older Node. | [nodejs.org](https://nodejs.org/api/typescript.html) |
+| Node 22.18+ | The check scripts (`prose-check`, `trace-check`, `report-check`, `brief-check`, `design-check`, `aside-evidence`, `agent-check`, `setup-check`) are TypeScript files (`.mts`) that Node runs directly, which needs Node 22.18 or newer (type stripping is on by default from 22.18 and 23.6). Setup checks `node --version` and says how to upgrade. The hooks and the status line are JavaScript and keep working on older Node. | [nodejs.org](https://nodejs.org/api/typescript.html) |
 | RFP files | `arch` reads RFP files on your machine. Their text goes only to the model service your session already uses, and nothing else is uploaded. Excel files are read and written with Node alone (22.18 or newer), and CSV is available on request. | [export.md](skills/nexus-arch/workflows/export.md) |
 | Browser tools | `qa` runs a plan in the first of agent-browser, Aside and Playwright that is installed and works (agent-browser first: it enforces the host list itself and works in a visible window for a step you must do). A scenario marked `Kind: debug` checks a bug or console logic: it runs on Chrome DevTools MCP when that is set up, otherwise on agent-browser, and may read page state only with the read-only `js:` expressions the approved plan lists. Each is optional; `/nexus:qa setup` says how to install a missing one, shows how old each is and, after asking, upgrades an older one. The `perf` check uses the Chrome DevTools MCP server for a performance trace and a Lighthouse audit (which covers accessibility, SEO and best practices, not performance); it is read only, never runs a scenario and is not part of the order. Screenshots and logs go to `.nexus/.local/qa`, outside git, because a signed-in browser can show personal data. | [browsers.md](skills/nexus-qa/references/browsers.md) |
 | Design checks | `ui` blocks only on deterministic checks: `design-check lint` has Floor rules that always block (gradient text, filler text, text below 4.5:1 contrast), Reflex rules that block unless `DESIGN.md` lists an exception with a reason (the framework's default indigo, three equal cards, glass panels and others, in `references/lint-rules.md`) and Finish rules that never block. Sketches are HTML files, no image is generated and nothing is sent to a design service. Screenshots go to `.nexus/.local/ui`, outside git. | [lint-rules.md](skills/nexus-ui/references/lint-rules.md) |

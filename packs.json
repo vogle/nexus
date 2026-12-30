@@ -3,6 +3,7 @@
     "core": {
       "description": "Nexus hub: shared project settings, installed packs and what to run next",
       "domain": "core",
+      "setup": "required",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],
       "settings": ".nexus/project.yaml",
@@ -14,6 +15,7 @@
     "dev": {
       "description": "Development workflow: setup, plan, spec, build, review and finish",
       "domain": "engineering",
+      "setup": "recommended",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],
       "settings": ".nexus/dev.yaml",
@@ -25,6 +27,7 @@
     "arch": {
       "description": "Architecture workflow: turn an RFP into a design document and a requirements trace",
       "domain": "engineering",
+      "setup": "optional",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],
       "settings": ".nexus/arch.yaml",
@@ -36,6 +39,7 @@
     "qa": {
       "description": "Browser QA: test a built web app with real browser tools and report the results with evidence",
       "domain": "engineering",
+      "setup": "optional",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],
       "settings": ".nexus/qa.yaml",
@@ -47,6 +51,7 @@
     "idea": {
       "description": "Idea review: judge an idea, research the open questions and write an idea brief for the design",
       "domain": "product",
+      "setup": "optional",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],
       "settings": ".nexus/idea.yaml",
@@ -58,6 +63,7 @@
     "ui": {
       "description": "UI design: pick a direction from three HTML sketches, fix it in a DESIGN.md, build the first screen and review it against checks and screenshots",
       "domain": "design",
+      "setup": "optional",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],
       "settings": ".nexus/ui.yaml",
@@ -69,6 +75,7 @@
     "task": {
       "description": "Task runner: pull GitHub issues or push a new one from your words, run each one as its own worktree session with the dev workflow, see the board, watch what the sessions do and sync state back to the issue",
       "domain": "engineering",
+      "setup": "required",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],
       "settings": ".nexus/task.yaml",
@@ -80,6 +87,7 @@
     "image": {
       "description": "Image generation: make images with Codex, the OpenAI or Gemini API or agy, bring them into the project with a record of the prompt and the engine, and look at each result",
       "domain": "design",
+      "setup": "optional",
       "version": "0.1.0",
       "targets": ["claude-code", "codex"],
       "settings": ".nexus/image.yaml",

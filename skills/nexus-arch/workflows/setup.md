@@ -58,6 +58,7 @@ Claude reads a PDF directly, so a missing `pdftotext` costs nothing unless the h
 
 9. **Report.** One table with each tool, its path or `not found`, and the formats it covers. Then:
    - the file is meant to be committed;
+   - `/nexus setup` sets up several packs in one go;
    - when a tool is missing, the next section applies;
    - when the Node check found an old version, repeat the upgrade advice in one line;
    - when a Codex agent was installed: Codex reads `.codex/agents/` only in a trusted project, so in an untrusted one no `arch-reviewer` appears and `review` uses its fallback; tell the user to trust the project when Codex asks;

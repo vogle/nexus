@@ -45,6 +45,7 @@ Offer `/nexus report` (once, in one line) only when a Nexus script or step fails
 
 9. **Report.** One table with each engine, what the detection found (`ready`, `not found`, `not signed in`, `key not set`), the default engine and the folder. Then:
    - `.nexus/image.yaml` is meant to be committed; the personal file `.nexus/.local/image.yaml` is not, and a value of the acknowledgement in the committed file is never read;
+   - `/nexus setup` sets up several packs in one go;
    - the images and their sidecars are written uncommitted: `nexus:dev` commits them with the change they belong to;
    - when an engine is not ready, the next section applies;
    - when the Node check found an old version, repeat the upgrade advice in one line;
