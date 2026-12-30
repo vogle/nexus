@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_fd925f15210b80::t_a707e23d7f4bd3 3-8
+tests/run-tests.test.mts
+  s_fd925f15210b80::t_5a677f6f2eaf4d 219,222-224,226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "91f1461bf9ef9228dfbf95c0c776698435d3946a",
+  "prompts": {},
+  "sessions": {
+    "s_fd925f15210b80": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f27e3cd-ad2d-4120-9f36-8d349d7c2f3f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Allan Im <allan@vogle.com>"
+    }
+  }
+}
