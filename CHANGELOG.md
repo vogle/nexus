@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### repository
+
+- Tests: the test of the runner's per-file time limit gave its passing file 2 seconds, which a loaded CI machine used up, so the `checks` run of an unchanged commit could fail. It now gives 10 seconds.
+
 ## 1.14.0 — 2026-12-30
 
 ### core

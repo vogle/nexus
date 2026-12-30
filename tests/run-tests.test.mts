@@ -216,12 +216,14 @@ describe('run-tests', { concurrency: true }, () => {
       assert.doesNotMatch(absolute.stdout, /beta/);
     }));
 
-  test('a file that runs too long is killed and fails the run', { skip: windowsSkip('dev-tool', 'it runs scripts/run-tests.mts with a 2 s per-file timeout, which starting node on Windows can use up') }, () =>
+  test('a file that runs too long is killed and fails the run', { skip: windowsSkip('dev-tool', 'it runs scripts/run-tests.mts with a 10 s per-file timeout, which starting node on Windows can use up') }, () =>
     inTempFolder(async (folder) => {
       const hanging = "import { test } from 'node:test';\ntest('hangs', () => new Promise(() => setInterval(() => {}, 1000)));\n";
-      const result = await runner(folder, { 'a.test.mts': PASSING, 'hang.test.mts': hanging }, '--timeout', '2');
+      // The limit must leave the passing file room on a slow runner: with 2 s a loaded
+      // CI machine timed that file out too, and the run reported 2 of 2 files failed.
+      const result = await runner(folder, { 'a.test.mts': PASSING, 'hang.test.mts': hanging }, '--timeout', '10');
       assert.equal(result.status, 1, output(result));
-      assert.match(portable(result.stdout), /^FAIL {2}tests\/hang\.test\.mts {2}timed out after 2s$/m);
+      assert.match(portable(result.stdout), /^FAIL {2}tests\/hang\.test\.mts {2}timed out after 10s$/m);
       assert.match(portable(result.stdout), /^ok {4}tests\/a\.test\.mts/m);
       assert.match(result.stdout, /^FAILED: 1 of 2 files failed/m);
     }));
